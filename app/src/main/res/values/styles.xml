@@ -1,0 +1,12 @@
+<resources>
+    <style name="Launcher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:colorAccent">#FF12A5E0</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <color name="ic_bg">#14181C</color>
+</resources>

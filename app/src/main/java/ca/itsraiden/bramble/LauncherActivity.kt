@@ -1,0 +1,231 @@
+package ca.itsraiden.bramble
+
+import android.app.Activity
+import android.app.SearchManager
+import android.app.role.RoleManager
+import android.content.Intent
+import android.graphics.*
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings
+import android.view.*
+import android.widget.*
+import kotlin.math.abs
+
+open class LauncherActivity : Activity(), HubHost {
+    lateinit var apps: Apps; lateinit var hub: HubView; lateinit var frames: FramesPage; lateinit var pager: Pager
+    lateinit var quick: QuickPanel; lateinit var side: SideMenu; lateinit var folder: FolderView; lateinit var search: SearchView
+    lateinit var root: Root; private lateinit var bar: BottomBar
+    private val pages = ArrayList<IconPage>()
+    private var rows = 0
+    private var placed = false
+    private val cols = 4
+    private val store = { onStore() }
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b); NotifStore.init(this)
+        window.setDecorFitsSystemWindows(false)
+        apps = Apps(this, loadInBackground())
+        pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, ::open) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        quick = QuickPanel(this); side = SideMenu(this); folder = FolderView(this, apps, this); search = SearchView(this, apps, this)
+        bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { search.open() }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
+        pager.addView(hub); pager.addView(frames)
+        root = Root().apply {
+            addView(pager, fl(MATCH, MATCH)); addView(bar, fl(MATCH, dp(Ui.BAR), Gravity.BOTTOM))
+            listOf(folder, search, quick, side).forEach { addView(it, fl(MATCH, MATCH)) }
+        }
+        setContentView(root)
+        pager.onScroll = { p ->
+            bar.update(pager.childCount, p)
+            bar.translationX = ((1 - p).coerceIn(0f, 1f)) * root.width
+            root.hubShade = (1 - p).coerceIn(0f, 1f)
+        }
+        pager.onSettle = { if (it == 0) NotifStore.markSeen() }
+        apps.onChange = ::rebuild; apps.start(); NotifStore.listen(store)
+    }
+    protected open fun loadInBackground() = true
+
+    override fun onDestroy() { NotifStore.unlisten(store); apps.stop(); super.onDestroy() }
+    override fun onResume() { super.onResume(); apps.syncUsage(); frames.rebuild(); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
+
+    private fun askHome() {
+        val p = getSharedPreferences("home", MODE_PRIVATE); if (p.getBoolean("asked", false)) return
+        p.edit().putBoolean("asked", true).apply()
+        val r = getSystemService(RoleManager::class.java) ?: return
+        if (r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) @Suppress("DEPRECATION") startActivityForResult(r.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
+    }
+
+    private fun onStore() {
+        if (pager.page == 0 && hasWindowFocus()) NotifStore.markSeen()
+        pages.forEach { p -> for (i in 0 until p.childCount) p.getChildAt(i).invalidate() }
+        frames.rebuild(); bar.update(pager.childCount, pager.position)
+    }
+
+    /** Home goes to Active Frames when there are any, then to the first app page. */
+    private fun homePage() = if (apps.recents.isEmpty()) 2 else 1
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        if (!i.hasCategory(Intent.CATEGORY_HOME) && i.action != Intent.ACTION_MAIN) return
+        val covered = side.isOpen || quick.isOpen || folder.isOpen || search.isOpen
+        side.close(); quick.close(); folder.close(); search.close(); hub.shut()
+        if (!covered && pager.page == homePage() && hasWindowFocus()) pager.go(if (pager.page == 1) 2 else 1) else pager.go(homePage())
+    }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        when {
+            side.isOpen -> side.close(); quick.isOpen -> quick.close(); search.isOpen -> search.close(); folder.isOpen -> folder.close()
+            pager.page == 0 && hub.detailOpen -> hub.closeDetail()
+            pager.page != homePage() -> pager.go(homePage())
+        }
+    }
+
+    /** With a hardware keyboard, typing anywhere on the home screen starts a search. */
+    override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
+        val ch = e.unicodeChar
+        if (ch > 32 && ch and KeyCharacterMap.COMBINING_ACCENT == 0 && !e.isCtrlPressed && !e.isAltPressed && pager.page > 0 && !search.isOpen && !folder.isOpen && !side.isOpen) {
+            quick.close(); search.open(ch.toChar().toString()); return true
+        }
+        return super.onKeyDown(code, e)
+    }
+
+    fun rebuild() {
+        frames.rebuild(); folder.refresh()
+        if (rows == 0) return
+        pages.forEach { pager.removeView(it) }; pages.clear()
+        apps.slots.withIndex().chunked(cols * rows).forEach { chunk ->
+            pages += IconPage(this, cols, rows).also { p -> chunk.forEach { (i, s) -> p.addView(cell(s, i)) }; pager.addView(p) }
+        }
+        if (!placed && pages.isNotEmpty()) { placed = true; pager.go(homePage(), false) }
+        else if (pager.page >= pager.childCount) pager.go(pager.childCount - 1, false) else bar.update(pager.childCount, pager.position)
+    }
+
+    private fun cell(s: Slot, i: Int) = Cell(this, apps, s, i).apply {
+        setOnClickListener { if (s.folder != null) folder.open(s) else open(s.apps.first()) }
+        setOnLongClickListener { buzz(); root.lift(this); true }
+    }
+
+    private fun slotMenu(c: Cell) {
+        val s = c.slot
+        if (s.folder == null) appMenu(s.apps.first()) else menu(s.folder!!, listOf(
+            MenuItem(R.drawable.i_open, "Open") { folder.open(s) }, MenuItem(R.drawable.i_edit, "Rename") { folder.open(s, true) },
+            MenuItem(R.drawable.i_folder, "Ungroup") { apps.ungroup(s) }))
+    }
+    fun appMenu(key: String, extra: MenuItem? = null) {
+        val a = apps.all[key] ?: return
+        menu(a.label, listOfNotNull(MenuItem(R.drawable.i_open, "Open") { open(key) }, extra,
+            MenuItem(R.drawable.i_info, "App info") { go(Sys.appInfo(a.pkg)) },
+            MenuItem(R.drawable.i_bell, "Notification settings") { go(Sys.notifSettings(a.pkg)) },
+            MenuItem(R.drawable.i_trash, "Uninstall") { go(Sys.uninstall(a.pkg)) }))
+    }
+
+    fun open(key: String) { if (!apps.launch(key)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }
+    private fun go(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Toast.makeText(this, "No app can do that", Toast.LENGTH_SHORT).show() } }
+    fun web(q: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://duckduckgo.com/?q=" + Uri.encode(q)))) }
+    }
+    fun showInHub(i: HubItem) { pager.go(0); hub.openItem(i) }
+
+    // HubHost
+    override fun leaveHub() = pager.go(homePage())
+    override fun menu(title: String, items: List<MenuItem>) = side.show(title, items)
+    override fun launch(pkg: String) { apps.forPkg(pkg)?.let { open(it.key) } ?: packageManager.getLaunchIntentForPackage(pkg)?.let(::go) }
+    private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
+    override fun appName(pkg: String) = names.getOrPut(pkg) { runCatching { packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(apps.forPkg(pkg)?.label ?: pkg) }
+    override fun appIcon(pkg: String): Drawable? = apps.forPkg(pkg)?.let { BitmapDrawable(resources, it.icon) } ?: icons.getOrPut(pkg) { runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() }?.constantState?.newDrawable()
+    override fun openNotificationAccess() = go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, NotifService.me(this).flattenToString()))
+
+    /** Window root: insets, the pull-down gesture, and picking icons up. */
+    inner class Root : FrameLayout(this) {
+        var hubShade = 0f; set(v) { field = v; invalidate() }
+        private var sx = 0f; private var sy = 0f; private var pulling = false
+        private var vt: VelocityTracker? = null
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private var held: Cell? = null; private var moved = false; private var fx = 0f; private var fy = 0f
+        private var ghost: Bitmap? = null; private var target: Pair<Cell, Int>? = null
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val turn = object : Runnable { override fun run() {
+            val to = pager.page + if (fx < width / 2) -1 else 1
+            if (held != null && to in 2 until pager.childCount) { buzz(); pager.go(to) }
+            postDelayed(this, 750)
+        } }
+        private var edge = false
+
+        init { setWillNotDraw(false) }
+        override fun onApplyWindowInsets(i: WindowInsets): WindowInsets {
+            val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()); val k = i.getInsets(WindowInsets.Type.ime())
+            setPadding(b.left, b.top, b.right, maxOf(b.bottom, k.bottom)); keys = k.bottom > 0; return WindowInsets.CONSUMED
+        }
+        private var keys = false
+        override fun onLayout(ch: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(ch, l, t, r, b)
+            // Don't reflow icons just because the keyboard opened.
+            // Square keyboard phones get tighter rows so a page still holds twelve apps.
+            val room = pager.height - dp(Ui.BAR) - dp(16)
+            val n = (room / dp(if (room < dp(400)) 86 else 112)).coerceIn(2, 6)
+            if (!keys && pager.height > 0 && n != rows) { rows = n; post { rebuild() } }
+        }
+        override fun onDraw(c: Canvas) { c.drawColor(0x52000000); if (hubShade > 0) c.drawColor(((hubShade * 255).toInt() shl 24) or (Ui.BG and 0xFFFFFF)) }
+
+        fun lift(v: Cell) {
+            held = v; moved = false; sx = fx; sy = fy
+            ghost = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) }
+        }
+        private fun page() = pager.getChildAt(pager.page) as? IconPage
+
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+            fx = e.x; fy = e.y
+            val h = held ?: return super.dispatchTouchEvent(e)
+            when (e.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    if (!moved && Math.hypot((fx - sx).toDouble(), (fy - sy).toDouble()) > slop) { moved = true; h.alpha = .25f; cancelChildren(e) }
+                    if (moved) {
+                        val p = page(); pages.forEach { it.clearMarks() }
+                        target = p?.hit(fx - paddingLeft, fy - paddingTop)?.takeIf { it.first !== h }
+                        target?.let { (c, m) -> c.mark = if (m == 3 && h.slot.folder != null && c.slot.folder == null) 2 else m }
+                        val near = fx < dp(28) || fx > width - dp(28)
+                        if (near && !edge) postDelayed(turn, 500) else if (!near) removeCallbacks(turn)
+                        edge = near; invalidate()
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    removeCallbacks(turn); edge = false
+                    val t = target; val m = t?.first?.mark ?: 0
+                    if (!moved) cancelChildren(e)
+                    held = null; target = null; ghost = null; h.alpha = 1f; pages.forEach { it.clearMarks() }; invalidate()
+                    if (e.actionMasked == MotionEvent.ACTION_UP) {
+                        if (!moved) slotMenu(h) else if (t != null) when (m) {
+                            1 -> apps.move(h.index, t.first.index); 2 -> apps.move(h.index, t.first.index + 1); 3 -> apps.combine(h.index, t.first.index)
+                        }
+                    }
+                }
+            }
+            return true
+        }
+        private fun cancelChildren(e: MotionEvent) { val x = MotionEvent.obtain(e); x.action = MotionEvent.ACTION_CANCEL; super.dispatchTouchEvent(x); x.recycle() }
+        override fun dispatchDraw(c: Canvas) {
+            super.dispatchDraw(c)
+            val g = ghost; if (moved && g != null) { val w = g.width * .58f; val h = g.height * .58f; c.drawBitmap(g, null, RectF(fx - w, fy - h * 1.2f, fx + w, fy + h * .8f), paint) }
+        }
+
+        private fun canPull() = pager.page > 0 && !folder.isOpen && !search.isOpen && !side.isOpen && !quick.isOpen && !(pager.page == 1 && frames.canScrollVertically(-1))
+        override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain() }
+            vt?.addMovement(e)
+            if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && e.y - sy > slop && e.y - sy > abs(e.x - sx) * 1.5f) { pulling = true; sy = e.y; return true }
+            return false
+        }
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (!pulling) return super.onTouchEvent(e)
+            vt?.addMovement(e)
+            when (e.actionMasked) {
+                MotionEvent.ACTION_MOVE -> quick.drag(e.y - sy)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { pulling = false; vt?.computeCurrentVelocity(1000); quick.release(vt?.yVelocity ?: 0f) }
+            }
+            return true
+        }
+    }
+}

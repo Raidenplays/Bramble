@@ -1,0 +1,164 @@
+package ca.itsraiden.bramble
+
+import android.app.*
+import android.content.*
+import android.content.pm.*
+import android.graphics.*
+import android.graphics.drawable.*
+import android.os.*
+import android.service.notification.StatusBarNotification
+import android.view.*
+import org.junit.Assert.*
+import org.junit.*
+import org.junit.runner.RunWith
+import org.robolectric.*
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.*
+import java.io.File
+import java.time.Duration
+
+class TestLauncher : LauncherActivity() { override fun loadInBackground() = false }
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi")
+class BrambleTest {
+    private val app get() = RuntimeEnvironment.getApplication()
+    private val names = listOf("Calendar", "Camera", "Chrome", "Clock", "Contacts", "Discord", "Drive", "Files", "Gallery", "Gmail", "Maps", "Messages", "Minecraft", "Music", "Notes", "Phone", "Photos", "Play Store", "Reddit", "Settings", "Signal", "Spotify", "Steam", "Translate", "Twitch", "Weather", "YouTube", "Wallet", "Calculator")
+    private val backend = object : NotifStore.Backend { val gone = ArrayList<String>(); override fun dismiss(key: String) { gone += key }; override fun snooze(key: String, ms: Long) {} }
+    private lateinit var a: TestLauncher
+    private lateinit var ctl: android.app.Activity
+
+    private fun pkg(n: String) = "t." + n.lowercase().replace(" ", "")
+
+    @Before fun up() {
+        val pm = shadowOf(app.packageManager)
+        names.forEachIndexed { i, n ->
+            val c = ComponentName(pkg(n), pkg(n) + ".Main")
+            pm.addOrUpdateActivity(ActivityInfo().apply { packageName = c.packageName; name = c.className; nonLocalizedLabel = n; exported = true; applicationInfo = ApplicationInfo().apply { packageName = c.packageName; nonLocalizedLabel = n; name = n } })
+            pm.addIntentFilterForActivity(c, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+            val b = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888); val k = Canvas(b)
+            val p = Paint(1).apply { color = Color.HSVToColor(floatArrayOf(i * 47f % 360, .7f, .85f)) }
+            k.drawRoundRect(4f, 4f, 156f, 156f, 34f, 34f, p); p.color = -1; p.textSize = 90f; p.textAlign = Paint.Align.CENTER; k.drawText(n.take(1), 80f, 112f, p)
+            pm.addActivityIcon(c, BitmapDrawable(app.resources, b)); pm.setApplicationIcon(c.packageName, BitmapDrawable(app.resources, b))
+        }
+        app.getSharedPreferences("home", 0).edit().clear().putBoolean("asked", true).commit()
+        NotifStore.init(app); NotifStore.backend = backend; NotifStore.reset(emptyList())
+        val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.setBackgroundColor(0xFF34495E.toInt()); idle()
+    }
+    private fun idle(ms: Long = 900) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    private fun shot(n: String) {
+        idle(); val v = a.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+        File("build/shots").mkdirs(); File("build/shots/$n.png").outputStream().use { Bitmap.createScaledBitmap(b, v.width / 2, v.height / 2, true).compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private fun touch(act: Int, x: Float, y: Float, t: Long) { val e = MotionEvent.obtain(t0, t0 + t, act, x, y, 0); a.root.dispatchTouchEvent(e); e.recycle() }
+    private var t0 = 0L
+    private fun swipe(x0: Float, y0: Float, x1: Float, y1: Float, up: Boolean = true, hold: Long = 0) {
+        t0 = SystemClock.uptimeMillis(); touch(0, x0, y0, 0); if (hold > 0) idle(hold)
+        for (i in 1..12) { idle(16); touch(2, x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12, hold + i * 16L) }
+        if (up) { touch(1, x1, y1, hold + 200); idle() }
+    }
+    private fun post(n: String, id: Int, ageMin: Int, ongoing: Boolean = false, b: Notification.Builder.() -> Unit): StatusBarNotification {
+        val x = Notification.Builder(app, "c").setSmallIcon(R.drawable.i_bell).setWhen(System.currentTimeMillis() - ageMin * 60000L).setOngoing(ongoing).apply(b).build()
+        val s = StatusBarNotification(pkg(n), pkg(n), id, null, 1, 1, 0, x, Process.myUserHandle(), System.currentTimeMillis() - ageMin * 60000L)
+        NotifStore.put(HubItem.from(s)); return s
+    }
+    private fun pi(n: String, mutable: Boolean = false) = PendingIntent.getBroadcast(app, n.hashCode(), Intent(n), if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
+    private fun fill() {
+        val alex = android.app.Person.Builder().setName("Alex").build(); val me = android.app.Person.Builder().setName("Me").build(); val now = System.currentTimeMillis()
+        post("Messages", 1, 3) {
+            setStyle(Notification.MessagingStyle(me).addMessage("You around tonight?", now - 400000, alex).addMessage("Off at 9", now - 300000, null as android.app.Person?).addMessage("Nice, want to hop on the server after?", now - 180000, alex))
+            setContentTitle("Alex")
+            addAction(Notification.Action.Builder(null as Icon?, "Reply", pi("REPLY", true)).addRemoteInput(RemoteInput.Builder("r").build()).build())
+            addAction(Notification.Action.Builder(null as Icon?, "Mark as read", pi("READ")).build())
+        }
+        post("Gmail", 2, 25) { setContentTitle("GitHub"); setContentText("Your build finished"); setContentIntent(pi("OPEN")); setAutoCancel(true) }
+        post("YouTube", 3, 60) { setContentTitle("New comment"); setContentText("This one actually got me") }
+        post("Discord", 4, 60 * 26) { setContentTitle("#builds"); setContentText("New screenshots are up") }
+        post("Drive", 5, 1, true) { setContentTitle("Uploading 3 files"); setContentText("42%"); setProgress(100, 42, false) }
+        post("Phone", 6, 4, true) { setContentTitle("Call with Sam"); setUsesChronometer(true); addAction(Notification.Action.Builder(null as Icon?, "Hang up", pi("HANG")).build()) }
+        idle()
+    }
+
+    @Test fun screens() {
+        shot("1_apps"); assertEquals(2, a.pager.page)
+        fill()
+        listOf("Music", "Reddit", "Messages", "YouTube", "Gmail").forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); idle(20) }
+        a.pager.go(1); shot("2_frames")
+        a.pager.go(2); a.apps.combine(2, 1); idle(); shot("3_apps_sparks")
+        a.folder.open(a.apps.slots[1]); shot("4_folder"); a.folder.close()
+        a.quick.open(); shot("5_quick"); a.quick.close(); idle()
+        a.pager.go(0); shot("6_hub")
+        a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); shot("7_detail"); a.hub.closeDetail(); idle()
+        a.appMenu(a.apps.forPkg(pkg("Maps"))!!.key); shot("8_menu"); a.side.close(); idle()
+        a.search.open(); val f = a.search.findFocus() as android.widget.EditText; f.setText("m"); shot("9_search")
+        NotifStore.reset(emptyList()); a.search.close(); shot("10_hub_empty")
+        NotifStore.backend = null; shot("11_hub_setup")
+    }
+
+    /** Titan Pocket: 716x720 and a hardware keyboard. */
+    @Test @Config(sdk = [30], qualifiers = "w358dp-h360dp-xhdpi") fun squareKeyboardPhone() {
+        shot("t1_apps"); assertEquals(12, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
+        listOf("Music", "Reddit", "Messages", "Gmail").forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); idle(20) }
+        a.pager.go(1); shot("t2_frames"); a.quick.open(); shot("t3_quick"); a.quick.close(); idle(); a.pager.go(0); shot("t4_hub")
+        a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); shot("t5_detail"); a.hub.closeDetail(); a.pager.go(2); idle()
+        a.window.decorView.clearFocus(); a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_S)); assertTrue(a.search.isOpen); shot("t6_search")
+    }
+
+    @Test fun swipesMoveBetweenPages() {
+        val w = a.root.width.toFloat(); val y = a.root.height / 2f
+        swipe(w * .2f, y, w * .8f, y); assertEquals(1, a.pager.page)
+        swipe(w * .2f, y, w * .8f, y); assertEquals(0, a.pager.page)
+        swipe(w * .8f, y, w * .2f, y); assertEquals(1, a.pager.page)
+    }
+    @Test fun pullDownOpensQuickPanelAndUpCloses() {
+        val w = a.root.width / 2f; val h = a.root.height.toFloat()
+        swipe(w, h * .1f, w, h * .6f); assertTrue(a.quick.isOpen)
+        swipe(w, h * .8f, w, h * .2f); assertFalse(a.quick.isOpen)
+    }
+    @Test fun swipeRightDismissesInHubAndLeftGoesHome() {
+        fill(); a.pager.go(0); idle(); val before = NotifStore.visible().size
+        val row = rows().first { it.item.pkg == pkg("Gmail") }; val l = IntArray(2); row.getLocationOnScreen(l); val y = l[1] + row.height / 2f
+        swipe(200f, y, 900f, y); assertEquals(before - 1, NotifStore.visible().size); assertEquals(0, a.pager.page); assertEquals(1, backend.gone.size)
+        swipe(900f, y, 200f, y); assertEquals(1, a.pager.page)
+    }
+    private fun rows(): List<HubView.HubRow> { val o = ArrayList<HubView.HubRow>(); fun go(v: View) { if (v is HubView.HubRow) o += v; if (v is ViewGroup) for (i in 0 until v.childCount) go(v.getChildAt(i)) }; go(a.hub); return o }
+
+    private fun center(i: Int): PointF { val p = a.pager.getChildAt(2) as IconPage; val v = p.getChildAt(i); val l = IntArray(2); v.getLocationOnScreen(l); return PointF(l[0] + v.width / 2f, l[1] + v.height / 2f) }
+    @Test fun longPressDragMakesFolderAndReorders() {
+        val first = a.apps.slots[0].apps[0]; val n = a.apps.slots.size
+        val f = center(0); val t = center(5); swipe(f.x, f.y, t.x, t.y, hold = 700)
+        assertEquals(n - 1, a.apps.slots.size); val s = a.apps.slots.first { it.folder != null }; assertTrue(first in s.apps); assertEquals(2, s.apps.size)
+        val k = a.apps.slots[0].apps[0]; val f2 = center(0); val t2 = center(2); val cw = center(1).x - center(0).x
+        swipe(f2.x, f2.y, t2.x + cw * .4f, t2.y, hold = 700); assertEquals(k, a.apps.slots[2].apps[0])
+    }
+    @Test fun longPressWithoutMovingOpensMenu() {
+        val f = center(3); t0 = SystemClock.uptimeMillis(); touch(0, f.x, f.y, 0); idle(700); touch(1, f.x, f.y, 700); idle(); assertTrue(a.side.isOpen)
+    }
+    @Test fun layoutAndFramesSurviveRestart() {
+        a.apps.combine(0, 1); a.apps.rename(a.apps.slots[0], "Work"); a.open(a.apps.forPkg(pkg("Maps"))!!.key); idle()
+        val b = Robolectric.buildActivity(TestLauncher::class.java).setup().get()
+        assertEquals("Work", b.apps.slots[0].folder); assertEquals(listOf(a.apps.forPkg(pkg("Maps"))!!.key), b.apps.recents)
+    }
+    @Test fun usageAccessFillsFramesAndClosingSticks() {
+        shadowOf(app.getSystemService(AppOpsManager::class.java)).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
+        val u = shadowOf(app.getSystemService(android.app.usage.UsageStatsManager::class.java)); val now = System.currentTimeMillis()
+        u.addEvent(pkg("Maps"), now - 5000, android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED); u.addEvent(pkg("Steam"), now - 3000, android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED)
+        assertTrue(a.apps.syncUsage()); assertEquals(listOf(pkg("Steam"), pkg("Maps")), a.apps.recents.map { a.apps.all[it]!!.pkg })
+        a.apps.closeFrame(a.apps.recents[0]); a.apps.syncUsage(); assertEquals(1, a.apps.recents.size)
+    }
+    @Test fun hubReadStateReplyAndGroups() {
+        fill(); assertTrue(NotifStore.spark()); assertEquals(4, NotifStore.unreadCount())
+        NotifStore.markSeen(); assertFalse(NotifStore.spark()); assertEquals(4, NotifStore.unreadCount())
+        val m = NotifStore.visible().first { it.pkg == pkg("Messages") }
+        assertEquals(3, m.messages.size); assertNull(m.messages[1].sender); assertEquals(1, m.actions.size)
+        assertTrue(NotifStore.reply(a, m, "sure")); idle()
+        val i = shadowOf(app as android.app.Application).broadcastIntents.last { it.action == "REPLY" }
+        assertEquals("sure", RemoteInput.getResultsFromIntent(i)!!.getCharSequence("r").toString()); assertEquals(3, NotifStore.unreadCount())
+        NotifStore.toggleMute(pkg("YouTube")); assertEquals(2, NotifStore.unreadCount()); NotifStore.toggleMute(pkg("YouTube"))
+        val g = NotifStore.visible().first { it.pkg == pkg("Gmail") }; NotifStore.open(a, g); assertNull(NotifStore.find(g.key))
+        NotifStore.clear(null); assertTrue(NotifStore.visible().all { it.ongoing })
+        post("Signal", 1, 0) { setContentTitle("2 chats"); setGroup("g"); setGroupSummary(true) }; assertEquals(1, NotifStore.visible().count { it.pkg == pkg("Signal") })
+        post("Signal", 2, 0) { setContentTitle("Kim"); setContentText("hey"); setGroup("g") }; assertEquals("Kim", NotifStore.visible().single { it.pkg == pkg("Signal") }.title)
+    }
+}
