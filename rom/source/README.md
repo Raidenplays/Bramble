@@ -24,6 +24,8 @@ The first build makes signing keys. A phone only accepts updates signed with the
 
 ## Changing Android
 
+So far: the notification shade, quick settings and volume popup are taken out of SystemUI, since Bramble replaces them, and the PIN keys are flat.
+
 Put numbered patches in `patches/`. `vendor/bramble/` is what gets added to the system.
 
 Moving to this ROM from roge-rm's erases the phone once, because the signing keys are different. It hasn't been built or started on a phone yet.

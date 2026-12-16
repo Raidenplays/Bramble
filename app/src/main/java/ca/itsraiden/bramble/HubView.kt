@@ -74,7 +74,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         title.text = filter?.let(host::appName) ?: arrayOf("Hub", "Unread", "Priority")[only]
         val n = shown.count(NotifStore::unread)
         count.text = if (n > 0) "$n" else ""; count.contentDescription = "$n unread"
-        list.removeAllViews()
+        list.removeAllViews(); order.clear()
         if (!NotifService.allowed(context) && NotifStore.backend == null) { list.addView(setupCard()); return }
         if (shown.isEmpty()) {
             list.gravity = Gravity.CENTER
@@ -89,8 +89,26 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         if (detailOpen) detail.sync()
     }
 
+    /** Messages in the order they're listed, for moving between them with the keyboard. */
+    private val order = ArrayList<HubItem>()
+    /** BlackBerry's own Hub keys, from the Q10 guide. Answers whether the key did something. */
+    fun key(e: android.view.KeyEvent): Boolean {
+        if (e.isCtrlPressed || e.isAltPressed || drawerOpen) return false
+        val k = e.keyCode; val page = scroll.height * 9 / 10
+        if (detailOpen) return detail.key(e) { by -> val i = order.indexOfFirst { it.key == detail.current?.key }; order.getOrNull(i + by)?.takeIf { i >= 0 }?.let(::openItem); true }
+        when (k) {
+            android.view.KeyEvent.KEYCODE_C -> compose(); android.view.KeyEvent.KEYCODE_S -> host.search()
+            android.view.KeyEvent.KEYCODE_U -> order.firstOrNull(NotifStore::unread)?.let(::openItem)
+            android.view.KeyEvent.KEYCODE_T -> scroll.smoothScrollTo(0, 0); android.view.KeyEvent.KEYCODE_B -> scroll.smoothScrollTo(0, list.height)
+            android.view.KeyEvent.KEYCODE_SPACE -> scroll.smoothScrollBy(0, if (e.isShiftPressed) -page else page)
+            else -> return false
+        }
+        return true
+    }
+
     private fun section(name: String, items: List<HubItem>) {
         if (items.isEmpty()) return
+        order += items.filter { !it.ongoing }
         list.addView(context.label(name, 13.5f, Ui.INK, Ui.medium).apply { setPadding(dp(14), 0, dp(14), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(25)))
         list.addView(line(context, Ui.ACCENT), lp(MATCH, dp(2)))
         items.forEach { list.addView(if (it.ongoing) ongoingRow(it) else HubRow(it), lp(MATCH, WRAP)) }
@@ -152,6 +170,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
         if (SystemFeed.now != null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
+        if (!Powers.switcher(context)) null else MusicKeys.on(context).let { on -> MenuItem(R.drawable.i_volume, if (on) "Music shortcuts: on" else "Music shortcuts: off", on) { MusicKeys.set(context, !on) } },
         MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(filter) }))
 
     private fun itemMenu(i: HubItem) {
@@ -322,6 +341,22 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
         inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES or EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE
     }
     private val replyBar = row(ctx)
+    val current get() = item
+    /** Until it's tapped or R is pressed, keys are shortcuts rather than a reply. */
+    private fun typing(on: Boolean) { input.isFocusable = on; input.isFocusableInTouchMode = on; if (on) { input.requestFocus(); context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(input, 0) } }
+    fun key(e: android.view.KeyEvent, move: (Int) -> Boolean): Boolean {
+        if (input.hasFocus()) return false
+        val page = scroll.height * 9 / 10
+        when (e.keyCode) {
+            android.view.KeyEvent.KEYCODE_R -> if (item?.reply != null) typing(true) else return false
+            android.view.KeyEvent.KEYCODE_N -> return move(1); android.view.KeyEvent.KEYCODE_P -> return move(-1)
+            android.view.KeyEvent.KEYCODE_W -> { item?.let { NotifStore.dismiss(it) }; close() }
+            android.view.KeyEvent.KEYCODE_T -> scroll.smoothScrollTo(0, 0); android.view.KeyEvent.KEYCODE_B -> scroll.smoothScrollTo(0, body.height)
+            android.view.KeyEvent.KEYCODE_SPACE -> scroll.smoothScrollBy(0, if (e.isShiftPressed) -page else page)
+            else -> return false
+        }
+        return true
+    }
     private var item: HubItem? = null
     private val sent = ArrayList<Msg>()
     private var sx = 0f; private var sy = 0f; private var onActions = false
@@ -329,6 +364,7 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
 
     init {
         setBackgroundColor(Ui.PAPER); isClickable = true
+        input.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN && !input.isFocusable) typing(true); false }
         replyBar.apply {
             setBackgroundColor(0xFFF1F1F1.toInt()); setPadding(dp(12), dp(8), dp(4), dp(8))
             addView(input, lp(0, WRAP, 1f))
@@ -346,7 +382,7 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
         }, fl(MATCH, MATCH))
     }
 
-    fun show(i: HubItem) { if (item?.key != i.key) { sent.clear(); input.setText("") }; item = i; render() }
+    fun show(i: HubItem) { typing(false); if (item?.key != i.key) { sent.clear(); input.setText("") }; item = i; render() }
     /** Pulls in new messages that arrive while the conversation is open. */
     fun sync() {
         val old = item ?: return; val now = NotifStore.find(old.key) ?: return

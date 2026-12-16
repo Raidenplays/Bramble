@@ -191,6 +191,8 @@ function Install-Bramble {
     $null = Shell "pm grant $pkg android.permission.BLUETOOTH_CONNECT"
     $null = Shell "pm grant $pkg android.permission.ACCESS_COARSE_LOCATION"
     $null = Shell "pm grant $pkg android.permission.ACCESS_FINE_LOCATION"
+    $null = Shell "pm grant $pkg android.permission.READ_CONTACTS"
+    $null = Shell "pm grant $pkg android.permission.CALL_PHONE"
     $null = Shell "cmd notification allow_dnd $pkg"
     $null = Shell "appops set $pkg RECEIVE_SENSITIVE_NOTIFICATIONS allow"
     $null = Shell "appops set $pkg WRITE_SETTINGS allow"

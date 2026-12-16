@@ -75,6 +75,22 @@ object Powers {
     fun saver(p: android.os.PowerManager, on: Boolean) = attempt("battery saver") { android.os.PowerManager::class.java.getMethod("setPowerSaveModeEnabled", Boolean::class.java).invoke(p, on) as Boolean } ?: false
     fun hotspot(w: android.net.wifi.WifiManager) = runCatching { android.net.wifi.WifiManager::class.java.getMethod("isWifiApEnabled").invoke(w) as Boolean }.getOrDefault(false)
 
+    // Volume. Android lets whoever runs the status bar stand in for its popup.
+    private val audioApi = android.media.AudioManager::class.java
+    private fun audio(c: Context) = c.getSystemService(audioApi)
+    fun volumeControl(c: Context): android.media.IVolumeController? = attempt("volume control") {
+        val s = audioApi.getDeclaredMethod("getService").apply { isAccessible = true }.invoke(null)
+        Class.forName("android.media.IAudioService").getMethod("getVolumeController").invoke(s) as android.media.IVolumeController?
+    }
+    fun takeVolume(c: Context, v: android.media.IVolumeController?) { attempt("take volume") { audioApi.getMethod("setVolumeController", android.media.IVolumeController::class.java).invoke(audio(c), v) } }
+    fun volumeShown(c: Context, v: android.media.IVolumeController, on: Boolean) { attempt("volume shown") { audioApi.getMethod("notifyVolumeControllerVisible", android.media.IVolumeController::class.java, Boolean::class.java).invoke(audio(c), v, on) } }
+    /** Called while a volume key is held, instead of the volume running up or down. Null puts that back. */
+    fun volumeHeld(c: Context, f: ((android.view.KeyEvent) -> Unit)?) { attempt("volume keys") {
+        val l = Class.forName("android.media.session.MediaSessionManager\$OnVolumeKeyLongPressListener")
+        val p = f?.let { java.lang.reflect.Proxy.newProxyInstance(l.classLoader, arrayOf(l)) { me, m, a -> when (m.name) { "onVolumeKeyLongPress" -> { it(a[0] as android.view.KeyEvent); null }; "equals" -> me === a[0]; "hashCode" -> System.identityHashCode(me); else -> "BrambleVolumeKeys" } } }
+        android.media.session.MediaSessionManager::class.java.getMethod("setOnVolumeKeyLongPressListener", l, android.os.Handler::class.java).invoke(c.getSystemService(android.media.session.MediaSessionManager::class.java), p, android.os.Handler(android.os.Looper.getMainLooper()))
+    } }
+
     /** Sees every touch without taking it, until [steal] is called. */
     class Watch(private val monitor: Any, private val receiver: android.view.InputEventReceiver) {
         fun steal() { attempt("steal") { monitor.javaClass.getMethod("pilferPointers").invoke(monitor) } }

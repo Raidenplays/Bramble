@@ -12,5 +12,6 @@
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
         <permission name="android.permission.POWER_SAVER" />
         <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
+        <permission name="android.permission.SET_VOLUME_KEY_LONG_PRESS_LISTENER" />
     </privapp-permissions>
 </permissions>

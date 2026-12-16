@@ -1,0 +1,83 @@
+Subject: SystemUI: remove the notification shade and quick settings, which Bramble replaces
+
+Part of BrambleOS. Applies to LineageOS 23.2, frameworks/base 9267ac4a.
+---
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
+index 1fbed919..4d2a1c21 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
+@@ -619,8 +619,19 @@ public class CommandQueue extends IStatusBar.Stub implements
+         mPowerInteractor = powerInteractor;
+     }
+ 
+-    // TODO(b/118592525): add multi-display support if needed.
++    /**
++     * BrambleOS has no notification shade or quick settings panel here. Bramble's Hub and quick
++     * settings take their place, so nothing may open one: not a swipe, a key or an app.
++     */
+     public boolean panelsEnabled() {
++        return false;
++    }
++
++    /**
++     * True while Bramble isn't running to show banners itself. It asks for the panels to be
++     * disabled for as long as it is. Without this a crash could leave a call with nothing on screen.
++     */
++    public boolean showsOwnBanners() {
+         final int disabled1 = getDisabled1(mDisplayTracker.getDefaultDisplayId());
+         final int disabled2 = getDisabled2(mDisplayTracker.getDefaultDisplayId());
+         return (disabled1 & StatusBarManager.DISABLE_EXPAND) == 0
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/disableflags/shared/model/DisableFlagsModel.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/disableflags/shared/model/DisableFlagsModel.kt
+index 6507237c..f9b74c5f 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/disableflags/shared/model/DisableFlagsModel.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/disableflags/shared/model/DisableFlagsModel.kt
+@@ -17,8 +17,6 @@
+ package com.android.systemui.statusbar.disableflags.shared.model
+ 
+ import android.app.StatusBarManager.DISABLE2_NONE
+-import android.app.StatusBarManager.DISABLE2_NOTIFICATION_SHADE
+-import android.app.StatusBarManager.DISABLE2_QUICK_SETTINGS
+ import android.app.StatusBarManager.DISABLE2_SYSTEM_ICONS
+ import android.app.StatusBarManager.DISABLE_CLOCK
+ import android.app.StatusBarManager.DISABLE_NONE
+@@ -47,14 +45,14 @@ data class DisableFlagsModel(
+         return (disable1 and DISABLE_NOTIFICATION_ALERTS) == 0
+     }
+ 
+-    /** Returns true if the shade is allowed based on the flags. */
++    /** Never, on BrambleOS. Notifications live in the Hub. */
+     fun isShadeEnabled(): Boolean {
+-        return (disable2 and DISABLE2_NOTIFICATION_SHADE) == 0
++        return false
+     }
+ 
+-    /** Returns true if full quick settings are allowed based on the flags. */
++    /** Never, on BrambleOS. Bramble has its own. */
+     fun isQuickSettingsEnabled(): Boolean {
+-        return (disable2 and DISABLE2_QUICK_SETTINGS) == 0
++        return false
+     }
+ 
+     val isClockEnabled = (disable1 and DISABLE_CLOCK) == 0
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
+index 2dd3b283..b4c4ab58 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
+@@ -344,7 +344,7 @@ class StatusBarNotificationPresenter implements NotificationPresenter, CommandQu
+                 }
+             }
+ 
+-            if (!mCommandQueue.panelsEnabled()) {
++            if (!mCommandQueue.showsOwnBanners()) {
+                 if (DEBUG) {
+                     Log.d(TAG, "No heads up: disabled panel : " + sbn.getKey());
+                 }
+@@ -412,7 +412,7 @@ class StatusBarNotificationPresenter implements NotificationPresenter, CommandQu
+             new VisualInterruptionCondition(Set.of(PEEK), "disabled panel") {
+                 @Override
+                 public boolean shouldSuppress() {
+-                    return !mCommandQueue.panelsEnabled();
++                    return !mCommandQueue.showsOwnBanners();
+                 }
+             };
+ }

@@ -56,6 +56,13 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
     private val wm = ctx.applicationContext?.getSystemService(WifiManager::class.java) ?: ctx.getSystemService(WifiManager::class.java)
     private val flashId = runCatching { cam.cameraIdList.firstOrNull { cam.getCameraCharacteristics(it)[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true } }.getOrNull()
     private var torch = false
+    /** roge-rm's Titan port runs its light from a system setting, not the camera. */
+    private val pocketLight get() = Settings.Global.getInt(context.contentResolver, "pocket_torch_available", 0) == 1
+    private fun light() = if (pocketLight) global("pocket_torch") else torch
+    private fun flipLight() {
+        if (pocketLight) { runCatching { Settings.Global.putInt(context.contentResolver, "pocket_torch", if (light()) 0 else 1) }; soon() }
+        else flashId?.let { runCatching { cam.setTorchMode(it, !torch) } } ?: say("No flash on this phone")
+    }
     private val torchCb = object : CameraManager.TorchCallback() { override fun onTorchModeChanged(id: String, on: Boolean) { if (id == flashId && torch != on) { torch = on; refresh() } } }
     val isOpen get() = visibility == VISIBLE
     var onClosed: () -> Unit = {}
@@ -119,7 +126,7 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         Tile({ when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> R.drawable.i_bell; AudioManager.RINGER_MODE_VIBRATE -> R.drawable.i_vibrate; else -> R.drawable.i_mute } }, "Notifications", { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL },
             { when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> "Normal"; AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"; else -> "Silent" } }, page(Settings.ACTION_SOUND_SETTINGS), ::cycleSound),
         Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, ::wifiName, page(Settings.ACTION_WIFI_SETTINGS), @Suppress("DEPRECATION") guarded(Settings.Panel.ACTION_WIFI) { wm.setWifiEnabled(!wifi()) }),
-        Tile({ R.drawable.i_bulb }, "Flashlight", { torch }, { "" }) { flashId?.let { runCatching { cam.setTorchMode(it, !torch) } } ?: say("No flash on this phone") },
+        Tile({ R.drawable.i_bulb }, "Flashlight", ::light, { "" }) { flipLight() },
         Tile({ R.drawable.i_alarm }, "Alarm", { next() != null }, { next().orEmpty() }, tap = page(AlarmClock.ACTION_SHOW_ALARMS)),
         Tile({ R.drawable.i_bluetooth }, "Bluetooth", ::bt, { onOff(bt()) }, page(Settings.ACTION_BLUETOOTH_SETTINGS), guarded(Settings.ACTION_BLUETOOTH_SETTINGS, ::flipBt)),
         Tile({ R.drawable.i_antenna }, "Mobile network", { data() && !global(Settings.Global.AIRPLANE_MODE_ON) }, ::carrier, page(Settings.ACTION_NETWORK_OPERATOR_SETTINGS), guarded(Settings.ACTION_WIRELESS_SETTINGS) { Powers.mobileData(tel, !data()) }),

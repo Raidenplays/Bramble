@@ -15,7 +15,7 @@ deps() {
     say 'Installing build tools'
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf \
-        imagemagick lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2 libxml2-utils lz4 lzop protobuf-compiler python3 python3-protobuf rsync \
+        imagemagick lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2 libxml2-utils lz4 lzop protobuf-compiler python3 python3-protobuf python3-pil python3-cairocffi rsync \
         squashfs-tools xsltproc zip unzip zlib1g-dev e2fsprogs openssl >/dev/null
     if ! command -v repo >/dev/null; then sudo curl -sfL -o /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo; sudo chmod 755 /usr/local/bin/repo; fi
     git config --global user.name >/dev/null || git config --global user.name bramble-builder
@@ -97,9 +97,12 @@ patch() {
     echo '$(call inherit-product, vendor/bramble/bramble.mk)' >> device/unihertz/titan_pocket/lineage_titan_pocket.mk
     echo "$now" > "$WORK/patched"
     fi
+    grep -q TARGET_BOOTANIMATION device/unihertz/titan_pocket/BoardConfig.mk || echo 'TARGET_BOOTANIMATION := vendor/bramble/bootanimation.zip' >> device/unihertz/titan_pocket/BoardConfig.mk
     rm -rf vendor/bramble; cp -Rp "$HERE/vendor/bramble" vendor/bramble
     cp -Rp "$HERE/../overlay" vendor/bramble/switcher
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
+    if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
+    cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/
 }
 
 build() {

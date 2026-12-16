@@ -234,7 +234,7 @@ class FolderView(ctx: Context, private val apps: Apps, private val host: Launche
 /** Finds apps and Hub messages, then offers the web. */
 class SearchView(ctx: Context, private val apps: Apps, private val host: LauncherActivity) : LinearLayout(ctx) {
     private val input = EditText(ctx).apply {
-        hint = "Search apps, Hub and web"; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); typeface = Ui.regular; textSize = 18f; background = null; isSingleLine = true
+        hint = "Search, or call, text, email"; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); typeface = Ui.regular; textSize = 18f; background = null; isSingleLine = true
         inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS; imeOptions = EditorInfo.IME_ACTION_GO
     }
     private val out = col(ctx)
@@ -248,15 +248,17 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         }, lp(MATCH, dp(60)))
         addView(ScrollView(ctx).apply { addView(out, fl(MATCH, WRAP)) }, lp(MATCH, 0, 1f))
         input.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable) = find(s.toString().trim())
+            override fun afterTextChanged(s: android.text.Editable) { waiting = false; find(s.toString()) }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
-        input.setOnEditorActionListener { _, _, _ -> first?.invoke(); true }
+        input.setOnEditorActionListener { _, _, e -> if (e == null || e.action == KeyEvent.ACTION_DOWN) { if (first == null && People.all == null) waiting = true else first?.invoke() }; true }
     }
     fun open(typed: String = "") {
         visibility = VISIBLE; alpha = 0f; animate().alpha(1f).setDuration(120).start(); input.setText(typed); input.setSelection(typed.length); find(typed)
-        input.requestFocus(); input.post { context.getSystemService(InputMethodManager::class.java).showSoftInput(input, 0) }
+        People.all = null; People.load(context) { if (isOpen) { find(input.text.toString()); if (waiting) { waiting = false; first?.invoke() } } }
+        // Already typing on real keys, so the screen's keyboard would only be in the way.
+        input.requestFocus(); if (typed.isEmpty()) input.post { context.getSystemService(InputMethodManager::class.java).showSoftInput(input, 0) }
     }
     fun close() { if (!isOpen) return; visibility = GONE; context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0) }
 
@@ -266,8 +268,11 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         return l.filter { it.label.startsWith(q, true) } + l.filter { !it.label.startsWith(q, true) && it.label.split(' ').any { w -> w.startsWith(q, true) } } +
             l.filter { a -> a.label.contains(q, true) && a.label.split(' ').none { it.startsWith(q, true) } && !a.label.startsWith(q, true) }
     }
-    private fun find(q: String) {
-        out.removeAllViews(); first = null
+    private val learned = Learned(ctx)
+    /** Enter was pressed before Contacts had been read. */
+    private var waiting = false
+    private fun find(raw: String) {
+        val q = raw.trim(); out.removeAllViews(); first = null
         fun head(t: String) = out.addView(context.label(t, 13f, Ui.DIM, Ui.medium).apply { setPadding(dp(16), dp(14), 0, dp(6)) })
         fun line(title: String, sub: String?, img: (ImageView) -> Unit, run: () -> Unit) {
             val act = { close(); run() }; if (first == null && q.isNotEmpty()) first = act
@@ -277,14 +282,39 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
                 addView(col(context).apply { setPadding(dp(16), 0, 0, 0); addView(context.label(title, 16f, lines = 1)); if (sub != null) addView(context.label(sub, 13f, Ui.DIM, lines = 1)) }, lp(0, WRAP, 1f))
             }, lp(MATCH, WRAP))
         }
-        val a = match(q).take(8)
+        fun plain(res: Int): (ImageView) -> Unit = { it.setImageResource(res); it.setColorFilter(Ui.ACCENT); it.setPadding(dp(8), dp(8), dp(8), dp(8)) }
+        val shown = HashSet<String>()
+        fun deed(d: Deed, kind: String?) { if (shown.add(d.verb.name + d.to)) line("${d.verb.title} ${d.name}", listOfNotNull(kind, d.to.takeIf { it != d.name }).joinToString("  ").ifEmpty { null }, plain(d.verb.icon)) { learned.did(q, d); host.act(d) } }
+        val people = People.all.orEmpty(); val said = Verb.parse(raw.trimStart()); val again = learned.exact(q)
+        if (said != null) {
+            val (v, who) = said; head("Actions")
+            if (again != null && again.verb == v) deed(again, null)
+            if (who.isEmpty()) { learned.top(v).take(4).forEach { deed(it, null) }; line(when (v) { Verb.CALL -> "Open Phone"; Verb.TEXT -> "New text message"; Verb.EMAIL -> "New email" }, "or keep typing a name", plain(v.icon)) { host.start(v.intent("", false)) } }
+            else {
+                if (if (v == Verb.EMAIL) '@' in who && ' ' !in who else Verb.number(who)) deed(Deed(v, who, who), null)
+                people.filter { v.ways(it).isNotEmpty() && it.matches(who) }.sortedByDescending { p -> v.ways(p).maxOf { learned.times(v, it.first) } }.take(6)
+                    .flatMap { p -> v.ways(p).sortedByDescending { learned.times(v, it.first) }.map { (to, kind) -> Deed(v, p.name, to) to kind } }.take(8).forEach { (d, k) -> deed(d, k) }
+                if (first == null) out.addView(context.label(if (People.all == null) "Looking through Contacts" else if (v == Verb.EMAIL) "No one by that name has an email address" else "No one by that name has a number", 15f, Ui.DIM).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) })
+            }
+            return
+        }
+        if (again != null) { head("Actions"); deed(again, null) } else if (Verb.number(q)) { head("Actions"); deed(Deed(Verb.CALL, q, q), null); deed(Deed(Verb.TEXT, q, q), null) }
+        val a = match(q).take(if (q.isEmpty()) 8 else 5)
         if (a.isNotEmpty()) head(if (q.isEmpty()) "Recent" else "Apps")
         a.forEach { x -> line(x.label, null, { it.setImageBitmap(x.icon) }) { host.open(x.key) } }
         if (q.isEmpty()) return
+        // "ca" could well be the start of "call", so offer the usual people.
+        Verb.startingWith(q)?.let { v -> learned.top(v).take(3).takeIf { it.isNotEmpty() }?.let { l -> if (again == null) head("Actions"); l.forEach { deed(it, null) } } }
+        val c = if (q.length < 2) emptyList() else people.filter { it.matches(q) }.take(5)
+        if (c.isNotEmpty()) head("Contacts")
+        c.forEach { p -> line(p.name, (p.phones + p.mails).firstOrNull()?.first, plain(R.drawable.i_user)) { person(p) } }
+        val s = SettingsPages.find(q); if (s.isNotEmpty()) head("Settings")
+        s.forEach { (t, i) -> line(t, null, plain(R.drawable.i_settings)) { host.start(android.content.Intent(i)) } }
         val h = NotifStore.visible().filter { it.title.contains(q, true) || it.messages.any { m -> m.text.contains(q, true) } }.take(6)
         if (h.isNotEmpty()) head("Hub")
         h.forEach { i -> line(i.title, i.text, { it.setImageDrawable(host.appIcon(i.pkg)) }) { host.showInHub(i) } }
-        head("Web")
-        line("Search the web for \"$q\"", null, { it.setImageResource(R.drawable.i_web); it.setColorFilter(Ui.ACCENT); it.setPadding(dp(8), dp(8), dp(8), dp(8)) }) { host.web(q) }
+        head("Extend search")
+        line("Search the web for \"$q\"", null, plain(R.drawable.i_web)) { host.web(q) }
     }
+    private fun person(p: Person) = host.menu(p.name, Verb.entries.flatMap { v -> v.ways(p).take(2).map { (to, kind) -> MenuItem(v.icon, "${v.title} $kind") { val d = Deed(v, p.name, to); learned.did(p.name, d); host.act(d) } } } + MenuItem(R.drawable.i_user, "Open contact") { host.start(People.card(p)) })
 }

@@ -25,6 +25,8 @@ class HubItem(
     val full: PendingIntent? = null, val call: Boolean = false,
     /** How much of it may show while the phone is locked. [sensitive] means it holds a code or similar. */
     val visibility: Int = Notification.VISIBILITY_PRIVATE, val sensitive: Boolean = false,
+    /** The plain one-color icon apps give for the status bar. */
+    val mark: Icon? = null,
 ) {
     val stamp get() = "$key|$time|${text.hashCode()}"
 
@@ -67,7 +69,7 @@ class HubItem(
                 x.getInt(Notification.EXTRA_PROGRESS), max, spin,
                 if (x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) && n.`when` > 0) n.`when` else null, quiet,
                 loud, n.fullScreenIntent, n.fullScreenIntent != null && (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_ALARM || calls.isNotEmpty()),
-                visibility ?: n.visibility, sensitive,
+                visibility ?: n.visibility, sensitive, n.smallIcon,
             )
         }
     }

@@ -138,7 +138,10 @@ open class LauncherActivity : Activity(), HubHost {
     /** With a hardware keyboard, typing anywhere on the home screen starts a search. */
     override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
         val ch = e.unicodeChar
-        if (ch > 32 && ch and KeyCharacterMap.COMBINING_ACCENT == 0 && !e.isCtrlPressed && !e.isAltPressed && pager.page > 0 && !search.isOpen && !folder.isOpen && !side.isOpen) {
+        if (pager.page == 0 && !side.isOpen && !search.isOpen && !quick.isOpen && hub.key(e)) return true
+        // Numbers sit on the Alt layer of a keyboard phone.
+        val typed = ch > 32 && ch and KeyCharacterMap.COMBINING_ACCENT == 0 && !e.isCtrlPressed && (!e.isAltPressed || ch.toChar().isDigit() || ch.toChar() in "+*#")
+        if (typed && pager.page > 0 && !search.isOpen && !folder.isOpen && !side.isOpen) {
             quick.close(); search.open(ch.toChar().toString()); return true
         }
         return super.onKeyDown(code, e)
@@ -191,6 +194,8 @@ open class LauncherActivity : Activity(), HubHost {
     override fun appIcon(pkg: String): Drawable? = apps.forPkg(pkg)?.let { BitmapDrawable(resources, it.icon) } ?: icons.getOrPut(pkg) { runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() }?.constantState?.newDrawable()
     override fun search() = search.open()
     override fun start(i: Intent) = go(i)
+    /** Something typed as a command, such as "call sam". */
+    fun act(d: Deed) = go(d.verb.intent(d.to, checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED))
     override fun openNotificationAccess() = go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, NotifService.me(this).flattenToString()))
 
     /** Window root: insets, the pull-down gesture, and picking icons up. */

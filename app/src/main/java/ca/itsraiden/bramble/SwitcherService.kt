@@ -83,9 +83,15 @@ class Edges(private val svc: Service) {
     private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
     private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
     private val store = { shade() }
-    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) lock.screenOff() } }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { volume.view?.close(); lock.screenOff() } } }
     /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
     val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }) }
+
+    private val volume: Volume by lazy { Volume(ctx, { v ->
+        wm.addView(v, params(false).apply {
+            title = "BrambleVolume"; width = (minOf(wm.maximumWindowMetrics.bounds.width(), wm.maximumWindowMetrics.bounds.height()) * .875f).toInt().coerceAtMost((380 * d).toInt()); height = WRAP; gravity = Gravity.CENTER
+            flags = (flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH) and WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS.inv()
+        }) }, { wm.removeViewImmediate(it) }) }
 
     /** Android connects before the phone's first unlock, when Bramble's own files can't be read yet. */
     private val unlocked = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = ready() }
@@ -94,17 +100,17 @@ class Edges(private val svc: Service) {
     fun start() {
         Ui.init(ctx); shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        watch = Powers.watch(::touch); lock.start()
+        watch = Powers.watch(::touch); lock.start(); volume.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
         if (isReady) return
-        NotifStore.init(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
+        MusicKeys.apply(svc); NotifStore.init(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
         // Long enough to connect. If it hasn't by then, Android's shade comes back instead of notifications going missing.
-        ui.postDelayed({ isReady = true; shade() }, 4000)
+        ui.postDelayed({ isReady = true; shade(); volume.start() }, 4000)
     }
     fun stop() {
-        lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
+        volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
         runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
         dropQuick(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }
@@ -217,7 +223,7 @@ class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (P
         scrim.animate().alpha(0f).setDuration(150).start(); hub.animate().translationX(-full).setDuration(150).withEndAction { gone(this) }.start()
     }
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-        if (e.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e)
+        if (e.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e) || e.action == KeyEvent.ACTION_DOWN && !side.isOpen && hub.key(e)
         if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) { if (side.isOpen) side.close() else if (!hub.back()) close() }
         return true
     }

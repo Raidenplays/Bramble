@@ -1,0 +1,49 @@
+Subject: Keyguard: flat PIN keys that turn blue when pressed
+
+Part of BrambleOS. Applies to LineageOS 23.2, frameworks/base 9267ac4a.
+---
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadAnimator.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadAnimator.java
+index 9b265c34..63b0e40e 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadAnimator.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadAnimator.java
+@@ -104,8 +104,9 @@ class NumPadAnimator {
+         boolean shouldUpdateHeight = height != mHeight;
+         mWidth = width;
+         mHeight = height;
+-        mStartRadius = height / 2f;
+-        mEndRadius = height / 4f;
++        // BrambleOS: flat keys that stay square and turn blue when pressed.
++        mStartRadius = height / 24f;
++        mEndRadius = height / 24f;
+         mExpandAnimator.setFloatValues(mStartRadius, mEndRadius);
+         mContractAnimator.setFloatValues(mEndRadius, mStartRadius);
+         // Set initial corner radius.
+@@ -133,11 +134,12 @@ class NumPadAnimator {
+                             : BouncerColors.pinActionBg(context);
+         }
+ 
+-        mPressedBackgroundColor = context.getColor(Color.bgPressed);
+-        mTextColorPressed = context.getColor(Color.digitPressed);
++        mNormalBackgroundColor = 0xFF1C1C1C;
++        mPressedBackgroundColor = 0xFF1BA1E2;
++        mTextColorPressed = 0xFFFFFFFF;
+ 
+         mBackground.setColor(mNormalBackgroundColor);
+-        mTextColorPrimary = context.getColor(isNumPadKey ? Color.digit : Color.action);
++        mTextColorPrimary = 0xFFFFFFFF;
+         createAnimators();
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
+index 25a4a275..f7dd24e8 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
+@@ -170,7 +170,7 @@ public class NumPadKey extends ViewGroup implements NumPadAnimationListener {
+      * Reload colors from resources.
+      **/
+     public void reloadColors() {
+-        int textColor = getContext().getColor(Color.digit);
++        int textColor = 0xFFFFFFFF;
+         int klondikeColor = Utils.getColorAttr(getContext(), android.R.attr.textColorSecondary)
+                 .getDefaultColor();
+         mDigitText.setTextColor(textColor);

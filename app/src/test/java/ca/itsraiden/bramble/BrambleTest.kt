@@ -44,6 +44,8 @@ class BrambleTest {
         }
         app.getSharedPreferences("home", 0).edit().clear().putBoolean("asked", true).commit()
         Apps.iconSource = { r -> art(r.activityInfo.nonLocalizedLabel?.toString() ?: "?") }
+        NotifStore::class.java.getDeclaredField("muted").apply { isAccessible = true }.set(NotifStore, emptySet<String>())
+        for (n in listOf("read", "seen", "listeners")) NotifStore::class.java.getDeclaredField(n).apply { isAccessible = true }.let { (it.get(NotifStore) as MutableCollection<*>).clear() }
         NotifStore.init(app); NotifStore.backend = backend; NotifStore.reset(emptyList())
         val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B1E2D.toInt(), 0xFF2B6A7C.toInt(), 0xFFB9785A.toInt(), 0xFF2A1420.toInt())); idle()
     }
@@ -215,6 +217,54 @@ class BrambleTest {
         // An unlock that goes nowhere leaves Android's lock screen usable, until next time.
         l.state(S); idle(); up(); assertEquals(1, on.size); idle(3000); assertEquals(0, on.size); l.state(S); assertEquals(0, on.size); l.screenOff(); assertEquals(1, on.size)
         l.stop(); assertEquals(0, on.size)
+    }
+    private fun words(v: View, t: String): View? { val o = ArrayList<View>(); v.findViewsWithText(o, t, View.FIND_VIEWS_WITH_TEXT); return o.firstOrNull() }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun volumePopupLikeTheQ10() {
+        val cover = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).also { GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFFE0448A.toInt(), 0xFF5B2A86.toInt(), 0xFF16213E.toInt())).apply { setBounds(0, 0, 200, 200); draw(Canvas(it)) } }
+        val ms = android.media.session.MediaSession(app, "m")
+        post("Music", 13, 0, true) { setContentTitle("Night Drive"); setContentText("The Band"); setStyle(Notification.MediaStyle().setMediaSession(ms.sessionToken)) }
+        val audio = app.getSystemService(android.media.AudioManager::class.java); audio.setStreamVolume(3, 7, 0); var gone = 0
+        val v = VolumeView(ContextThemeWrapper(app, R.style.Launcher)) { gone++ }
+        a.setContentView(android.widget.FrameLayout(a).apply { background = android.graphics.drawable.BitmapDrawable(resources, picture()); addView(v, android.widget.FrameLayout.LayoutParams(630, -2, android.view.Gravity.CENTER)) })
+        v.show(3); (words(v, "Night Drive")!!.parent.parent as ViewGroup).getChildAt(0).let { it as android.widget.ImageView; it.setImageBitmap(cover); it.clearColorFilter(); it.setPadding(0, 0, 0, 0) }; shot("v1_media")
+        assertNotNull(words(v, "Media Volume")); v.show(2); assertNotNull(words(v, "Ringtone Volume")); shot("v2_ring"); idle(1500); assertEquals(0, gone); idle(2500); assertEquals(1, gone)
+    }
+    @Test fun heldVolumeKeySkipsOnce() {
+        val audio = app.getSystemService(android.media.AudioManager::class.java); val f = MusicKeys.held(app) { true }; audio.setStreamVolume(3, 5, 0)
+        repeat(4) { f(KeyEvent(9L, 10L, 0, 24, it)) }
+        assertEquals(listOf(KeyEvent.KEYCODE_MEDIA_NEXT), shadowOf(audio).dispatchedMediaKeyEvents.filter { it.action == 0 }.map { it.keyCode })
+    }
+    private fun people() { People.all = listOf(Person("k1", "Sam Ellis").apply { phones += "902-555-0101" to "Mobile"; phones += "902-555-0102" to "Work"; mails += "sam@example.com" to "Home" }, Person("k2", "Samantha Roy").apply { phones += "902-555-0103" to "Mobile" }, Person("k3", "Mom").apply { phones += "902-555-0104" to "Mobile" }) }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun typingActs() {
+        shadowOf(app as android.app.Application).grantPermissions(android.Manifest.permission.CALL_PHONE); fill(); a.pager.go(2, false); idle()
+        a.dispatchKeyEvent(KeyEvent(0, KeyEvent.KEYCODE_C)); idle(); assertTrue(a.search.isOpen); people()
+        val box = a.search.findFocus() as android.widget.EditText; assertEquals("c", box.text.toString())
+        fun type(t: String) { box.setText(t); box.setSelection(t.length); idle() }
+        fun enter() { box.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_GO); idle() }
+        fun went() = shadowOf(app as android.app.Application).nextStartedActivity.let { it.action to it.dataString }
+        type("call sam"); shot("t1_call"); assertNotNull(words(a.search, "Call Sam Ellis")); assertNotNull(words(a.search, "Call Samantha Roy")); while (shadowOf(app as android.app.Application).nextStartedActivity != null) Unit
+        enter(); assertEquals(Intent.ACTION_CALL to "tel:902-555-0101", went())
+        fun again(t: String) { a.search.open(); people(); type(t) }
+        again("sms mom"); enter(); assertEquals(Intent.ACTION_SENDTO to "smsto:902-555-0104", went())
+        again("mail sam"); enter(); assertEquals(Intent.ACTION_SENDTO to "mailto:sam%40example.com", went())
+        again("phone 902 555 0199"); enter(); assertEquals("tel:902%20555%200199", went().second)
+        // It learns: pick someone after typing "ca" once, and "ca" alone does it from then on. Until then, Enter opens the app.
+        again("ca"); assertNotNull(words(a.search, "Calculator")); shot("t2_ca"); words(a.search, "Call Sam Ellis")!!.let { (it.parent.parent as View).performClick() }; idle(); went()
+        again("ca"); enter(); assertEquals(Intent.ACTION_CALL to "tel:902-555-0101", went())
+        again("sam"); shot("t3_name"); assertNotNull(words(a.search, "Samantha Roy")); again("wifi"); assertNotNull(words(a.search, "Wi-Fi")); again("call nobody"); assertNotNull(words(a.search, "No one by that name has a number"))
+    }
+    private fun box(v: View): android.widget.EditText? { if (v is android.widget.EditText) return v; if (v is ViewGroup) for (n in 0 until v.childCount) box(v.getChildAt(n))?.let { return it }; return null }
+    /** The keys in BlackBerry's own Q10 guide. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun hubKeys() {
+        fill(); a.pager.go(0, false); idle(); fun key(k: Int) { a.dispatchKeyEvent(KeyEvent(0, k)); a.dispatchKeyEvent(KeyEvent(1, k)); idle() }
+        key(KeyEvent.KEYCODE_U); assertTrue(a.hub.back()); idle(); key(KeyEvent.KEYCODE_C); assertTrue(a.side.isOpen); a.side.close(); idle()
+        a.hub.openItem(NotifStore.visible().first { it.reply != null }); idle(); assertFalse(box(a.hub)!!.hasFocus()); key(KeyEvent.KEYCODE_R); assertTrue(box(a.hub)!!.hasFocus())
+        a.hub.back(); idle(); key(KeyEvent.KEYCODE_S); assertTrue(a.search.isOpen)
+    }
+    @Test fun titanFlashlightUsesItsOwnSwitch() {
+        android.provider.Settings.Global.putInt(app.contentResolver, "pocket_torch_available", 1); a.quick.open(); idle()
+        find(a.quick, "Flashlight")!!.performClick(); assertEquals(1, android.provider.Settings.Global.getInt(app.contentResolver, "pocket_torch", 0)); idle(); assertNotNull(find(a.quick, "Flashlight, on"))
+        find(a.quick, "Flashlight")!!.performClick(); assertEquals(0, android.provider.Settings.Global.getInt(app.contentResolver, "pocket_torch", 1))
     }
     /** SystemUI only looks for the switcher once, while the phone is still locked after starting. */
     @Test fun switcherIsFoundBeforeFirstUnlock() {
