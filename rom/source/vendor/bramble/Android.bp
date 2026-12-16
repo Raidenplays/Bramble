@@ -1,0 +1,42 @@
+// Bramble, signed with the ROM's own platform key.
+android_app_import {
+    name: "Bramble",
+    apk: "Bramble.apk",
+    certificate: "platform",
+    privileged: true,
+    product_specific: true,
+    required: [
+        "BrambleSwitcher",
+        "privapp-ca.itsraiden.bramble.xml",
+        "sysconfig-ca.itsraiden.bramble.xml",
+        "default-permissions-ca.itsraiden.bramble.xml",
+    ],
+}
+
+runtime_resource_overlay {
+    name: "BrambleSwitcher",
+    resource_dirs: ["switcher/res"],
+    manifest: "switcher/AndroidManifest.xml",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-ca.itsraiden.bramble.xml",
+    src: "privapp-ca.itsraiden.bramble.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "sysconfig-ca.itsraiden.bramble.xml",
+    src: "ca.itsraiden.bramble.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-ca.itsraiden.bramble.xml",
+    src: "default-permissions.xml",
+    sub_dir: "default-permissions",
+    product_specific: true,
+}

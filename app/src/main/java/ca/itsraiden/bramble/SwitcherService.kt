@@ -70,7 +70,7 @@ class SwitcherService : Service() {
 /** Stands in for Android's shade over every app: the edge gestures, quick settings, the Hub and banners. */
 class Edges(private val svc: Service) {
     private val keys = svc.getSystemService(KeyguardManager::class.java)
-    private val ctx = ContextThemeWrapper(svc.createDisplayContext(svc.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)).createWindowContext(LAYER, null), R.style.Launcher)
+    private val ctx = ContextThemeWrapper(svc.createDisplayContext(svc.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)).createWindowContext(LAYER, null), R.style.Launcher).apply { baseContext.roomier()?.let(::applyOverrideConfiguration) }
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private val d = ctx.resources.displayMetrics.density
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop

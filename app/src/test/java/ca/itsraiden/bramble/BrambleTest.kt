@@ -112,6 +112,14 @@ class BrambleTest {
         a.window.decorView.clearFocus(); a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_S)); assertTrue(a.search.isOpen); shot("t6_search")
     }
 
+    /** What the Titan Pocket really reports: 720 x 720 at 220 dpi, which reads as a much bigger screen. */
+    @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun titanAtItsRealDensity() {
+        assertTrue(a.square); assertEquals(360, a.resources.configuration.screenWidthDp); shot("r1_apps"); assertEquals(15, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
+        a.quick.open(); shot("r2_quick"); a.quick.close(); idle(); a.pager.go(0); shot("r3_hub")
+        val c = ContextThemeWrapper(app, R.style.Launcher).apply { applyOverrideConfiguration(app.roomier()) }
+        val v = LockView(c); v.paper(picture()); a.setContentView(v); shot("r4_lock")
+    }
+
     /** What SystemUI sends: the app switch key, then a disconnect that must be answered. */
     @Test fun switcherAnswersSystemUi() {
         val b = Robolectric.buildService(SwitcherService::class.java).create().get().onBind(Intent())

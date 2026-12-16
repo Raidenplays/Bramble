@@ -1,0 +1,12 @@
+# What the ROM is made from. Every version is pinned, so a build can be repeated.
+LINEAGE_BRANCH=lineage-23.2
+LINEAGE_RELEASE=bp4a
+DEVICE_REPO=roge-rm/android_device_unihertz_titan_pocket
+DEVICE_REV=4f8ec93b680ff34dd948454592b1a9f24b195dff
+KERNEL_REPO=roge-rm/android_kernel_unihertz_mt6771
+KERNEL_REV=ba3f06356ffa2fdb0e47e3e4d91da049029d15ab
+# The working release our system and product images go on top of.
+BASE_URL=https://github.com/roge-rm/titan-pocket-lineage/releases/download/lineage-23.2-20261126-223603/titan-pocket-installer-20261126.zip
+BASE_SHA=9968f1dcef24a90bd5b83d3428105c8f546a75ffacb556d46868ef2ac3eaf951
+IMS_JAR_SHA=4f64f719da0426cc24e0ed3840520b81378c36ab3f6aa5bc7e5af5d70318fb51
+VNDK_SHA=6b11afc6fe900e839e23a65581a516d57729a3a9efabf75ec4ed611ee6c85177

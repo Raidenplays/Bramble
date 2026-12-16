@@ -41,6 +41,10 @@ The message numbers in `SwitcherService` and the hidden calls in `Powers` were c
 
 Still to come: a volume popup with music controls.
 
+## Our own ROM
+
+[`rom/source`](rom/source) builds the whole system from LineageOS source, with Bramble as part of it.
+
 ## Credits
 
 Icons are from [Lucide](https://lucide.dev) (ISC). The font is [Open Sans](https://github.com/googlefonts/opensans) (SIL Open Font License 1.1). Both licences are in `licenses/`.

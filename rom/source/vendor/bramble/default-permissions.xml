@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Granted on first start, so nothing has to be set up by hand. Location is only for the Wi-Fi network's name. -->
+<exceptions>
+    <exception package="ca.itsraiden.bramble">
+        <permission name="android.permission.BLUETOOTH_CONNECT" fixed="false" />
+        <permission name="android.permission.ACCESS_COARSE_LOCATION" fixed="false" />
+        <permission name="android.permission.ACCESS_FINE_LOCATION" fixed="false" />
+    </exception>
+</exceptions>

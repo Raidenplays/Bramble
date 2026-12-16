@@ -62,7 +62,18 @@ object Ui {
 fun View.dp(v: Number) = (v.toFloat() * resources.displayMetrics.density + .5f).toInt()
 fun View.buzz() = performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
 /** Square keyboard phones, as opposed to tall ones. */
-val Context.square get() = resources.configuration.screenHeightDp < 480
+val Context.square get() = resources.configuration.run { screenHeightDp < screenWidthDp * 1.25f }
+/**
+ * The Titan Pocket counts its small square screen as 524 dp across, which leaves everything tiny and spread out.
+ * Bramble lays itself out as if it were 360, close to the real size of a BlackBerry's. Null where nothing needs changing.
+ */
+fun Context.roomier(): android.content.res.Configuration? {
+    val m = resources.displayMetrics; val c = resources.configuration
+    val w = c.screenWidthDp * m.density; val h = c.screenHeightDp * m.density
+    if (c.screenWidthDp <= 400 || h >= w * 1.25f || w >= h * 1.25f || w > 1100) return null
+    val d = w / 360f
+    return android.content.res.Configuration().apply { densityDpi = (d * 160).toInt(); screenWidthDp = 360; screenHeightDp = (h / d).toInt(); smallestScreenWidthDp = minOf(360, screenHeightDp) }
+}
 
 fun Context.label(text: CharSequence = "", size: Float = 15f, color: Int = Ui.TEXT, face: Typeface = Ui.regular, lines: Int = 0) =
     TextView(this).apply {

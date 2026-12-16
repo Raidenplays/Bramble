@@ -1,0 +1,32 @@
+// Closed parts taken from the installed release by rom/source/build.sh. Never committed.
+prebuilt_apex {
+    name: "com.android.vndk.v30",
+    src: "proprietary/com.android.vndk.v30.apex",
+    prefer: true,
+    filename: "com.android.vndk.v30.apex",
+}
+
+// VoLTE. Signed again with our platform key, which it needs.
+android_app_import {
+    name: "ImsService",
+    apk: "proprietary/ImsService.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    optional_uses_libs: [
+        "com.mediatek.op.ims.common",
+        "com.mediatek.ims.oemplugin",
+        "com.mediatek.ims.plugin",
+        "com.mediatek.ims.legacy",
+        "com.mediatek.wfo.legacy",
+    ],
+}
+
+dex_import {
+    name: "mediatek-ims-base",
+    jars: ["proprietary/mediatek-ims-base.jar"],
+    use_generic_config: true,
+}

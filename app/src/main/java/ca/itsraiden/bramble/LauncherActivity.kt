@@ -25,6 +25,7 @@ open class LauncherActivity : Activity(), HubHost {
     private val cols get() = if (square) 5 else 4
     private val store = { onStore() }
 
+    override fun attachBaseContext(c: android.content.Context) { super.attachBaseContext(c); c.roomier()?.let(::applyOverrideConfiguration) }
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); NotifStore.init(this); Ui.init(this)
         window.setDecorFitsSystemWindows(false)

@@ -1,0 +1,117 @@
+#!/bin/bash
+# Builds Bramble's system and product images from LineageOS source, for the Titan Pocket.
+# Needs 64-bit Ubuntu, 64 GB of RAM and 450 GB of disk. Can be stopped and run again: finished steps are skipped.
+#   ./build.sh              everything
+#   ./build.sh STEP...      just these: deps sync keys inputs patch build pack
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/config.sh"
+WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; OUT="$WORK/out"
+PROP="$SRC/vendor/unihertz/titan_pocket/proprietary"
+say() { printf '\n== %s  %s\n' "$(date +%H:%M)" "$*"; }
+check() { echo "$2  $1" | sha256sum -c --quiet - || { echo "Wrong file: $1" >&2; exit 1; }; }
+
+deps() {
+    say 'Installing build tools'
+    sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf \
+        imagemagick lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2 libxml2-utils lz4 lzop protobuf-compiler python3 python3-protobuf rsync \
+        squashfs-tools xsltproc zip unzip zlib1g-dev e2fsprogs openssl >/dev/null
+    if ! command -v repo >/dev/null; then sudo curl -sfL -o /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo; sudo chmod 755 /usr/local/bin/repo; fi
+    git config --global user.name >/dev/null || git config --global user.name bramble-builder
+    git config --global user.email >/dev/null || git config --global user.email bramble-builder@localhost
+    # Ubuntu 24.04 blocks the sandbox Android's build runs in.
+    if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0; fi
+}
+
+sync() {
+    say "Downloading $LINEAGE_BRANCH. This is the long download."
+    mkdir -p "$SRC/.repo/local_manifests"; cd "$SRC"
+    [ -d .repo/manifests ] || repo init -q -u https://github.com/LineageOS/android.git -b "$LINEAGE_BRANCH" --git-lfs --no-clone-bundle --depth=1 </dev/null
+    cat > .repo/local_manifests/bramble.xml <<X
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project path="device/unihertz/titan_pocket" name="$DEVICE_REPO" remote="github" revision="$DEVICE_REV" clone-depth="1" />
+  <project path="kernel/unihertz/mt6771" name="$KERNEL_REPO" remote="github" revision="$KERNEL_REV" clone-depth="1" />
+</manifest>
+X
+    local n; for n in 1 2 3 4 5; do
+        if repo sync -c -j8 --no-tags --no-clone-bundle --force-sync --optimized-fetch -q </dev/null; then repo manifest -r -o "$WORK/manifest.xml"; return; fi
+        say "Download interrupted, try $n of 5"; sleep 60
+    done; return 1
+}
+
+# Our own signing keys, made once. A ROM can only be updated by one signed with the same keys, so they must be kept.
+keys() {
+    mkdir -p "$KEYS"; chmod 700 "$KEYS"
+    local mk="${MAKE_KEY:-$SRC/development/tools/make_key}" k
+    for k in releasekey platform shared media networkstack sdk_sandbox bluetooth nfc cyngn-app testcert verity; do
+        [ -f "$KEYS/$k.pk8" ] && [ -f "$KEYS/$k.x509.pem" ] && continue
+        # It asks for a password (blank is none), and always ends with an error code.
+        (cd "$KEYS" && printf '\n' | bash "$mk" "$k" '/CN=Bramble/O=Bramble ROM/C=CA' >/dev/null 2>&1) || true
+        [ -f "$KEYS/$k.pk8" ] && [ -f "$KEYS/$k.x509.pem" ] || { echo "Could not make key $k" >&2; return 1; }
+    done
+    ln -sf releasekey.pk8 "$KEYS/testkey.pk8"; ln -sf releasekey.x509.pem "$KEYS/testkey.x509.pem"
+    local to="$SRC/vendor/lineage-priv/keys"; rm -rf "$to"; mkdir -p "$to"; cp -a "$KEYS"/. "$to/"
+    echo 'PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/testkey' > "$to/keys.mk"
+    say 'Signing keys ready'
+}
+
+# The closed parts, taken out of the release the phone already runs. Nothing here is ours to share separately.
+inputs() {
+    say 'Collecting the phone-specific parts'
+    mkdir -p "$IN" "$PROP/dtb"; local z="${BASE_ZIP:-$IN/base.zip}"
+    [ -f "$z" ] || curl -fL --retry 5 -o "$z" "$BASE_URL"
+    check "$z" "$BASE_SHA"
+    [ -f "$IN/system.img" ] && [ -f "$IN/boot.img" ] || unzip -o -q -j "$z" '*/images/system.img' '*/images/boot.img' -d "$IN"
+    # It's stored sparse, which debugfs can't read.
+    python3 "$HERE/unsparse.py" "$IN/system.img" "$IN/system.raw"
+    grab() { debugfs -R "dump $1 $2" "$IN/system.raw" 2>/dev/null; [ -s "$2" ] || { echo "Missing in the release: $1" >&2; exit 1; }; }
+    grab /system/framework/mediatek-ims-base.jar "$PROP/mediatek-ims-base.jar"; check "$PROP/mediatek-ims-base.jar" "$IMS_JAR_SHA"
+    grab /system/apex/com.android.vndk.v30.apex "$PROP/com.android.vndk.v30.apex"; check "$PROP/com.android.vndk.v30.apex" "$VNDK_SHA"
+    grab /system/system_ext/priv-app/ImsService/ImsService.apk "$PROP/ImsService.apk"
+    python3 "$HERE/unboot.py" "$IN/boot.img" "$PROP"
+    # The vendor partition on the phone is left alone, so the build only needs something in its place.
+    [ -f "$PROP/vendor.img" ] || { truncate -s 8M "$PROP/vendor.img"; mke2fs -q -t ext4 -F "$PROP/vendor.img"; }
+    [ -f "$PROP/pocket_vendor_overlay.zip" ] || python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1],'w').writestr('unused','')" "$PROP/pocket_vendor_overlay.zip"
+    cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
+}
+
+patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture device/unihertz/titan_pocket)
+patch() {
+    say 'Applying patches'
+    cd "$SRC"; local p f
+    for p in "${patched[@]}"; do git -C "$p" reset -q --hard; git -C "$p" clean -qfd; done
+    # The first one is for roge-rm's own audit build only.
+    for f in device/unihertz/titan_pocket/pocket/patches/android/*.patch "$HERE"/patches/*.patch; do
+        case "$f" in */0001-deduplicate-*|*'*.patch') continue ;; esac
+        # Not a git folder itself, so plain patch rather than git apply.
+        command patch -p1 -s -N --no-backup-if-mismatch < "$f" || { echo "Does not apply: $f" >&2; return 1; }
+        echo "  $(basename "$f")"
+    done
+    rm -rf vendor/bramble; cp -R "$HERE/vendor/bramble" vendor/bramble
+    cp -R "$HERE/../overlay" vendor/bramble/switcher
+    cp "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
+    echo '$(call inherit-product, vendor/bramble/bramble.mk)' >> device/unihertz/titan_pocket/lineage_titan_pocket.mk
+}
+
+build() {
+    say 'Building. Several hours the first time.'
+    cd "$SRC"; export POCKET_ENGINEERING_BUILD=true POCKET_IMS=true POCKET_IMS_FIDO_VOLTE=true
+    export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$WORK/ccache"; ccache -M 40G >/dev/null
+    set +eu; . build/envsetup.sh >/dev/null; lunch "lineage_titan_pocket-$LINEAGE_RELEASE-userdebug"; local r=$?; set -eu
+    [ $r = 0 ] || return 1
+    set +u; m systemimage productimage; set -u
+}
+
+pack() {
+    say 'Packing'
+    local p="$SRC/out/target/product/titan_pocket" v; v="$(date +%Y%m%d)"; mkdir -p "$OUT"; cd "$p"
+    # Both must be signed with our key, or the phone won't start.
+    "$SRC/prebuilts/sdk/tools/linux/bin/apksigner" verify --print-certs system/framework/framework-res.apk 2>/dev/null | grep -q 'CN=Bramble' || echo 'WARNING: framework-res is not signed with the Bramble key'
+    rm -f "$OUT/Bramble-ROM-$v.zip"; sha256sum system.img product.img > "$OUT/SHA256SUMS"
+    zip -q -j "$OUT/Bramble-ROM-$v.zip" system.img product.img "$OUT/SHA256SUMS" "$WORK/manifest.xml"
+    say "Done: $OUT/Bramble-ROM-$v.zip"
+}
+
+if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi
+for s in "$@"; do case "$s" in deps|sync|keys|inputs|patch|build|pack) "$s" ;; *) echo "No such step: $s" >&2; exit 2 ;; esac; done
