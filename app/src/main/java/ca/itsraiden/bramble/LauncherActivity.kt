@@ -39,6 +39,7 @@ open class LauncherActivity : Activity(), HubHost {
             clipToPadding = false; clipChildren = false; addView(strip, fl(MATCH, dp(26), Gravity.TOP).apply { topMargin = -dp(26) })
         }
         setContentView(root); ownStatusBar()
+        quick.onMove = { root.strip.setBackgroundColor(android.graphics.Color.argb((it * 3).coerceAtMost(1f), 0f, 0f, 0f)) }
         pager.onScroll = { p ->
             bar.update(pager.childCount, p)
             bar.translationX = ((1 - p).coerceIn(0f, 1f)) * root.width
@@ -113,6 +114,7 @@ open class LauncherActivity : Activity(), HubHost {
         const val SEARCH = "ca.itsraiden.bramble.SEARCH"
         var inFront = false; private set
         private var page = -1
+        val hubInFront get() = inFront && page == 0
         private fun send(c: android.content.Context, a: String) { runCatching { c.startActivity(Intent(a).setClass(c, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) } }
         fun showFrames(c: android.content.Context) = send(c, FRAMES)
         fun showSearch(c: android.content.Context) = send(c, SEARCH)

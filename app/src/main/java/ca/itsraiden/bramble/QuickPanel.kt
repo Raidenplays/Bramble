@@ -1,30 +1,59 @@
 package ca.itsraiden.bramble
 
+import android.app.KeyguardManager
 import android.bluetooth.BluetoothManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.location.LocationManager
 import android.media.AudioManager
 import android.net.Uri
 import android.net.wifi.WifiManager
+import android.os.BatteryManager
+import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.Settings
+import android.telephony.TelephonyManager
+import android.text.format.DateFormat
 import android.view.*
 import android.widget.*
 
-/** One quick setting. In the ROM the same tiles get direct switches in place of the settings screens. */
-class Tile(val icon: () -> Int, val name: String, val on: () -> Boolean, val state: () -> String, val hold: Intent?, val tap: () -> Unit)
+/**
+ * One quick setting: a square icon with its name beside it, underlined in blue while it's on.
+ * When [open] is set, the icon is the switch and the name opens the details. Otherwise the whole tile does [tap].
+ */
+class Tile(val icon: () -> Int, val name: String, val on: () -> Boolean, val state: () -> String, val open: (() -> Unit)? = null, val tap: () -> Unit)
 
 /** The pull-down panel. No notifications in here on purpose: those live in the Hub. */
-class QuickPanel(ctx: Context) : FrameLayout(ctx) {
+class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
+    /** Over other apps it brings its own status bar, since it covers Android's. */
+    private val bar = if (ownBar) StatusStrip(ctx).apply { setBackgroundColor(0xFF000000.toInt()) } else null
+    /** How far down it is, from 0 to 1. */
+    var onMove: (Float) -> Unit = {}
+    private fun shade(f: Float) { scrim.alpha = f; bar?.alpha = (f * 3).coerceAtMost(1f); onMove(f) }
     private val scrim = View(ctx).apply { setBackgroundColor(0xA6000000.toInt()); setOnClickListener { close() } }
-    private val sheet = col(ctx).apply { setBackgroundColor(0xFF121212.toInt()); isClickable = true }
-    private val grid = col(ctx)
+    private val grid = col(ctx).apply { setPadding(dp(10), dp(8), dp(10), 0) }
+    private val date = ctx.label("", 13.5f, lines = 1).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), 0, dp(12), 0) }
+    /** Scrolls when there are more tiles than fit, and always leaves some of the app showing below. */
+    private val scroll = object : ScrollView(ctx) {
+        init { isVerticalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; addView(grid, fl(MATCH, WRAP)) }
+        override fun onMeasure(w: Int, h: Int) {
+            val p = this@QuickPanel; val all = if (p.height > 0) p.height - p.paddingTop else resources.displayMetrics.heightPixels - dp(26)
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec((all - dp(DATE + GRIP + 34)).coerceAtLeast(dp(100)), MeasureSpec.AT_MOST))
+        }
+    }
+    private val sheet = col(ctx).apply {
+        setBackgroundColor(0xFF000000.toInt()); isClickable = true
+        addView(date, lp(MATCH, dp(DATE))); addView(line(ctx), lp(MATCH, 1)); addView(scroll, lp(MATCH, WRAP)); addView(Grip(ctx).apply { contentDescription = "Close"; setOnClickListener { close() } }, lp(MATCH, dp(GRIP)))
+    }
     private val slider = SeekBar(ctx).apply { max = 100; contentDescription = "Brightness" }
+    private var dimming = false; private var sliding = false
     private val cam = ctx.getSystemService(CameraManager::class.java)
     private val audio = ctx.getSystemService(AudioManager::class.java)
+    private val keys = ctx.getSystemService(KeyguardManager::class.java)
+    private val wm = ctx.applicationContext?.getSystemService(WifiManager::class.java) ?: ctx.getSystemService(WifiManager::class.java)
     private val flashId = runCatching { cam.cameraIdList.firstOrNull { cam.getCameraCharacteristics(it)[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true } }.getOrNull()
     private var torch = false
     private val torchCb = object : CameraManager.TorchCallback() { override fun onTorchModeChanged(id: String, on: Boolean) { if (id == flashId && torch != on) { torch = on; refresh() } } }
@@ -36,99 +65,150 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
         return sheet.height.toFloat()
     }
 
+    private fun say(s: String) = Toast.makeText(context, s, Toast.LENGTH_SHORT).show()
     private fun global(k: String) = Settings.Global.getInt(context.contentResolver, k, 0) == 1
-    private fun start(i: Intent) { close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    private fun system(k: String, v: Int) = Settings.System.getInt(context.contentResolver, k, v)
+    private fun put(k: String, v: Int) { Settings.System.putInt(context.contentResolver, k, v) }
+    private fun start(i: Intent) {
+        if (keys.isKeyguardLocked) { say("Unlock the phone first"); return }
+        close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { say("Couldn't open that") }
+    }
+    private fun page(action: String): () -> Unit = { start(Intent(action)) }
     private fun onOff(b: Boolean) = if (b) "On" else "Off"
     private fun canWrite(): Boolean {
         if (Settings.System.canWrite(context)) return true
-        Toast.makeText(context, "Allow Bramble to change system settings first", Toast.LENGTH_LONG).show()
+        say("Allow Bramble to change system settings first")
         start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName))); return false
     }
-    private fun wifi() = runCatching { context.applicationContext.getSystemService(WifiManager::class.java).isWifiEnabled }.getOrDefault(false)
-    /** Real switches, which Android only allows for an app that's part of the system. */
+    /** Connections and location stay out of reach while the phone is locked. Where [flip] isn't allowed, as in a normal app, [page] opens instead. */
+    private fun guarded(page: String, flip: () -> Boolean): () -> Unit = {
+        if (keys.isDeviceLocked) say("Unlock the phone first")
+        else if (Powers.builtIn(context) && runCatching(flip).getOrDefault(false)) soon() else start(Intent(page))
+    }
+    private fun soon() { refresh(); for (t in longArrayOf(400, 1200, 2500)) postDelayed({ if (isOpen) refresh() }, t) }
+
+    private fun wifi() = runCatching { wm.isWifiEnabled }.getOrDefault(false)
     @Suppress("DEPRECATION")
-    private fun flipWifi() = Powers.builtIn(context) && runCatching { context.applicationContext.getSystemService(WifiManager::class.java).setWifiEnabled(!wifi()) }.getOrDefault(false).also { soon() }
+    private fun wifiName(): String {
+        if (!wifi()) return "Off"
+        val i = runCatching { wm.connectionInfo }.getOrNull(); if (i == null || i.networkId == -1 && i.ipAddress == 0) return "Not connected"
+        return i.ssid?.trim('"')?.takeIf { it.isNotEmpty() && it != WifiManager.UNKNOWN_SSID } ?: "Connected"
+    }
+    private fun bt() = global(Settings.Global.BLUETOOTH_ON)
     @Suppress("DEPRECATION", "MissingPermission")
-    private fun flipBluetooth() = Powers.builtIn(context) && runCatching { context.getSystemService(BluetoothManager::class.java).adapter.run { if (global(Settings.Global.BLUETOOTH_ON)) disable() else enable() } }.getOrDefault(false).also { soon() }
-    private fun soon() { for (t in longArrayOf(400, 1200, 2500)) postDelayed({ if (isOpen) refresh() }, t) }
-    private fun rotate() = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
+    private fun flipBt() = context.getSystemService(BluetoothManager::class.java).adapter.run { if (bt()) disable() else enable() }
+    private val tel = ctx.getSystemService(TelephonyManager::class.java)
+    private fun data() = runCatching { tel.isDataEnabled }.getOrDefault(false)
+    private fun carrier() = when { global(Settings.Global.AIRPLANE_MODE_ON) -> "Airplane mode"; tel.simState == TelephonyManager.SIM_STATE_ABSENT -> "No SIM"; !data() -> "Off"; else -> tel.networkOperatorName?.takeIf { it.isNotBlank() } ?: "On" }
+    private val loc = ctx.getSystemService(LocationManager::class.java)
+    private val power = ctx.getSystemService(PowerManager::class.java)
+    private fun locked() = system(Settings.System.ACCELEROMETER_ROTATION, 0) == 0
+    private fun auto() = system(Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1
+    private fun level() = Math.sqrt(system(Settings.System.SCREEN_BRIGHTNESS, 100) / 255.0).times(100).toInt()
+    private fun next() = context.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock?.let { DateFormat.getTimeFormat(context).format(it.triggerTime) }
+    private fun battery() = context.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).let { if (it in 0..100) "Battery $it%" else "" }
+    /** Normal, then vibrate, then silent. */
+    private fun cycleSound() {
+        val to = when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE; AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_NORMAL }
+        // Silent needs Do Not Disturb access. Without it, go back round to normal.
+        runCatching { audio.ringerMode = to }.onFailure { runCatching { audio.ringerMode = AudioManager.RINGER_MODE_NORMAL } }; refresh()
+    }
 
     private val tiles = listOf(
-        Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, { onOff(wifi()) }, Intent(Settings.ACTION_WIFI_SETTINGS)) { if (!flipWifi()) start(Intent(Settings.Panel.ACTION_WIFI)) },
-        Tile({ R.drawable.i_bluetooth }, "Bluetooth", { global(Settings.Global.BLUETOOTH_ON) }, { onOff(global(Settings.Global.BLUETOOTH_ON)) }, Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) { if (!flipBluetooth()) start(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
-        Tile({ R.drawable.i_airplane }, "Airplane", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, null) { start(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) },
-        Tile({ R.drawable.i_flash }, "Flashlight", { torch }, { onOff(torch) }, null) { flashId?.let { runCatching { cam.setTorchMode(it, !torch) } } ?: Toast.makeText(context, "No flash on this phone", Toast.LENGTH_SHORT).show() },
-        Tile({ R.drawable.i_rotate }, "Rotation", ::rotate, { if (rotate()) "Auto" else "Locked" }, Intent(Settings.ACTION_DISPLAY_SETTINGS)) { if (canWrite()) { Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (rotate()) 0 else 1); refresh() } },
-        Tile({ if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) R.drawable.i_sound else R.drawable.i_vibrate }, "Sound", { audio.ringerMode == AudioManager.RINGER_MODE_NORMAL }, { when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> "Ring"; AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"; else -> "Silent" } }, Intent(Settings.ACTION_SOUND_SETTINGS)) {
-            runCatching { audio.ringerMode = if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) AudioManager.RINGER_MODE_VIBRATE else AudioManager.RINGER_MODE_NORMAL }; refresh() },
-        Tile({ R.drawable.i_alarm }, "Alarms", { next() != null }, { next() ?: "None" }, null) { start(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
-        Tile({ R.drawable.i_settings }, "Settings", { false }, { "Open" }, null) { start(Intent(Settings.ACTION_SETTINGS)) },
+        Tile({ R.drawable.i_settings }, "Settings", { false }, { "" }, tap = page(Settings.ACTION_SETTINGS)),
+        Tile({ R.drawable.i_lock }, "Rotation Lock", ::locked, { "" }) { if (canWrite()) { put(Settings.System.ACCELEROMETER_ROTATION, if (locked()) 1 else 0); refresh() } },
+        Tile({ when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> R.drawable.i_bell; AudioManager.RINGER_MODE_VIBRATE -> R.drawable.i_vibrate; else -> R.drawable.i_mute } }, "Notifications", { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL },
+            { when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> "Normal"; AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"; else -> "Silent" } }, page(Settings.ACTION_SOUND_SETTINGS), ::cycleSound),
+        Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, ::wifiName, page(Settings.ACTION_WIFI_SETTINGS), @Suppress("DEPRECATION") guarded(Settings.Panel.ACTION_WIFI) { wm.setWifiEnabled(!wifi()) }),
+        Tile({ R.drawable.i_bulb }, "Flashlight", { torch }, { "" }) { flashId?.let { runCatching { cam.setTorchMode(it, !torch) } } ?: say("No flash on this phone") },
+        Tile({ R.drawable.i_alarm }, "Alarm", { next() != null }, { next().orEmpty() }, tap = page(AlarmClock.ACTION_SHOW_ALARMS)),
+        Tile({ R.drawable.i_bluetooth }, "Bluetooth", ::bt, { onOff(bt()) }, page(Settings.ACTION_BLUETOOTH_SETTINGS), guarded(Settings.ACTION_BLUETOOTH_SETTINGS, ::flipBt)),
+        Tile({ R.drawable.i_antenna }, "Mobile network", { data() && !global(Settings.Global.AIRPLANE_MODE_ON) }, ::carrier, page(Settings.ACTION_NETWORK_OPERATOR_SETTINGS), guarded(Settings.ACTION_WIRELESS_SETTINGS) { Powers.mobileData(tel, !data()) }),
+        Tile({ R.drawable.i_bright }, "Brightness", ::auto, { if (auto()) "Auto" else "${level()}%" }, { dimming = !dimming; refresh() }) { if (canWrite()) { put(Settings.System.SCREEN_BRIGHTNESS_MODE, if (auto()) 0 else 1); refresh() } },
+        Tile({ R.drawable.i_pin }, "Location", { loc.isLocationEnabled }, { onOff(loc.isLocationEnabled) }, page(Settings.ACTION_LOCATION_SOURCE_SETTINGS), guarded(Settings.ACTION_LOCATION_SOURCE_SETTINGS) { Powers.location(loc, !loc.isLocationEnabled) }),
+        Tile({ R.drawable.i_chart }, "Device monitor", { false }, ::battery, tap = page(Intent.ACTION_POWER_USAGE_SUMMARY)),
+        Tile({ R.drawable.i_leaf }, "Battery saving", { power.isPowerSaveMode }, { onOff(power.isPowerSaveMode) }, page(Settings.ACTION_BATTERY_SAVER_SETTINGS)) { if (Powers.builtIn(context) && Powers.saver(power, !power.isPowerSaveMode)) soon() else start(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
+        Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }) { start(Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))) },
+        Tile({ R.drawable.i_airplane }, "Airplane mode", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, tap = page(Settings.ACTION_AIRPLANE_MODE_SETTINGS)),
     )
-    private fun next() = context.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock?.let { android.text.format.DateFormat.getTimeFormat(context).format(it.triggerTime) }
 
     init {
         visibility = INVISIBLE
-        addView(scrim, fl(MATCH, MATCH))
-        sheet.addView(grid, lp(MATCH, WRAP))
-        sheet.addView(row(ctx).apply {
-            setPadding(dp(4), 0, dp(12), dp(6)); addView(ctx.icon(R.drawable.i_bright, "", Ui.DIM, 14), lp(dp(48), dp(52))); addView(slider, lp(0, dp(52), 1f))
-        }, lp(MATCH, WRAP))
-        addView(sheet, fl(MATCH, WRAP, Gravity.TOP)); refresh()
+        addView(scrim, fl(MATCH, MATCH)); addView(sheet, fl(MATCH, WRAP, Gravity.TOP)); refresh()
+        bar?.let { clipToPadding = false; addView(it, fl(MATCH, 0, Gravity.TOP)) }
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) { if (user && Settings.System.canWrite(context)) bright(p) }
-            override fun onStartTrackingTouch(s: SeekBar) { canWrite() }
-            override fun onStopTrackingTouch(s: SeekBar) {}
+            override fun onStartTrackingTouch(s: SeekBar) { sliding = canWrite() }
+            override fun onStopTrackingTouch(s: SeekBar) { sliding = false; refresh() }
         })
     }
     /** Perceived brightness isn't linear, so square it. */
-    private fun bright(p: Int) {
-        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
-        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, (p * p / 10000f * 254).toInt() + 1)
-    }
+    private fun bright(p: Int) { put(Settings.System.SCREEN_BRIGHTNESS_MODE, 0); put(Settings.System.SCREEN_BRIGHTNESS, (p * p / 10000f * 254).toInt() + 1) }
 
     fun refresh() {
-        grid.removeAllViews()
-        tiles.chunked(4).forEach { four ->
-            grid.addView(row(context).apply { four.forEachIndexed { n, t ->
-                val on = t.on(); val tint = if (on) Ui.ACCENT else Ui.TEXT
-                if (n > 0) addView(line(context), lp(1, MATCH))
-                addView(col(context).apply {
-                    gravity = Gravity.CENTER; contentDescription = "${t.name}, ${t.state()}"; background = Ui.pressable()
-                    addView(context.icon(t.icon(), "", tint, 0), lp(dp(30), dp(30)))
-                    addView(context.label(t.name, 12.5f, lines = 1).apply { setPadding(0, dp(9), 0, dp(3)) }, lp(WRAP, WRAP))
-                    addView(context.label(t.state(), 11f, if (on) Ui.ACCENT else Ui.DIM, lines = 1), lp(WRAP, WRAP))
-                    setOnClickListener { t.tap() }; if (t.hold != null) setOnLongClickListener { start(Intent(t.hold)); true }
-                }, lp(0, MATCH, 1f))
-            } }, lp(MATCH, dp(if (context.square) 98 else 104)))
-            grid.addView(line(context), lp(MATCH, 1))
+        // Rebuilding would pull the slider out from under a finger.
+        if (sliding) return
+        date.text = DateFormat.format(DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEMMMMd"), System.currentTimeMillis())
+        (slider.parent as? ViewGroup)?.removeView(slider); grid.removeAllViews()
+        val high = dp(if (context.square) 44 else 52); val gap = dp(8)
+        tiles.chunked(2).forEach { two ->
+            grid.addView(row(context).apply { two.forEachIndexed { n, t -> addView(tile(t, high), lp(0, MATCH, 1f).apply { if (n > 0) marginStart = dp(10) }) } }, lp(MATCH, high).apply { bottomMargin = gap })
+            if (dimming && two.any { it.name == "Brightness" }) { slider.progress = level(); grid.addView(slider, lp(MATCH, high).apply { bottomMargin = gap }) }
         }
-        slider.progress = Math.sqrt(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 100) / 255.0).times(100).toInt()
+    }
+    private fun tile(t: Tile, high: Int): View {
+        val on = t.on(); val sub = t.state(); val split = t.open != null; val rule = dp(3)
+        val words = "${t.name}${if (sub.isEmpty()) "" else ", $sub"}${if (on) ", on" else ""}"
+        val box = FrameLayout(context).apply {
+            setBackgroundColor(FACE)
+            addView(context.icon(t.icon(), "", if (on) Ui.ACCENT else Ui.TEXT, 0), fl(high * 56 / 100, high * 56 / 100, Gravity.CENTER))
+            if (split && on) addView(line(context, Ui.ACCENT), fl(MATCH, rule, Gravity.BOTTOM))
+            if (split) { foreground = Ui.pressable(); contentDescription = "$words, switch"; setOnClickListener { t.tap() } }
+        }
+        val text = col(context).apply {
+            gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(FACE); setPadding(dp(8), 0, dp(4), 0)
+            addView(context.label(t.name, 14f, face = Ui.medium, lines = 1))
+            if (sub.isNotEmpty()) addView(context.label(sub, 12.5f, Ui.DIM, lines = 1).apply { setPadding(0, dp(2), 0, 0) })
+            if (split) { foreground = Ui.pressable(); contentDescription = words; setOnClickListener { t.open!!() } }
+        }
+        val whole = row(context).apply { addView(box, lp(high, MATCH)); addView(text, lp(0, MATCH, 1f).apply { marginStart = dp(1) }) }
+        if (split) return whole
+        return FrameLayout(context).apply {
+            addView(whole, fl(MATCH, MATCH)); if (on) addView(line(context, Ui.ACCENT), fl(MATCH, rule, Gravity.BOTTOM))
+            foreground = Ui.pressable(); contentDescription = words; setOnClickListener { t.tap() }
+        }
     }
 
+    fun inset(top: Int) { setPadding(0, top, 0, 0); bar?.let { it.layoutParams = fl(MATCH, top, Gravity.TOP).apply { topMargin = -top } } }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); runCatching { cam.registerTorchCallback(torchCb, handler) } }
     override fun onDetachedFromWindow() { runCatching { cam.unregisterTorchCallback(torchCb) }; super.onDetachedFromWindow() }
 
+    private fun show() { dimming = false; refresh(); scroll.scrollTo(0, 0); visibility = VISIBLE }
     /** Follows the finger: [dy] is how far it has been pulled. */
     fun drag(dy: Float) {
-        if (!isOpen) { refresh(); visibility = VISIBLE }
-        sheet.animate().cancel(); sheet.translationY = (dy - h).coerceAtMost(0f); scrim.alpha = (1 + sheet.translationY / h).coerceIn(0f, 1f)
+        if (!isOpen) show()
+        sheet.animate().cancel(); sheet.translationY = (dy - h).coerceAtMost(0f); shade((1 + sheet.translationY / h).coerceIn(0f, 1f))
     }
     fun release(velocity: Float) { if (velocity > dp(300) || velocity > -dp(300) && sheet.translationY > -h * .6f) open() else close() }
     fun open() {
-        if (!isOpen) { refresh(); visibility = VISIBLE; sheet.translationY = -h; scrim.alpha = 0f }
-        sheet.animate().translationY(0f).setDuration(170).withEndAction(null).start(); scrim.animate().alpha(1f).setDuration(170).start()
+        if (!isOpen) { show(); sheet.translationY = -h; shade(0f) }
+        sheet.animate().translationY(0f).setDuration(170).withEndAction(null).start(); scrim.animate().alpha(1f).setDuration(170).setUpdateListener { shade(scrim.alpha) }.start()
     }
     fun close() {
         if (!isOpen) return
-        scrim.animate().alpha(0f).setDuration(150).start(); sheet.animate().translationY(-h).setDuration(150).withEndAction { visibility = INVISIBLE; onClosed() }.start()
+        scrim.animate().alpha(0f).setDuration(150).setUpdateListener { shade(scrim.alpha) }.start(); sheet.animate().translationY(-h).setDuration(150).withEndAction { visibility = INVISIBLE; onClosed() }.start()
     }
 
-    private var sy = 0f; private var sx = 0f; private var pulling = false; private var vt: VelocityTracker? = null
+    private var sy = 0f; private var sx = 0f; private var pulling = false; private var vt: VelocityTracker? = null; private var tiled = false
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) { sy = e.y; sx = e.x; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain() }
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            sy = e.y; sx = e.x; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain()
+            tiled = e.y - paddingTop > scroll.top && e.y - paddingTop < scroll.bottom
+        }
         vt?.addMovement(e)
-        if (e.actionMasked == MotionEvent.ACTION_MOVE && sy - e.y > slop && sy - e.y > Math.abs(e.x - sx)) pulling = true
+        // Up scrolls the tiles while there are more of them, and puts the panel away once there aren't.
+        if (e.actionMasked == MotionEvent.ACTION_MOVE && !(tiled && scroll.canScrollVertically(1)) && sy - e.y > slop && sy - e.y > Math.abs(e.x - sx)) pulling = true
         return pulling
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -139,4 +219,11 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
         }
         return true
     }
+    private companion object { const val DATE = 30; const val GRIP = 26; const val FACE = 0xFF1C1C1C.toInt() }
+}
+
+/** The three short lines under the tiles. */
+private class Grip(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint().apply { color = 0xFF4A4A4A.toInt() }
+    override fun onDraw(c: android.graphics.Canvas) { for (i in -1..1) { val y = height / 2f + i * dp(4); c.drawRect(width / 2f - dp(13), y, width / 2f + dp(13), y + dp(1), p) } }
 }

@@ -189,10 +189,14 @@ function Install-Bramble {
     $null = Shell "cmd notification allow_listener $pkg/$pkg.NotifService"
     $null = Shell "cmd role add-role-holder --user 0 android.app.role.HOME $pkg"
     $null = Shell "pm grant $pkg android.permission.BLUETOOTH_CONNECT"
+    $null = Shell "pm grant $pkg android.permission.ACCESS_COARSE_LOCATION"
+    $null = Shell "pm grant $pkg android.permission.ACCESS_FINE_LOCATION"
+    $null = Shell "cmd notification allow_dnd $pkg"
+    $null = Shell "appops set $pkg RECEIVE_SENSITIVE_NOTIFICATIONS allow"
     $null = Shell "appops set $pkg WRITE_SETTINGS allow"
     $null = Shell 'input keyevent KEYCODE_HOME'
     Start-Sleep -Seconds 4
-    Log (Shell 'logcat -d -v brief BramblePowers:V Switcher:V Edges:V LauncherProxyService:V AndroidRuntime:E *:S')
+    Log (Shell 'logcat -d -t 300 -v brief BramblePowers:V Switcher:V Edges:V LauncherProxyService:V AndroidRuntime:E *:S')
     $bound = Shell "dumpsys activity services $pkg/.SwitcherService"
     if ($bound -match 'SwitcherService') { Say 'Bramble is now the launcher, the app switcher and the shade.' 'Green' }
     else { Say 'Installed, but Android has not connected to it yet. Restart the phone once.' 'Yellow' }

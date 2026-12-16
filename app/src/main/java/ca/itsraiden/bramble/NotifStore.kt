@@ -19,12 +19,16 @@ class HubItem(
     val groupKey: String, val isSummary: Boolean, val picture: Icon?, val bigPicture: Bitmap?,
     val media: MediaSession.Token?, val progress: Int, val progressMax: Int, val spinning: Boolean,
     val chronoSince: Long?, val quiet: Boolean,
+    /** Worth a banner. */
+    val loud: Boolean = false,
+    /** Opens full screen when the phone is locked, as calls and alarms do. */
+    val full: PendingIntent? = null, val call: Boolean = false,
 ) {
     val stamp get() = "$key|$time|${text.hashCode()}"
 
     companion object {
         @Suppress("DEPRECATION")
-        fun from(sbn: StatusBarNotification, quiet: Boolean = false): HubItem {
+        fun from(sbn: StatusBarNotification, quiet: Boolean = false, loud: Boolean = false): HubItem {
             val n = sbn.notification; val x = n.extras
             fun s(k: String) = x.getCharSequence(k)?.toString()?.trim().orEmpty()
             val msgs = runCatching {
@@ -35,7 +39,12 @@ class HubItem(
             val big = s(Notification.EXTRA_BIG_TEXT)
             val media = x.getParcelable<MediaSession.Token>(Notification.EXTRA_MEDIA_SESSION)
             val max = x.getInt(Notification.EXTRA_PROGRESS_MAX); val spin = x.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
-            val all = n.actions?.toList().orEmpty()
+            // Calls keep their buttons apart from the rest.
+            val calls = listOf("android.declineIntent" to "Decline", "android.hangUpIntent" to "Hang up", "android.answerIntent" to "Answer").mapNotNull { (k, t) ->
+                runCatching { x.getParcelable<PendingIntent>(k) }.getOrNull()?.let { Notification.Action.Builder(null as Icon?, t, it).build() } }
+            val own = n.actions?.toList().orEmpty()
+            // Most Android versions list them with the rest as well.
+            val all = calls.filter { c -> own.none { it.actionIntent == c.actionIntent } } + own
             val reply = all.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
             val text = msgs.lastOrNull()?.text?.toString() ?: s(Notification.EXTRA_TEXT).ifEmpty { big.ifEmpty { lines.lastOrNull()?.text?.toString().orEmpty() } }
             val body = when {
@@ -55,6 +64,7 @@ class HubItem(
                 n.getLargeIcon(), runCatching { x.getParcelable<Bitmap>(Notification.EXTRA_PICTURE) }.getOrNull(), media,
                 x.getInt(Notification.EXTRA_PROGRESS), max, spin,
                 if (x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) && n.`when` > 0) n.`when` else null, quiet,
+                loud, n.fullScreenIntent, n.fullScreenIntent != null && (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_ALARM || calls.isNotEmpty()),
             )
         }
     }
@@ -66,6 +76,8 @@ object NotifStore {
 
     var backend: Backend? = null
         set(v) { field = v; changed() }
+    /** Called when something new deserves a banner. */
+    var arrived: (HubItem) -> Unit = {}
     private val items = LinkedHashMap<String, HubItem>()
     private val read = HashSet<String>()
     private val seen = HashSet<String>()

@@ -62,15 +62,7 @@ class SwitcherService : Service() {
     }
 }
 
-/** Bramble's setting for whether it replaces Android's shade. */
-object ShadeChoice {
-    private fun p(c: Context) = c.getSharedPreferences("system", Context.MODE_PRIVATE)
-    var changed: () -> Unit = {}
-    fun own(c: Context) = p(c).getBoolean("own", true)
-    fun set(c: Context, v: Boolean) { p(c).edit().putBoolean("own", v).apply(); changed() }
-}
-
-/** Watches the top and bottom edges of the screen, over every app. */
+/** Stands in for Android's shade over every app: the edge gestures, quick settings, the Hub and banners. */
 class Edges(private val svc: Service) {
     private val keys = svc.getSystemService(KeyguardManager::class.java)
     private val ctx = ContextThemeWrapper(svc.createDisplayContext(svc.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)).createWindowContext(LAYER, null), R.style.Launcher)
@@ -83,25 +75,52 @@ class Edges(private val svc: Service) {
 
     private enum class Mode { NONE, TOP, BOTTOM, PULL, PEEK, IGNORE }
     private var mode = Mode.NONE
+    private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
     private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
     private val store = { shade() }
     private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close() } }
 
+    /** Android connects before the phone's first unlock, when Bramble's own files can't be read yet. */
+    private val unlocked = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = ready() }
+    private var isReady = false
+
     fun start() {
-        NotifStore.init(svc); Ui.init(ctx)
-        NotifStore.listen(store); ShadeChoice.changed = ::shade; shade()
+        Ui.init(ctx); shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
         watch = Powers.watch(::touch)
+        if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
+    }
+    private fun ready() {
+        if (isReady) return
+        NotifStore.init(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
+        // Long enough to connect. If it hasn't by then, Android's shade comes back instead of notifications going missing.
+        ui.postDelayed({ isReady = true; shade() }, 4000)
     }
     fun stop() {
-        watch?.stop(); watch = null; NotifStore.unlisten(store); ShadeChoice.changed = {}
-        runCatching { svc.unregisterReceiver(closer) }; Powers.blockShade(svc, false); blocked = false
-        dropQuick(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
+        watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
+        runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
+        dropQuick(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }
+    private val ui = Handler(Looper.getMainLooper())
 
     private var blocked: Boolean? = null
-    /** Only hide Android's shade while the Hub is really receiving notifications, so none can go missing. */
-    private fun shade() { val b = ShadeChoice.own(svc) && NotifStore.backend != null; if (b != blocked) { blocked = b; Powers.blockShade(svc, b) } }
+    private fun shade() {
+        val b = !isReady || NotifStore.backend != null; if (b != blocked) { blocked = b; Powers.blockShade(svc, b) }
+        // Gone from the Hub, or answered: the banner goes too.
+        banner?.let { v -> v.item?.let { if (NotifStore.find(it.key) == null) v.close() } }
+    }
+
+    private var banner: Banner? = null
+    private fun arrived(i: HubItem) {
+        if (blocked != true || keys.isKeyguardLocked || i.pkg in NotifStore.muted && !i.call || !svc.getSystemService(PowerManager::class.java).isInteractive) return
+        if (!i.call && (LauncherActivity.hubInFront || peek != null || banner?.item?.call == true)) return
+        banner?.let { it.show(i); return }
+        val v = Banner(ctx, { look.icon(it.pkg) }, { look.name(it.pkg) }, { openPeek(); peek?.open(it) }, ::dropBanner)
+        val p = params(false).apply { height = WRAP; gravity = Gravity.TOP; flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL; y = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top }
+        try { wm.addView(v, p); banner = v; v.show(i) } catch (e: RuntimeException) { Log.w("Edges", "banner", e) }
+    }
+    private fun dropBanner() { banner?.let { runCatching { wm.removeViewImmediate(it) } }; banner = null }
+    private val look = Look(ctx)
 
     private fun touch(e: MotionEvent) {
         val b = wm.maximumWindowMetrics.bounds; val x = e.rawX; val y = e.rawY
@@ -109,8 +128,9 @@ class Edges(private val svc: Service) {
             MotionEvent.ACTION_DOWN -> {
                 sx = x; sy = y; vt?.recycle(); vt = VelocityTracker.obtain().also { it.addMovement(e) }
                 mode = when {
-                    keys.isKeyguardLocked || quick != null || peek != null -> Mode.IGNORE
+                    quick != null || peek != null -> Mode.IGNORE
                     y < 28 * d && blocked == true -> Mode.TOP
+                    keys.isKeyguardLocked || !unlockedOnce -> Mode.IGNORE
                     y > b.height() - 22 * d && !LauncherActivity.inFront -> Mode.BOTTOM
                     else -> Mode.IGNORE
                 }
@@ -118,7 +138,7 @@ class Edges(private val svc: Service) {
             MotionEvent.ACTION_POINTER_DOWN -> if (mode == Mode.TOP || mode == Mode.BOTTOM) mode = Mode.IGNORE
             MotionEvent.ACTION_MOVE -> {
                 vt?.addMovement(e); val dx = x - sx; val dy = y - sy
-                if (mode == Mode.TOP && dy > slop && dy > Math.abs(dx)) { watch?.steal(); openQuick(); mode = Mode.PULL }
+                if (mode == Mode.TOP && dy > slop && dy > Math.abs(dx)) { watch?.steal(); banner?.close(); openQuick(); mode = Mode.PULL }
                 if (mode == Mode.BOTTOM) { if (-dy > slop * 2) { watch?.steal(); openPeek(); mode = Mode.PEEK } else if (Math.abs(dx) > slop * 3) mode = Mode.IGNORE }
                 if (mode == Mode.PULL) quick?.drag(dy)
                 if (mode == Mode.PEEK) peek?.drag(dx - 24 * d)
@@ -149,9 +169,8 @@ class Edges(private val svc: Service) {
 
     private fun openQuick() {
         if (quick != null) return
-        val q = QuickPanel(ctx); q.onClosed = { dropQuick() }
-        // Clear of the status bar, which stays on show above it.
-        q.setOnApplyWindowInsetsListener { v, i -> v.setPadding(0, i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top, 0, 0); i }
+        val q = QuickPanel(ctx, true); q.onClosed = { dropQuick() }
+        q.setOnApplyWindowInsetsListener { v, i -> (v as QuickPanel).inset(i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top); i }
         try { wm.addView(q, params(false)); quick = q } catch (e: RuntimeException) { Log.w("Edges", "quick", e) }
     }
     private fun dropQuick() { quick?.let { runCatching { wm.removeViewImmediate(it) } }; quick = null }
@@ -179,6 +198,8 @@ class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (P
             (hub.layoutParams as LayoutParams).apply { topMargin = b.top; bottomMargin = maxOf(b.bottom, k.bottom) }; hub.requestLayout(); i
         }
     }
+    /** Straight to one message, ready for a reply. */
+    fun open(i: HubItem) { open(); post { hub.openItem(i) } }
     fun drag(x: Float) { hub.translationX = (x.coerceAtLeast(0f) * 1.25f - full).coerceAtMost(0f); scrim.alpha = 1 + hub.translationX / full }
     fun open() {
         focus(this); NotifStore.markSeen()
@@ -215,8 +236,15 @@ class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (P
     override fun start(i: Intent) { close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     override fun opened() = close()
     override fun search() { close(); LauncherActivity.showSearch(context) }
-    private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
-    override fun appName(pkg: String) = names.getOrPut(pkg) { runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
-    override fun appIcon(pkg: String): Drawable? = icons.getOrPut(pkg) { runCatching { BitmapDrawable(resources, Apps.tile(context.packageManager.getApplicationIcon(pkg), dp(48))) }.getOrNull() }?.constantState?.newDrawable(resources)
+    private val look = Look(ctx)
+    override fun appName(pkg: String) = look.name(pkg)
+    override fun appIcon(pkg: String) = look.icon(pkg)
     override fun openNotificationAccess() = start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+}
+
+/** App names and icons, for the parts that show outside the launcher. */
+class Look(private val c: Context) {
+    private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
+    fun name(pkg: String) = names.getOrPut(pkg) { runCatching { c.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
+    fun icon(pkg: String): Drawable? = icons.getOrPut(pkg) { runCatching { BitmapDrawable(c.resources, Apps.tile(c.packageManager.getApplicationIcon(pkg), (48 * c.resources.displayMetrics.density).toInt())) }.getOrNull() }?.constantState?.newDrawable(c.resources)
 }

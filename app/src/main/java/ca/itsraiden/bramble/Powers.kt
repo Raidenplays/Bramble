@@ -59,6 +59,19 @@ object Powers {
         s.javaClass.getMethod("disable2", Int::class.java).invoke(s, if (block) PANELS else 0)
     }
 
+    /** Receives notifications directly, as Android's shade does. Checked by Android against the switcher's status bar access. */
+    fun listen(c: Context, l: android.service.notification.NotificationListenerService, me: android.content.ComponentName) = attempt("listen") {
+        listenerApi.getMethod("registerAsSystemService", Context::class.java, android.content.ComponentName::class.java, Int::class.java).invoke(l, c, me, android.os.Process.myUid() / 100000); true
+    } ?: false
+    fun unlisten(l: android.service.notification.NotificationListenerService) { attempt("stop listening") { listenerApi.getMethod("unregisterAsSystemService").invoke(l) } }
+    private val listenerApi = android.service.notification.NotificationListenerService::class.java
+
+    // Quick settings. Each answers false if Android said no, so the tile can open the settings page instead.
+    fun mobileData(t: android.telephony.TelephonyManager, on: Boolean) = attempt("mobile data") { android.telephony.TelephonyManager::class.java.getMethod("setDataEnabledForReason", Int::class.java, Boolean::class.java).invoke(t, 0, on); true } ?: false
+    fun location(l: android.location.LocationManager, on: Boolean) = attempt("location") { android.location.LocationManager::class.java.getMethod("setLocationEnabledForUser", Boolean::class.java, android.os.UserHandle::class.java).invoke(l, on, android.os.Process.myUserHandle()); true } ?: false
+    fun saver(p: android.os.PowerManager, on: Boolean) = attempt("battery saver") { android.os.PowerManager::class.java.getMethod("setPowerSaveModeEnabled", Boolean::class.java).invoke(p, on) as Boolean } ?: false
+    fun hotspot(w: android.net.wifi.WifiManager) = runCatching { android.net.wifi.WifiManager::class.java.getMethod("isWifiApEnabled").invoke(w) as Boolean }.getOrDefault(false)
+
     /** Sees every touch without taking it, until [steal] is called. */
     class Watch(private val monitor: Any, private val receiver: android.view.InputEventReceiver) {
         fun steal() { attempt("steal") { monitor.javaClass.getMethod("pilferPointers").invoke(monitor) } }

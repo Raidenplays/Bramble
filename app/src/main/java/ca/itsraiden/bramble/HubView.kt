@@ -149,10 +149,9 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_send, "Email") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))) },
         MenuItem(R.drawable.i_phone, "Call") { host.start(Intent(Intent.ACTION_DIAL)) }))
     private fun more() = host.menu(title.text.toString(), listOfNotNull(
-        if (!Powers.switcher(context)) null else ShadeChoice.own(context).let { own -> MenuItem(R.drawable.i_bell, if (own) "Bring back Android's shade" else "Hide Android's shade") { ShadeChoice.set(context, !own) } },
         MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
-        MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
+        if (SystemFeed.now != null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
         MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(filter) }))
 
     private fun itemMenu(i: HubItem) {

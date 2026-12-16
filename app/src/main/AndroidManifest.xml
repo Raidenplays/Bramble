@@ -20,6 +20,14 @@
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" tools:ignore="ProtectedPermissions" />
+    <!-- Quick settings that switch directly, and the Wi-Fi network's name. -->
+    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POWER_SAVER" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <queries>
@@ -38,7 +46,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".SwitcherService" android:exported="true" android:permission="android.permission.STATUS_BAR_SERVICE">
+        <!-- SystemUI looks for this once, before the first unlock, and never again. Without directBootAware it finds nothing. -->
+        <service android:name=".SwitcherService" android:directBootAware="true" android:exported="true" android:permission="android.permission.STATUS_BAR_SERVICE">
             <intent-filter><action android:name="android.intent.action.QUICKSTEP_SERVICE" /></intent-filter>
         </service>
         <service android:name=".NotifService" android:exported="true" android:label="Bramble Hub"

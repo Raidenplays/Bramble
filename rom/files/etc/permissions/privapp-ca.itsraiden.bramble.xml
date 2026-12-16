@@ -8,5 +8,8 @@
         <permission name="android.permission.STATUS_BAR" />
         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
         <permission name="android.permission.BLUETOOTH_PRIVILEGED" />
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.POWER_SAVER" />
     </privapp-permissions>
 </permissions>

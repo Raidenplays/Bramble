@@ -7,7 +7,7 @@ An Android home screen, and later a ROM, built around a hub and live app frames.
 - **Hub**, left of home: every notification in one white list, with replies, snooze, mute, priority apps and an Ongoing section. Swipe right to dismiss, left to go home. The menu button slides the list aside to pick one app.
 - **Active Frames**: your last eight apps as live tiles.
 - **App pages**: 5 x 3 on square keyboard phones, 4 wide on tall ones. Long-press to pick an icon up. Drop it on another to make a folder, or let go without moving for its menu.
-- **Quick settings**: pull down on the home screen. No notifications in there.
+- **Quick settings**: pull down on the home screen. The icon switches a setting, its name opens the details. No notifications in there.
 - **Search**: swipe up on an app page. On a phone with a keyboard, just start typing.
 - **Its own status bar** while home is showing, with the clock in the middle.
 
@@ -22,9 +22,11 @@ Needs JDK 17 or newer and Android SDK 35. Without `keys/bramble.jks`, builds are
 Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (Android 16), Bramble can be built into the system:
 
 - **App switch key** opens Active Frames, with real pictures of your apps. The X really closes them. Press the key again for the last app.
-- **Pull down from the top** in any app for Bramble's quick settings. Android's shade is hidden while the Hub is connected, and the Hub's menu can bring it back.
+- **Pull down from the top** in any app for Bramble's quick settings. They replace Android's, on the lock screen too.
 - **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
-- Wi-Fi and Bluetooth switch directly.
+- **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
+- **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.
+- Wi-Fi, Bluetooth, mobile data, location and battery saving switch directly.
 
 It works because a small overlay names Bramble as Android's app switcher, and Android gives the switcher the access it needs. Nothing in LineageOS is replaced, so taking it out puts everything back.
 
@@ -36,7 +38,7 @@ Make the zips and the Windows installer:
 
 The message numbers in `SwitcherService` and the hidden calls in `Powers` were checked against LineageOS 23.2 for this phone. Check them again for any newer Android version.
 
-Still to come: lock screen, banners and a volume popup with music controls.
+Still to come: lock screen and a volume popup with music controls.
 
 ## Credits
 

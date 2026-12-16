@@ -144,6 +144,42 @@ class BrambleTest {
         a.setContentView(q); idle(); q.release(-5000f); idle(); assertEquals(1, closed)
     }
 
+    private fun find(v: View, d: String): View? { if (v.contentDescription?.startsWith(d) == true) return v; if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i), d)?.let { return it }; return null }
+
+    /** Two columns that scroll on the Titan, closing only once there's nothing more to scroll to. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickTilesSwitchAndScroll() {
+        android.provider.Settings.System.putInt(app.contentResolver, "screen_brightness_mode", 1); android.provider.Settings.Global.putInt(app.contentResolver, "bluetooth_on", 1)
+        a.pager.go(2, false); a.quick.open(); shot("q1_titan"); val am = app.getSystemService(android.media.AudioManager::class.java)
+        find(a.quick, "Notifications, Normal, switch")!!.performClick(); assertEquals(1, am.ringerMode); find(a.quick, "Notifications, Vibrate")!!.performClick(); assertEquals(0, am.ringerMode)
+        val l = IntArray(2); find(a.quick, "Wi-Fi")!!.getLocationOnScreen(l); val x = l[0] + 20f; val y = l[1].toFloat()
+        swipe(x, y + 200, x, y + 20); shot("q2_scrolled"); assertTrue(a.quick.isOpen)
+        find(a.quick, "Brightness, Auto, on")!!.let { b -> (b.parent as ViewGroup).getChildAt(1).performClick() }; idle(); assertNotNull(find(a.quick, "Brightness")); shot("q3_brightness")
+        swipe(x, y + 250, x, y - 350); swipe(x, y + 250, x, y - 350); swipe(x, y + 250, x, y - 350); assertFalse(a.quick.isOpen)
+    }
+    /** As it looks over another app, with its own status bar. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickPanelOverAnotherApp() {
+        val q = QuickPanel(ContextThemeWrapper(app, R.style.Launcher), true); q.inset(52); q.drag(40f)
+        a.setContentView(android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(q) }); idle(); q.drag(300f); idle(); shot("q4_half"); q.release(900f); idle(); shot("q5_over_app"); assertTrue(q.isOpen)
+    }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun bannersShowCallsAndMessages() {
+        fill(); var gone = 0; var replied: HubItem? = null
+        val look = Look(app); val v = Banner(ContextThemeWrapper(app, R.style.Launcher), { look.icon(it.pkg) }, { look.name(it.pkg) }, { replied = it }, { gone++ })
+        a.setContentView(android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(v, android.widget.FrameLayout.LayoutParams(-1, -2)) })
+        v.show(NotifStore.visible().first { it.pkg == pkg("Messages") }); idle(); shot("b1_message")
+        val sam = android.app.Person.Builder().setName("Sam").build()
+        val s = post("Phone", 9, 0) { setContentTitle("Sam"); setContentText("Incoming call"); setCategory(Notification.CATEGORY_CALL); setStyle(Notification.CallStyle.forIncomingCall(sam, pi("NO"), pi("YES"))); setFullScreenIntent(pi("FULL"), true) }
+        val call = NotifStore.find(s.key)!!; assertTrue(call.call); assertEquals(listOf("Decline", "Answer"), call.actions.map { it.title.toString() })
+        v.show(call); idle(); shot("b2_call"); idle(60_000); assertEquals(0, gone)
+        val o = ArrayList<View>(); v.findViewsWithText(o, "Answer", View.FIND_VIEWS_WITH_TEXT); o.single().performClick(); idle()
+        assertEquals("YES", shadowOf(app as android.app.Application).broadcastIntents.last().action); assertEquals(1, gone)
+        val w = Banner(ContextThemeWrapper(app, R.style.Launcher), { null }, { "" }, { replied = it }, { gone++ }); a.setContentView(w); w.show(NotifStore.visible().first { it.pkg == pkg("Messages") })
+        idle(5000); assertEquals(1, gone); idle(2500); assertEquals(2, gone)
+    }
+    /** SystemUI only looks for the switcher once, while the phone is still locked after starting. */
+    @Test fun switcherIsFoundBeforeFirstUnlock() {
+        val s = app.packageManager.getServiceInfo(ComponentName(app, SwitcherService::class.java), PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE); assertTrue(s.directBootAware)
+    }
+
     @Test fun swipesMoveBetweenPages() {
         val w = a.root.width.toFloat(); val y = a.root.height / 2f
         swipe(w * .2f, y, w * .8f, y); assertEquals(1, a.pager.page)
