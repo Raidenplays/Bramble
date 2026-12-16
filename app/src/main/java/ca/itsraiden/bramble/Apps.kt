@@ -33,11 +33,11 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     private val closed = HashMap<String, Long>()
     val recents: List<String> get() = used.keys.filter { it in all && used[it]!! > (closed[it] ?: 0) }.sortedByDescending { used[it] }.take(FRAMES)
     var onChange: () -> Unit = {}
-    /** Lets an icon pack, or a test, supply artwork. */
+    /** Lets a test supply artwork. */
     private fun iconFor(r: android.content.pm.ResolveInfo) = iconSource?.invoke(r)
     private val byPkg = HashMap<String, App?>()
 
-    private val receiver = object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) = load() }
+    private val receiver = object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) { if (i.data?.schemeSpecificPart == IconPack.chosen(c)) IconPack.forget(); load() } }
 
     fun start() {
         c.registerReceiver(receiver, IntentFilter().apply {
@@ -48,7 +48,7 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     }
     fun stop() { runCatching { c.unregisterReceiver(receiver) }; io.shutdown() }
 
-    private fun load() {
+    fun load() {
         if (background) { if (!io.isShutdown) io.execute { val m = query(); ui.post { apply(m) } } } else apply(query())
     }
 
@@ -57,8 +57,9 @@ class Apps(private val c: Context, private val background: Boolean = true) {
         return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .filter { it.activityInfo.packageName != c.packageName }
             .mapNotNull { r -> runCatching {
-                val b = tile(iconFor(r) ?: r.loadIcon(pm), px)
-                App(ComponentName(r.activityInfo.packageName, r.activityInfo.name).flattenToString(), r.loadLabel(pm).toString(), b, tint(b))
+                val who = ComponentName(r.activityInfo.packageName, r.activityInfo.name)
+                val b = tile(iconFor(r) ?: IconPack.icon(c, who, r.activityInfo.applicationInfo, px) { r.loadIcon(pm) } ?: r.loadIcon(pm), px)
+                App(who.flattenToString(), r.loadLabel(pm).toString(), b, tint(b))
             }.getOrNull() }
             .sortedBy { it.label.lowercase() }.associateBy { it.key }
     }

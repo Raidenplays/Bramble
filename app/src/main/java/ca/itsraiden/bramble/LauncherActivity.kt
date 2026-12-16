@@ -174,7 +174,18 @@ open class LauncherActivity : Activity(), HubHost {
         menu(a.label, listOfNotNull(MenuItem(R.drawable.i_open, "Open") { open(key) }, extra,
             MenuItem(R.drawable.i_info, "App info") { go(Sys.appInfo(a.pkg)) },
             MenuItem(R.drawable.i_bell, "Notification settings") { go(Sys.notifSettings(a.pkg)) },
+            MenuItem(R.drawable.i_star, "Icon pack") { root.post { iconMenu() } },
             MenuItem(R.drawable.i_trash, "Uninstall") { go(Sys.uninstall(a.pkg)) }))
+    }
+
+    /** Which icons downloaded apps wear. */
+    fun iconMenu() {
+        val on = IconPack.chosen(this); val packs = IconPack.installed(this)
+        fun pick(p: String) { IconPack.choose(this, p); apps.load(); Toast.makeText(this, if (p.isEmpty()) "Apps have their own icons back" else "Changing icons", Toast.LENGTH_SHORT).show() }
+        menu(if (packs.isEmpty()) "Icon pack. None installed yet." else "Icon pack", listOf(MenuItem(R.drawable.i_frames, "Each app's own", on.isEmpty()) { pick("") }) +
+            packs.map { (p, n) -> MenuItem(R.drawable.i_star, n, p == on) { pick(p) } } +
+            listOfNotNull(if (on.isEmpty()) null else IconPack.everywhere(this).let { all -> MenuItem(R.drawable.i_leaf, if (all) "Built-in apps: icon pack" else "Built-in apps: Bramble", all) { IconPack.setEverywhere(this, !all); apps.load() } },
+                MenuItem(R.drawable.i_search, "Find icon packs") { go(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=icon%20pack&c=apps"))) }))
     }
 
     fun open(key: String) { if (!apps.launch(key)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }

@@ -259,5 +259,6 @@ class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (P
 class Look(private val c: Context) {
     private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
     fun name(pkg: String) = names.getOrPut(pkg) { runCatching { c.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
-    fun icon(pkg: String): Drawable? = icons.getOrPut(pkg) { runCatching { BitmapDrawable(c.resources, Apps.tile(c.packageManager.getApplicationIcon(pkg), (48 * c.resources.displayMetrics.density).toInt())) }.getOrNull() }?.constantState?.newDrawable(c.resources)
+    private val px = (48 * c.resources.displayMetrics.density).toInt(); private var seen = IconPack.version
+    fun icon(pkg: String): Drawable? = icons.apply { if (seen != IconPack.version) { seen = IconPack.version; clear() } }.getOrPut(pkg) { runCatching { BitmapDrawable(c.resources, Apps.tile(IconPack.icon(c, pkg, px) ?: c.packageManager.getApplicationIcon(pkg), px)) }.getOrNull() }?.constantState?.newDrawable(c.resources)
 }
