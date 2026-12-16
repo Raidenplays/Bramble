@@ -55,3 +55,25 @@ runtime_resource_overlay {
     manifest: "look/systemui/AndroidManifest.xml",
     product_specific: true,
 }
+
+// The app store. Signed with the ordinary release key: it has no need of the platform's.
+android_app_import {
+    name: "BrambleWorld",
+    apk: "BrambleWorld.apk",
+    default_dev_cert: true,
+    privileged: true,
+    product_specific: true,
+    // Its two optional window libraries aren't on this phone.
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["privapp-ca.itsraiden.bramble.world.xml"],
+}
+
+prebuilt_etc {
+    name: "privapp-ca.itsraiden.bramble.world.xml",
+    src: "privapp-ca.itsraiden.bramble.world.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
