@@ -34,7 +34,7 @@ mkdir -p /work; chown builder /work
 sudo -u builder gcloud storage cp $B/keys.tar /work/keys.tar && sudo -u builder tar -C /work -xf /work/keys.tar
 ( while sleep 120; do tail -c 200000 /var/log/bramble.log > /tmp/l; gcloud storage cp -q /tmp/l $B/build.log; done ) >/dev/null 2>&1 &
 sudo -u builder /work/Bramble/rom/source/build.sh deps sync keys && { sudo -u builder tar -C /work -cf /work/keys.tar keys; gcloud storage cp -q /work/keys.tar $B/keys.tar; } &&
-  sudo -u builder /work/Bramble/rom/source/build.sh inputs patch build pack && gcloud storage cp -q /work/out/Bramble-ROM-*.zip $B/ && echo BRAMBLE-OK || echo BRAMBLE-FAILED
+  sudo -u builder /work/Bramble/rom/source/build.sh inputs patch build pack && gcloud storage cp -q /work/out/Bramble*.zip $B/ && echo BRAMBLE-OK || echo BRAMBLE-FAILED
 tail -c 400000 /var/log/bramble.log > /tmp/l; gcloud storage cp -q /tmp/l $B/build.log
 poweroff
 S
@@ -46,7 +46,7 @@ status)
     if ! gcloud storage ls "$B/build.log" >/dev/null 2>&1; then echo 'No log yet. Last lines from the computer itself:'; gcloud compute instances get-serial-port-output "$VM" --zone "$ZONE" --project "$P" 2>/dev/null | tail -n 15; exit; fi
     gcloud storage cat "$B/build.log" 2>/dev/null | tr '\r' '\n' | tail -n "${2:-15}" || echo 'No log yet. It shows up a few minutes after starting.' ;;
 get)
-    gcloud storage ls "$B/"; gcloud storage cp "$B/keys.tar" .; gcloud storage cp "$B/Bramble-ROM-*.zip" .
+    gcloud storage ls "$B/"; gcloud storage cp "$B/keys.tar" .; gcloud storage cp "$B/Bramble*.zip" .
     echo 'Now use Download in the Cloud Shell menu. keys.tar is private: keep a copy and never share it.' ;;
 delete)
     vm delete "$VM"; echo "The computer and its disk are gone. Your ROM and keys are still in $B" ;;

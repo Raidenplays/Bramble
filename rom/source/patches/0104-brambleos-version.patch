@@ -1,0 +1,14 @@
+diff --git a/vendor/lineage/config/version.mk b/vendor/lineage/config/version.mk
+index 7b7e646..3414211 100644
+--- a/vendor/lineage/config/version.mk
++++ b/vendor/lineage/config/version.mk
+@@ -35,7 +35,8 @@ LINEAGE_VERSION_SUFFIX := $(LINEAGE_BUILD_DATE)-$(LINEAGE_BUILDTYPE)$(LINEAGE_EX
+ LINEAGE_VERSION := $(PRODUCT_VERSION_MAJOR).$(PRODUCT_VERSION_MINOR)-$(LINEAGE_VERSION_SUFFIX)
+ 
+ # Display version
+-LINEAGE_DISPLAY_VERSION := $(PRODUCT_VERSION_MAJOR)-$(LINEAGE_VERSION_SUFFIX)
++BRAMBLE_OS_VERSION := 1.0
++LINEAGE_DISPLAY_VERSION := BrambleOS-$(BRAMBLE_OS_VERSION)-$(LINEAGE_BUILD_DATE)
+ 
+ # LineageOS version properties
+ PRODUCT_PRODUCT_PROPERTIES += \

@@ -1,0 +1,13 @@
+diff --git a/device/unihertz/titan_pocket/updater/overlay/PocketUpdaterOverlay/res/values/strings.xml b/device/unihertz/titan_pocket/updater/overlay/PocketUpdaterOverlay/res/values/strings.xml
+index 4e66d3c..98ed061 100644
+--- a/device/unihertz/titan_pocket/updater/overlay/PocketUpdaterOverlay/res/values/strings.xml
++++ b/device/unihertz/titan_pocket/updater/overlay/PocketUpdaterOverlay/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!-- SPDX-License-Identifier: Apache-2.0 -->
+ <resources>
+-    <!-- JSON list of builds, in the owner repo's main branch. Its url fields are Release assets. -->
+-    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/roge-rm/titan-pocket-lineage/main/updates/{device}.json</string>
++    <!-- JSON list of builds, in the Bramble repo's main branch. Its url fields are Release assets. -->
++    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/Raidenplays/Bramble/main/updates/{device}.json</string>
+ </resources>

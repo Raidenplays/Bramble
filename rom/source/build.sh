@@ -79,7 +79,7 @@ inputs() {
     cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
 }
 
-patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture device/unihertz/titan_pocket)
+patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
     cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"
@@ -116,12 +116,12 @@ build() {
 
 pack() {
     say 'Packing'
-    local p="$SRC/out/target/product/titan_pocket" v; v="$(date +%Y%m%d)"; mkdir -p "$OUT"; cd "$p"
+    local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$OUT"; cd "$p"
     # Both must be signed with our key, or the phone won't start.
     "$SRC/prebuilts/sdk/tools/linux/bin/apksigner" verify --print-certs system/framework/framework-res.apk 2>/dev/null | grep -q 'CN=Bramble' || echo 'WARNING: framework-res is not signed with the Bramble key'
-    rm -f "$OUT/Bramble-ROM-$v.zip"; sha256sum system.img product.img > "$OUT/SHA256SUMS"
-    zip -q -j "$OUT/Bramble-ROM-$v.zip" system.img product.img "$OUT/SHA256SUMS" "$WORK/manifest.xml"
-    say "Done: $OUT/Bramble-ROM-$v.zip"
+    rm -f "$OUT/BrambleOS-$v-titan_pocket.zip"; sha256sum system.img product.img > "$OUT/SHA256SUMS"
+    zip -q -j "$OUT/BrambleOS-$v-titan_pocket.zip" system.img product.img "$OUT/SHA256SUMS" "$WORK/manifest.xml"
+    say "Done: $OUT/BrambleOS-$v-titan_pocket.zip"
 }
 
 if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi
