@@ -97,7 +97,7 @@ patch() {
     echo '$(call inherit-product, vendor/bramble/bramble.mk)' >> device/unihertz/titan_pocket/lineage_titan_pocket.mk
     echo "$now" > "$WORK/patched"
     fi
-    grep -q TARGET_BOOTANIMATION device/unihertz/titan_pocket/BoardConfig.mk || echo 'TARGET_BOOTANIMATION := vendor/bramble/bootanimation.zip' >> device/unihertz/titan_pocket/BoardConfig.mk
+    grep -q TARGET_BOOTANIMATION device/unihertz/titan_pocket/BoardConfig.mk || printf '%s\n' 'TARGET_SCREEN_WIDTH := 720' 'TARGET_SCREEN_HEIGHT := 720' 'TARGET_BOOTANIMATION := vendor/bramble/bootanimation.zip' >> device/unihertz/titan_pocket/BoardConfig.mk
     rm -rf vendor/bramble; cp -Rp "$HERE/vendor/bramble" vendor/bramble
     cp -Rp "$HERE/../overlay" vendor/bramble/switcher
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
