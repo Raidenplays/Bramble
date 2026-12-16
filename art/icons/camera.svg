@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#4E6C7C"/><stop offset="1" stop-color="#16242E"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="50" y1="30" x2="54" y2="78"><stop offset="0" stop-color="#FBFCFC"/><stop offset="1" stop-color="#C6D0D5"/></linearGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="46" y1="42" x2="62" y2="70"><stop offset="0" stop-color="#6A4BC0"/><stop offset="1" stop-color="#1C1140"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- shutter button -->
+<path d="M66.4,31.4 L73.6,31.4 C74.7,31.4 75.4,32.1 75.4,33.2 L75.4,37 L64.6,37 L64.6,33.2 C64.6,32.1 65.3,31.4 66.4,31.4Z" fill="#D2473F"/>
+<!-- body and shadow -->
+<path d="M30,37.6 L39,37.6 L43,32.2 C43.8,31.1 44.8,30.6 46.2,30.6 L57.4,30.6 C58.8,30.6 59.8,31.1 60.6,32.2 L64.6,37.6 L78,37.6 C80.8,37.6 82.4,39.2 82.4,42 L82.4,73.2 C82.4,76 80.8,77.6 78,77.6 L30,77.6 C27.2,77.6 25.6,76 25.6,73.2 L25.6,42 C25.6,39.2 27.2,37.6 30,37.6Z" fill="#000000" fill-opacity=".3"/>
+<path d="M30,35.6 L39,35.6 L43,30.2 C43.8,29.1 44.8,28.6 46.2,28.6 L57.4,28.6 C58.8,28.6 59.8,29.1 60.6,30.2 L64.6,35.6 L78,35.6 C80.8,35.6 82.4,37.2 82.4,40 L82.4,71.2 C82.4,74 80.8,75.6 78,75.6 L30,75.6 C27.2,75.6 25.6,74 25.6,71.2 L25.6,40 C25.6,37.2 27.2,35.6 30,35.6Z" fill="url(#b)"/>
+<!-- leather grip -->
+<path d="M25.6,45.4 L82.4,45.4 L82.4,67.4 L25.6,67.4Z" fill="#33505F"/>
+<!-- leaf maker's mark -->
+<path d="M29.6,42.8 C30,39.8 32.2,38.2 35.6,38.4 C35.4,41.6 33.2,43.2 29.6,42.8Z" fill="#57B17E"/>
+<!-- lens -->
+<path d="M52,38.4 a18,18 0 1,0 .01,0Z" fill="#E9EEF0"/>
+<path d="M52,41.4 a15,15 0 1,0 .01,0Z" fill="#15222B"/>
+<path d="M52,44.6 a11.8,11.8 0 1,0 .01,0Z" fill="url(#g)"/>
+<path d="M43.4,53.4 C44,49.6 47,46.9 51,46.6 C50.2,50.6 47.6,53 43.4,53.4Z" fill="#FFFFFF" fill-opacity=".75"/>
+<path d="M57.6,61 a2,2 0 1,0 .01,0Z" fill="#E59BC0" fill-opacity=".8"/>
+</svg>

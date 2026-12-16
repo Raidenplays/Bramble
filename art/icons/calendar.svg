@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#3DA3B8"/><stop offset="1" stop-color="#0D4A5E"/></linearGradient>
+<linearGradient id="p" gradientUnits="userSpaceOnUse" x1="50" y1="40" x2="56" y2="82"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E6EA"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M32,33 L76,33 C78.6,33 80,34.4 80,37 L80,77.6 C80,80.2 78.6,81.6 76,81.6 L32,81.6 C29.4,81.6 28,80.2 28,77.6 L28,37 C28,34.4 29.4,33 32,33Z" fill="#000000" fill-opacity=".26"/>
+<!-- page, its bottom corner lifting -->
+<path d="M28,42 L80,42 L80,68.4 L69.2,79.6 L32,79.6 C29.4,79.6 28,78.2 28,75.6Z" fill="url(#p)"/>
+<path d="M80,68.4 L72.4,68.4 C70.3,68.4 69.2,69.5 69.2,71.6 L69.2,79.6Z" fill="#9FC3CC"/>
+<!-- header -->
+<path d="M32,31 L76,31 C78.6,31 80,32.4 80,35 L80,45 L28,45 L28,35 C28,32.4 29.4,31 32,31Z" fill="#CF4540"/>
+<path d="M28,43.4 L80,43.4 L80,45 L28,45Z" fill="#9E2F2C"/>
+<!-- rings -->
+<path d="M39.4,26.4 C40.9,26.4 41.8,27.3 41.8,28.8 L41.8,36.2 C41.8,37.7 40.9,38.6 39.4,38.6 C37.9,38.6 37,37.7 37,36.2 L37,28.8 C37,27.3 37.9,26.4 39.4,26.4Z" fill="#F4F8F9"/>
+<path d="M68.6,26.4 C70.1,26.4 71,27.3 71,28.8 L71,36.2 C71,37.7 70.1,38.6 68.6,38.6 C67.1,38.6 66.2,37.7 66.2,36.2 L66.2,28.8 C66.2,27.3 67.1,26.4 68.6,26.4Z" fill="#F4F8F9"/>
+<!-- days -->
+<path d="M34,51.4h6v5.4h-6z M46,51.4h6v5.4h-6z M58,51.4h6v5.4h-6z M70,51.4h5v5.4h-5z M34,61.2h6v5.4h-6z M46,61.2h6v5.4h-6z M34,71h6v4.4h-6z M46,71h6v4.4h-6z" fill="#8FB4BE"/>
+<!-- today -->
+<path d="M62,59.4 C60.8,55.4 62.8,52.2 67.4,51 C68.4,55.2 66.4,58.4 62,59.4Z" fill="#57B17E"/>
+<path d="M61.2,58.2 a6.4,6.4 0 1,0 .01,0Z" fill="#6246B2"/>
+<path d="M57.6,62.2 a1.9,1.5 0 1,0 3.8,-1.4 a1.9,1.5 0 1,0 -3.8,1.4Z" fill="#B3A0E8"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#7D63C9"/><stop offset="1" stop-color="#36236F"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="50" y1="29" x2="54" y2="80"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DAD2EE"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M33,32 L75.4,32 C79.6,32 82,34.6 82,38.6 L82,60.4 C82,64.5 79.5,67 75.4,67 L49,67 C46.6,72.6 41,78 31.6,81.4 C35.4,76.4 36.3,71.6 35.6,67 L33,67 C28.7,67 26.3,64.5 26.3,60.4 L26.3,38.6 C26.3,34.6 28.7,32 33,32Z" fill="#000000" fill-opacity=".28"/>
+<path d="M33,30 L75.4,30 C79.6,30 82,32.6 82,36.6 L82,58.4 C82,62.5 79.5,65 75.4,65 L49,65 C46.6,70.6 41,76 31.6,79.4 C35.4,74.4 36.3,69.6 35.6,65 L33,65 C28.7,65 26.3,62.5 26.3,58.4 L26.3,36.6 C26.3,32.6 28.7,30 33,30Z" fill="url(#b)"/>
+<!-- first berry, with its leaf -->
+<path d="M39.4,43.4 C38.6,40 40.6,37.3 44.4,36.6 C45,40 43,42.6 39.4,43.4Z" fill="#5DBB86"/>
+<path d="M39.2,43 a5,5 0 1,0 .01,0Z" fill="#5B3FA8"/>
+<path d="M36.5,46.1 a1.5,1.2 0 1,0 3,-1.2 a1.5,1.2 0 1,0 -3,1.2Z" fill="#A48FE0"/>
+<!-- second -->
+<path d="M54.2,43 a5,5 0 1,0 .01,0Z" fill="#6D4FBE"/>
+<path d="M51.5,46.1 a1.5,1.2 0 1,0 3,-1.2 a1.5,1.2 0 1,0 -3,1.2Z" fill="#B3A0E8"/>
+<!-- third, not quite ripe -->
+<path d="M69.2,43 a5,5 0 1,0 .01,0Z" fill="#B7467E"/>
+<path d="M66.5,46.1 a1.5,1.2 0 1,0 3,-1.2 a1.5,1.2 0 1,0 -3,1.2Z" fill="#E59BC0"/>
+</svg>
