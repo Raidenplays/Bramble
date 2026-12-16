@@ -1,0 +1,288 @@
+package ca.itsraiden.bramble
+
+import android.app.Activity
+import android.app.KeyguardManager
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.WallpaperManager
+import android.content.*
+import android.graphics.*
+import android.graphics.drawable.*
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.PlaybackState
+import android.os.*
+import android.provider.MediaStore
+import android.provider.Settings
+import android.text.format.DateFormat
+import android.util.Log
+import android.view.*
+import android.widget.*
+import kotlin.math.abs
+
+/** Asks Android to unlock the phone, then carries on. Bramble never sees the PIN: Android's own screen takes it. */
+object Unlock {
+    private var next: (() -> Unit)? = null
+    /** Tells the lock screen that an unlock is on its way. */
+    var asked: () -> Unit = {}
+    fun run(c: Context, then: () -> Unit = {}) {
+        if (!c.getSystemService(KeyguardManager::class.java).isKeyguardLocked) { then(); return }
+        next = then; asked()
+        runCatching { c.startActivity(Intent(c, UnlockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }.onFailure { next = null }
+    }
+    fun done(ok: Boolean) { val n = next; next = null; if (ok) n?.invoke() }
+}
+
+/** Invisible. Android only takes an unlock request from an activity. */
+class UnlockActivity : Activity() {
+    private var sent = false
+    override fun onResume() {
+        super.onResume(); if (sent) return; sent = true
+        val k = getSystemService(KeyguardManager::class.java)
+        if (!k.isKeyguardLocked) { end(true); return }
+        k.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() = end(true)
+            override fun onDismissCancelled() = end(false)
+            override fun onDismissError() = end(false)
+        })
+    }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); sent = false }
+    private fun end(ok: Boolean) { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, 0); Unlock.done(ok) }
+}
+
+/**
+ * Decides when Bramble's lock screen shows. It sits in front of Android's, which stays in charge of security,
+ * and follows SystemUI's own account of what's on screen. Calls, alarms and the PIN screen all come first.
+ */
+class Lock(private val ctx: Context, private val add: (LockView) -> Unit, private val remove: (LockView) -> Unit) {
+    var view: LockView? = null; private set
+    private val ui = Handler(Looper.getMainLooper())
+    private var unlocking = false; private var gaveUp = false; private var flags = 0L
+    private val late = Runnable { if (unlocking) { Log.w("Lock", "unlock went unanswered"); unlocking = false; gaveUp = true; settle() } }
+
+    fun start() { Unlock.asked = { unlocking = true; ui.removeCallbacks(late); ui.postDelayed(late, WAIT) } }
+    fun stop() { Unlock.asked = {}; ui.removeCallbacksAndMessages(null); flags = 0; unlocking = false; drop() }
+    fun screenOff() { gaveUp = false; unlocking = false; ui.removeCallbacks(late); settle(); view?.reset() }
+    fun state(f: Long) {
+        flags = f
+        if (f and BOUNCER != 0L || f and (SHOWING or COVERED) == 0L || f and LEAVING != 0L) { unlocking = false; ui.removeCallbacks(late) }
+        if (f and (SHOWING or COVERED) == 0L) gaveUp = false
+        settle()
+    }
+    private fun settle() {
+        // Asking for an unlock covers Android's lock screen for a moment, which is no reason to blink.
+        val want = !gaveUp && flags and (BOUNCER or LEAVING) == 0L && (flags and SHOWING != 0L || unlocking && flags and COVERED != 0L)
+        if (want && view == null) { val v = LockView(ctx); try { add(v); view = v } catch (e: RuntimeException) { Log.w("Lock", "show", e) } }
+        else if (!want) drop()
+        else if (!unlocking) view?.settle()
+    }
+    private fun drop() { val v = view ?: return; view = null; runCatching { remove(v) } }
+
+    companion object {
+        // SystemUI's state bits, checked against LineageOS 23.2 for the Titan Pocket.
+        const val BOUNCER = 1L shl 3
+        const val SHOWING = 1L shl 6
+        const val COVERED = 1L shl 9
+        const val LEAVING = 1L shl 31
+        const val WAIT = 2500L
+    }
+}
+
+/** What may be shown about a notification before the phone is unlocked. Follows Android's own privacy settings. */
+class LockRules(c: Context) {
+    private fun on(k: String, d: Int) = Settings.Secure.getInt(cr, k, d) != 0
+    private val cr = c.contentResolver
+    private val show = on("lock_screen_show_notifications", 1)
+    private val private = on("lock_screen_allow_private_notifications", 1) || !c.getSystemService(KeyguardManager::class.java).isDeviceSecure
+    fun shown(i: HubItem) = show && i.visibility != Notification.VISIBILITY_SECRET
+    fun readable(i: HubItem) = i.visibility == Notification.VISIBILITY_PUBLIC || private && !i.sensitive
+}
+
+/** Clock in front, new messages down the left, camera in the corner, and up to unlock. */
+class LockView(ctx: Context) : FrameLayout(ctx) {
+    private val look = Look(ctx); private val sq = ctx.square
+    private val body = FrameLayout(ctx).apply { clipToPadding = false }
+    private val strip = StatusStrip(ctx).apply { clock = false }
+    private val time = ctx.label("", if (sq) 62f else 78f, face = Ui.light, lines = 1).apply { gravity = Gravity.CENTER }
+    private val date = ctx.label("", if (sq) 15f else 17f, lines = 1).apply { gravity = Gravity.CENTER }
+    private val clock = col(ctx).apply { addView(time, lp(MATCH, WRAP)); addView(date, lp(MATCH, WRAP).apply { topMargin = dp(2) }) }
+    private val side = col(ctx)
+    private val list = col(ctx)
+    private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; addView(list, fl(MATCH, WRAP)); visibility = GONE }
+    private val music = row(ctx).apply { visibility = GONE }
+    private val hint = col(ctx).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        addView(ctx.icon(R.drawable.i_up, "", 0xCCFFFFFF.toInt(), 0), lp(dp(20), dp(20))); addView(ctx.label("Swipe up to unlock", 12.5f, 0xE6FFFFFF.toInt()), lp(WRAP, WRAP))
+    }
+    private val camera = ctx.icon(R.drawable.i_camera, "Camera", -1, 14) { openCamera() }
+    private val shade = Paint()
+    private var paper: Bitmap? = kept
+    /** The app whose messages are open beside the column. */
+    private var open: String? = null
+    private val keys = ctx.getSystemService(KeyguardManager::class.java)
+    private val change = { post { fill() }; Unit }
+    private val tick = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = clock() }
+
+    init {
+        setBackgroundColor(0xFF10181E.toInt()); setWillNotDraw(false); isClickable = true
+        val top = dp(26); addView(body, fl(MATCH, MATCH))
+        val left = if (sq) top + dp(8) else dp(250)
+        body.addView(strip, fl(MATCH, top))
+        body.addView(clock, fl(MATCH, WRAP).apply { topMargin = if (sq) top + dp(46) else dp(96) })
+        body.addView(side, fl(dp(SIDE), WRAP).apply { topMargin = left; leftMargin = dp(8) })
+        body.addView(scroll, fl(MATCH, MATCH).apply { topMargin = left; leftMargin = dp(SIDE + 12); rightMargin = dp(10); bottomMargin = dp(FOOT + 4) })
+        body.addView(music, fl(MATCH, dp(56), Gravity.BOTTOM).apply { bottomMargin = dp(FOOT); leftMargin = dp(10); rightMargin = dp(10) })
+        body.addView(hint, fl(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) })
+        body.addView(camera, fl(dp(56), dp(56), Gravity.BOTTOM or Gravity.END))
+        clock(); fill()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow(); NotifStore.listen(change)
+        context.registerReceiver(tick, IntentFilter().apply { addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED); addAction(Intent.ACTION_SCREEN_ON) })
+        Thread { loadPaper()?.let { b -> post { kept = b; paper = b; invalidate() } } }.start()
+    }
+    override fun onDetachedFromWindow() { NotifStore.unlisten(change); runCatching { context.unregisterReceiver(tick) }; quiet(); super.onDetachedFromWindow() }
+
+    private fun clock() {
+        val now = System.currentTimeMillis()
+        time.text = DateFormat.format(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", now)
+        date.text = DateFormat.format(DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEMMMMd"), now); strip.invalidate()
+    }
+
+    /** The lock screen picture if there is one, or the home screen's. */
+    private fun loadPaper(): Bitmap? = runCatching {
+        val w = context.getSystemService(WallpaperManager::class.java); val m = resources.displayMetrics
+        val f = w.getWallpaperFile(WallpaperManager.FLAG_LOCK) ?: w.getWallpaperFile(WallpaperManager.FLAG_SYSTEM) ?: return null
+        f.use {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFileDescriptor(it.fileDescriptor, null, o)
+            android.system.Os.lseek(it.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
+            var s = 1; while (o.outWidth / (s * 2) >= m.widthPixels && o.outHeight / (s * 2) >= m.heightPixels) s *= 2
+            BitmapFactory.decodeFileDescriptor(it.fileDescriptor, null, BitmapFactory.Options().apply { inSampleSize = s })
+        }
+    }.getOrElse { Log.w("Lock", "wallpaper", it); null }
+    fun paper(b: Bitmap) { paper = b; invalidate() }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        shade.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(0x8C000000.toInt(), 0x33000000, 0x33000000, 0xA6000000.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
+    }
+    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
+    override fun onDraw(c: Canvas) {
+        paper?.let { b ->
+            val s = maxOf(width / b.width.toFloat(), height / b.height.toFloat()); val dx = (width - b.width * s) / 2; val dy = (height - b.height * s) / 2
+            c.drawBitmap(b, null, RectF(dx, dy, dx + b.width * s, dy + b.height * s), smooth)
+        }
+        c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), shade)
+    }
+
+    private fun fill() {
+        val rules = LockRules(context)
+        val all = NotifStore.visible().filter { NotifStore.unread(it) && rules.shown(it) }
+        val song = NotifStore.visible().firstOrNull { it.media != null }
+        play(song)
+        val by = all.groupBy { it.pkg }.toList()
+        if (by.none { it.first == open }) open = null
+        side.removeAllViews()
+        by.take(if (!sq) 7 else if (song != null) 4 else 5).forEach { (p, l) ->
+            side.addView(row(context).apply {
+                background = Ui.pressable(if (p == open) 0x66000000 else 0); setPadding(dp(5), 0, 0, 0); contentDescription = "${look.name(p)}, ${l.size} new"
+                addView(ImageView(context).apply { setImageDrawable(look.icon(p)) }, lp(dp(32), dp(32)))
+                addView(context.label("${l.size}", 15f, -1, Ui.medium).apply { setPadding(dp(7), 0, 0, 0); setShadowLayer(dp(3).toFloat(), 0f, 0f, 0xB3000000.toInt()) })
+                setOnClickListener { open = if (open == p) null else p; fill(); scroll.scrollTo(0, 0) }
+            }, lp(MATCH, dp(42)))
+        }
+        val o = open; scroll.visibility = if (o == null) GONE else VISIBLE
+        clock.visibility = if (o != null && sq) INVISIBLE else VISIBLE
+        (scroll.layoutParams as LayoutParams).let { it.bottomMargin = dp(FOOT + if (song != null) 60 else 4); scroll.layoutParams = it }
+        list.removeAllViews(); if (o == null) return
+        by.first { it.first == o }.second.forEach { i ->
+            val read = rules.readable(i)
+            list.addView(col(context).apply {
+                background = Ui.pressable(0xB3000000.toInt()); setPadding(dp(12), dp(8), dp(12), dp(9))
+                addView(row(context).apply {
+                    addView(context.label(if (read) i.title.ifEmpty { look.name(i.pkg) } else look.name(i.pkg), 15f, face = Ui.medium, lines = 1), lp(0, WRAP, 1f))
+                    addView(context.label(DateFormat.getTimeFormat(context).format(i.time), 12f, 0xFFC8C8C8.toInt()).apply { setPadding(dp(8), 0, 0, 0) })
+                })
+                addView(context.label(if (read) i.text else "Unlock to read", 13.5f, 0xFFDADADA.toInt(), lines = 2).apply { setPadding(0, dp(2), 0, 0) })
+                setOnClickListener { Unlock.run(context) { if (!NotifStore.open(context, i)) context.packageManager.getLaunchIntentForPackage(i.pkg)?.let { n -> context.startActivity(n.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
+            }, lp(MATCH, WRAP).apply { bottomMargin = dp(4) })
+        }
+    }
+
+    private var player: MediaController? = null
+    private var playing = HubKey(null, null)
+    private data class HubKey(val token: Any?, val stamp: String?)
+    private val heard = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(s: PlaybackState?) = song(); override fun onMetadataChanged(m: MediaMetadata?) = song()
+        override fun onSessionDestroyed() { quiet(); music.visibility = GONE }
+    }
+    private fun quiet() { player?.unregisterCallback(heard); player = null; playing = HubKey(null, null) }
+    private fun play(i: HubItem?) {
+        val k = HubKey(i?.media, i?.stamp); if (k == playing) return
+        quiet(); playing = k; player = i?.media?.let { t -> runCatching { MediaController(context, t).also { it.registerCallback(heard) } }.getOrNull() }
+        fallback = i?.title to i?.text; song()
+    }
+    private var fallback: Pair<String?, String?> = null to null
+    private fun song() {
+        music.removeAllViews(); val c = player; if (c == null) { music.visibility = GONE; return }
+        val m = c.metadata; val on = c.playbackState?.state == PlaybackState.STATE_PLAYING; val t = c.transportControls
+        music.visibility = VISIBLE; music.setBackgroundColor(0xB3000000.toInt())
+        (m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART))?.let { b -> music.addView(ImageView(context).apply { setImageBitmap(b); scaleType = ImageView.ScaleType.CENTER_CROP }, lp(dp(56), MATCH)) }
+        music.addView(col(context).apply {
+            setPadding(dp(12), 0, dp(4), 0)
+            addView(context.label(m?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: fallback.first.orEmpty(), 14.5f, face = Ui.medium, lines = 1))
+            addView(context.label(m?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: fallback.second.orEmpty(), 12.5f, 0xFFC8C8C8.toInt(), lines = 1).apply { setPadding(0, dp(2), 0, 0) })
+        }, lp(0, WRAP, 1f))
+        music.addView(context.icon(R.drawable.i_prev, "Previous", -1, 12) { t.skipToPrevious() }, lp(dp(44), MATCH))
+        music.addView(context.icon(if (on) R.drawable.i_pause else R.drawable.i_play, if (on) "Pause" else "Play", -1, 10) { if (on) t.pause() else t.play() }, lp(dp(44), MATCH))
+        music.addView(context.icon(R.drawable.i_next, "Next", -1, 12) { t.skipToNext() }, lp(dp(44), MATCH))
+    }
+
+    /** While locked, Android gives the camera its own mode that can't see your other photos. */
+    private fun openCamera() {
+        val go = { a: String -> context.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        if (keys.isKeyguardSecure) runCatching { go(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE) }.onFailure { Unlock.run(context) { runCatching { go(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA) } } }
+        else Unlock.run(context) { runCatching { go(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA) } }
+    }
+
+    /** Back to how it looks when the screen first comes on. */
+    fun reset() { open = null; fill(); clock(); body.animate().cancel(); lift(0f) }
+    /** Drops back into place if an unlock was called off. */
+    fun settle() { if (!pulling && body.translationY != 0f) back() }
+    private fun lift(y: Float) { body.translationY = y; body.alpha = (1 + y / (height.coerceAtLeast(1) * .6f)).coerceIn(0f, 1f) }
+    private fun back() { body.animate().translationY(0f).alpha(1f).setDuration(180).withEndAction(null).start() }
+    private fun hop() { body.animate().translationY(-dp(22).toFloat()).setDuration(130).withEndAction { body.animate().translationY(0f).setDuration(190).start() }.start() }
+
+    private var sx = 0f; private var sy = 0f; private var pulling = false; private var inList = false; private var vt: VelocityTracker? = null
+    private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            sx = e.x; sy = e.y; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain(); body.animate().cancel()
+            inList = scroll.visibility == VISIBLE && e.x > scroll.left && e.y > scroll.top && e.y < scroll.bottom && (scroll.canScrollVertically(1) || scroll.canScrollVertically(-1))
+        }
+        vt?.addMovement(e)
+        if (e.actionMasked == MotionEvent.ACTION_MOVE && !inList && sy - e.y > slop && sy - e.y > abs(e.x - sx)) { pulling = true; sy = e.y }
+        return pulling
+    }
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        vt?.addMovement(e)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> if (pulling) lift((e.y - sy).coerceAtMost(0f)) else if (sy - e.y > slop && sy - e.y > abs(e.x - sx)) { pulling = true; sy = e.y }
+            MotionEvent.ACTION_UP -> {
+                vt?.computeCurrentVelocity(1000); val v = vt?.yVelocity ?: 0f
+                if (pulling) { pulling = false; if (sy - e.y > height * .16f || v < -dp(500)) unlock() else back() }
+                else if (abs(e.x - sx) < slop && abs(e.y - sy) < slop) { if (open != null) { open = null; fill() } else hop() }
+            }
+            MotionEvent.ACTION_CANCEL -> { pulling = false; back() }
+        }
+        return true
+    }
+    private fun unlock() {
+        body.animate().translationY(-height * .6f).alpha(0f).setDuration(140).withEndAction(null).start(); Unlock.run(context)
+    }
+    private companion object {
+        const val SIDE = 72; const val FOOT = 56
+        /** Last picture used, so the screen never comes on blank. It's still checked for a new one each time. */
+        var kept: Bitmap? = null
+    }
+}

@@ -23,12 +23,14 @@ class HubItem(
     val loud: Boolean = false,
     /** Opens full screen when the phone is locked, as calls and alarms do. */
     val full: PendingIntent? = null, val call: Boolean = false,
+    /** How much of it may show while the phone is locked. [sensitive] means it holds a code or similar. */
+    val visibility: Int = Notification.VISIBILITY_PRIVATE, val sensitive: Boolean = false,
 ) {
     val stamp get() = "$key|$time|${text.hashCode()}"
 
     companion object {
         @Suppress("DEPRECATION")
-        fun from(sbn: StatusBarNotification, quiet: Boolean = false, loud: Boolean = false): HubItem {
+        fun from(sbn: StatusBarNotification, quiet: Boolean = false, loud: Boolean = false, visibility: Int? = null, sensitive: Boolean = false): HubItem {
             val n = sbn.notification; val x = n.extras
             fun s(k: String) = x.getCharSequence(k)?.toString()?.trim().orEmpty()
             val msgs = runCatching {
@@ -65,6 +67,7 @@ class HubItem(
                 x.getInt(Notification.EXTRA_PROGRESS), max, spin,
                 if (x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) && n.`when` > 0) n.`when` else null, quiet,
                 loud, n.fullScreenIntent, n.fullScreenIntent != null && (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_ALARM || calls.isNotEmpty()),
+                visibility ?: n.visibility, sensitive,
             )
         }
     }

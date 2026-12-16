@@ -17,6 +17,8 @@ class StatusStrip(ctx: Context) : View(ctx) {
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; textAlign = Paint.Align.CENTER; typeface = Ui.regular; setShadowLayer(dp(2).toFloat(), 0f, 0f, 0x99000000.toInt()) }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1 }
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; style = Paint.Style.STROKE; strokeWidth = dp(1.2).toFloat() }
+    /** The lock screen has a bigger clock of its own. */
+    var clock = true
     private var level = 100; private var charging = false
     /** Horizontal span of a camera cutout, so the clock can step aside. */
     var cutout: Rect? = null; set(v) { if (field != v) { field = v; invalidate() } }
@@ -71,6 +73,7 @@ class StatusStrip(ctx: Context) : View(ctx) {
             fill.alpha = 255; r -= 24 * u
         }
         if (onWifi()) icon(c, R.drawable.i_wifi, r - s, cy, s)
+        if (!clock) return
         // clock
         text.textSize = 15f * resources.displayMetrics.scaledDensity
         val t = DateFormat.getTimeFormat(context).format(System.currentTimeMillis()); val w = text.measureText(t)

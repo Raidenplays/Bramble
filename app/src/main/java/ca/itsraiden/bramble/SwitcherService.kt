@@ -20,6 +20,8 @@ import android.widget.FrameLayout
 class SwitcherService : Service() {
     private val ui = Handler(Looper.getMainLooper())
     private var edges: Edges? = null
+    /** What SystemUI last said is on screen. */
+    private var screen = 0L
 
     /** SystemUI's side is an AIDL interface that apps can't see, so read the few messages that matter by number. */
     private val binder = object : Binder() {
@@ -29,8 +31,9 @@ class SwitcherService : Service() {
             if (code !in FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION) return super.onTransact(code, data, reply, flags)
             data.enforceInterface(FACE)
             when (code) {
-                TOGGLE -> ui.post { LauncherActivity.toggleFrames(this@SwitcherService) }
-                SHOWN -> ui.post { LauncherActivity.showFrames(this@SwitcherService) }
+                TOGGLE -> ui.post { if (!locked()) LauncherActivity.toggleFrames(this@SwitcherService) }
+                SHOWN -> ui.post { if (!locked()) LauncherActivity.showFrames(this@SwitcherService) }
+                STATE -> { val f = data.readLong(); if (data.readInt() == Display.DEFAULT_DISPLAY) ui.post { screen = f; edges?.lock?.state(f) } }
                 UNBIND -> {
                     // It waits for an answer before it will connect again.
                     val done = data.readStrongBinder()
@@ -40,6 +43,7 @@ class SwitcherService : Service() {
             return true
         }
     }
+    private fun locked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked
     private fun answer(b: IBinder?) {
         b ?: return; val p = Parcel.obtain()
         try { p.writeInterfaceToken("android.os.IRemoteCallback"); p.writeInt(0); b.transact(1, p, null, IBinder.FLAG_ONEWAY) } catch (e: RemoteException) { Log.w("Switcher", "unbind", e) } finally { p.recycle() }
@@ -50,7 +54,7 @@ class SwitcherService : Service() {
     override fun onUnbind(i: Intent): Boolean { stopEdges(); return true }
     override fun onDestroy() { stopEdges(); super.onDestroy() }
 
-    private fun startEdges() { if (edges == null && Powers.switcher(this)) edges = Edges(this).also { it.start() } }
+    private fun startEdges() { if (edges == null && Powers.switcher(this)) edges = Edges(this).also { it.start(); it.lock.state(screen) } }
     private fun stopEdges() { edges?.stop(); edges = null }
 
     companion object {
@@ -58,6 +62,7 @@ class SwitcherService : Service() {
         private const val FACE = "com.android.systemui.shared.recents.ILauncherProxy"
         private const val TOGGLE = 7
         private const val SHOWN = 8
+        private const val STATE = 17
         private const val UNBIND = 36
     }
 }
@@ -78,7 +83,9 @@ class Edges(private val svc: Service) {
     private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
     private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
     private val store = { shade() }
-    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close() } }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) lock.screenOff() } }
+    /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
+    val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }) }
 
     /** Android connects before the phone's first unlock, when Bramble's own files can't be read yet. */
     private val unlocked = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = ready() }
@@ -87,7 +94,7 @@ class Edges(private val svc: Service) {
     fun start() {
         Ui.init(ctx); shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        watch = Powers.watch(::touch)
+        watch = Powers.watch(::touch); lock.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
@@ -97,7 +104,7 @@ class Edges(private val svc: Service) {
         ui.postDelayed({ isReady = true; shade() }, 4000)
     }
     fun stop() {
-        watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
+        lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
         runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
         dropQuick(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }

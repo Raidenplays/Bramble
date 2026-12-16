@@ -11,5 +11,6 @@
         <permission name="android.permission.MODIFY_PHONE_STATE" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
         <permission name="android.permission.POWER_SAVER" />
+        <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
     </privapp-permissions>
 </permissions>

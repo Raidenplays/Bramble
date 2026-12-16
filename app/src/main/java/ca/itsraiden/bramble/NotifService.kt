@@ -25,8 +25,11 @@ open class Feed : NotificationListenerService(), NotifStore.Backend {
 
     private fun convert(sbn: StatusBarNotification): HubItem {
         val r = Ranking(); val known = currentRanking?.getRanking(sbn.key, r) == true
-        return HubItem.from(sbn, known && r.importance <= NotificationManager.IMPORTANCE_LOW, known && loud(sbn, r))
+        return HubItem.from(sbn, known && r.importance <= NotificationManager.IMPORTANCE_LOW, known && loud(sbn, r), if (known) r.lockscreenVisibilityOverride.takeIf { it != VISIBILITY_NO_OVERRIDE } else null, known && sensitive(r))
     }
+    /** Android spots one-time codes itself. Newer versions only. */
+    private fun sensitive(r: Ranking) = runCatching { Ranking::class.java.getMethod("hasSensitiveContent").invoke(r) as Boolean }.getOrDefault(false)
+    private val VISIBILITY_NO_OVERRIDE = -1000
     /** The same test Android uses for its own banners: important, not held back by Do Not Disturb, not a silent group member. */
     private fun loud(sbn: StatusBarNotification, r: Ranking): Boolean {
         val n = sbn.notification; val summary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0

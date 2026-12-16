@@ -70,8 +70,7 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
     private fun system(k: String, v: Int) = Settings.System.getInt(context.contentResolver, k, v)
     private fun put(k: String, v: Int) { Settings.System.putInt(context.contentResolver, k, v) }
     private fun start(i: Intent) {
-        if (keys.isKeyguardLocked) { say("Unlock the phone first"); return }
-        close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { say("Couldn't open that") }
+        close(); Unlock.run(context) { runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { say("Couldn't open that") } }
     }
     private fun page(action: String): () -> Unit = { start(Intent(action)) }
     private fun onOff(b: Boolean) = if (b) "On" else "Off"
@@ -80,9 +79,9 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         say("Allow Bramble to change system settings first")
         start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName))); return false
     }
-    /** Connections and location stay out of reach while the phone is locked. Where [flip] isn't allowed, as in a normal app, [page] opens instead. */
+    /** Connections and location stay out of reach while the phone is locked. They ask for an unlock first. Where [flip] isn't allowed, as in a normal app, [page] opens instead. */
     private fun guarded(page: String, flip: () -> Boolean): () -> Unit = {
-        if (keys.isDeviceLocked) say("Unlock the phone first")
+        if (keys.isDeviceLocked) { close(); Unlock.run(context) { if (!(Powers.builtIn(context) && runCatching(flip).getOrDefault(false))) start(Intent(page)) } }
         else if (Powers.builtIn(context) && runCatching(flip).getOrDefault(false)) soon() else start(Intent(page))
     }
     private fun soon() { refresh(); for (t in longArrayOf(400, 1200, 2500)) postDelayed({ if (isOpen) refresh() }, t) }

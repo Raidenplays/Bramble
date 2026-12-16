@@ -23,6 +23,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 
 - **App switch key** opens Active Frames, with real pictures of your apps. The X really closes them. Press the key again for the last app.
 - **Pull down from the top** in any app for Bramble's quick settings. They replace Android's, on the lock screen too.
+- **Lock screen** with a big clock, new messages down the left, music and the camera. Swipe up to unlock. Android's own lock stays underneath and handles the PIN and fingerprint.
 - **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
 - **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.
@@ -38,7 +39,7 @@ Make the zips and the Windows installer:
 
 The message numbers in `SwitcherService` and the hidden calls in `Powers` were checked against LineageOS 23.2 for this phone. Check them again for any newer Android version.
 
-Still to come: lock screen and a volume popup with music controls.
+Still to come: a volume popup with music controls.
 
 ## Credits
 

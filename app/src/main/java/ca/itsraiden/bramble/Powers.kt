@@ -49,6 +49,9 @@ object Powers {
         s.javaClass.getMethod("wrapToBitmap").invoke(s) as Bitmap?
     }
 
+    /** Turns the screen off as quickly as Android's lock screen does, rather than after the usual wait. */
+    fun lockTimeout(p: android.view.WindowManager.LayoutParams) { attempt("lock timeout") { p.javaClass.getField("userActivityTimeout").setLong(p, 10_000) } }
+
     private const val EXPAND = 0x10000 // DISABLE_EXPAND
     private const val PANELS = 0x1 or 0x4 // DISABLE2_QUICK_SETTINGS, DISABLE2_NOTIFICATION_SHADE
     /** Android undoes this by itself if Bramble's process ever dies, so the shade can't get lost. */

@@ -204,6 +204,7 @@ function Install-Bramble {
     Say 'Try these:' 'White'
     Say '  App switch key: Active Frames. Press it again for the last app.'
     Say '  Pull down from the top, in any app: quick settings.'
+    Say '  Lock it and wake it: the new lock screen. Swipe up to unlock.'
     Say '  In an app, swipe up from the bottom edge and across to the right: the Hub.'
     Say '  In an app, swipe straight up from the bottom edge: Active Frames.'
 }
