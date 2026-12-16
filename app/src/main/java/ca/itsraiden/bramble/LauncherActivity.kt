@@ -22,31 +22,36 @@ open class LauncherActivity : Activity(), HubHost {
     private val pages = ArrayList<IconPage>()
     private var rows = 0
     private var placed = false
-    private val cols = 4
+    private val cols get() = if (square) 5 else 4
     private val store = { onStore() }
 
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b); NotifStore.init(this)
+        super.onCreate(b); NotifStore.init(this); Ui.init(this)
         window.setDecorFitsSystemWindows(false)
         apps = Apps(this, loadInBackground())
         pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, ::open) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
         quick = QuickPanel(this); side = SideMenu(this); folder = FolderView(this, apps, this); search = SearchView(this, apps, this)
-        bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { search.open() }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
+        bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
         pager.addView(hub); pager.addView(frames)
         root = Root().apply {
-            addView(pager, fl(MATCH, MATCH)); addView(bar, fl(MATCH, dp(Ui.BAR), Gravity.BOTTOM))
+            addView(pager, fl(MATCH, MATCH)); addView(counts, fl(dp(52), WRAP, Gravity.TOP).apply { topMargin = dp(if (square) 14 else 70) }); addView(bar, fl(MATCH, dp(Ui.BAR), Gravity.BOTTOM))
             listOf(folder, search, quick, side).forEach { addView(it, fl(MATCH, MATCH)) }
+            clipToPadding = false; clipChildren = false; addView(strip, fl(MATCH, dp(26), Gravity.TOP).apply { topMargin = -dp(26) })
         }
-        setContentView(root)
+        setContentView(root); ownStatusBar()
         pager.onScroll = { p ->
             bar.update(pager.childCount, p)
             bar.translationX = ((1 - p).coerceIn(0f, 1f)) * root.width
-            root.hubShade = (1 - p).coerceIn(0f, 1f)
+            root.hubShade = (1 - p).coerceIn(0f, 1f); slideCounts(1 - p)
         }
         pager.onSettle = { if (it == 0) NotifStore.markSeen() }
         apps.onChange = ::rebuild; apps.start(); NotifStore.listen(store)
     }
     protected open fun loadInBackground() = true
+
+    /** Hides the system's bar while home is showing, since Bramble draws its own. */
+    private fun ownStatusBar() = window.insetsController?.run { systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; hide(WindowInsets.Type.statusBars()) }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { ownStatusBar(); root.strip.invalidate() } }
 
     override fun onDestroy() { NotifStore.unlisten(store); apps.stop(); super.onDestroy() }
     override fun onResume() { super.onResume(); apps.syncUsage(); frames.rebuild(); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
@@ -58,10 +63,28 @@ open class LauncherActivity : Activity(), HubHost {
         if (r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) @Suppress("DEPRECATION") startActivityForResult(r.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
     }
 
+    /** Unread counts ride along the Hub's edge while it's being pulled in, and fade once it arrives or leaves. */
+    private fun slideCounts(hub: Float) {
+        val c = root.counts
+        if (hub <= .02f || hub >= .98f) { c.visibility = View.INVISIBLE; frames.translationX = 0f; return }
+        if (c.visibility != View.VISIBLE) {
+            c.removeAllViews()
+            NotifStore.visible().filter(NotifStore::unread).groupBy { it.pkg }.toList().sortedByDescending { it.second.size }.take(if (square) 4 else 6).forEach { (p, l) ->
+                c.addView(ImageView(this).apply { setImageDrawable(appIcon(p)) }, lp(c.dp(28), c.dp(28)))
+                c.addView(label("${l.size}", 13f, -1, Ui.medium).apply { gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(12)) }, lp(WRAP, WRAP))
+            }
+            c.visibility = View.VISIBLE
+        }
+        val ease = (hub * 5).coerceAtMost(1f)
+        c.translationX = hub * root.width + c.dp(2); c.alpha = ease
+        // The frames step aside to make room.
+        frames.translationX = if (c.childCount > 0) ease * c.dp(52) else 0f
+    }
+
     private fun onStore() {
         if (pager.page == 0 && hasWindowFocus()) NotifStore.markSeen()
         pages.forEach { p -> for (i in 0 until p.childCount) p.getChildAt(i).invalidate() }
-        frames.rebuild(); bar.update(pager.childCount, pager.position)
+        frames.rebuild(); bar.update(pager.childCount, pager.position); root.strip.invalidate()
     }
 
     /** Home goes to Active Frames when there are any, then to the first app page. */
@@ -76,7 +99,7 @@ open class LauncherActivity : Activity(), HubHost {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
-            side.isOpen -> side.close(); quick.isOpen -> quick.close(); search.isOpen -> search.close(); folder.isOpen -> folder.close()
+            side.isOpen -> side.close(); hub.drawerOpen && pager.page == 0 -> hub.closeDrawer(); quick.isOpen -> quick.close(); search.isOpen -> search.close(); folder.isOpen -> folder.close()
             pager.page == 0 && hub.detailOpen -> hub.closeDetail()
             pager.page != homePage() -> pager.go(homePage())
         }
@@ -136,6 +159,8 @@ open class LauncherActivity : Activity(), HubHost {
     private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
     override fun appName(pkg: String) = names.getOrPut(pkg) { runCatching { packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(apps.forPkg(pkg)?.label ?: pkg) }
     override fun appIcon(pkg: String): Drawable? = apps.forPkg(pkg)?.let { BitmapDrawable(resources, it.icon) } ?: icons.getOrPut(pkg) { runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() }?.constantState?.newDrawable()
+    override fun search() = search.open()
+    override fun start(i: Intent) = go(i)
     override fun openNotificationAccess() = go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, NotifService.me(this).flattenToString()))
 
     /** Window root: insets, the pull-down gesture, and picking icons up. */
@@ -154,21 +179,27 @@ open class LauncherActivity : Activity(), HubHost {
         } }
         private var edge = false
 
+        val strip = StatusStrip(context)
+        val counts = col(context).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = INVISIBLE }
         init { setWillNotDraw(false) }
         override fun onApplyWindowInsets(i: WindowInsets): WindowInsets {
-            val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()); val k = i.getInsets(WindowInsets.Type.ime())
-            setPadding(b.left, b.top, b.right, maxOf(b.bottom, k.bottom)); keys = k.bottom > 0; return WindowInsets.CONSUMED
+            val b = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()); val k = i.getInsets(WindowInsets.Type.ime())
+            val top = maxOf(b.top, dp(26))
+            setPadding(b.left, top, b.right, maxOf(b.bottom, k.bottom)); keys = k.bottom > 0
+            strip.cutout = i.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty }
+            (strip.layoutParams as? LayoutParams)?.let { it.height = top; it.topMargin = -top; strip.layoutParams = it }
+            return WindowInsets.CONSUMED
         }
         private var keys = false
         override fun onLayout(ch: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(ch, l, t, r, b)
             // Don't reflow icons just because the keyboard opened.
-            // Square keyboard phones get tighter rows so a page still holds twelve apps.
+            // Square keyboard phones get tighter rows so a page holds fifteen apps.
             val room = pager.height - dp(Ui.BAR) - dp(16)
-            val n = (room / dp(if (room < dp(400)) 86 else 112)).coerceIn(2, 6)
+            val n = if (square) 3 else (room / dp(112)).coerceIn(4, 6)
             if (!keys && pager.height > 0 && n != rows) { rows = n; post { rebuild() } }
         }
-        override fun onDraw(c: Canvas) { c.drawColor(0x52000000); if (hubShade > 0) c.drawColor(((hubShade * 255).toInt() shl 24) or (Ui.BG and 0xFFFFFF)) }
+        override fun onDraw(c: Canvas) { if (hubShade > 0) c.drawColor(((hubShade * 255).toInt() shl 24) or (Ui.BG and 0xFFFFFF)) }
 
         fun lift(v: Cell) {
             held = v; moved = false; sx = fx; sy = fy
@@ -216,6 +247,8 @@ open class LauncherActivity : Activity(), HubHost {
             if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain() }
             vt?.addMovement(e)
             if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && e.y - sy > slop && e.y - sy > abs(e.x - sx) * 1.5f) { pulling = true; sy = e.y; return true }
+            // Up from an app page opens search.
+            if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && pager.page > 1 && sy - e.y > slop * 3 && sy - e.y > abs(e.x - sx) * 1.5f) { search.open(); return true }
             return false
         }
         override fun onTouchEvent(e: MotionEvent): Boolean {

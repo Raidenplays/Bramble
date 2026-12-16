@@ -43,9 +43,16 @@ class BrambleTest {
             pm.addActivityIcon(c, BitmapDrawable(app.resources, b)); pm.setApplicationIcon(c.packageName, BitmapDrawable(app.resources, b))
         }
         app.getSharedPreferences("home", 0).edit().clear().putBoolean("asked", true).commit()
+        Apps.iconSource = { r -> art(r.activityInfo.nonLocalizedLabel?.toString() ?: "?") }
         NotifStore.init(app); NotifStore.backend = backend; NotifStore.reset(emptyList())
-        val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.setBackgroundColor(0xFF34495E.toInt()); idle()
+        val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B1E2D.toInt(), 0xFF2B6A7C.toInt(), 0xFFB9785A.toInt(), 0xFF2A1420.toInt())); idle()
     }
+    private val glyphs = listOf(R.drawable.i_phone, R.drawable.i_camera, R.drawable.i_web, R.drawable.i_alarm, R.drawable.i_folder, R.drawable.i_star, R.drawable.i_send, R.drawable.i_edit, R.drawable.i_bell, R.drawable.i_info, R.drawable.i_bright, R.drawable.i_sound)
+    private val shades = intArrayOf(0xFFEFB310.toInt(), 0xFF2F5FA8.toInt(), 0xFF1BA1E2.toInt(), 0xFF3C3F94.toInt(), 0xFF2E7D32.toInt(), 0xFFB3261E.toInt(), 0xFF00897B.toInt(), 0xFFEF7D00.toInt(), 0xFF455A64.toInt(), 0xFF7B2D8E.toInt())
+    /** Stand-in adaptive icons, so the pictures look like a real phone. */
+    private fun art(n: String): Drawable { val i = names.indexOf(n).coerceAtLeast(0)
+        val g = app.getDrawable(glyphs[i % glyphs.size])!!.mutate().apply { setTint(-1) }
+        return AdaptiveIconDrawable(ColorDrawable(shades[(i * 7) % shades.size]), InsetDrawable(g, 0.31f)) }
     private fun idle(ms: Long = 900) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     private fun shot(n: String) {
         idle(); val v = a.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
@@ -84,11 +91,11 @@ class BrambleTest {
         shot("1_apps"); assertEquals(2, a.pager.page)
         fill()
         listOf("Music", "Reddit", "Messages", "YouTube", "Gmail").forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); idle(20) }
-        a.pager.go(1); shot("2_frames")
+        a.pager.go(1); shot("2_frames"); a.pager.go(1, false); a.pager.scrollTo(a.pager.width * 35 / 100, 0); a.pager.onScroll(.35f); shot("2b_peek"); a.pager.go(1, false)
         a.pager.go(2); a.apps.combine(2, 1); idle(); shot("3_apps_sparks")
         a.folder.open(a.apps.slots[1]); shot("4_folder"); a.folder.close()
         a.quick.open(); shot("5_quick"); a.quick.close(); idle()
-        a.pager.go(0); shot("6_hub")
+        a.pager.go(0); shot("6_hub"); a.hub.findViewWithText("Accounts")?.performClick(); shot("6b_drawer"); a.hub.closeDrawer(); idle()
         a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); shot("7_detail"); a.hub.closeDetail(); idle()
         a.appMenu(a.apps.forPkg(pkg("Maps"))!!.key); shot("8_menu"); a.side.close(); idle()
         a.search.open(); val f = a.search.findFocus() as android.widget.EditText; f.setText("m"); shot("9_search")
@@ -98,7 +105,7 @@ class BrambleTest {
 
     /** Titan Pocket: 716x720 and a hardware keyboard. */
     @Test @Config(sdk = [30], qualifiers = "w358dp-h360dp-xhdpi") fun squareKeyboardPhone() {
-        shot("t1_apps"); assertEquals(12, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
+        shot("t1_apps"); assertEquals(15, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
         listOf("Music", "Reddit", "Messages", "Gmail").forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); idle(20) }
         a.pager.go(1); shot("t2_frames"); a.quick.open(); shot("t3_quick"); a.quick.close(); idle(); a.pager.go(0); shot("t4_hub")
         a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); shot("t5_detail"); a.hub.closeDetail(); a.pager.go(2); idle()
@@ -162,3 +169,5 @@ class BrambleTest {
         post("Signal", 2, 0) { setContentTitle("Kim"); setContentText("hey"); setGroup("g") }; assertEquals("Kim", NotifStore.visible().single { it.pkg == pkg("Signal") }.title)
     }
 }
+
+private fun View.findViewWithText(d: String): View? = ArrayList<View>().also { findViewsWithText(it, d, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION) }.firstOrNull()

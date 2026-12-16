@@ -33,6 +33,8 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     private val closed = HashMap<String, Long>()
     val recents: List<String> get() = used.keys.filter { it in all && used[it]!! > (closed[it] ?: 0) }.sortedByDescending { used[it] }.take(FRAMES)
     var onChange: () -> Unit = {}
+    /** Lets an icon pack, or a test, supply artwork. */
+    private fun iconFor(r: android.content.pm.ResolveInfo) = iconSource?.invoke(r)
     private val byPkg = HashMap<String, App?>()
 
     private val receiver = object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) = load() }
@@ -55,7 +57,7 @@ class Apps(private val c: Context, private val background: Boolean = true) {
         return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .filter { it.activityInfo.packageName != c.packageName }
             .mapNotNull { r -> runCatching {
-                val b = raster(r.loadIcon(pm), px)
+                val b = tile(iconFor(r) ?: r.loadIcon(pm), px)
                 App(ComponentName(r.activityInfo.packageName, r.activityInfo.name).flattenToString(), r.loadLabel(pm).toString(), b, tint(b))
             }.getOrNull() }
             .sortedBy { it.label.lowercase() }.associateBy { it.key }
@@ -146,6 +148,21 @@ class Apps(private val c: Context, private val background: Boolean = true) {
 
     companion object {
         const val FRAMES = 8
+        var iconSource: ((android.content.pm.ResolveInfo) -> Drawable?)? = null
+
+        /** Gives every app the same square shape. Adaptive icons fill it; older ones keep their own outline. */
+        fun tile(d: Drawable, px: Int): Bitmap {
+            val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+            if (d is android.graphics.drawable.AdaptiveIconDrawable) {
+                val r = px * .07f
+                c.clipPath(Path().apply { addRoundRect(0f, 0f, px.toFloat(), px.toFloat(), r, r, Path.Direction.CW) })
+                val e = (px * .25f).toInt()
+                listOf(d.background, d.foreground).forEach { l -> l?.setBounds(-e, -e, px + e, px + e); l?.draw(c) }
+                // a faint light from above, so flat tiles don't look pasted on
+                c.drawRect(0f, 0f, px.toFloat(), px.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, 0f, px.toFloat(), intArrayOf(0x2EFFFFFF, 0, 0x24000000), null, Shader.TileMode.CLAMP) })
+            } else { d.setBounds(0, 0, px, px); d.draw(c) }
+            return b
+        }
         fun raster(d: Drawable, px: Int): Bitmap {
             if (d is BitmapDrawable && d.bitmap.width == px) return d.bitmap
             val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); d.setBounds(0, 0, px, px); d.draw(Canvas(b)); return b

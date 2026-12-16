@@ -20,7 +20,7 @@ class Tile(val icon: () -> Int, val name: String, val on: () -> Boolean, val sta
 /** The pull-down panel. No notifications in here on purpose: those live in the Hub. */
 class QuickPanel(ctx: Context) : FrameLayout(ctx) {
     private val scrim = View(ctx).apply { setBackgroundColor(0xA6000000.toInt()); setOnClickListener { close() } }
-    private val sheet = col(ctx).apply { setBackgroundColor(Ui.SURFACE); isClickable = true }
+    private val sheet = col(ctx).apply { setBackgroundColor(0xFF121212.toInt()); isClickable = true }
     private val grid = col(ctx)
     private val slider = SeekBar(ctx).apply { max = 100; contentDescription = "Brightness" }
     private val cam = ctx.getSystemService(CameraManager::class.java)
@@ -58,11 +58,10 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
     init {
         visibility = INVISIBLE
         addView(scrim, fl(MATCH, MATCH))
-        sheet.addView(grid.apply { setPadding(dp(6), dp(10), dp(6), dp(4)) }, lp(MATCH, WRAP))
+        sheet.addView(grid, lp(MATCH, WRAP))
         sheet.addView(row(ctx).apply {
             setPadding(dp(4), 0, dp(12), dp(6)); addView(ctx.icon(R.drawable.i_bright, "", Ui.DIM, 14), lp(dp(48), dp(52))); addView(slider, lp(0, dp(52), 1f))
         }, lp(MATCH, WRAP))
-        sheet.addView(View(ctx).apply { setBackgroundColor(Ui.ACCENT) }, lp(MATCH, dp(2)))
         addView(sheet, fl(MATCH, WRAP, Gravity.TOP)); refresh()
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) { if (user && Settings.System.canWrite(context)) bright(p) }
@@ -78,17 +77,20 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
 
     fun refresh() {
         grid.removeAllViews()
-        tiles.chunked(4).forEach { four -> grid.addView(row(context).apply { four.forEach { t ->
-            val on = t.on()
-            addView(col(context).apply {
-                gravity = Gravity.CENTER; contentDescription = "${t.name}, ${t.state()}"
-                background = Ui.pressable(if (on) 0xFF0A7FB0.toInt() else Ui.RAISED, dp(4).toFloat())
-                addView(context.icon(t.icon(), "", if (on) -1 else 0xFFC5CBCF.toInt(), 0), lp(dp(28), dp(28)))
-                addView(context.label(t.name, 13f, lines = 1).apply { setPadding(0, dp(8), 0, 0) }, lp(WRAP, WRAP))
-                addView(context.label(t.state(), 11.5f, if (on) 0xFFD3EEFA.toInt() else Ui.DIM, lines = 1), lp(WRAP, WRAP))
-                setOnClickListener { t.tap() }; if (t.hold != null) setOnLongClickListener { start(Intent(t.hold)); true }
-            }, lp(0, dp(96), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
-        } }, lp(MATCH, WRAP)) }
+        tiles.chunked(4).forEach { four ->
+            grid.addView(row(context).apply { four.forEachIndexed { n, t ->
+                val on = t.on(); val tint = if (on) Ui.ACCENT else Ui.TEXT
+                if (n > 0) addView(line(context), lp(1, MATCH))
+                addView(col(context).apply {
+                    gravity = Gravity.CENTER; contentDescription = "${t.name}, ${t.state()}"; background = Ui.pressable()
+                    addView(context.icon(t.icon(), "", tint, 0), lp(dp(30), dp(30)))
+                    addView(context.label(t.name, 12.5f, lines = 1).apply { setPadding(0, dp(9), 0, dp(3)) }, lp(WRAP, WRAP))
+                    addView(context.label(t.state(), 11f, if (on) Ui.ACCENT else Ui.DIM, lines = 1), lp(WRAP, WRAP))
+                    setOnClickListener { t.tap() }; if (t.hold != null) setOnLongClickListener { start(Intent(t.hold)); true }
+                }, lp(0, MATCH, 1f))
+            } }, lp(MATCH, dp(if (context.square) 98 else 104)))
+            grid.addView(line(context), lp(MATCH, 1))
+        }
         slider.progress = Math.sqrt(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 100) / 255.0).times(100).toInt()
     }
 

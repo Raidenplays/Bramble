@@ -11,39 +11,50 @@ import android.widget.*
 
 /** One icon or folder, drawn by hand so a page full of them stays cheap. */
 class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int) : View(ctx) {
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; textAlign = Paint.Align.CENTER; textSize = 12.5f * resources.displayMetrics.scaledDensity; setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0xCC000000.toInt()) }
+    private val text = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = -1; typeface = Ui.regular; textSize = (if (ctx.square) 11.5f else 13f) * resources.displayMetrics.scaledDensity
+        setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), 0xE6000000.toInt())
+    }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val r = RectF()
     private val name = slot.folder ?: apps.all[slot.apps.first()]?.label.orEmpty()
+    private var lines: android.text.StaticLayout? = null
     /** 0 none, 1 drop before, 2 drop after, 3 drop into */
     var mark = 0; set(v) { if (field != v) { field = v; invalidate() } }
 
     init { contentDescription = name; isClickable = true; isLongClickable = true; isFocusable = true }
 
-    override fun drawableStateChanged() { super.drawableStateChanged(); animate().scaleX(if (isPressed) .93f else 1f).scaleY(if (isPressed) .93f else 1f).setDuration(80).start() }
+    override fun drawableStateChanged() { super.drawableStateChanged(); alpha = if (isPressed) .6f else 1f }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        // Two words may wrap onto two lines. A single long one is cut instead of split.
+        val max = if (' ' in name) 2 else 1
+        lines = android.text.StaticLayout.Builder.obtain(name, 0, name.length, text, (w - dp(4)).coerceAtLeast(1)).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
+            .setMaxLines(max).setEllipsize(android.text.TextUtils.TruncateAt.END).setIncludePad(false).build()
+    }
 
     override fun onDraw(c: Canvas) {
-        val s = dp(60).toFloat(); val cx = width / 2f; val top = (height - s - dp(24)) / 2f
+        val s = dp(if (context.square) 46 else 58).toFloat(); val cx = width / 2f
+        val one = text.fontSpacing
+        val top = ((height - s - one * 1.6f) / 2f).coerceAtLeast(dp(4).toFloat())
         r.set(cx - s / 2, top, cx + s / 2, top + s)
-        if (mark == 3) { paint.color = Ui.ACCENT; val g = dp(5).toFloat(); c.drawRoundRect(r.left - g, r.top - g, r.right + g, r.bottom + g, dp(10).toFloat(), dp(10).toFloat(), paint) }
+        if (mark == 3) { paint.color = Ui.ACCENT; val g = dp(4).toFloat(); c.drawRect(r.left - g, r.top - g, r.right + g, r.bottom + g, paint); paint.color = -1 }
         if (slot.folder == null) apps.all[slot.apps.first()]?.let { c.drawBitmap(it.icon, null, r, paint) }
         else {
-            paint.color = 0xE6282C30.toInt(); c.drawRoundRect(r, dp(8).toFloat(), dp(8).toFloat(), paint)
-            val m = s * .23f; val gap = (s - 3 * m) / 4
+            paint.color = 0xD9141414.toInt(); c.drawRoundRect(r, s * .07f, s * .07f, paint); paint.color = -1
+            val m = s * .25f; val gap = (s - 3 * m) / 4
             slot.apps.take(9).forEachIndexed { i, k ->
                 val x = r.left + gap + (i % 3) * (m + gap); val y = r.top + gap + (i / 3) * (m + gap)
                 apps.all[k]?.let { c.drawBitmap(it.icon, null, RectF(x, y, x + m, y + m), paint) }
             }
         }
-        val t = android.text.TextUtils.ellipsize(name, android.text.TextPaint(text), width - dp(8).toFloat(), android.text.TextUtils.TruncateAt.END).toString()
-        c.drawText(t, cx, r.bottom + dp(18), text)
-        if (slot.apps.any { k -> apps.all[k]?.let { NotifStore.spark(it.pkg) } == true }) Ui.spark(c, r.right - dp(1), r.top + dp(1), dp(8).toFloat())
-        if (mark == 1 || mark == 2) { paint.color = Ui.ACCENT; val x = if (mark == 1) dp(2).toFloat() else width - dp(2).toFloat(); c.drawRoundRect(x - dp(2), r.top, x + dp(2), r.bottom, dp(2).toFloat(), dp(2).toFloat(), paint) }
+        lines?.let { c.save(); c.translate((width - it.width) / 2f, r.bottom + dp(4)); it.draw(c); c.restore() }
+        if (slot.apps.any { k -> apps.all[k]?.let { NotifStore.spark(it.pkg) } == true }) Ui.spark(c, r.right - dp(1), r.top + dp(1), dp(if (context.square) 9 else 10).toFloat())
+        if (mark == 1 || mark == 2) { paint.color = Ui.ACCENT; val x = if (mark == 1) dp(2).toFloat() else width - dp(2).toFloat(); c.drawRect(x - dp(1.5), r.top, x + dp(1.5), r.bottom, paint); paint.color = -1 }
     }
 }
 
 class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : ViewGroup(ctx) {
-    init { setPadding(dp(8), dp(12), dp(8), dp(Ui.BAR) + dp(4)); clipToPadding = false }
+    init { setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR)); clipToPadding = false }
     override fun onMeasure(w: Int, h: Int) {
         val ww = MeasureSpec.getSize(w); val hh = MeasureSpec.getSize(h); setMeasuredDimension(ww, hh)
         val cw = (ww - paddingLeft - paddingRight) / cols; val ch = (hh - paddingTop - paddingBottom) / rows
@@ -69,10 +80,10 @@ class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : Vie
 
 /** Active Frames: the last apps you used, as live tiles. */
 class FramesPage(ctx: Context, private val apps: Apps, private val launch: (String) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
-    private val box = col(ctx).apply { setPadding(dp(8), dp(12), dp(8), dp(Ui.BAR) + dp(8)) }
+    private val box = col(ctx).apply { setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR) + dp(4)) }
     init { addView(box, fl(MATCH, WRAP)); isFillViewport = true; isVerticalScrollBarEnabled = false }
 
-    private val short get() = resources.configuration.screenHeightDp < 480
+    private val short get() = context.square
 
     fun rebuild() {
         box.removeAllViews()
@@ -82,11 +93,11 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
             box.addView(context.label("Apps you open show up here", 18f, Ui.TEXT, Ui.light).apply { gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 2f, 0xAA000000.toInt()) }); ask(); return
         }
         box.gravity = Gravity.TOP
-        val h = ((resources.displayMetrics.widthPixels - dp(40)) / 2 * if (short) .76f else 1.28f).toInt()
+        val h = ((resources.displayMetrics.widthPixels - dp(28)) / 2 * if (short) .78f else 1.24f).toInt()
         recents.chunked(2).forEach { pair ->
             box.addView(row(context).apply {
-                pair.forEach { k -> apps.all[k]?.let { addView(frame(it), lp(0, h, 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }) } }
-                if (pair.size == 1) addView(View(context), lp(0, h, 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
+                pair.forEach { k -> apps.all[k]?.let { addView(frame(it), lp(0, h, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) } }
+                if (pair.size == 1) addView(View(context), lp(0, h, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
             }, lp(MATCH, WRAP))
         }
         ask()
@@ -95,7 +106,7 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
     private fun ask() {
         if (apps.canSeeUsage()) return
         box.addView(context.label("Show every app you use", 15f, face = Ui.medium).apply {
-            gravity = Gravity.CENTER; background = Ui.pressable(0xE6282C30.toInt(), dp(4).toFloat()); setOnClickListener { allow() }
+            gravity = Gravity.CENTER; background = Ui.pressable(0xCC1A1A1A.toInt()); setOnClickListener { allow() }
         }, lp(MATCH, dp(48)).apply { setMargins(dp(6), dp(14), dp(6), dp(6)) })
     }
 
@@ -104,9 +115,10 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
         val meta = n?.media?.let { runCatching { MediaController(context, it).metadata }.getOrNull() }
         val art = meta?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) }
         return FrameLayout(context).apply {
-            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(6).toFloat()) }
-            clipToOutline = true; setBackgroundColor(a.tint); contentDescription = a.label
-            val bar = dp(40)
+            val hsv = FloatArray(3).also { Color.colorToHSV(a.tint, it) }
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(a.tint, Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], hsv[2] * .55f)))); contentDescription = a.label
+            val bar = dp(34)
             if (art != null) addView(ImageView(context).apply { setImageBitmap(art); scaleType = ImageView.ScaleType.CENTER_CROP }, fl(MATCH, MATCH).apply { bottomMargin = bar })
             if (n == null) addView(ImageView(context).apply { setImageBitmap(a.icon) }, fl(dp(if (short) 48 else 76), dp(if (short) 48 else 76), Gravity.CENTER).apply { bottomMargin = bar / 2 })
             else addView(col(context).apply {
@@ -116,43 +128,49 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
                 addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
             }, fl(MATCH, WRAP, if (art != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
             addView(row(context).apply {
-                setBackgroundColor(0xF0181B1E.toInt()); setPadding(dp(10), 0, 0, 0)
+                setBackgroundColor(0xFF141414.toInt()); setPadding(dp(8), 0, 0, 0)
                 addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(20), dp(20)))
                 addView(context.label(a.label, 13f, lines = 1).apply { setPadding(dp(8), 0, 0, 0) }, lp(0, WRAP, 1f))
-                if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(5).toFloat()) }, lp(dp(16), dp(16)))
-                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.DIM, 11) { apps.closeFrame(a.key) }, lp(bar, bar))
+                if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
+                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.TEXT, 9) { apps.closeFrame(a.key) }, lp(bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
             foreground = Ui.pressable(); setOnClickListener { launch(a.key) }
         }
     }
 }
 
-/** Phone and camera at the corners, page marks and search between them. */
-class BottomBar(ctx: Context, private val go: (Int) -> Unit, phone: () -> Unit, search: () -> Unit, camera: () -> Unit) : LinearLayout(ctx) {
+/** No bar, just a fade: one shortcut in each corner and page marks dead centre. */
+class BottomBar(ctx: Context, private val go: (Int) -> Unit, phone: () -> Unit, camera: () -> Unit) : FrameLayout(ctx) {
     private val marks = Marks(ctx)
     init {
-        gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(0xB3101214.toInt()); isClickable = true
-        addView(ctx.icon(R.drawable.i_phone, "Phone") { phone() }, lp(dp(64), MATCH))
-        addView(marks, lp(0, MATCH, 1f))
-        addView(ctx.icon(R.drawable.i_search, "Search") { search() }, lp(dp(56), MATCH))
-        addView(ctx.icon(R.drawable.i_camera, "Camera") { camera() }, lp(dp(64), MATCH))
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xB3000000.toInt(), 0x59000000, 0)); isClickable = true
+        addView(marks, fl(MATCH, MATCH).apply { marginStart = dp(64); marginEnd = dp(64) })
+        // A keyboard phone puts its messages in the corner; a tall one puts the dialler there.
+        if (ctx.square) addView(ctx.icon(R.drawable.i_hub, "Hub", pad = 14) { go(0) }, fl(dp(60), dp(56), Gravity.START or Gravity.BOTTOM))
+        else addView(ctx.icon(R.drawable.i_phone, "Phone", pad = 14) { phone() }, fl(dp(60), dp(56), Gravity.START or Gravity.BOTTOM))
+        addView(ctx.icon(R.drawable.i_camera, "Camera", pad = 14) { camera() }, fl(dp(60), dp(56), Gravity.END or Gravity.BOTTOM))
     }
     fun update(count: Int, pos: Float) { marks.count = count; marks.pos = pos; marks.invalidate() }
 
     inner class Marks(ctx: Context) : View(ctx) {
         var count = 0; var pos = 0f
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val hub = ctx.getDrawable(R.drawable.i_hub)!!.mutate(); private val frames = ctx.getDrawable(R.drawable.i_frames)!!.mutate()
-        private val step get() = (width.toFloat() / (count + 1)).coerceAtMost(dp(30).toFloat())
+        private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF111111.toInt(); textAlign = Paint.Align.CENTER; typeface = Ui.medium; textSize = 12f * resources.displayMetrics.density }
+        private val hub = ctx.getDrawable(R.drawable.i_hub)!!.mutate(); private val frames = ctx.getDrawable(R.drawable.i_home)!!.mutate()
+        private val step get() = (width.toFloat() / (count + 1)).coerceAtMost(dp(27).toFloat())
         private fun x(i: Int) = width / 2f + (i - (count - 1) / 2f) * step
         init { contentDescription = "Pages" }
         override fun onDraw(c: Canvas) {
+            val cy = height / 2f
             for (i in 0 until count) {
-                val near = (1 - Math.abs(pos - i)).coerceIn(0f, 1f); val a = (120 + 135 * near).toInt(); val cx = x(i); val cy = height / 2f
-                if (i < 2) { val s = dp(if (near > .5f) 11 else 9); (if (i == 0) hub else frames).apply { setTint(if (near > .5f) Ui.ACCENT else -1); alpha = a; setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); draw(c) } }
-                else { p.color = if (near > .5f) Ui.ACCENT else -1; p.alpha = a; c.drawCircle(cx, cy, dp(3) + dp(1.5) * near, p) }
+                val near = (1 - Math.abs(pos - i)).coerceIn(0f, 1f); val cx = x(i)
+                if (i < 2) { val s = dp(7) + dp(3) * near; (if (i == 0) hub else frames).apply { setTint(-1); alpha = (150 + 105 * near).toInt(); setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); draw(c) } }
+                else {
+                    p.color = -1; p.alpha = (150 + 105 * near).toInt(); c.drawCircle(cx, cy, dp(3) + dp(6) * near, p)
+                    if (near > .5f) { t.alpha = ((near - .5f) * 510).toInt(); c.drawText("${i - 1}", cx, cy - (t.ascent() + t.descent()) / 2, t) }
+                }
             }
-            if (count > 0 && NotifStore.spark()) Ui.spark(c, x(0) + dp(9), height / 2f - dp(9), dp(5).toFloat())
+            if (count > 0 && NotifStore.spark()) Ui.spark(c, x(0) + dp(8), cy - dp(8), dp(6).toFloat())
         }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_UP && count > 0) { performClick(); go(((e.x - x(0)) / step + .5f).toInt().coerceIn(0, count - 1)) }
@@ -165,14 +183,14 @@ class BottomBar(ctx: Context, private val go: (Int) -> Unit, phone: () -> Unit, 
 /** A folder opened over the home screen. */
 class FolderView(ctx: Context, private val apps: Apps, private val host: LauncherActivity) : FrameLayout(ctx) {
     private var slot: Slot? = null
-    private val name = EditText(ctx).apply { textSize = 22f; typeface = Ui.light; setTextColor(Ui.TEXT); background = null; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_DONE; inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_WORDS }
+    private val name = EditText(ctx).apply { textSize = 22f; typeface = Ui.light; includeFontPadding = false; setTextColor(Ui.TEXT); background = null; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_DONE; inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_WORDS }
     private val grid = GridLayout(ctx).apply { columnCount = 4 }
     val isOpen get() = visibility == VISIBLE
     init {
-        visibility = GONE; setBackgroundColor(0xB3000000.toInt()); setOnClickListener { close() }
+        visibility = GONE; setBackgroundColor(0x99000000.toInt()); setOnClickListener { close() }
         addView(col(ctx).apply {
             isClickable = true; setPadding(dp(8), dp(8), dp(8), dp(12))
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Ui.SURFACE); cornerRadius = dp(6).toFloat() }
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Ui.SURFACE) }
             addView(name, lp(MATCH, dp(56))); addView(ScrollView(ctx).apply { addView(grid, fl(MATCH, WRAP)) }, lp(MATCH, WRAP))
         }, fl(MATCH, WRAP, Gravity.CENTER).apply { setMargins(dp(16), dp(40), dp(16), dp(40)) })
         name.setOnEditorActionListener { _, _, _ -> commit(); name.clearFocus(); hideKeys(); false }
@@ -198,7 +216,7 @@ class FolderView(ctx: Context, private val apps: Apps, private val host: Launche
 /** Finds apps and Hub messages, then offers the web. */
 class SearchView(ctx: Context, private val apps: Apps, private val host: LauncherActivity) : LinearLayout(ctx) {
     private val input = EditText(ctx).apply {
-        hint = "Search apps, Hub and web"; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); textSize = 18f; background = null; isSingleLine = true
+        hint = "Search apps, Hub and web"; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); typeface = Ui.regular; textSize = 18f; background = null; isSingleLine = true
         inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS; imeOptions = EditorInfo.IME_ACTION_GO
     }
     private val out = col(ctx)

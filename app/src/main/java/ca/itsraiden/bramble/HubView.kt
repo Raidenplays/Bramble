@@ -4,7 +4,8 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Typeface
+import android.content.Intent
+import android.net.Uri
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
@@ -19,34 +20,43 @@ import java.util.Calendar
 import kotlin.math.abs
 
 /** The Hub: every notification in one list. It only depends on [HubHost], so it isn't tied to the launcher. */
+private const val BARH = 54
+private const val PEEK = 52
+
 class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
-    private val title = ctx.label("Hub", 24f, face = Ui.light, lines = 1)
-    private val count = ctx.label("", 14f, Ui.ACCENT, Ui.medium)
+    private val title = ctx.label("Hub", if (ctx.square) 17f else 19f, -1, Ui.regular, lines = 1)
+    private val count = ctx.label("", 15f, -1, Ui.medium)
     private val list = col(ctx)
     private val scroll = ScrollView(ctx).apply { addView(list, fl(MATCH, WRAP)); isFillViewport = true }
     private val detail = DetailPane(ctx, host) { closeDetail() }
+    private val main = col(ctx); private val accounts = col(ctx); private val cover = View(ctx)
+    val drawerOpen get() = cover.visibility == VISIBLE
     private var filter: String? = null
+    /** 0 everything, 1 unread, 2 priority */
+    private var only = 0
     private var dirty = true
     private val onChange = { refresh() }
     val detailOpen get() = detail.visibility == VISIBLE
 
     init {
         setBackgroundColor(Ui.BG); isClickable = true
-        val main = col(ctx)
         main.addView(row(ctx).apply {
-            setPadding(dp(16), 0, dp(16), 0)
+            background = Ui.titleBar(); setPadding(dp(14), 0, 0, 0)
             addView(title, lp(0, WRAP, 1f)); addView(count)
-        }, lp(MATCH, dp(60)))
-        main.addView(View(ctx).apply { setBackgroundColor(Ui.ACCENT) }, lp(MATCH, dp(2)))
+            addView(ctx.icon(R.drawable.i_down, "Show", -1, 13) { pickView() }, lp(dp(46), MATCH))
+        }, lp(MATCH, dp(if (ctx.square) 42 else 50)))
         main.addView(scroll, lp(MATCH, 0, 1f))
         main.addView(row(ctx).apply {
-            setBackgroundColor(Ui.SURFACE)
-            addView(ctx.icon(R.drawable.i_menu, "Filter by app") { pickFilter() }, lp(0, dp(Ui.BAR), 1f))
-            addView(ctx.icon(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() }, lp(0, dp(Ui.BAR), 1f))
-            addView(ctx.icon(R.drawable.i_clear, "Clear all") { NotifStore.clear(filter) }, lp(0, dp(Ui.BAR), 1f))
-            addView(ctx.icon(R.drawable.i_home, "Home") { host.leaveHub() }, lp(0, dp(Ui.BAR), 1f))
-        }, lp(MATCH, dp(Ui.BAR)))
-        addView(main, fl(MATCH, MATCH))
+            background = Ui.actionBar()
+            addView(ctx.icon(R.drawable.i_menu, "Accounts", pad = 14) { if (drawerOpen) closeDrawer() else openDrawer() }, lp(dp(54), MATCH))
+            addView(ctx.action(R.drawable.i_hub, "Hub", true) { filter = null; only = 0; scroll.smoothScrollTo(0, 0); rebuild() }, lp(0, MATCH, 1f))
+            addView(ctx.action(R.drawable.i_search, "Search") { host.search() }, lp(0, MATCH, 1f))
+            addView(ctx.action(R.drawable.i_edit, "Compose") { compose() }, lp(0, MATCH, 1f))
+            addView(ctx.icon(R.drawable.i_more, "More", pad = 14) { more() }, lp(dp(54), MATCH))
+        }, lp(MATCH, dp(BARH)))
+        addView(ScrollView(ctx).apply { setBackgroundColor(0xFF050505.toInt()); addView(accounts, fl(MATCH, WRAP)) }, fl(MATCH, MATCH).apply { marginEnd = dp(PEEK) })
+        main.setBackgroundColor(Ui.PAPER); addView(main, fl(MATCH, MATCH))
+        cover.setBackgroundColor(0x73000000); cover.setOnClickListener { closeDrawer() }; cover.visibility = GONE; addView(cover, fl(MATCH, MATCH))
         detail.visibility = GONE
         addView(detail, fl(MATCH, MATCH))
     }
@@ -60,18 +70,18 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     fun rebuild() {
         val all = NotifStore.visible()
         if (filter != null && all.none { it.pkg == filter }) filter = null
-        val shown = all.filter { filter == null || it.pkg == filter }
-        title.text = filter?.let(host::appName) ?: "Hub"
+        val shown = all.filter { (filter == null || it.pkg == filter) && (only == 0 || only == 1 && NotifStore.unread(it) || only == 2 && it.pkg in NotifStore.priority) }
+        title.text = filter?.let(host::appName) ?: arrayOf("Hub", "Unread", "Priority")[only]
         val n = shown.count(NotifStore::unread)
-        count.text = if (n > 0) "$n unread" else ""
+        count.text = if (n > 0) "$n" else ""; count.contentDescription = "$n unread"
         list.removeAllViews()
         if (!NotifService.allowed(context) && NotifStore.backend == null) { list.addView(setupCard()); return }
         if (shown.isEmpty()) {
             list.gravity = Gravity.CENTER
-            list.addView(context.label("You're all caught up", 18f, Ui.DIM, Ui.light).apply { gravity = Gravity.CENTER })
+            list.addView(context.label(if (only == 0) "You're all caught up" else "Nothing here", 18f, Ui.INK2, Ui.light).apply { gravity = Gravity.CENTER })
             return
         }
-        list.gravity = Gravity.TOP
+        list.gravity = Gravity.TOP; list.setPadding(0, 0, 0, dp(16))
         section("Ongoing", shown.filter { it.ongoing })
         val rest = shown.filter { !it.ongoing }
         section("Priority", rest.filter { it.pkg in NotifStore.priority })
@@ -81,9 +91,8 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
 
     private fun section(name: String, items: List<HubItem>) {
         if (items.isEmpty()) return
-        list.addView(context.label(name, 13f, Ui.DIM, Ui.medium).apply {
-            setPadding(dp(16), 0, dp(16), 0); gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(Ui.SURFACE)
-        }, lp(MATCH, dp(30)))
+        list.addView(context.label(name, 13.5f, Ui.INK, Ui.medium).apply { setPadding(dp(14), 0, dp(14), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(25)))
+        list.addView(line(context, Ui.ACCENT), lp(MATCH, dp(2)))
         items.forEach { list.addView(if (it.ongoing) ongoingRow(it) else HubRow(it), lp(MATCH, WRAP)) }
     }
 
@@ -97,26 +106,53 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
 
     private fun setupCard() = col(context).apply {
         setPadding(dp(24), dp(40), dp(24), dp(24))
-        addView(context.label("Connect the Hub", 24f, face = Ui.light))
-        addView(context.label("Turn on notification access for Bramble and everything that reaches your phone will land here.\n\nIf the switch is greyed out, open App info, tap the three dots at the top, and choose \"Allow restricted settings\". Then come back and try again.", 15f, Ui.DIM)
+        addView(context.label("Connect the Hub", 24f, Ui.INK, Ui.light))
+        addView(context.label("Turn on notification access for Bramble and everything that reaches your phone will land here.\n\nIf the switch is greyed out, open App info, tap the three dots at the top, and choose \"Allow restricted settings\". Then come back and try again.", 15f, Ui.INK2)
             .apply { setPadding(0, dp(12), 0, dp(24)); setLineSpacing(0f, 1.15f) })
         addView(button("Turn on access", true) { host.openNotificationAccess() }, lp(MATCH, dp(48)))
         addView(button("App info", false) { context.startActivity(Sys.appInfo(context.packageName)) }, lp(MATCH, dp(48)).apply { topMargin = dp(10) })
     }
 
-    private fun button(t: String, primary: Boolean, run: () -> Unit) = context.label(t, 16f, face = Ui.medium).apply {
-        gravity = Gravity.CENTER; background = Ui.pressable(if (primary) 0xFF0A7FB0.toInt() else Ui.RAISED, dp(4).toFloat()); setOnClickListener { run() }
+    private fun button(t: String, primary: Boolean, run: () -> Unit) = context.label(t, 16f, if (primary) -1 else Ui.INK, Ui.medium).apply {
+        gravity = Gravity.CENTER; background = Ui.pressable(if (primary) Ui.BLUE else 0xFFE2E2E2.toInt(), dp(2).toFloat()); setOnClickListener { run() }
     }
 
-    private fun pickFilter() {
-        val all = NotifStore.visible()
-        host.menu("Show in Hub", listOf(MenuItem(R.drawable.i_hub, "Everything", filter == null) { filter = null; rebuild() }) +
-            all.groupBy { it.pkg }.toList().sortedBy { host.appName(it.first).lowercase() }.map { (p, l) ->
-                val n = l.count(NotifStore::unread)
-                MenuItem(if (p in NotifStore.priority) R.drawable.i_star else if (p in NotifStore.muted) R.drawable.i_mute else R.drawable.i_bell,
-                    host.appName(p) + if (n > 0) "  ($n)" else "", filter == p) { filter = p; rebuild() }
-            })
+    /** The list slides aside to show which apps are in here. */
+    private fun openDrawer() {
+        accounts.removeAllViews(); val all = NotifStore.visible()
+        fun entry(name: String, icon: (ImageView) -> Unit, n: Int, on: Boolean, p: String?) {
+            accounts.addView(row(context).apply {
+                background = Ui.pressable(if (on) 0xFF0F9BDC.toInt() else 0); setPadding(0, 0, dp(12), 0)
+                addView(col(context).apply {
+                    gravity = Gravity.CENTER; addView(ImageView(context).also(icon), lp(dp(26), dp(26)))
+                    if (n > 0) addView(context.label("$n", 11f, -1, Ui.medium).apply { setPadding(0, dp(3), 0, 0) }, lp(WRAP, WRAP))
+                }, lp(dp(58), MATCH))
+                addView(context.label(name, 18f, lines = 1), lp(0, WRAP, 1f))
+                setOnClickListener { filter = p; only = 0; rebuild(); closeDrawer() }
+            }, lp(MATCH, dp(56)))
+            accounts.addView(line(context, 0xFF242424.toInt()), lp(MATCH, 1))
+        }
+        entry("Hub", { it.setImageResource(R.drawable.i_hub); it.setColorFilter(-1) }, all.count(NotifStore::unread), filter == null, null)
+        all.groupBy { it.pkg }.toList().sortedBy { host.appName(it.first).lowercase() }.forEach { (p, l) -> entry(host.appName(p), { it.setImageDrawable(host.appIcon(p)) }, l.count(NotifStore::unread), filter == p, p) }
+        cover.visibility = VISIBLE; val x = (width - dp(PEEK)).toFloat()
+        main.animate().translationX(x).setDuration(180).setListener(null).start(); cover.translationX = x
     }
+    fun closeDrawer() { cover.visibility = GONE; main.animate().translationX(0f).setDuration(160).start() }
+
+    private fun pickView() = host.menu("Show", listOf(
+        MenuItem(R.drawable.i_hub, "Everything", only == 0) { only = 0; rebuild() },
+        MenuItem(R.drawable.i_bell, "Unread only", only == 1) { only = 1; rebuild() },
+        MenuItem(R.drawable.i_star, "Priority only", only == 2) { only = 2; rebuild() }))
+
+    private fun compose() = host.menu("Compose", listOf(
+        MenuItem(R.drawable.i_hub, "Text message") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))) },
+        MenuItem(R.drawable.i_send, "Email") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))) },
+        MenuItem(R.drawable.i_phone, "Call") { host.start(Intent(Intent.ACTION_DIAL)) }))
+    private fun more() = host.menu(title.text.toString(), listOf(
+        MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
+        MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
+        MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
+        MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(filter) }))
 
     private fun itemMenu(i: HubItem) {
         buzz()
@@ -153,12 +189,12 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         }).start()
     }
 
-    fun shut() { detail.animate().cancel(); detail.visibility = GONE; filter = null; scroll.scrollTo(0, 0); refresh() }
+    fun shut() { detail.animate().cancel(); detail.visibility = GONE; cover.visibility = GONE; main.animate().cancel(); main.translationX = 0f; filter = null; only = 0; scroll.scrollTo(0, 0); refresh() }
 
     private fun avatar(i: HubItem, size: Int) = ImageView(context).apply {
         val d = runCatching { i.picture?.loadDrawable(context) }.getOrNull() ?: host.appIcon(i.pkg)
         setImageDrawable(d); scaleType = ImageView.ScaleType.CENTER_CROP
-        outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(4).toFloat()) }
+        outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(3).toFloat()) }
         clipToOutline = true; layoutParams = lp(dp(size), dp(size))
     }
 
@@ -172,10 +208,10 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
             addView(avatar(i, if (mc != null) 52 else 40).apply { if (art != null) setImageBitmap(art) })
             addView(col(context).apply {
                 setPadding(dp(14), 0, dp(8), 0)
-                addView(context.label(i.title.ifEmpty { host.appName(i.pkg) }, 16f, lines = 1))
+                addView(context.label(i.title.ifEmpty { host.appName(i.pkg) }, 16f, Ui.INK, Ui.medium, 1))
                 if (i.chronoSince != null) addView(Chronometer(context).apply {
-                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince); textSize = 14f; setTextColor(Ui.ACCENT); start()
-                }) else if (i.text.isNotEmpty()) addView(context.label(i.text, 14f, Ui.DIM, lines = 1))
+                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince); textSize = 14f; typeface = Ui.regular; setTextColor(Ui.BLUE); start()
+                }) else if (i.text.isNotEmpty()) addView(context.label(i.text, 14f, Ui.INK2, lines = 1))
             }, lp(0, WRAP, 1f))
             if (mc != null) mediaButtons(this, mc)
         })
@@ -188,10 +224,10 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     private fun mediaButtons(r: LinearLayout, mc: MediaController) {
         val t = mc.transportControls
         var playing = mc.playbackState?.state == PlaybackState.STATE_PLAYING
-        r.addView(context.icon(R.drawable.i_prev, "Previous", pad = 10) { t.skipToPrevious() }, lp(dp(44), dp(48)))
-        val pp = context.icon(if (playing) R.drawable.i_pause else R.drawable.i_play, "Play or pause", pad = 8) { if (playing) t.pause() else t.play() }
+        r.addView(context.icon(R.drawable.i_prev, "Previous", Ui.INK, 10) { t.skipToPrevious() }, lp(dp(44), dp(48)))
+        val pp = context.icon(if (playing) R.drawable.i_pause else R.drawable.i_play, "Play or pause", Ui.BLUE, 8) { if (playing) t.pause() else t.play() }
         r.addView(pp, lp(dp(44), dp(48)))
-        r.addView(context.icon(R.drawable.i_next, "Next", pad = 10) { t.skipToNext() }, lp(dp(44), dp(48)))
+        r.addView(context.icon(R.drawable.i_next, "Next", Ui.INK, 10) { t.skipToNext() }, lp(dp(44), dp(48)))
         val cb = object : MediaController.Callback() {
             override fun onPlaybackStateChanged(s: PlaybackState?) { playing = s?.state == PlaybackState.STATE_PLAYING; pp.setImageResource(if (playing) R.drawable.i_pause else R.drawable.i_play) }
         }
@@ -204,7 +240,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     /** A notification. Swipe right to dismiss; left is left alone so it still takes you home. */
     inner class HubRow(val item: HubItem) : FrameLayout(context) {
         private val unread = NotifStore.unread(item)
-        private val card = row(context).apply { background = Ui.pressable(Ui.BG); setPadding(dp(16), dp(12), dp(16), dp(12)) }
+        private val card = row(context).apply { background = Ui.pressable(Ui.PAPER); setPadding(dp(12), dp(9), dp(12), dp(10)) }
         private var sx = 0f; private var sy = 0f; private var swiping = false
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var vt: VelocityTracker? = null
@@ -212,25 +248,24 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         init {
             setBackgroundColor(0xFF7A1F19.toInt())
             addView(context.icon(R.drawable.i_trash, "", pad = 0), fl(dp(24), dp(24), Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(20) })
-            card.addView(avatar(item, 40))
+            card.addView(ImageView(context).apply { setImageDrawable(host.appIcon(item.pkg)); contentDescription = host.appName(item.pkg) }, lp(dp(34), dp(34)))
             card.addView(col(context).apply {
                 setPadding(dp(14), 0, 0, 0)
                 addView(row(context).apply {
-                    addView(context.label(item.title.ifEmpty { host.appName(item.pkg) }, 16f, face = if (unread) Typeface.DEFAULT_BOLD else Typeface.DEFAULT, lines = 1), lp(0, WRAP, 1f))
-                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), 12f, if (unread) Ui.ACCENT else Ui.DIM).apply { setPadding(dp(8), 0, 0, 0) })
+                    addView(context.label(item.title.ifEmpty { host.appName(item.pkg) }, 16.5f, Ui.INK, if (unread) Ui.medium else Ui.regular, 1), lp(0, WRAP, 1f))
+                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), 12.5f, if (unread) Ui.BLUE else Ui.INK2).apply { setPadding(dp(8), 0, 0, 0) })
                 })
                 addView(row(context).apply {
-                    addView(context.label(item.text, 14f, if (unread) 0xFFD5DADD.toInt() else Ui.DIM, lines = 1), lp(0, WRAP, 1f))
-                    addView(ImageView(context).apply { setImageDrawable(host.appIcon(item.pkg)); contentDescription = host.appName(item.pkg) }, lp(dp(16), dp(16)).apply { marginStart = dp(8) })
+                    addView(context.label(item.text, 14f, if (unread) 0xFF3C3C3C.toInt() else Ui.INK2, lines = 1), lp(0, WRAP, 1f))
                 }, lp(MATCH, WRAP).apply { topMargin = dp(2) })
             }, lp(0, WRAP, 1f))
             addView(card, fl(MATCH, WRAP))
-            addView(View(context).apply { setBackgroundColor(Ui.LINE) }, fl(MATCH, 1, Gravity.BOTTOM))
+            addView(View(context).apply { setBackgroundColor(Ui.PLINE) }, fl(MATCH, 1, Gravity.BOTTOM))
             card.setOnClickListener { openItem(item) }
             card.setOnLongClickListener { itemMenu(item); true }
         }
 
-        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (unread) Ui.spark(c, dp(8).toFloat() + card.translationX, dp(20).toFloat(), dp(4).toFloat()) }
+        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (unread) Ui.spark(c, dp(45).toFloat() + card.translationX, dp(12).toFloat(), dp(7).toFloat()) }
 
         override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
@@ -264,8 +299,8 @@ fun actionStrip(c: Context, i: HubItem) = HorizontalScrollView(c).apply {
     isHorizontalScrollBarEnabled = false
     addView(row(c).apply {
         i.actions.forEach { a ->
-            addView(c.label(a.title ?: "", 14f, Ui.ACCENT, Ui.medium, 1).apply {
-                gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); background = Ui.pressable(Ui.RAISED, dp(4).toFloat())
+            addView(c.label(a.title ?: "", 14f, Ui.BLUE, Ui.medium, 1).apply {
+                gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); background = Ui.pressable(0xFFE8E8E8.toInt(), dp(2).toFloat())
                 setOnClickListener { a.actionIntent?.let { p -> NotifStore.markRead(i); NotifStore.fire(c, p) } }
             }, lp(WRAP, dp(40)).apply { marginEnd = dp(8) })
         }
@@ -274,13 +309,13 @@ fun actionStrip(c: Context, i: HubItem) = HorizontalScrollView(c).apply {
 
 /** One conversation or long notification, with replies. Drag right to go back to the list. */
 class DetailPane(ctx: Context, private val host: HubHost, private val close: () -> Unit) : FrameLayout(ctx) {
-    private val name = ctx.label("", 18f, lines = 1); private val app = ctx.label("", 13f, Ui.DIM, lines = 1)
+    private val name = ctx.label("", 17f, -1, Ui.regular, 1); private val app = ctx.label("", 12f, 0xD9FFFFFF.toInt(), lines = 1)
     private val body = col(ctx).apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
     private val scroll = ScrollView(ctx).apply { addView(body, fl(MATCH, WRAP)) }
     private val actions = FrameLayout(ctx).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
     private val input = EditText(ctx).apply {
-        hint = "Reply"; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); textSize = 16f; maxLines = 5
-        background = Ui.pressable(Ui.RAISED, dp(4).toFloat()); setPadding(dp(14), dp(10), dp(14), dp(10))
+        hint = "Reply"; setHintTextColor(0xFF8A8A8A.toInt()); setTextColor(Ui.INK); typeface = Ui.regular; textSize = 16f; maxLines = 5
+        background = Ui.pressable(0xFFE8E8E8.toInt(), dp(2).toFloat()); setPadding(dp(14), dp(10), dp(14), dp(10))
         inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES or EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE
     }
     private val replyBar = row(ctx)
@@ -290,21 +325,21 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
 
     init {
-        setBackgroundColor(Ui.BG); isClickable = true
+        setBackgroundColor(Ui.PAPER); isClickable = true
         replyBar.apply {
-            setBackgroundColor(Ui.SURFACE); setPadding(dp(12), dp(8), dp(4), dp(8))
+            setBackgroundColor(0xFFF1F1F1.toInt()); setPadding(dp(12), dp(8), dp(4), dp(8))
             addView(input, lp(0, WRAP, 1f))
-            addView(ctx.icon(R.drawable.i_send, "Send", Ui.ACCENT, 12) { send() }, lp(dp(48), dp(48)))
+            addView(ctx.icon(R.drawable.i_send, "Send", Ui.BLUE, 12) { send() }, lp(dp(48), dp(48)))
         }
         addView(col(ctx).apply {
-            addView(row(ctx).apply {
-                setBackgroundColor(Ui.SURFACE)
-                addView(ctx.icon(R.drawable.i_back, "Back") { close() }, lp(dp(56), dp(60)))
-                addView(col(ctx).apply { addView(name); addView(app) }, lp(0, WRAP, 1f))
-                addView(ctx.icon(R.drawable.i_open, "Open in app") { item?.let { if (!NotifStore.open(ctx, it)) host.launch(it.pkg) } }, lp(dp(56), dp(60)))
-                addView(ctx.icon(R.drawable.i_trash, "Dismiss") { item?.let { NotifStore.dismiss(it) }; close() }, lp(dp(56), dp(60)))
-            }, lp(MATCH, dp(60)))
+            addView(col(ctx).apply { background = Ui.titleBar(); gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(14), 0); addView(name); addView(app) }, lp(MATCH, dp(if (ctx.square) 44 else 54)))
             addView(scroll, lp(MATCH, 0, 1f)); addView(actions, lp(MATCH, WRAP)); addView(replyBar, lp(MATCH, WRAP))
+            addView(row(ctx).apply {
+                background = Ui.actionBar()
+                addView(ctx.icon(R.drawable.i_back, "Back", pad = 12) { close() }, lp(dp(54), MATCH)); addView(Slant(ctx), lp(dp(16), MATCH))
+                addView(ctx.action(R.drawable.i_open, "Open") { item?.let { if (!NotifStore.open(ctx, it)) host.launch(it.pkg) } }, lp(0, MATCH, 1f))
+                addView(ctx.action(R.drawable.i_trash, "Dismiss") { item?.let { NotifStore.dismiss(it) }; close() }, lp(0, MATCH, 1f))
+            }, lp(MATCH, dp(if (ctx.square) 46 else 54)))
         }, fl(MATCH, MATCH))
     }
 
@@ -327,11 +362,11 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
         var last: String? = null
         (i.messages + sent).forEach { m ->
             val mine = m.sender == null
-            if (!mine && m.sender!!.isNotEmpty() && m.sender != last && m.sender != i.title) body.addView(context.label(m.sender, 12f, Ui.DIM, Ui.medium).apply { setPadding(dp(2), dp(8), 0, dp(2)) })
+            if (!mine && m.sender!!.isNotEmpty() && m.sender != last && m.sender != i.title) body.addView(context.label(m.sender, 12f, Ui.INK2, Ui.medium).apply { setPadding(dp(2), dp(8), 0, dp(2)) })
             last = m.sender
-            body.addView(context.label(m.text, 16f).apply {
+            body.addView(context.label(m.text, 16f, Ui.INK).apply {
                 setLineSpacing(0f, 1.1f); setPadding(dp(14), dp(10), dp(14), dp(10)); setTextIsSelectable(true)
-                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (mine) 0xFF0B668F.toInt() else Ui.RAISED); cornerRadius = dp(4).toFloat() }
+                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (mine) 0xFFC5E5F6.toInt() else 0xFFE8E8E8.toInt()); cornerRadius = dp(2).toFloat() }
             }, lp(WRAP, WRAP).apply { gravity = if (mine) Gravity.END else Gravity.START; topMargin = dp(6); if (mine) marginStart = dp(48) else marginEnd = dp(48) })
         }
         actions.removeAllViews(); actions.visibility = if (i.actions.isEmpty()) GONE else VISIBLE
