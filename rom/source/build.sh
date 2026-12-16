@@ -4,6 +4,7 @@
 #   ./build.sh              everything
 #   ./build.sh STEP...      just these: deps sync keys inputs patch build pack
 set -euo pipefail
+trap 'echo "STOPPED at line $LINENO: $BASH_COMMAND" >&2' ERR; set -E
 HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/config.sh"
 WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; OUT="$WORK/out"
 PROP="$SRC/vendor/unihertz/titan_pocket/proprietary"
@@ -81,7 +82,7 @@ inputs() {
 patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
-    cd "$SRC"; local p f now; now="$(cat device/unihertz/titan_pocket/pocket/patches/android/*.patch "$HERE"/patches/*.patch 2>/dev/null | sha256sum)"
+    cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"
     # Putting the same patches on again would only make the build redo work.
     if [ "$(cat "$WORK/patched" 2>/dev/null)" != "$now" ]; then
     rm -f "$WORK/patched"
