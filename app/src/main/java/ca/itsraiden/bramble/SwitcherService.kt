@@ -1,0 +1,222 @@
+package ca.itsraiden.bramble
+
+import android.app.KeyguardManager
+import android.app.Service
+import android.content.*
+import android.graphics.PixelFormat
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.*
+import android.provider.Settings
+import android.util.Log
+import android.view.*
+import android.widget.FrameLayout
+
+/**
+ * SystemUI keeps this bound for as long as the phone is on, because Bramble is its app switcher.
+ * It answers the app switch key, owns the pull-down, and lets the Hub be peeked at from any app.
+ */
+class SwitcherService : Service() {
+    private val ui = Handler(Looper.getMainLooper())
+    private var edges: Edges? = null
+
+    /** SystemUI's side is an AIDL interface that apps can't see, so read the few messages that matter by number. */
+    private val binder = object : Binder() {
+        init { attachInterface(null, FACE) }
+        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+            if (code == INTERFACE_TRANSACTION) { reply?.writeString(FACE); return true }
+            if (code !in FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION) return super.onTransact(code, data, reply, flags)
+            data.enforceInterface(FACE)
+            when (code) {
+                TOGGLE -> ui.post { LauncherActivity.toggleFrames(this@SwitcherService) }
+                SHOWN -> ui.post { LauncherActivity.showFrames(this@SwitcherService) }
+                UNBIND -> {
+                    // It waits for an answer before it will connect again.
+                    val done = data.readStrongBinder()
+                    ui.post { stopEdges(); answer(done) }
+                }
+            }
+            return true
+        }
+    }
+    private fun answer(b: IBinder?) {
+        b ?: return; val p = Parcel.obtain()
+        try { p.writeInterfaceToken("android.os.IRemoteCallback"); p.writeInt(0); b.transact(1, p, null, IBinder.FLAG_ONEWAY) } catch (e: RemoteException) { Log.w("Switcher", "unbind", e) } finally { p.recycle() }
+    }
+
+    override fun onBind(i: Intent): IBinder { ui.post { startEdges() }; return binder }
+    override fun onRebind(i: Intent) { ui.post { startEdges() } }
+    override fun onUnbind(i: Intent): Boolean { stopEdges(); return true }
+    override fun onDestroy() { stopEdges(); super.onDestroy() }
+
+    private fun startEdges() { if (edges == null && Powers.switcher(this)) edges = Edges(this).also { it.start() } }
+    private fun stopEdges() { edges?.stop(); edges = null }
+
+    companion object {
+        // Checked against LineageOS 23.2 (Android 16 QPR2) for the Titan Pocket.
+        private const val FACE = "com.android.systemui.shared.recents.ILauncherProxy"
+        private const val TOGGLE = 7
+        private const val SHOWN = 8
+        private const val UNBIND = 36
+    }
+}
+
+/** Bramble's setting for whether it replaces Android's shade. */
+object ShadeChoice {
+    private fun p(c: Context) = c.getSharedPreferences("system", Context.MODE_PRIVATE)
+    var changed: () -> Unit = {}
+    fun own(c: Context) = p(c).getBoolean("own", true)
+    fun set(c: Context, v: Boolean) { p(c).edit().putBoolean("own", v).apply(); changed() }
+}
+
+/** Watches the top and bottom edges of the screen, over every app. */
+class Edges(private val svc: Service) {
+    private val keys = svc.getSystemService(KeyguardManager::class.java)
+    private val ctx = ContextThemeWrapper(svc.createDisplayContext(svc.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)).createWindowContext(LAYER, null), R.style.Launcher)
+    private val wm = ctx.getSystemService(WindowManager::class.java)
+    private val d = ctx.resources.displayMetrics.density
+    private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+    private var watch: Powers.Watch? = null
+    private var quick: QuickPanel? = null
+    private var peek: Peek? = null
+
+    private enum class Mode { NONE, TOP, BOTTOM, PULL, PEEK, IGNORE }
+    private var mode = Mode.NONE
+    private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
+    private val store = { shade() }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close() } }
+
+    fun start() {
+        NotifStore.init(svc); Ui.init(ctx)
+        NotifStore.listen(store); ShadeChoice.changed = ::shade; shade()
+        svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
+        watch = Powers.watch(::touch)
+    }
+    fun stop() {
+        watch?.stop(); watch = null; NotifStore.unlisten(store); ShadeChoice.changed = {}
+        runCatching { svc.unregisterReceiver(closer) }; Powers.blockShade(svc, false); blocked = false
+        dropQuick(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
+    }
+
+    private var blocked: Boolean? = null
+    /** Only hide Android's shade while the Hub is really receiving notifications, so none can go missing. */
+    private fun shade() { val b = ShadeChoice.own(svc) && NotifStore.backend != null; if (b != blocked) { blocked = b; Powers.blockShade(svc, b) } }
+
+    private fun touch(e: MotionEvent) {
+        val b = wm.maximumWindowMetrics.bounds; val x = e.rawX; val y = e.rawY
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                sx = x; sy = y; vt?.recycle(); vt = VelocityTracker.obtain().also { it.addMovement(e) }
+                mode = when {
+                    keys.isKeyguardLocked || quick != null || peek != null -> Mode.IGNORE
+                    y < 28 * d && blocked == true -> Mode.TOP
+                    y > b.height() - 22 * d && !LauncherActivity.inFront -> Mode.BOTTOM
+                    else -> Mode.IGNORE
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> if (mode == Mode.TOP || mode == Mode.BOTTOM) mode = Mode.IGNORE
+            MotionEvent.ACTION_MOVE -> {
+                vt?.addMovement(e); val dx = x - sx; val dy = y - sy
+                if (mode == Mode.TOP && dy > slop && dy > Math.abs(dx)) { watch?.steal(); openQuick(); mode = Mode.PULL }
+                if (mode == Mode.BOTTOM) { if (-dy > slop * 2) { watch?.steal(); openPeek(); mode = Mode.PEEK } else if (Math.abs(dx) > slop * 3) mode = Mode.IGNORE }
+                if (mode == Mode.PULL) quick?.drag(dy)
+                if (mode == Mode.PEEK) peek?.drag(dx - 24 * d)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                vt?.computeCurrentVelocity(1000); val vx = vt?.xVelocity ?: 0f; val vy = vt?.yVelocity ?: 0f
+                if (mode == Mode.PULL) quick?.release(vy)
+                if (mode == Mode.PEEK) {
+                    val over = x - sx
+                    when {
+                        e.actionMasked == MotionEvent.ACTION_CANCEL -> peek?.close()
+                        over > b.width() * .3f || over > 40 * d && vx > 500 * d -> peek?.open()
+                        over < 40 * d && sy - y > b.height() * .16f -> { peek?.close(); LauncherActivity.showFrames(svc) }
+                        else -> peek?.close()
+                    }
+                }
+                mode = Mode.NONE
+            }
+        }
+    }
+
+    private fun params(focus: Boolean) = WindowManager.LayoutParams(MATCH, MATCH, LAYER,
+        (if (focus) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+        PixelFormat.TRANSLUCENT).apply {
+            title = "Bramble"; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; setFitInsetsTypes(0)
+            @Suppress("DEPRECATION") softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        }
+
+    private fun openQuick() {
+        if (quick != null) return
+        val q = QuickPanel(ctx); q.onClosed = { dropQuick() }
+        // Clear of the status bar, which stays on show above it.
+        q.setOnApplyWindowInsetsListener { v, i -> v.setPadding(0, i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top, 0, 0); i }
+        try { wm.addView(q, params(false)); quick = q } catch (e: RuntimeException) { Log.w("Edges", "quick", e) }
+    }
+    private fun dropQuick() { quick?.let { runCatching { wm.removeViewImmediate(it) } }; quick = null }
+
+    private fun openPeek() {
+        if (peek != null) return
+        val p = Peek(ctx, { v -> runCatching { wm.removeViewImmediate(v) }; peek = null }, { v -> runCatching { wm.updateViewLayout(v, params(true)) } })
+        try { wm.addView(p, params(false)); peek = p } catch (e: RuntimeException) { Log.w("Edges", "peek", e) }
+    }
+    companion object { const val LAYER = 2017 } // TYPE_STATUS_BAR_SUB_PANEL
+}
+
+/** The Hub, sliding in over whatever app is open. */
+class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (Peek) -> Unit) : FrameLayout(ctx), HubHost {
+    private val side = SideMenu(ctx)
+    private val hub = HubView(ctx, this)
+    private val scrim = View(ctx).apply { setBackgroundColor(0x8C000000.toInt()); alpha = 0f }
+    private var closing = false
+    private val full get() = (if (width > 0) width else resources.displayMetrics.widthPixels).toFloat()
+
+    init {
+        addView(scrim, fl(MATCH, MATCH)); addView(hub, fl(MATCH, MATCH)); addView(side, fl(MATCH, MATCH)); hub.translationX = -full
+        setOnApplyWindowInsetsListener { _, i ->
+            val b = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()); val k = i.getInsets(WindowInsets.Type.ime())
+            (hub.layoutParams as LayoutParams).apply { topMargin = b.top; bottomMargin = maxOf(b.bottom, k.bottom) }; hub.requestLayout(); i
+        }
+    }
+    fun drag(x: Float) { hub.translationX = (x.coerceAtLeast(0f) * 1.25f - full).coerceAtMost(0f); scrim.alpha = 1 + hub.translationX / full }
+    fun open() {
+        focus(this); NotifStore.markSeen()
+        hub.animate().translationX(0f).setDuration(180).start(); scrim.animate().alpha(1f).setDuration(180).start()
+    }
+    fun close() {
+        if (closing) return; closing = true
+        scrim.animate().alpha(0f).setDuration(150).start(); hub.animate().translationX(-full).setDuration(150).withEndAction { gone(this) }.start()
+    }
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (e.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e)
+        if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) { if (side.isOpen) side.close() else if (!hub.back()) close() }
+        return true
+    }
+    // Swiping left on the list puts it away again.
+    private var sx = 0f; private var sy = 0f; private var dragging = false
+    private val slop = ViewConfiguration.get(ctx).scaledPagingTouchSlop
+    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; dragging = false }
+        if (e.actionMasked == MotionEvent.ACTION_MOVE && !side.isOpen && !hub.detailOpen && sx - e.x > slop && sx - e.x > Math.abs(e.y - sy) * 1.2f) dragging = true
+        return dragging
+    }
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (dragging) when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> { hub.translationX = (e.x - sx).coerceAtMost(0f); scrim.alpha = 1 + hub.translationX / full }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (sx - e.x > full * .25f) close() else open()
+        }
+        return true
+    }
+
+    override fun leaveHub() { close(); LauncherActivity.showFrames(context) }
+    override fun menu(title: String, items: List<MenuItem>) = side.show(title, items)
+    override fun launch(pkg: String) { context.packageManager.getLaunchIntentForPackage(pkg)?.let(::start) }
+    override fun start(i: Intent) { close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    override fun opened() = close()
+    override fun search() { close(); LauncherActivity.showSearch(context) }
+    private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
+    override fun appName(pkg: String) = names.getOrPut(pkg) { runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
+    override fun appIcon(pkg: String): Drawable? = icons.getOrPut(pkg) { runCatching { BitmapDrawable(resources, Apps.tile(context.packageManager.getApplicationIcon(pkg), dp(48))) }.getOrNull() }?.constantState?.newDrawable(resources)
+    override fun openNotificationAccess() = start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+}

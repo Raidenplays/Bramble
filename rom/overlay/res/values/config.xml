@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="config_recentsComponentName" translatable="false">ca.itsraiden.bramble/ca.itsraiden.bramble.LauncherActivity</string>
+</resources>

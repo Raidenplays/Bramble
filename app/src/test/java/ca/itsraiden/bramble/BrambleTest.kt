@@ -112,6 +112,38 @@ class BrambleTest {
         a.window.decorView.clearFocus(); a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_S)); assertTrue(a.search.isOpen); shot("t6_search")
     }
 
+    /** What SystemUI sends: the app switch key, then a disconnect that must be answered. */
+    @Test fun switcherAnswersSystemUi() {
+        val b = Robolectric.buildService(SwitcherService::class.java).create().get().onBind(Intent())
+        val face = "com.android.systemui.shared.recents.ILauncherProxy"
+        fun send(code: Int, fill: (Parcel) -> Unit = {}) { val p = Parcel.obtain(); p.writeInterfaceToken(face); fill(p); p.setDataPosition(0); assertTrue(b.transact(code, p, null, 1)); p.recycle(); idle() }
+        send(13) { it.writeInt(0) }; send(17) { it.writeLong(0); it.writeInt(0) }
+        a.pager.go(2, false); idle(); while (shadowOf(app).nextStartedActivity != null) Unit
+        send(7); assertEquals(LauncherActivity.FRAMES, shadowOf(app).nextStartedActivity.action)
+        var answered = 0
+        val cb = object : Binder() { override fun onTransact(c: Int, d: Parcel, r: Parcel?, f: Int): Boolean { d.enforceInterface("android.os.IRemoteCallback"); assertEquals(1, c); answered++; return true } }
+        send(36) { it.writeStrongBinder(cb) }; assertEquals(1, answered)
+    }
+    @Test fun framesRequestLandsOnFrames() {
+        a.pager.go(0, false); a.onNewIntent(Intent(LauncherActivity.FRAMES)); idle(); assertEquals(1, a.pager.page)
+        a.onNewIntent(Intent(LauncherActivity.SEARCH)); idle(); assertTrue(a.search.isOpen)
+    }
+    /** The Hub over another app: half pulled, open, stepped back out of. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun peekOverAnotherApp() {
+        fill(); var gone = false
+        val p = Peek(ContextThemeWrapper(app, R.style.Launcher), { gone = true }, {}); val host = android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(p) }
+        a.setContentView(host); idle(); p.drag(300f); shot("p1_peek"); p.open(); idle(); shot("p2_open")
+        fun back() { p.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)); p.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK)); idle() }
+        val hub = p.getChildAt(1) as HubView; hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); idle(); assertTrue(hub.detailOpen)
+        back(); assertFalse(hub.detailOpen); assertFalse(gone); back(); assertTrue(gone)
+    }
+    /** Dragged open before its first layout, as it is over another app. */
+    @Test fun quickPanelStartsHiddenWhenDragged() {
+        val q = QuickPanel(ContextThemeWrapper(app, R.style.Launcher)); var closed = 0; q.onClosed = { closed++ }
+        q.drag(40f); val sheet = q.getChildAt(1); assertTrue(sheet.translationY < -200f)
+        a.setContentView(q); idle(); q.release(-5000f); idle(); assertEquals(1, closed)
+    }
+
     @Test fun swipesMoveBetweenPages() {
         val w = a.root.width.toFloat(); val y = a.root.height / 2f
         swipe(w * .2f, y, w * .8f, y); assertEquals(1, a.pager.page)

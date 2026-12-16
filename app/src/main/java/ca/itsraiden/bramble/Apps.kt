@@ -126,6 +126,14 @@ class Apps(private val c: Context, private val background: Boolean = true) {
         if (ok) { used[key] = System.currentTimeMillis(); save(); ui.postDelayed({ onChange() }, if (background) 400 else 0) }
         return ok
     }
+    /** One tile on the Active Frames page. [task] is set when Bramble is the real switcher. */
+    class Frame(val app: App, val task: Int?)
+    fun frames(): List<Frame> =
+        if (Powers.switcher(c)) Powers.recent(c, FRAMES).mapNotNull { t -> forPkg(t.pkg)?.let { Frame(it, t.id) } }
+        else recents.mapNotNull { k -> all[k]?.let { Frame(it, null) } }
+    fun open(f: Frame) = f.task != null && Powers.resume(f.task) || launch(f.app.key)
+    fun close(f: Frame) { if (f.task != null) { Powers.end(f.task); onChange() } else closeFrame(f.app.key) }
+
     fun closeFrame(key: String) { closed[key] = System.currentTimeMillis(); save(); onChange() }
 
     fun canSeeUsage() = c.getSystemService(AppOpsManager::class.java)

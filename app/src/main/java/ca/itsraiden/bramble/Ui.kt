@@ -97,6 +97,8 @@ interface HubHost {
     fun appIcon(pkg: String): Drawable?
     fun openNotificationAccess()
     fun search()
+    /** A notification was just opened in its app. */
+    fun opened() {}
     fun start(i: android.content.Intent)
 }
 

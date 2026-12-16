@@ -29,7 +29,12 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
     private var torch = false
     private val torchCb = object : CameraManager.TorchCallback() { override fun onTorchModeChanged(id: String, on: Boolean) { if (id == flashId && torch != on) { torch = on; refresh() } } }
     val isOpen get() = visibility == VISIBLE
-    private val h get() = sheet.height.toFloat().coerceAtLeast(1f)
+    var onClosed: () -> Unit = {}
+    private val h: Float get() {
+        // Opened by a drag, it's needed before the first layout.
+        if (sheet.height == 0) { val w = resources.displayMetrics.widthPixels; sheet.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED); return sheet.measuredHeight.toFloat().coerceAtLeast(1f) }
+        return sheet.height.toFloat()
+    }
 
     private fun global(k: String) = Settings.Global.getInt(context.contentResolver, k, 0) == 1
     private fun start(i: Intent) { close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
@@ -40,11 +45,17 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
         start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName))); return false
     }
     private fun wifi() = runCatching { context.applicationContext.getSystemService(WifiManager::class.java).isWifiEnabled }.getOrDefault(false)
+    /** Real switches, which Android only allows for an app that's part of the system. */
+    @Suppress("DEPRECATION")
+    private fun flipWifi() = Powers.builtIn(context) && runCatching { context.applicationContext.getSystemService(WifiManager::class.java).setWifiEnabled(!wifi()) }.getOrDefault(false).also { soon() }
+    @Suppress("DEPRECATION", "MissingPermission")
+    private fun flipBluetooth() = Powers.builtIn(context) && runCatching { context.getSystemService(BluetoothManager::class.java).adapter.run { if (global(Settings.Global.BLUETOOTH_ON)) disable() else enable() } }.getOrDefault(false).also { soon() }
+    private fun soon() { for (t in longArrayOf(400, 1200, 2500)) postDelayed({ if (isOpen) refresh() }, t) }
     private fun rotate() = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
 
     private val tiles = listOf(
-        Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, { onOff(wifi()) }, Intent(Settings.ACTION_WIFI_SETTINGS)) { start(Intent(Settings.Panel.ACTION_WIFI)) },
-        Tile({ R.drawable.i_bluetooth }, "Bluetooth", { global(Settings.Global.BLUETOOTH_ON) }, { onOff(global(Settings.Global.BLUETOOTH_ON)) }, null) { start(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
+        Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, { onOff(wifi()) }, Intent(Settings.ACTION_WIFI_SETTINGS)) { if (!flipWifi()) start(Intent(Settings.Panel.ACTION_WIFI)) },
+        Tile({ R.drawable.i_bluetooth }, "Bluetooth", { global(Settings.Global.BLUETOOTH_ON) }, { onOff(global(Settings.Global.BLUETOOTH_ON)) }, Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) { if (!flipBluetooth()) start(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
         Tile({ R.drawable.i_airplane }, "Airplane", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, null) { start(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) },
         Tile({ R.drawable.i_flash }, "Flashlight", { torch }, { onOff(torch) }, null) { flashId?.let { runCatching { cam.setTorchMode(it, !torch) } } ?: Toast.makeText(context, "No flash on this phone", Toast.LENGTH_SHORT).show() },
         Tile({ R.drawable.i_rotate }, "Rotation", ::rotate, { if (rotate()) "Auto" else "Locked" }, Intent(Settings.ACTION_DISPLAY_SETTINGS)) { if (canWrite()) { Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (rotate()) 0 else 1); refresh() } },
@@ -109,7 +120,7 @@ class QuickPanel(ctx: Context) : FrameLayout(ctx) {
     }
     fun close() {
         if (!isOpen) return
-        scrim.animate().alpha(0f).setDuration(150).start(); sheet.animate().translationY(-h).setDuration(150).withEndAction { visibility = INVISIBLE }.start()
+        scrim.animate().alpha(0f).setDuration(150).start(); sheet.animate().translationY(-h).setDuration(150).withEndAction { visibility = INVISIBLE; onClosed() }.start()
     }
 
     private var sy = 0f; private var sx = 0f; private var pulling = false; private var vt: VelocityTracker? = null

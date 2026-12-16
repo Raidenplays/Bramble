@@ -7,8 +7,8 @@ android {
         applicationId = "ca.itsraiden.bramble"
         minSdk = 30
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     // The key lives outside git. Without it, builds fall back to your own debug key.
     val ks = rootProject.file("keys/bramble.jks")
@@ -28,6 +28,7 @@ android {
 
 // No runtime dependencies on purpose: it keeps the move into a ROM build simple.
 dependencies {
+    compileOnly(project(":stubs"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

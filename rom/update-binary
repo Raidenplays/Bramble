@@ -1,0 +1,74 @@
+#!/sbin/sh
+# Adds Bramble to LineageOS 23 (Android 16), or takes it out again. Runs in recovery.
+# Everything goes on the product partition, plus one addon.d script that brings it back after updates.
+
+OUT="/proc/self/fd/$2"
+ZIP="$3"
+T=/tmp/bramble
+PM=/mnt/bramble-product
+SM=/mnt/bramble-system
+APP=priv-app/Bramble/Bramble.apk
+PERM=etc/permissions/privapp-ca.itsraiden.bramble.xml
+CONF=etc/sysconfig/ca.itsraiden.bramble.xml
+RRO=overlay/BrambleSwitcher.apk
+
+say() { echo "ui_print $1" > "$OUT"; echo "ui_print" > "$OUT"; }
+unmount() { sync; umount "$PM" 2>/dev/null; umount "$SM" 2>/dev/null; rm -rf "$T"; }
+# The overlay goes first: without it Android simply uses its own switcher again.
+take_out() { rm -f "$PM/$RRO"; rm -rf "$PM/priv-app/Bramble"; rm -f "$PM/$PERM" "$PM/$CONF"; rm -f "$SM/system/addon.d/60-bramble.sh"; }
+fail() { say "Stopped: $1"; [ -n "$STARTED" ] && take_out && say "Bramble was taken out again, so the phone is as it was."; unmount; exit 1; }
+label() { set -- $(ls -Zd "$1" 2>/dev/null) ""; case "$1" in u:object_r:*) echo "$1" ;; *) echo "$2_none" ;; esac; }
+
+# put FILE DEST LIKE: copies one file, labelled like its neighbour, and checks it arrived whole
+put() {
+  cp "$T/$1" "$2" || fail "could not write $2"
+  chown 0:0 "$2"; chmod 644 "$2"
+  c=$(label "$3"); case "$c" in u:*) ;; *) c=u:object_r:system_file:s0 ;; esac
+  chcon "$c" "$2" 2>/dev/null
+  a=$(sha256sum < "$T/$1"); b=$(sha256sum < "$2")
+  [ "$a" = "$b" ] || fail "$2 did not copy correctly"
+}
+dir() { [ -d "$1" ] || mkdir "$1" || fail "could not make $1"; chown 0:0 "$1"; chmod 755 "$1"; chcon u:object_r:system_file:s0 "$1" 2>/dev/null; }
+attach() { # attach PARTITION FOLDER
+  d="/dev/block/mapper/$1"; [ -b "$d" ] || return 1
+  blockdev --setrw "$d" 2>/dev/null
+  mkdir -p "$2"; mount -t ext4 -o rw "$d" "$2"
+}
+
+rm -rf "$T"; mkdir -p "$T"; cd "$T" || exit 1
+unzip -o "$ZIP" >/dev/null || { say "This zip is damaged."; exit 1; }
+MODE=$(cat "$T/mode")
+say " "; say "Bramble $(cat "$T/version") by ItsRaiden"; say " "
+
+umount /product 2>/dev/null; umount /mnt/system 2>/dev/null; umount /system 2>/dev/null
+attach product "$PM" || fail "the product partition would not open. In recovery pick Advanced, Mount/unmount system, then try again"
+attach system "$SM" || fail "the system partition would not open"
+
+if [ "$MODE" = remove ]; then
+  say "Taking Bramble out..."; take_out; unmount
+  say "Done. Android's own launcher, app switcher and shade are back."; exit 0
+fi
+
+sdk=$(grep -m1 '^ro.build.version.sdk=' "$SM/system/build.prop" | cut -d= -f2)
+[ "$sdk" = 36 ] || fail "this is for Android 16, and the phone has SDK $sdk"
+grep -q '^ro.product.product.device=titan_pocket' "$PM/etc/build.prop" || grep -q 'titan_pocket' "$PM/etc/build.prop" || fail "this is for LineageOS on the Titan Pocket"
+free=$(df -k "$PM" | tail -1 | tr -s ' ' | cut -d' ' -f4)
+[ "${free:-0}" -gt 16384 ] || fail "there is not enough room on the product partition"
+
+say "Installing..."
+STARTED=1
+take_out
+dir "$PM/etc/sysconfig"; dir "$PM/etc/permissions"; dir "$PM/priv-app"; dir "$PM/priv-app/Bramble"
+put "files/$PERM" "$PM/$PERM" "$PM/etc/permissions/com.android.dialer.xml"
+put "files/$CONF" "$PM/$CONF" "$PM/etc/permissions/com.android.dialer.xml"
+put Bramble.apk "$PM/$APP" "$PM/priv-app/Dialer/Dialer.apk"
+put BrambleSwitcher.apk "$PM/$RRO" "$PM/overlay/PocketNavFrameworkOverlay.apk"
+if [ -d "$SM/system/addon.d" ]; then
+  if cp "$T/60-bramble.sh" "$SM/system/addon.d/60-bramble.sh"; then
+    chown 0:0 "$SM/system/addon.d/60-bramble.sh"; chmod 755 "$SM/system/addon.d/60-bramble.sh"
+    chcon "$(label "$SM/system/addon.d/50-lineage.sh")" "$SM/system/addon.d/60-bramble.sh" 2>/dev/null
+  else say "Note: it won't be kept through LineageOS updates. Install it again after one."; fi
+fi
+unmount
+say "Bramble is installed."
+exit 0

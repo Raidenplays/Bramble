@@ -17,14 +17,26 @@ An Android home screen, and later a ROM, built around a hub and live app frames.
 
 Needs JDK 17 or newer and Android SDK 35. Without `keys/bramble.jks`, builds are signed with your own debug key.
 
-## ROM plan
+## On the Titan Pocket
 
-The target is the Unihertz Titan Pocket on Android 16, over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage). The first version is an add-on zip, flashed from recovery, rather than a full ROM build.
+Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (Android 16), Bramble can be built into the system:
 
-1. Bramble as the built-in launcher and the recents provider, so Active Frames replaces the app switcher.
-2. The notification shade blocked, with the quick settings panel in its place.
-3. The peek gesture, so the Hub opens from inside any app.
-4. Lock screen, banners and volume popup with music controls. This part may need a full build.
+- **App switch key** opens Active Frames, with real pictures of your apps. The X really closes them. Press the key again for the last app.
+- **Pull down from the top** in any app for Bramble's quick settings. Android's shade is hidden while the Hub is connected, and the Hub's menu can bring it back.
+- **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
+- Wi-Fi and Bluetooth switch directly.
+
+It works because a small overlay names Bramble as Android's app switcher, and Android gives the switcher the access it needs. Nothing in LineageOS is replaced, so taking it out puts everything back.
+
+Make the zips and the Windows installer:
+
+    ./gradlew assembleRelease
+    ANDROID_HOME=... rom/build.sh
+    python3 installer/build.py
+
+The message numbers in `SwitcherService` and the hidden calls in `Powers` were checked against LineageOS 23.2 for this phone. Check them again for any newer Android version.
+
+Still to come: lock screen, banners and a volume popup with music controls.
 
 ## Credits
 

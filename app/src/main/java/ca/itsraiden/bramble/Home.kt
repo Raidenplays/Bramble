@@ -79,7 +79,7 @@ class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : Vie
 }
 
 /** Active Frames: the last apps you used, as live tiles. */
-class FramesPage(ctx: Context, private val apps: Apps, private val launch: (String) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
+class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps.Frame) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
     private val box = col(ctx).apply { setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR) + dp(4)) }
     init { addView(box, fl(MATCH, WRAP)); isFillViewport = true; isVerticalScrollBarEnabled = false }
 
@@ -87,7 +87,8 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
 
     fun rebuild() {
         box.removeAllViews()
-        val recents = apps.recents
+        val recents = apps.frames()
+        shots.keys.retainAll(recents.mapNotNull { it.task }.toSet())
         if (recents.isEmpty()) {
             box.gravity = Gravity.CENTER
             box.addView(context.label("Apps you open show up here", 18f, Ui.TEXT, Ui.light).apply { gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 2f, 0xAA000000.toInt()) }); ask(); return
@@ -96,7 +97,7 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
         val h = ((resources.displayMetrics.widthPixels - dp(28)) / 2 * if (short) .78f else 1.24f).toInt()
         recents.chunked(2).forEach { pair ->
             box.addView(row(context).apply {
-                pair.forEach { k -> apps.all[k]?.let { addView(frame(it), lp(0, h, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) } }
+                pair.forEach { f -> run { addView(frame(f), lp(0, h, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) } }
                 if (pair.size == 1) addView(View(context), lp(0, h, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
             }, lp(MATCH, WRAP))
         }
@@ -104,13 +105,28 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
     }
     /** Without usage access, only apps opened from here can appear. */
     private fun ask() {
-        if (apps.canSeeUsage()) return
+        if (Powers.switcher(context) || apps.canSeeUsage()) return
         box.addView(context.label("Show every app you use", 15f, face = Ui.medium).apply {
             gravity = Gravity.CENTER; background = Ui.pressable(0xCC1A1A1A.toInt()); setOnClickListener { allow() }
         }, lp(MATCH, dp(48)).apply { setMargins(dp(6), dp(14), dp(6), dp(6)) })
     }
 
-    private fun frame(a: App): View {
+    private val shots = HashMap<Int, Bitmap>()
+    private val io = java.util.concurrent.Executors.newSingleThreadExecutor()
+    /** Fetches fresh pictures of the open apps, then redraws. */
+    fun refreshShots() {
+        if (!Powers.switcher(context)) return
+        val ids = apps.frames().mapNotNull { it.task }
+        io.execute { val m = ids.mapNotNull { id -> Powers.snapshot(id)?.let { id to it } }.toMap(); post { shots.clear(); shots.putAll(m); rebuild() } }
+    }
+    /** Fills the width and keeps the top of the app in view. */
+    private inner class Shot(val b: Bitmap) : View(context) {
+        private val p = Paint(Paint.FILTER_BITMAP_FLAG)
+        override fun onDraw(c: Canvas) { val k = width.toFloat() / b.width; c.drawBitmap(b, null, RectF(0f, 0f, width.toFloat(), b.height * k), p) }
+    }
+
+    private fun frame(f: Apps.Frame): View {
+        val a = f.app; val shot = f.task?.let { shots[it] }
         val n = NotifStore.latest(a.pkg)
         val meta = n?.media?.let { runCatching { MediaController(context, it).metadata }.getOrNull() }
         val art = meta?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) }
@@ -120,21 +136,23 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Stri
                 intArrayOf(a.tint, Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], hsv[2] * .55f)))); contentDescription = a.label
             val bar = dp(34)
             if (art != null) addView(ImageView(context).apply { setImageBitmap(art); scaleType = ImageView.ScaleType.CENTER_CROP }, fl(MATCH, MATCH).apply { bottomMargin = bar })
-            if (n == null) addView(ImageView(context).apply { setImageBitmap(a.icon) }, fl(dp(if (short) 48 else 76), dp(if (short) 48 else 76), Gravity.CENTER).apply { bottomMargin = bar / 2 })
+            if (shot != null && art == null) addView(Shot(shot), fl(MATCH, MATCH).apply { bottomMargin = bar })
+            if (shot != null && (n == null || !NotifStore.unread(n)) && art == null) Unit
+            else if (n == null) addView(ImageView(context).apply { setImageBitmap(a.icon) }, fl(dp(if (short) 48 else 76), dp(if (short) 48 else 76), Gravity.CENTER).apply { bottomMargin = bar / 2 })
             else addView(col(context).apply {
                 setPadding(dp(14), dp(14), dp(14), dp(12))
-                if (art != null) background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xE6000000.toInt(), 0))
+                if (art != null || shot != null) background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xE6000000.toInt(), 0))
                 addView(context.label(n.title, 17f, face = Ui.medium, lines = if (short) 1 else 2))
-                addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
-            }, fl(MATCH, WRAP, if (art != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
+                addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || shot != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
+            }, fl(MATCH, WRAP, if (art != null || shot != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
             addView(row(context).apply {
                 setBackgroundColor(0xFF141414.toInt()); setPadding(dp(8), 0, 0, 0)
                 addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(20), dp(20)))
                 addView(context.label(a.label, 13f, lines = 1).apply { setPadding(dp(8), 0, 0, 0) }, lp(0, WRAP, 1f))
                 if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
-                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.TEXT, 9) { apps.closeFrame(a.key) }, lp(bar, bar))
+                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.TEXT, 9) { apps.close(f) }, lp(bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
-            foreground = Ui.pressable(); setOnClickListener { launch(a.key) }
+            foreground = Ui.pressable(); setOnClickListener { launch(f) }
         }
     }
 }

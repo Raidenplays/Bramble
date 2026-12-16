@@ -148,7 +148,8 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_hub, "Text message") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))) },
         MenuItem(R.drawable.i_send, "Email") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))) },
         MenuItem(R.drawable.i_phone, "Call") { host.start(Intent(Intent.ACTION_DIAL)) }))
-    private fun more() = host.menu(title.text.toString(), listOf(
+    private fun more() = host.menu(title.text.toString(), listOfNotNull(
+        if (!Powers.switcher(context)) null else ShadeChoice.own(context).let { own -> MenuItem(R.drawable.i_bell, if (own) "Bring back Android's shade" else "Hide Android's shade") { ShadeChoice.set(context, !own) } },
         MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
         MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
@@ -171,7 +172,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         })
     }
 
-    private fun openInApp(i: HubItem) { if (!NotifStore.open(context, i)) host.launch(i.pkg) }
+    private fun openInApp(i: HubItem) { if (NotifStore.open(context, i)) host.opened() else host.launch(i.pkg) }
 
     fun openItem(i: HubItem) {
         // Anything with more to read or reply to opens here. The rest goes straight to its app.
@@ -180,6 +181,9 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         detail.visibility = VISIBLE; detail.translationX = width.toFloat()
         detail.animate().translationX(0f).setDuration(200).setListener(null).start()
     }
+
+    /** Steps back inside the Hub. False when there's nothing left to step back from. */
+    fun back(): Boolean { if (drawerOpen) closeDrawer() else if (detailOpen) closeDetail() else return false; return true }
 
     fun closeDetail() {
         if (!detailOpen) return
@@ -337,7 +341,7 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
             addView(row(ctx).apply {
                 background = Ui.actionBar()
                 addView(ctx.icon(R.drawable.i_back, "Back", pad = 12) { close() }, lp(dp(54), MATCH)); addView(Slant(ctx), lp(dp(16), MATCH))
-                addView(ctx.action(R.drawable.i_open, "Open") { item?.let { if (!NotifStore.open(ctx, it)) host.launch(it.pkg) } }, lp(0, MATCH, 1f))
+                addView(ctx.action(R.drawable.i_open, "Open") { item?.let { if (NotifStore.open(ctx, it)) host.opened() else host.launch(it.pkg) } }, lp(0, MATCH, 1f))
                 addView(ctx.action(R.drawable.i_trash, "Dismiss") { item?.let { NotifStore.dismiss(it) }; close() }, lp(0, MATCH, 1f))
             }, lp(MATCH, dp(if (ctx.square) 46 else 54)))
         }, fl(MATCH, MATCH))

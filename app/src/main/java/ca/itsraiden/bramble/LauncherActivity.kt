@@ -29,7 +29,7 @@ open class LauncherActivity : Activity(), HubHost {
         super.onCreate(b); NotifStore.init(this); Ui.init(this)
         window.setDecorFitsSystemWindows(false)
         apps = Apps(this, loadInBackground())
-        pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, ::open) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, { if (!apps.open(it)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
         quick = QuickPanel(this); side = SideMenu(this); folder = FolderView(this, apps, this); search = SearchView(this, apps, this)
         bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
         pager.addView(hub); pager.addView(frames)
@@ -44,7 +44,7 @@ open class LauncherActivity : Activity(), HubHost {
             bar.translationX = ((1 - p).coerceIn(0f, 1f)) * root.width
             root.hubShade = (1 - p).coerceIn(0f, 1f); slideCounts(1 - p)
         }
-        pager.onSettle = { if (it == 0) NotifStore.markSeen() }
+        pager.onSettle = { page = it; if (it == 0) NotifStore.markSeen() }
         apps.onChange = ::rebuild; apps.start(); NotifStore.listen(store)
     }
     protected open fun loadInBackground() = true
@@ -54,7 +54,9 @@ open class LauncherActivity : Activity(), HubHost {
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { ownStatusBar(); root.strip.invalidate() } }
 
     override fun onDestroy() { NotifStore.unlisten(store); apps.stop(); super.onDestroy() }
-    override fun onResume() { super.onResume(); apps.syncUsage(); frames.rebuild(); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
+    override fun onResume() { super.onResume(); inFront = true; apps.syncUsage(); frames.rebuild(); frames.refreshShots(); root.postDelayed({ frames.refreshShots() }, 600); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
+
+    override fun onPause() { inFront = false; super.onPause() }
 
     private fun askHome() {
         val p = getSharedPreferences("home", MODE_PRIVATE); if (p.getBoolean("asked", false)) return
@@ -88,19 +90,44 @@ open class LauncherActivity : Activity(), HubHost {
     }
 
     /** Home goes to Active Frames when there are any, then to the first app page. */
-    private fun homePage() = if (apps.recents.isEmpty()) 2 else 1
-    override fun onNewIntent(i: Intent) {
+    private fun homePage() = if (apps.frames().isEmpty()) 2 else 1
+    public override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
+        if (act(i.action)) return
         if (!i.hasCategory(Intent.CATEGORY_HOME) && i.action != Intent.ACTION_MAIN) return
         val covered = side.isOpen || quick.isOpen || folder.isOpen || search.isOpen
         side.close(); quick.close(); folder.close(); search.close(); hub.shut()
         if (!covered && pager.page == homePage() && hasWindowFocus()) pager.go(if (pager.page == 1) 2 else 1) else pager.go(homePage())
     }
+    /** Requests from the switcher service. */
+    private fun act(a: String?): Boolean {
+        if (a != FRAMES && a != SEARCH) return false
+        side.close(); quick.close(); folder.close(); hub.shut()
+        if (a == SEARCH) { pager.go(2, false); search.open() } else { search.close(); pager.go(1, !wasAway) }
+        return true
+    }
+    private val wasAway get() = !hasWindowFocus()
+
+    companion object {
+        const val FRAMES = "ca.itsraiden.bramble.FRAMES"
+        const val SEARCH = "ca.itsraiden.bramble.SEARCH"
+        var inFront = false; private set
+        private var page = -1
+        private fun send(c: android.content.Context, a: String) { runCatching { c.startActivity(Intent(a).setClass(c, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) } }
+        fun showFrames(c: android.content.Context) = send(c, FRAMES)
+        fun showSearch(c: android.content.Context) = send(c, SEARCH)
+        /** The app switch key: Active Frames, and from there back to the last app. */
+        fun toggleFrames(c: android.content.Context) {
+            if (inFront && page == 1) Powers.recent(c, 1).firstOrNull()?.let { Powers.resume(it.id); return }
+            showFrames(c)
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
             side.isOpen -> side.close(); hub.drawerOpen && pager.page == 0 -> hub.closeDrawer(); quick.isOpen -> quick.close(); search.isOpen -> search.close(); folder.isOpen -> folder.close()
-            pager.page == 0 && hub.detailOpen -> hub.closeDetail()
+            pager.page == 0 && hub.back() -> {}
             pager.page != homePage() -> pager.go(homePage())
         }
     }
@@ -121,7 +148,7 @@ open class LauncherActivity : Activity(), HubHost {
         apps.slots.withIndex().chunked(cols * rows).forEach { chunk ->
             pages += IconPage(this, cols, rows).also { p -> chunk.forEach { (i, s) -> p.addView(cell(s, i)) }; pager.addView(p) }
         }
-        if (!placed && pages.isNotEmpty()) { placed = true; pager.go(homePage(), false) }
+        if (!placed && pages.isNotEmpty()) { placed = true; pager.go(homePage(), false); act(intent?.action) }
         else if (pager.page >= pager.childCount) pager.go(pager.childCount - 1, false) else bar.update(pager.childCount, pager.position)
     }
 
