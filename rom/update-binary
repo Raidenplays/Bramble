@@ -1,19 +1,20 @@
 #!/sbin/sh
-# Adds Bramble to LineageOS 23 (Android 16), or takes it out again. Runs in recovery.
+# Adds Bramble to LineageOS 23 (Android 16), or takes it out again.
+# Runs in recovery, or with Android up as root:  sh update-binary live 1 /path/to/this.zip
 # Everything goes on the product partition, plus one addon.d script that brings it back after updates.
 
+LIVE=""; [ "$1" = live ] && LIVE=1
 OUT="/proc/self/fd/$2"
 ZIP="$3"
-T=/tmp/bramble
-PM=/mnt/bramble-product
-SM=/mnt/bramble-system
+if [ -n "$LIVE" ]; then T=/data/local/tmp/bramble-work; PM=/product; SM=""
+else T=/tmp/bramble; PM=/mnt/bramble-product; SM=/mnt/bramble-system; fi
 APP=priv-app/Bramble/Bramble.apk
 PERM=etc/permissions/privapp-ca.itsraiden.bramble.xml
 CONF=etc/sysconfig/ca.itsraiden.bramble.xml
 RRO=overlay/BrambleSwitcher.apk
 
-say() { echo "ui_print $1" > "$OUT"; echo "ui_print" > "$OUT"; }
-unmount() { sync; umount "$PM" 2>/dev/null; umount "$SM" 2>/dev/null; rm -rf "$T"; }
+say() { if [ -n "$LIVE" ]; then echo "$1"; return; fi; echo "ui_print $1" > "$OUT"; echo "ui_print" > "$OUT"; }
+unmount() { sync; if [ -n "$LIVE" ]; then mount -o remount,ro /product 2>/dev/null; mount -o remount,ro / 2>/dev/null; rm -rf "$T"; return; fi; umount "$PM" 2>/dev/null; umount "$SM" 2>/dev/null; rm -rf "$T"; }
 # The overlay goes first: without it Android simply uses its own switcher again.
 take_out() { rm -f "$PM/$RRO"; rm -rf "$PM/priv-app/Bramble"; rm -f "$PM/$PERM" "$PM/$CONF"; rm -f "$SM/system/addon.d/60-bramble.sh"; }
 fail() { say "Stopped: $1"; [ -n "$STARTED" ] && take_out && say "Bramble was taken out again, so the phone is as it was."; unmount; exit 1; }
@@ -32,6 +33,7 @@ dir() { [ -d "$1" ] || mkdir "$1" || fail "could not make $1"; chown 0:0 "$1"; c
 attach() { # attach PARTITION FOLDER
   d="/dev/block/mapper/$1"; [ -b "$d" ] || return 1
   blockdev --setrw "$d" 2>/dev/null
+  if [ -n "$LIVE" ]; then mount -o remount,rw "${2:-/}"; return; fi
   mkdir -p "$2"; mount -t ext4 -o rw "$d" "$2"
 }
 
@@ -40,8 +42,8 @@ unzip -o "$ZIP" >/dev/null || { say "This zip is damaged."; exit 1; }
 MODE=$(cat "$T/mode")
 say " "; say "Bramble $(cat "$T/version") by ItsRaiden"; say " "
 
-umount /product 2>/dev/null; umount /mnt/system 2>/dev/null; umount /system 2>/dev/null
-attach product "$PM" || fail "the product partition would not open. In recovery pick Advanced, Mount/unmount system, then try again"
+[ -n "$LIVE" ] || umount /product 2>/dev/null; [ -n "$LIVE" ] || umount /mnt/system 2>/dev/null; [ -n "$LIVE" ] || umount /system 2>/dev/null
+attach product "$PM" || fail "the product partition would not open for writing"
 attach system "$SM" || fail "the system partition would not open"
 
 if [ "$MODE" = remove ]; then

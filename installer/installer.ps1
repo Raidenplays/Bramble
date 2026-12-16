@@ -55,19 +55,83 @@ function Wait-State($want, $seconds) {
     return $null
 }
 
+# LineageOS's recovery for this exact build, from roge-rm's installer. It's the way back if Android won't start.
+$recoveryHash = '40A00EC45FC4A2DAB6D607119EB22B2B3E2CFD8C49ACC1A9E6386A4C0037A7CB'
+function Find-Recovery {
+    $mine = Join-Path $work 'recovery.img'
+    $look = @($mine)
+    $lin = Join-Path $env:SystemDrive 'titan\lineage'
+    if (Test-Path -LiteralPath $lin) { $look += Get-ChildItem -LiteralPath $lin -Recurse -File -Filter recovery.img -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName } }
+    foreach ($f in $look) {
+        if ((Test-Path -LiteralPath $f) -and (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -eq $recoveryHash) {
+            if ($f -ne $mine) { Copy-Item -LiteralPath $f -Destination $mine -Force }
+            return $mine
+        }
+    }
+    return $null
+}
+
+# With Android running: check the recovery every time, and put LineageOS's back if something replaced it.
+function Repair-Recovery {
+    $node = '/dev/block/by-name/recovery'
+    if ((Shell "sha256sum $node") -match $recoveryHash) { Say 'Recovery: LineageOS. Good.' 'Green'; return }
+    $img = Find-Recovery
+    if (-not $img) { Say 'Recovery is not LineageOS, and I could not find its recovery.img in C:\titan\lineage to put back.' 'Yellow'; return }
+    Say 'Recovery had been replaced. Putting LineageOS recovery back...'
+    & $adb push $img /data/local/tmp/recovery.img 2>&1 | ForEach-Object { Log "$_" }
+    if ((Shell 'sha256sum /data/local/tmp/recovery.img') -notmatch $recoveryHash) { Say 'It did not reach the phone whole, so nothing was written.' 'Red'; return }
+    $null = Shell "dd if=/data/local/tmp/recovery.img of=$node bs=1048576; sync; rm -f /data/local/tmp/recovery.img"
+    if ((Shell "sha256sum $node") -match $recoveryHash) { Say 'Recovery: LineageOS is back.' 'Green' } else { Say 'Recovery did not write correctly. Android is fine. Tell Claude.' 'Red' }
+}
+
+function Get-Root {
+    $told = $false
+    for ($i = 0; $i -lt 100; $i++) {
+        & $adb root 2>&1 | ForEach-Object { Log "$_" }
+        Start-Sleep -Seconds 3
+        $null = Wait-State @('device') 30
+        if ((Shell 'id -u') -eq '0') { return $true }
+        if (-not $told) { Say 'Turn on Rooted debugging: Settings > System > Developer options. I will carry on once it is on.' 'Yellow'; $told = $true }
+    }
+    return $false
+}
+
+# Runs a zip's own script while Android is up. No recovery screen, no signature question.
+function Invoke-Live($zip, $want) {
+    & $adb push $zip /data/local/tmp/bramble.zip 2>&1 | ForEach-Object { Log "$_" }
+    $ub = 'META-INF/com/google/android/update-binary'
+    $o = Shell "cd /data/local/tmp && rm -rf bramble-run && mkdir bramble-run && unzip -o -q bramble.zip $ub -d bramble-run && sh bramble-run/$ub live 1 /data/local/tmp/bramble.zip; rm -rf bramble-run bramble.zip"
+    foreach ($l in ($o -split "`r?`n")) { if ($l.Trim()) { Write-Host "    $l" } }
+    return ($o -match [regex]::Escape($want))
+}
+function Restart-Phone { Say 'Restarting the phone...'; & $adb reboot 2>&1 | Out-Null; Start-Sleep -Seconds 12 }
+
+# For a phone that won't start: LineageOS recovery from fastboot, straight into it.
+function Open-Recovery {
+    if ((State) -eq 'sideload') { return $true }
+    $fb = Join-Path (Split-Path -Parent $adb) 'fastboot.exe'
+    if (-not (Test-Path -LiteralPath $fb)) { $fb = 'fastboot.exe' }
+    $img = Find-Recovery
+    if (-not $img) { Say 'I need recovery.img from the LineageOS installer, in C:\titan\lineage.' 'Red'; return $false }
+    Say 'On the phone: unplug it, hold Power 10 seconds, then hold Power + Volume up and pick Fastboot.' 'Yellow'
+    Say 'Press Power if the warning screen shows, then plug it in.' 'Yellow'
+    for ($i = 0; $i -lt 150; $i++) {
+        if ((& $fb devices 2>$null | Out-String) -match '\sfastboot') {
+            & $fb flash recovery $img 2>&1 | ForEach-Object { Log "$_" }
+            if ($LASTEXITCODE -ne 0) { Say 'The recovery would not flash.' 'Red'; return $false }
+            Say 'PRESS POWER at the warning screen.' 'Yellow'
+            & $fb reboot recovery 2>&1 | Out-Null
+            Say 'In recovery, pick Apply update, then Apply from ADB. Do it soon: this recovery restarts after 4 minutes.' 'Yellow'
+            return $true
+        }
+        Start-Sleep -Seconds 2
+    }
+    Say 'The phone did not show up in fastboot.' 'Red'; return $false
+}
+
 # Sends a zip to the recovery. Works from Android, or from recovery if Android won't start.
 function Send-Zip($zip) {
-    $s = State
-    if ($s -eq 'device') {
-        Write-Host ''
-        Say 'WATCH THE PHONE: when the warning screen shows, PRESS POWER within 5 seconds.' 'Yellow'
-        $null = Read-Host '  Press Enter when you are ready'
-        & $adb reboot sideload-auto-reboot 2>&1 | Out-Null
-    }
-    elseif ($s -ne 'sideload') {
-        Say 'On the phone: unplug it, hold Power 10 seconds, then hold Power + Volume up and pick Recovery.' 'Yellow'
-        Say 'Press Power at the warning screen, and plug it back in.' 'Yellow'
-    }
+    if (-not (Open-Recovery)) { return $false }
     Say 'Waiting for recovery. If it shows a menu, pick Apply update, then Apply from ADB.'
     if (-not (Wait-State @('sideload') 420)) { Say 'Recovery did not answer. If the phone is in recovery, give it the "Android ADB Interface" driver in Device Manager and run this again.' 'Red'; return $false }
     Start-Sleep -Seconds 2
@@ -98,8 +162,11 @@ function Install-Bramble {
     Say "Titan Pocket, LineageOS $los" 'Green'
 
     Head "Installing Bramble $version into the system"
-    Say 'Your apps and files are kept.'
-    if (-not (Send-Zip (Join-Path $work 'install.zip'))) { return }
+    Say 'Your apps and files are kept. Leave the phone on and plugged in.'
+    if (-not (Get-Root)) { Stop-Here 'Rooted debugging is still off.'; return }
+    Repair-Recovery
+    if (-not (Invoke-Live (Join-Path $work 'install.zip') 'Bramble is installed.')) { Stop-Here 'It did not install. The reason is above.'; return }
+    Restart-Phone
 
     Head 'Starting up'
     if (-not (Wait-Boot)) {
@@ -113,7 +180,8 @@ function Install-Bramble {
     $info  = Shell "dumpsys package $pkg"
     if ($info -notmatch 'MANAGE_ACTIVITY_TASKS: granted=true') {
         Stop-Here 'Bramble did not get its system access, so the install did not take.'
-        Say 'Most likely the signature question on the phone was answered No. Run this again and choose Yes.' 'Yellow'
+        Log $info
+        Say 'Tell Claude, and keep the details file.' 'Yellow'
         return
     }
 
@@ -139,7 +207,13 @@ function Install-Bramble {
 function Remove-Bramble {
     Head 'Taking Bramble out'
     Say 'Your other apps and files are kept.'
-    if (-not (Send-Zip (Join-Path $work 'remove.zip'))) { return }
+    $live = $false
+    if ((State) -eq 'device') { if (Get-Root) { Repair-Recovery; $live = Invoke-Live (Join-Path $work 'remove.zip') 'Done.' } }
+    if ($live) { Restart-Phone }
+    else {
+        Say 'Android is not available, so this goes through recovery.'
+        if (-not (Send-Zip (Join-Path $work 'remove.zip'))) { return }
+    }
     Head 'Starting up'
     if (-not (Wait-Boot)) { Stop-Here 'Android did not start within 8 minutes. Send Claude a photo of the phone.'; return }
     $null = Shell "pm uninstall $pkg"
