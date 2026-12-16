@@ -5,3 +5,5 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0106` makes settings screens plain flat lists with nearly square switches. `0107` is the Settings main page: short rows, a line under each, BB10's order. `0108` labels the version BrambleOS.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
+
+The app icons are overlays in `vendor/bramble/icons`, made from the drawings in `art/icons`. Edit a drawing there, then run `python3 art/icons/to_android.py rom/source/vendor/bramble/icons`.

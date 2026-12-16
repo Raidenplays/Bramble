@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#B7685F"/><stop offset="1" stop-color="#4B1A22"/></linearGradient>
+<linearGradient id="p" gradientUnits="userSpaceOnUse" x1="48" y1="24" x2="60" y2="84"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBDBD6"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M37,26 L62,26 L77,41 L77,81 C77,83 76,84 74,84 L37,84 C35,84 34,83 34,81 L34,29 C34,27 35,26 37,26Z" fill="#000000" fill-opacity=".26"/>
+<path d="M37,24 L62,24 L77,39 L77,79 C77,81 76,82 74,82 L37,82 C35,82 34,81 34,79 L34,27 C34,25 35,24 37,24Z" fill="url(#p)"/>
+<path d="M62,24 L77,39 L65,39 C63,39 62,38 62,36Z" fill="#D3B3AB"/>
+<path d="M41,36h15v2.6h-15z" fill="#B7685F"/>
+<path d="M41,45h29v2.2h-29z M41,51.4h29v2.2h-29z M41,57.8h20v2.2h-20z" fill="#CDB8B2"/>
+<!-- pressed leaf, kept between the pages -->
+<path d="M50,78 C51.4,73 54,69.4 58,66.4" fill="none" stroke="#2F7A53" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M54.4,72 C53.4,63.8 59.4,58.6 70.8,60 C71.4,69.2 65,74.8 54.4,72Z" fill="#57B17E"/>
+<path d="M54.4,72 C60,68.8 65.6,64.8 70.8,60 C71.4,69.2 65,74.8 54.4,72Z" fill="#3F9467"/>
+</svg>

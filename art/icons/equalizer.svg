@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#5E3A74"/><stop offset="1" stop-color="#1F0F2C"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- slots -->
+<path d="M36,28 L36,80 M54,28 L54,80 M72,28 L72,80" fill="none" stroke="#12081B" stroke-width="5" stroke-linecap="round"/>
+<!-- how far up each one is: growing stems -->
+<path d="M36,60 L36,80" fill="none" stroke="#57B17E" stroke-width="5" stroke-linecap="round"/>
+<path d="M54,42 L54,80" fill="none" stroke="#57B17E" stroke-width="5" stroke-linecap="round"/>
+<path d="M72,52 L72,80" fill="none" stroke="#57B17E" stroke-width="5" stroke-linecap="round"/>
+<path d="M56,66 C57.4,60.6 61.2,58.2 66.4,58.8 C65.4,64.4 61.4,67 56,66Z" fill="#8ADBA9"/>
+<path d="M34,73.4 C32.6,68.6 29.4,66.4 24.6,66.8 C25.4,71.8 29,74.2 34,73.4Z" fill="#8ADBA9"/>
+<!-- the sliders are berries -->
+<path d="M36,53 a8,8 0 1,0 .01,0Z" fill="#BC4A82"/><path d="M31.4,58 a2.3,1.8 0 1,0 4.6,-1.6 a2.3,1.8 0 1,0 -4.6,1.6Z" fill="#EBA9C9"/>
+<path d="M54,34 a8,8 0 1,0 .01,0Z" fill="#8F73DE"/><path d="M49.4,39 a2.3,1.8 0 1,0 4.6,-1.6 a2.3,1.8 0 1,0 -4.6,1.6Z" fill="#DDD3F9"/>
+<path d="M72,44 a8,8 0 1,0 .01,0Z" fill="#F0A93C"/><path d="M67.4,49 a2.3,1.8 0 1,0 4.6,-1.6 a2.3,1.8 0 1,0 -4.6,1.6Z" fill="#FCE3B0"/>
+</svg>

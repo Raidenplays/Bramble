@@ -1,0 +1,379 @@
+// Made by art/icons/to_android.py. One overlay per app, so its icon is ours everywhere Android shows it.
+
+runtime_resource_overlay {
+    name: "BrambleIconPhone",
+    resource_dirs: ["Phone/res"],
+    manifest: "Phone/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconMessages",
+    resource_dirs: ["Messages/res"],
+    manifest: "Messages/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconContacts",
+    resource_dirs: ["Contacts/res"],
+    manifest: "Contacts/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCamera",
+    resource_dirs: ["Camera/res"],
+    manifest: "Camera/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCalendar",
+    resource_dirs: ["Calendar/res"],
+    manifest: "Calendar/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSettings",
+    resource_dirs: ["Settings/res"],
+    manifest: "Settings/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconClock",
+    resource_dirs: ["Clock/res"],
+    manifest: "Clock/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconBrowser",
+    resource_dirs: ["Browser/res"],
+    manifest: "Browser/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPictures",
+    resource_dirs: ["Pictures/res"],
+    manifest: "Pictures/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPicturesOld",
+    resource_dirs: ["PicturesOld/res"],
+    manifest: "PicturesOld/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconMusic",
+    resource_dirs: ["Music/res"],
+    manifest: "Music/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconFiles",
+    resource_dirs: ["Files/res"],
+    manifest: "Files/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCalculator",
+    resource_dirs: ["Calculator/res"],
+    manifest: "Calculator/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconVoiceNotes",
+    resource_dirs: ["VoiceNotes/res"],
+    manifest: "VoiceNotes/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconRadio",
+    resource_dirs: ["Radio/res"],
+    manifest: "Radio/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconEqualizer",
+    resource_dirs: ["Equalizer/res"],
+    manifest: "Equalizer/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSim",
+    resource_dirs: ["Sim/res"],
+    manifest: "Sim/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconKeyboard",
+    resource_dirs: ["Keyboard/res"],
+    manifest: "Keyboard/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconUpdates",
+    resource_dirs: ["Updates/res"],
+    manifest: "Updates/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconDocuments",
+    resource_dirs: ["Documents/res"],
+    manifest: "Documents/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconDownloads",
+    resource_dirs: ["Downloads/res"],
+    manifest: "Downloads/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconDownloadManager",
+    resource_dirs: ["DownloadManager/res"],
+    manifest: "DownloadManager/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconWallpaper",
+    resource_dirs: ["Wallpaper/res"],
+    manifest: "Wallpaper/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconLiveWallpaper",
+    resource_dirs: ["LiveWallpaper/res"],
+    manifest: "LiveWallpaper/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconBackup",
+    resource_dirs: ["Backup/res"],
+    manifest: "Backup/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCallBackup",
+    resource_dirs: ["CallBackup/res"],
+    manifest: "CallBackup/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconEmergency",
+    resource_dirs: ["Emergency/res"],
+    manifest: "Emergency/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPrinting",
+    resource_dirs: ["Printing/res"],
+    manifest: "Printing/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPrintService",
+    resource_dirs: ["PrintService/res"],
+    manifest: "PrintService/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconInstaller",
+    resource_dirs: ["Installer/res"],
+    manifest: "Installer/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPasswords",
+    resource_dirs: ["Passwords/res"],
+    manifest: "Passwords/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPrivateSpace",
+    resource_dirs: ["PrivateSpace/res"],
+    manifest: "PrivateSpace/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconTags",
+    resource_dirs: ["Tags/res"],
+    manifest: "Tags/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconStorage",
+    resource_dirs: ["Storage/res"],
+    manifest: "Storage/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSetup",
+    resource_dirs: ["Setup/res"],
+    manifest: "Setup/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconHome",
+    resource_dirs: ["Home/res"],
+    manifest: "Home/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSystemUI",
+    resource_dirs: ["SystemUI/res"],
+    manifest: "SystemUI/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPhoneServices",
+    resource_dirs: ["PhoneServices/res"],
+    manifest: "PhoneServices/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPhoneCalls",
+    resource_dirs: ["PhoneCalls/res"],
+    manifest: "PhoneCalls/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconBlockedNumbers",
+    resource_dirs: ["BlockedNumbers/res"],
+    manifest: "BlockedNumbers/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconMessageService",
+    resource_dirs: ["MessageService/res"],
+    manifest: "MessageService/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconMessageStorage",
+    resource_dirs: ["MessageStorage/res"],
+    manifest: "MessageStorage/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconContactStorage",
+    resource_dirs: ["ContactStorage/res"],
+    manifest: "ContactStorage/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCalendarStorage",
+    resource_dirs: ["CalendarStorage/res"],
+    manifest: "CalendarStorage/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconBookmarks",
+    resource_dirs: ["Bookmarks/res"],
+    manifest: "Bookmarks/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconWifiSignIn",
+    resource_dirs: ["WifiSignIn/res"],
+    manifest: "WifiSignIn/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconCarrier",
+    resource_dirs: ["Carrier/res"],
+    manifest: "Carrier/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconPocketKeyboard",
+    resource_dirs: ["PocketKeyboard/res"],
+    manifest: "PocketKeyboard/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconScreensaver",
+    resource_dirs: ["Screensaver/res"],
+    manifest: "Screensaver/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSettingsStorage",
+    resource_dirs: ["SettingsStorage/res"],
+    manifest: "SettingsStorage/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconLineageSettings",
+    resource_dirs: ["LineageSettings/res"],
+    manifest: "LineageSettings/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconSettingsSearch",
+    resource_dirs: ["SettingsSearch/res"],
+    manifest: "SettingsSearch/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconLineageParts",
+    resource_dirs: ["LineageParts/res"],
+    manifest: "LineageParts/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleIconDiagnostics",
+    resource_dirs: ["Diagnostics/res"],
+    manifest: "Diagnostics/AndroidManifest.xml",
+    product_specific: true,
+}

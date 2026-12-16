@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#FFC36B"/><stop offset=".62" stop-color="#F08A6E"/><stop offset="1" stop-color="#A8476B"/></linearGradient>
+<linearGradient id="s" gradientUnits="userSpaceOnUse" x1="54" y1="72" x2="54" y2="90"><stop offset="0" stop-color="#8A5A3A"/><stop offset="1" stop-color="#4A2A1C"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- first light -->
+<path d="M54,38 a20,20 0 1,0 .01,0Z" fill="#FFF3CF"/>
+<path d="M54,32 L54,25.6 M34.6,40.4 L30,35.8 M73.4,40.4 L78,35.8 M27,58 L21.6,58 M81,58 L86.4,58" fill="none" stroke="#FFF3CF" stroke-width="3" stroke-linecap="round"/>
+<!-- soil -->
+<path d="M18,75 C30,70.4 42,69.6 54,69.6 C66,69.6 78,70.4 90,75 L90,90 L18,90Z" fill="url(#s)"/>
+<path d="M30,79.4h4.6v2h-4.6z M43,83h3.6v2h-3.6z M64,79h5v2h-5z M76,83h4v2h-4z" fill="#B58560"/>
+<!-- a brand new plant -->
+<path d="M54,72 C53.4,64 54.6,57.6 54,50.4" fill="none" stroke="#2F7A53" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M54,58 C44,59.4 37.4,54.4 36.4,44.4 C46.6,42.6 53.2,47.6 54,58Z" fill="#57B17E"/>
+<path d="M54,58 C49.4,52.4 43.4,47.8 36.4,44.4 C46.6,42.6 53.2,47.6 54,58Z" fill="#3F9467"/>
+<path d="M54,54 C54.4,43.8 60.6,38.6 71,39.4 C71,49.8 64.6,55.4 54,54Z" fill="#8ADBA9"/>
+<path d="M54,54 C60.4,50.2 66,45.2 71,39.4 C71,49.8 64.6,55.4 54,54Z" fill="#57B17E"/>
+</svg>

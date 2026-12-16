@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#9C8FBF"/><stop offset="1" stop-color="#3C3160"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- pantry shelves -->
+<path d="M30,26 L78,26 C79.8,26 81,27.2 81,29 L81,81 C81,82.8 79.8,84 78,84 L30,84 C28.2,84 27,82.8 27,81 L27,29 C27,27.2 28.2,26 30,26Z" fill="#000000" fill-opacity=".26"/>
+<path d="M30,24 L78,24 C79.8,24 81,25.2 81,27 L81,79 C81,80.8 79.8,82 78,82 L30,82 C28.2,82 27,80.8 27,79 L27,27 C27,25.2 28.2,24 30,24Z" fill="#E9C48E"/>
+<path d="M31.4,28.4h45.2v13.8h-45.2z M31.4,46.2h45.2v13.8h-45.2z M31.4,64h45.2v13.6h-45.2z" fill="#6B4420"/>
+<!-- top: jars -->
+<path d="M34.6,32.6h9.6v9.6h-9.6z" fill="#7C5ED0"/><path d="M33.8,30.4h11.2v3h-11.2z" fill="#F4F0FA"/>
+<path d="M47,32.6h9.6v9.6h-9.6z" fill="#BC4A82"/><path d="M46.2,30.4h11.2v3h-11.2z" fill="#F4F0FA"/>
+<!-- a potted cutting -->
+<path d="M63.4,36.6 L73.6,36.6 L72.2,42.2 L64.8,42.2Z" fill="#D2673F"/>
+<path d="M68.4,37 C64.4,36 62.6,33.4 63.4,29.6 C67.2,30.4 69,33 68.4,37Z M68.4,37 C69,33 71,30.8 74.6,30.6 C74.8,34.4 72.4,36.8 68.4,37Z" fill="#57B17E"/>
+<!-- middle: books -->
+<path d="M34,48.8h5.4v11.2h-5.4z" fill="#3A84B8"/><path d="M39.4,50.4h4.6v9.6h-4.6z" fill="#F0A93C"/><path d="M44,48h5.8v12h-5.8z" fill="#57B17E"/><path d="M53.4,49.6 L58.4,48.2 L61.4,59 L56.4,60.4Z" fill="#D2473F"/>
+<path d="M69.4,52.2 a3.9,3.9 0 1,0 .01,0Z" fill="#8F73DE"/>
+<!-- bottom: one drawer, room to spare -->
+<path d="M33.4,66h20.4v9.8h-20.4z" fill="#D9A765"/><path d="M41,69.8h5.2v2.2h-5.2z" fill="#6B4420"/>
+</svg>

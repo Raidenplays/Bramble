@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#EE5A56"/><stop offset="1" stop-color="#8E1320"/></linearGradient>
+<linearGradient id="c" gradientUnits="userSpaceOnUse" x1="54" y1="38" x2="54" y2="82"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBD3D3"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- first aid case: kept plain, because it has to be understood at once -->
+<path d="M43.6,38 L43.6,32.6 C43.6,29.6 45.2,28 48.2,28 L59.8,28 C62.8,28 64.4,29.6 64.4,32.6 L64.4,38" fill="none" stroke="#FBE6E6" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M30,38.4 L78,38.4 C81,38.4 82.6,40 82.6,43 L82.6,77.4 C82.6,80.4 81,82 78,82 L30,82 C27,82 25.4,80.4 25.4,77.4 L25.4,43 C25.4,40 27,38.4 30,38.4Z" fill="#000000" fill-opacity=".26"/>
+<path d="M30,36.4 L78,36.4 C81,36.4 82.6,38 82.6,41 L82.6,75.4 C82.6,78.4 81,80 78,80 L30,80 C27,80 25.4,78.4 25.4,75.4 L25.4,41 C25.4,38 27,36.4 30,36.4Z" fill="url(#c)"/>
+<!-- four leaves, meeting as a cross -->
+<path d="M54,58.2 C47.4,54.2 47.4,46.4 54,41.4 C60.6,46.4 60.6,54.2 54,58.2Z M54,58.2 C60.6,62.2 60.6,70 54,75 C47.4,70 47.4,62.2 54,58.2Z M54,58.2 C50,64.8 42.2,64.8 37.2,58.2 C42.2,51.6 50,51.6 54,58.2Z M54,58.2 C58,51.6 65.8,51.6 70.8,58.2 C65.8,64.8 58,64.8 54,58.2Z" fill="#D2373C"/>
+<path d="M54,41.4 L54,75 M37.2,58.2 L70.8,58.2" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#7C8C5A"/><stop offset="1" stop-color="#2C3618"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M28,37 L80,37 C82.6,37 84,38.4 84,41 L84,73 C84,75.6 82.6,77 80,77 L28,77 C25.4,77 24,75.6 24,73 L24,41 C24,38.4 25.4,37 28,37Z" fill="#000000" fill-opacity=".28"/>
+<path d="M28,35 L80,35 C82.6,35 84,36.4 84,39 L84,71 C84,73.6 82.6,75 80,75 L28,75 C25.4,75 24,73.6 24,71 L24,39 C24,36.4 25.4,35 28,35Z" fill="#1E2420"/>
+<!-- metal frets between the rows, like a keyboard phone -->
+<path d="M26,47.4h56v1.4h-56z M26,60.6h56v1.4h-56z" fill="#8E9A8C"/>
+<!-- keys -->
+<path d="M28,38h7.4v7.6h-7.4z M37,38h7.4v7.6h-7.4z M46,38h7.4v7.6h-7.4z M55,38h7.4v7.6h-7.4z M64,38h7.4v7.6h-7.4z M73,38h7v7.6h-7z M28,50.8h7.4v7.8h-7.4z M37,50.8h7.4v7.8h-7.4z M55,50.8h7.4v7.8h-7.4z M64,50.8h7.4v7.8h-7.4z M73,50.8h7v7.8h-7z M28,64h7.4v7.8h-7.4z M37,64h25.4v7.8h-25.4z M64,64h7.4v7.8h-7.4z" fill="#F1F4EC"/>
+<path d="M73,64h7v7.8h-7z" fill="#3A84B8"/>
+<!-- one key has grown -->
+<path d="M46,50.8h7.4v7.8h-7.4z" fill="#6A4BC0"/>
+<path d="M49.8,52.6 C50.2,44.6 49,37.4 52.4,30.6" fill="none" stroke="#8ADBA9" stroke-width="2" stroke-linecap="round"/>
+<path d="M52.2,31.4 C49.2,26 51.4,21.6 57.4,20.6 C60,25.8 58,30.4 52.2,31.4Z" fill="#8ADBA9"/>
+<path d="M50.4,40.6 C44.6,40.6 41.2,37.4 41.4,32 C47,31.8 50.4,35 50.4,40.6Z" fill="#57B17E"/>
+</svg>

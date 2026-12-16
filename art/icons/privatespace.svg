@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#3B3470"/><stop offset="1" stop-color="#100C2B"/></linearGradient>
+<linearGradient id="d" gradientUnits="userSpaceOnUse" x1="54" y1="32" x2="54" y2="82"><stop offset="0" stop-color="#4FA37C"/><stop offset="1" stop-color="#1E5A41"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- moon -->
+<path d="M29.6,24.6 C25.6,27.6 25.6,33.4 29.6,36.6 C33,39.2 37.4,38.6 40,35.6 C33.8,35.6 29.8,30.8 29.6,24.6Z" fill="#F6E7B8"/>
+<!-- garden wall with a little arched door -->
+<path d="M22,56 L86,56 L86,90 L22,90Z" fill="#6B5A8E"/>
+<path d="M18,52 L90,52 L90,57 L18,57Z" fill="#8E7CB5"/>
+<path d="M18,57 L90,57 L90,90 L18,90Z" fill="#6B5A8E"/>
+<path d="M18,67.6 L90,67.6 M18,78.4 L90,78.4 M25,57 L25,67.6 M84,57 L84,67.6 M22,67.6 L22,78.4 M87,67.6 L87,78.4 M26,78.4 L26,90 M83,78.4 L83,90" fill="none" stroke="#54447A" stroke-width="1.6"/>
+<path d="M32,90 L32,52 C32,38.6 41,30 54,30 C67,30 76,38.6 76,52 L76,90Z" fill="#A996CE"/>
+<path d="M37,90 L37,52.6 C37,42 43.8,35 54,35 C64.2,35 71,42 71,52.6 L71,90Z" fill="url(#d)"/>
+<path d="M48.4,36 L48.4,90 M59.6,36 L59.6,90" fill="none" stroke="#174A35" stroke-width="1.6"/>
+<!-- leaf-shaped keyhole plate -->
+<path d="M54,74.4 C48.2,69.4 48.2,60 54,54 C59.8,60 59.8,69.4 54,74.4Z" fill="#F0BF56"/>
+<path d="M54,60.4 C55.8,60.4 57,61.6 57,63.2 C57,64.4 56.4,65.2 55.5,65.8 L56.2,70 L51.8,70 L52.5,65.8 C51.6,65.2 51,64.4 51,63.2 C51,61.6 52.2,60.4 54,60.4Z" fill="#2B1E08"/>
+<!-- bramble over the top -->
+<path d="M76,44 C80.6,41.6 83.6,44 84,49 M71,37.4 C74,32 79.6,31 84,33.6" fill="none" stroke="#57B17E" stroke-width="2" stroke-linecap="round"/>
+<path d="M82.6,33 C80.6,27.6 82.8,23.4 88,21.8 C89.4,27 87.6,31.2 82.6,33Z" fill="#8ADBA9"/>
+<path d="M84,47 a3.6,3.6 0 1,0 .01,0Z" fill="#8F73DE"/>
+</svg>

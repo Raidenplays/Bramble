@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M30.6,35 C27.4,40.4 27.4,48.6 30.6,54 M77.4,35 C80.6,40.4 80.6,48.6 77.4,54" android:strokeWidth="3" android:strokeLineCap="round" android:strokeColor="#8FE0CF" />
+    <path android:pathData="M36.4,48 C36.4,59.6 44,67 54,67 C64,67 71.6,59.6 71.6,48" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeColor="#E8F5F2" />
+    <path android:pathData="M54,67 L54,78" android:strokeWidth="3.4" android:strokeColor="#E8F5F2" />
+    <path android:pathData="M42,79.6 C42,77.6 43.4,76.6 45.4,76.6 L62.6,76.6 C64.6,76.6 66,77.6 66,79.6 C66,80.6 65.4,81.2 64.4,81.2 L43.6,81.2 C42.6,81.2 42,80.6 42,79.6Z" android:fillColor="#E8F5F2" />
+    <path android:pathData="M54,26 C61,26 65.4,30.6 65.4,37.4 L65.4,50.6 C65.4,57.4 61,62 54,62 C47,62 42.6,57.4 42.6,50.6 L42.6,37.4 C42.6,30.6 47,26 54,26Z" android:fillColor="#000000" android:fillAlpha=".22" />
+    <path android:pathData="M54,24 C61,24 65.4,28.6 65.4,35.4 L65.4,48.6 C65.4,55.4 61,60 54,60 C47,60 42.6,55.4 42.6,48.6 L42.6,35.4 C42.6,28.6 47,24 54,24Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="44" android:startY="24" android:endX="62" android:endY="62"><item android:offset="0" android:color="#FFFFFF" /><item android:offset="1" android:color="#BFD9D4" /></gradient></aapt:attr></path>
+    <path android:pathData="M42.6,44.4 L65.4,44.4 L65.4,47.4 L42.6,47.4Z" android:fillColor="#D2473F" />
+    <path android:pathData="M47,32.6h14v2h-14z M47,37.4h14v2h-14z" android:fillColor="#86AEA7" />
+    <path android:pathData="M54.6,75 C56.4,69.6 61.6,67.6 67.4,70 C65.4,75.4 60.4,77.4 54.6,75Z" android:fillColor="#8ADBA9" />
+    <path android:pathData="M54.6,75 C59,74 63.2,72.4 67.4,70 C65.4,75.4 60.4,77.4 54.6,75Z" android:fillColor="#3F9467" />
+</vector>

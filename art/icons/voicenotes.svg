@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#2FA596"/><stop offset="1" stop-color="#0B4B47"/></linearGradient>
+<linearGradient id="m" gradientUnits="userSpaceOnUse" x1="44" y1="24" x2="62" y2="62"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD9D4"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- sound going out -->
+<path d="M30.6,35 C27.4,40.4 27.4,48.6 30.6,54 M77.4,35 C80.6,40.4 80.6,48.6 77.4,54" fill="none" stroke="#8FE0CF" stroke-width="3" stroke-linecap="round"/>
+<!-- cradle and foot -->
+<path d="M36.4,48 C36.4,59.6 44,67 54,67 C64,67 71.6,59.6 71.6,48" fill="none" stroke="#E8F5F2" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M54,67 L54,78" fill="none" stroke="#E8F5F2" stroke-width="3.4"/>
+<path d="M42,79.6 C42,77.6 43.4,76.6 45.4,76.6 L62.6,76.6 C64.6,76.6 66,77.6 66,79.6 C66,80.6 65.4,81.2 64.4,81.2 L43.6,81.2 C42.6,81.2 42,80.6 42,79.6Z" fill="#E8F5F2"/>
+<!-- the microphone -->
+<path d="M54,26 C61,26 65.4,30.6 65.4,37.4 L65.4,50.6 C65.4,57.4 61,62 54,62 C47,62 42.6,57.4 42.6,50.6 L42.6,37.4 C42.6,30.6 47,26 54,26Z" fill="#000000" fill-opacity=".22"/>
+<path d="M54,24 C61,24 65.4,28.6 65.4,35.4 L65.4,48.6 C65.4,55.4 61,60 54,60 C47,60 42.6,55.4 42.6,48.6 L42.6,35.4 C42.6,28.6 47,24 54,24Z" fill="url(#m)"/>
+<path d="M42.6,44.4 L65.4,44.4 L65.4,47.4 L42.6,47.4Z" fill="#D2473F"/>
+<path d="M47,32.6h14v2h-14z M47,37.4h14v2h-14z" fill="#86AEA7"/>
+<!-- leaf on the stand -->
+<path d="M54.6,75 C56.4,69.6 61.6,67.6 67.4,70 C65.4,75.4 60.4,77.4 54.6,75Z" fill="#8ADBA9"/>
+<path d="M54.6,75 C59,74 63.2,72.4 67.4,70 C65.4,75.4 60.4,77.4 54.6,75Z" fill="#3F9467"/>
+</svg>

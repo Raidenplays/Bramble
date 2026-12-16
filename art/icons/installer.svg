@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#7FB069"/><stop offset="1" stop-color="#2A4F22"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M54,30 L81,42 L81,70 L54,84 L27,70 L27,42Z" fill="#000000" fill-opacity=".24"/>
+<!-- inside of the open box -->
+<path d="M54,30.6 L80,42 L54,54 L28,42Z" fill="#6E4117"/>
+<!-- a seedling already on its way out -->
+<path d="M54,52 C53.4,44 55,37.6 54.4,31" fill="none" stroke="#B9E86F" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M54.6,37.4 C45.4,38.4 39.4,33.6 38.6,24.4 C48,23 54,27.8 54.6,37.4Z" fill="#CDF08A"/>
+<path d="M54.6,37.4 C50.4,32.2 45,27.8 38.6,24.4 C48,23 54,27.8 54.6,37.4Z" fill="#A8D65C"/>
+<path d="M54.4,34 C55,25.6 60.8,21.4 69.4,22.8 C69.2,31.4 63.4,35.8 54.4,34Z" fill="#CDF08A"/>
+<path d="M54.4,34 C59.8,31 64.8,27.2 69.4,22.8 C69.2,31.4 63.4,35.8 54.4,34Z" fill="#A8D65C"/>
+<!-- two faces -->
+<path d="M28,42 L54,54 L54,82 L28,69Z" fill="#D69B55"/>
+<path d="M80,42 L54,54 L54,82 L80,69Z" fill="#B0752F"/>
+<!-- flaps -->
+<path d="M28,42 L54,54 L47.4,61 L21.8,48.6Z" fill="#EDBE83"/>
+<path d="M80,42 L54,54 L60.6,61 L86.2,48.6Z" fill="#CF9650"/>
+<!-- berry stamp -->
+<path d="M67.6,64.4 a4.2,4.2 0 1,0 .01,0Z" fill="#5B3FAE"/><path d="M68,64.6 C68,61.8 69.8,60 73,59.6 C73.2,62.6 71.4,64.4 68,64.6Z" fill="#2F7A53"/>
+</svg>

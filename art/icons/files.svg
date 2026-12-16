@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#3C5A86"/><stop offset="1" stop-color="#131F3B"/></linearGradient>
+<linearGradient id="k" gradientUnits="userSpaceOnUse" x1="54" y1="46" x2="54" y2="80"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#E4A23B"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M30,33 L46,33 C47.4,33 48.4,33.5 49.2,34.6 L52.4,39 L78,39 C80.2,39 81.6,40.4 81.6,42.6 L81.6,78 C81.6,80.2 80.2,81.6 78,81.6 L30,81.6 C27.8,81.6 26.4,80.2 26.4,78 L26.4,36.6 C26.4,34.4 27.8,33 30,33Z" fill="#000000" fill-opacity=".3"/>
+<!-- back of the folder -->
+<path d="M30,31 L46,31 C47.4,31 48.4,31.5 49.2,32.6 L52.4,37 L78,37 C80.2,37 81.6,38.4 81.6,40.6 L81.6,54 L26.4,54 L26.4,34.6 C26.4,32.4 27.8,31 30,31Z" fill="#B97517"/>
+<!-- two sheets, not quite straight -->
+<path d="M35.6,30.4 L70.4,27.4 L72.8,56 L38,59Z" fill="#CFDDF2"/>
+<path d="M32,34.6 L76,34.6 L76,62 L32,62Z" fill="#FFFFFF"/>
+<path d="M37,39.4 L61,39.4 L61,41.6 L37,41.6Z" fill="#9DB4D6"/>
+<!-- front -->
+<path d="M28.4,46 L79.6,46 C82,46 83.2,47.4 82.9,49.8 L79.9,76 C79.6,78.4 78.2,79.6 75.8,79.6 L32.2,79.6 C29.8,79.6 28.4,78.4 28.1,76 L25.1,49.8 C24.8,47.4 26,46 28.4,46Z" fill="url(#k)"/>
+<path d="M28.4,46 L79.6,46 C81,46 82,46.5 82.5,47.4 L25.5,47.4 C26,46.5 27,46 28.4,46Z" fill="#FFF0C8"/>
+<!-- sprig -->
+<path d="M44,71 C50,70 57,65 63,56.6" fill="none" stroke="#2F7A53" stroke-width="2" stroke-linecap="round"/>
+<path d="M52.6,67.4 C47.6,64.6 46.2,59.6 48.6,54.6 C53.6,57.2 55.2,62.2 52.6,67.4Z" fill="#57B17E"/>
+<path d="M52.6,67.4 C52.2,63 50.8,58.6 48.6,54.6 C53.6,57.2 55.2,62.2 52.6,67.4Z" fill="#3F9467"/>
+<path d="M56,65 C60.4,69.2 65.8,69.4 70,65.8 C66,61.8 60.6,61.6 56,65Z" fill="#57B17E"/>
+<path d="M56,65 C60.6,65.8 65.4,66.2 70,65.8 C66,61.8 60.6,61.6 56,65Z" fill="#3F9467"/>
+<path d="M64.2,50.6 a4.2,4.2 0 1,0 .01,0Z" fill="#6246B2"/>
+<path d="M61.8,53.4 a1.3,1 0 1,0 2.6,-.8 a1.3,1 0 1,0 -2.6,.8Z" fill="#B9A7EC"/>
+</svg>
