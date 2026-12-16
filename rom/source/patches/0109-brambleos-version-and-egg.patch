@@ -1,0 +1,37 @@
+diff --git a/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreference.kt b/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreference.kt
+index 13c34be..ad91117 100644
+--- a/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreference.kt
++++ b/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreference.kt
+@@ -102,10 +102,10 @@ class LineageVersionDetailPreference :
+         const val ACTIVITY_TRIGGER_COUNT = 3
+         const val DELAY_TIMER_MILLIS = 500L
+ 
+-        const val LINEAGE_VERSION_PROPERTY: String = "ro.lineage.version"
++        const val LINEAGE_VERSION_PROPERTY: String = "ro.lineage.display.version"
+ 
+-        const val PLATLOGO_PACKAGE_NAME: String = "org.lineageos.lineageparts"
+-        const val PLATLOGO_ACTIVITY_CLASS: String = PLATLOGO_PACKAGE_NAME + ".logo.PlatLogoActivity"
++        const val PLATLOGO_PACKAGE_NAME: String = "ca.itsraiden.bramble"
++        const val PLATLOGO_ACTIVITY_CLASS: String = PLATLOGO_PACKAGE_NAME + ".EggActivity"
+     }
+ }
+ // LINT.ThenChange(LineageVersionDetailPreferenceController.java)
+diff --git a/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreferenceController.java b/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreferenceController.java
+index b98ab96..48e8035 100644
+--- a/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreferenceController.java
++++ b/packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/LineageVersionDetailPreferenceController.java
+@@ -42,11 +42,11 @@ public class LineageVersionDetailPreferenceController extends BasePreferenceCont
+     private static final int DELAY_TIMER_MILLIS = 500;
+     private static final int ACTIVITY_TRIGGER_COUNT = 3;
+ 
+-    private static final String KEY_LINEAGE_VERSION_PROP = "ro.lineage.version";
++    private static final String KEY_LINEAGE_VERSION_PROP = "ro.lineage.display.version";
+ 
+-    private static final String PLATLOGO_PACKAGE_NAME = "org.lineageos.lineageparts";
++    private static final String PLATLOGO_PACKAGE_NAME = "ca.itsraiden.bramble";
+     private static final String PLATLOGO_ACTIVITY_CLASS =
+-            PLATLOGO_PACKAGE_NAME + ".logo.PlatLogoActivity";
++            PLATLOGO_PACKAGE_NAME + ".EggActivity";
+ 
+     private final UserManager mUserManager;
+     private final long[] mHits = new long[ACTIVITY_TRIGGER_COUNT];

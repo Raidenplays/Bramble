@@ -59,6 +59,9 @@
         </service>
         <activity android:name=".UnlockActivity" android:exported="false" android:directBootAware="true" android:showWhenLocked="true" android:theme="@style/Clear"
             android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" />
+        <!-- Opened by three taps on the BrambleOS version in About phone. -->
+        <activity android:name=".EggActivity" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait" android:excludeFromRecents="true"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" />
         <service android:name=".NotifService" android:exported="true" android:label="Bramble Hub"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>

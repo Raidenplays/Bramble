@@ -1,9 +1,10 @@
 Our own changes to Android go here as numbered .patch files, made from the top of the source tree (`a/frameworks/base/...`). They go on after the device ones.
 
-- `0104` names the system: About phone shows `BrambleOS-1.0-<date>`. Change `BRAMBLE_OS_VERSION` there for each release; the ROM file takes its name from it.
+- `0104` names the system: About phone shows `BrambleOS version 1.0`, its own line under the Android version. Change `BRAMBLE_OS_VERSION` there for each release; the ROM file takes its name from it.
 - `0105` points Settings' Updater at `updates/titan_pocket.json` on this repo's `main`, instead of roge-rm's feed, whose builds are signed with his keys. An empty list means no updates.
 - `0106` makes settings screens plain flat lists with nearly square switches. `0107` is the Settings main page: short rows, a line under each, BB10's order. `0108` labels the version BrambleOS.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 
 The app icons are overlays in `vendor/bramble/icons`, made from the drawings in `art/icons`. Edit a drawing there, then run `python3 art/icons/to_android.py rom/source/vendor/bramble/icons`.
+- `0109` makes that line read our number, and three quick taps on it open the Easter egg (`Egg.kt` in the app).
