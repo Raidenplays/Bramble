@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BB10's shapes for everything Android draws: nearly square corners, rounded square icons, and light to start with. -->
+<resources>
+    <integer name="config_defaultNightMode">1</integer>
+    <bool name="config_useRoundIcon">false</bool>
+    <string name="config_icon_mask" translatable="false">"M14 0H86A14 14 0 0 1 100 14V86A14 14 0 0 1 86 100H14A14 14 0 0 1 0 86V14A14 14 0 0 1 14 0Z"</string>
+    <dimen name="config_dialogCornerRadius">4dp</dimen>
+    <dimen name="config_bottomDialogCornerRadius">4dp</dimen>
+    <dimen name="config_buttonCornerRadius">4dp</dimen>
+    <dimen name="config_progressBarCornerRadius">2dp</dimen>
+    <dimen name="config_shapeCornerRadiusXsmall">2dp</dimen>
+    <dimen name="config_shapeCornerRadiusSmall">2dp</dimen>
+    <dimen name="config_shapeCornerRadiusMedium">4dp</dimen>
+    <dimen name="config_shapeCornerRadiusLarge">4dp</dimen>
+    <dimen name="config_shapeCornerRadiusXlarge">6dp</dimen>
+</resources>

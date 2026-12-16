@@ -1,0 +1,61 @@
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
+index 87c6dea4..780248c5 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
+@@ -21,7 +21,8 @@
+         android:left="4dp"
+         android:right="4dp"
+         android:bottom="4dp">
+-        <shape android:shape="oval" >
++        <shape android:shape="rectangle" >
++            <corners android:radius="2dp" />
+             <size android:height="20dp" android:width="20dp" />
+             <solid android:color="@color/settingslib_switch_thumb_color" />
+         </shape>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
+index cb8f3f09..08d53632 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
+@@ -22,5 +22,5 @@
+     android:height="28dp">
+ 
+     <solid android:color="@color/settingslib_switch_track_color" />
+-    <corners android:radius="35dp" />
++    <corners android:radius="4dp" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
+index 851e413e..201b5228 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
+@@ -22,6 +22,6 @@
+     android:height="28dp">
+ 
+     <solid android:color="@color/settingslib_switch_track_color" />
+-    <corners android:radius="35dp" />
++    <corners android:radius="4dp" />
+     <stroke android:width="2dp" android:color="@color/settingslib_track_online_color"/>
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt b/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+index 1e2df863..9bc01d6f 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+@@ -21,7 +21,6 @@ import android.content.Context
+ import android.content.ContextWrapper
+ import android.os.Build
+ import androidx.annotation.ChecksSdkIntAtLeast
+-import com.android.settingslib.widget.theme.flags.Flags
+ 
+ object SettingsThemeHelper {
+     private const val IS_EXPRESSIVE_DESIGN_ENABLED = "is_expressive_design_enabled"
+@@ -53,7 +52,8 @@ object SettingsThemeHelper {
+ 
+     @JvmStatic
+     fun isExpressiveDesignEnabled(): Boolean {
+-        return Flags.isExpressiveDesignEnabled()
++        // BrambleOS: plain lists, like BB10, instead of Android 16's rounded cards.
++        return false
+     }
+ 
+     private fun getActivityFromContext(context: Context): Activity? {

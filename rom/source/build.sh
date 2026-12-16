@@ -79,7 +79,7 @@ inputs() {
     cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
 }
 
-patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture vendor/lineage device/unihertz/titan_pocket)
+patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
     cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"
@@ -103,6 +103,10 @@ patch() {
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
     if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
     cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/
+    # The system font. Android's own file is replaced, so every app gets it and nothing has to be told a new name.
+    local f="$SRC/external/roboto-fonts/Roboto-Regular.ttf"
+    [ -f "$f" ] || { echo "Android's font is not where it was: $f" >&2; return 1; }
+    cmp -s vendor/bramble/fonts/BrambleSans.ttf "$f" || cp vendor/bramble/fonts/BrambleSans.ttf "$f"
 }
 
 build() {

@@ -40,3 +40,18 @@ prebuilt_etc {
     sub_dir: "default-permissions",
     product_specific: true,
 }
+
+// The system-wide look: BB10's blue, greys and corners.
+runtime_resource_overlay {
+    name: "BrambleLook",
+    resource_dirs: ["look/android/res"],
+    manifest: "look/android/AndroidManifest.xml",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "BrambleLookSystemUI",
+    resource_dirs: ["look/systemui/res"],
+    manifest: "look/systemui/AndroidManifest.xml",
+    product_specific: true,
+}

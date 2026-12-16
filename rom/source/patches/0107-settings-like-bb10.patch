@@ -1,0 +1,193 @@
+diff --git a/packages/apps/Settings/res/layout/homepage_preference.xml b/packages/apps/Settings/res/layout/homepage_preference.xml
+index 032c630..65e0612 100644
+--- a/packages/apps/Settings/res/layout/homepage_preference.xml
++++ b/packages/apps/Settings/res/layout/homepage_preference.xml
+@@ -15,73 +15,86 @@
+   limitations under the License.
+   -->
+ 
++<!-- BrambleOS: one flat row with a thin line under it, like BB10's Settings. -->
+ <LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:minHeight="72dp"
+-    android:gravity="center_vertical"
+     android:background="?android:attr/selectableItemBackground"
+-    android:clipToPadding="false"
+-    android:baselineAligned="false">
++    android:orientation="vertical">
+ 
+     <LinearLayout
+-        android:id="@+id/icon_frame"
+-        android:layout_width="wrap_content"
++        android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:minWidth="40dp"
+-        android:minHeight="40dp"
+-        android:gravity="center"
+-        android:orientation="horizontal"
+-        android:paddingStart="16dp"
+-        android:layout_marginEnd="-8dp">
++        android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++        android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++        android:minHeight="58dp"
++        android:gravity="center_vertical"
++        android:clipToPadding="false"
++        android:baselineAligned="false">
+ 
+-        <androidx.preference.internal.PreferenceImageView
+-            android:id="@android:id/icon"
+-            android:layout_width="40dp"
+-            android:layout_height="40dp"
+-            android:scaleType="centerInside"/>
++        <LinearLayout
++            android:id="@+id/icon_frame"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:minWidth="40dp"
++            android:minHeight="40dp"
++            android:gravity="center"
++            android:orientation="horizontal"
++            android:paddingStart="16dp"
++            android:layout_marginEnd="-8dp">
+ 
+-    </LinearLayout>
++            <androidx.preference.internal.PreferenceImageView
++                android:id="@android:id/icon"
++                android:layout_width="30dp"
++                android:layout_height="30dp"
++                android:scaleType="centerInside"/>
+ 
+-    <RelativeLayout
+-        android:id="@+id/text_frame"
+-        android:layout_width="0dp"
+-        android:layout_height="wrap_content"
+-        android:layout_weight="1"
+-        android:paddingTop="16dp"
+-        android:paddingBottom="16dp"
+-        android:paddingStart="@dimen/homepage_preference_text_padding_start"
+-        android:paddingEnd="16dp">
++        </LinearLayout>
+ 
+-        <TextView
+-            android:id="@android:id/title"
+-            android:layout_width="wrap_content"
++        <RelativeLayout
++            android:id="@+id/text_frame"
++            android:layout_width="0dp"
+             android:layout_height="wrap_content"
+-            android:layout_gravity="start"
+-            android:textAlignment="viewStart"
+-            android:singleLine="true"
+-            android:textAppearance="?android:attr/textAppearanceListItem"
+-            android:hyphenationFrequency="normalFast"
+-            android:lineBreakWordStyle="phrase"
+-            android:ellipsize="marquee"/>
++            android:layout_weight="1"
++            android:paddingTop="8dp"
++            android:paddingBottom="8dp"
++            android:paddingStart="@dimen/homepage_preference_text_padding_start"
++            android:paddingEnd="16dp">
+ 
+-        <TextView
+-            android:id="@android:id/summary"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:layout_below="@android:id/title"
+-            android:layout_alignStart="@android:id/title"
+-            android:layout_gravity="start"
+-            android:textAlignment="viewStart"
+-            android:textAppearance="?android:attr/textAppearanceSmall"
+-            android:textColor="@androidprv:color/materialColorOnSurfaceVariant"
+-            android:maxLines="4"
+-            android:hyphenationFrequency="normalFast"
+-            android:lineBreakWordStyle="phrase"
+-            style="@style/PreferenceSummaryTextStyle"/>
+-    </RelativeLayout>
++            <TextView
++                android:id="@android:id/title"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_gravity="start"
++                android:textAlignment="viewStart"
++                android:singleLine="true"
++                android:textAppearance="?android:attr/textAppearanceListItem"
++                android:hyphenationFrequency="normalFast"
++                android:lineBreakWordStyle="phrase"
++                android:ellipsize="marquee"/>
++
++            <TextView
++                android:id="@android:id/summary"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_below="@android:id/title"
++                android:layout_alignStart="@android:id/title"
++                android:layout_gravity="start"
++                android:textAlignment="viewStart"
++                android:textAppearance="?android:attr/textAppearanceSmall"
++                android:textColor="@androidprv:color/materialColorOnSurfaceVariant"
++                android:singleLine="true"
++                android:ellipsize="end"
++                android:hyphenationFrequency="normalFast"
++                android:lineBreakWordStyle="phrase"
++                style="@style/PreferenceSummaryTextStyle"/>
++        </RelativeLayout>
++    </LinearLayout>
++
++    <View
++        android:layout_width="match_parent"
++        android:layout_height="1px"
++        android:background="@androidprv:color/materialColorOutlineVariant"/>
+ </LinearLayout>
+diff --git a/packages/apps/Settings/res/layout/search_bar.xml b/packages/apps/Settings/res/layout/search_bar.xml
+index 45bb582..098237a 100644
+--- a/packages/apps/Settings/res/layout/search_bar.xml
++++ b/packages/apps/Settings/res/layout/search_bar.xml
+@@ -25,7 +25,7 @@
+         android:id="@+id/search_action_bar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:minHeight="72dp"
++        android:minHeight="44dp"
+         android:gravity="center_vertical"
+         android:orientation="horizontal"
+         android:paddingStart="24dp"
+diff --git a/packages/apps/Settings/res/values/styles.xml b/packages/apps/Settings/res/values/styles.xml
+index 4b0ca89..4d48f14 100644
+--- a/packages/apps/Settings/res/values/styles.xml
++++ b/packages/apps/Settings/res/values/styles.xml
+@@ -591,7 +591,7 @@
+ 
+     <style name="SearchBarStyle_v2">
+         <item name="android:theme">@style/Theme.MaterialComponents.DayNight</item>
+-        <item name="cardCornerRadius">40dp</item>
++        <item name="cardCornerRadius">4dp</item>
+         <item name="cardElevation">0dp</item>
+         <item name="strokeWidth">1dp</item>
+         <item name="strokeColor">@color/settingslib_materialColorOutlineVariant</item>
+diff --git a/packages/apps/Settings/res/xml/top_level_settings.xml b/packages/apps/Settings/res/xml/top_level_settings.xml
+index 975a97a..901b41e 100644
+--- a/packages/apps/Settings/res/xml/top_level_settings.xml
++++ b/packages/apps/Settings/res/xml/top_level_settings.xml
+@@ -59,7 +59,7 @@
+             android:fragment="com.android.settings.applications.AppDashboardFragment"
+             android:icon="@drawable/ic_apps_filled"
+             android:key="top_level_apps"
+-            android:order="-60"
++            android:order="-5"
+             android:title="@string/apps_dashboard_title"
+             android:summary="@string/app_and_notification_dashboard_summary"
+             settings:highlightableMenuKey="@string/menu_key_apps"/>
+@@ -123,7 +123,7 @@
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
+-        android:order="-110"
++        android:order="-90"
+         android:key="top_level_system_info_category"
+         android:layout="@layout/settingslib_expressive_untitled_preference_category">
+         <com.android.settings.widget.HomepagePreference

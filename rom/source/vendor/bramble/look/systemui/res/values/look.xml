@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Off, or Android recolours everything to match the wallpaper. -->
+    <bool name="flag_monet">false</bool>
+    <dimen name="notification_corner_radius">4dp</dimen>
+    <dimen name="notification_corner_radius_small">2dp</dimen>
+</resources>
