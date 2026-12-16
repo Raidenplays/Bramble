@@ -1,0 +1,137 @@
+diff --git a/packages/apps/Contacts/res/drawable/bramble_title_bar.xml b/packages/apps/Contacts/res/drawable/bramble_title_bar.xml
+new file mode 100644
+index 0000000..85185d5
+--- /dev/null
++++ b/packages/apps/Contacts/res/drawable/bramble_title_bar.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++  <gradient android:angle="270" android:startColor="#1392D6" android:endColor="#0A6CA8" />
++</shape>
+diff --git a/packages/apps/Contacts/res/drawable/fab_bg.xml b/packages/apps/Contacts/res/drawable/fab_bg.xml
+index a652678..6a17711 100644
+--- a/packages/apps/Contacts/res/drawable/fab_bg.xml
++++ b/packages/apps/Contacts/res/drawable/fab_bg.xml
+@@ -4,6 +4,7 @@
+   SPDX-License-Identifier: Apache-2.0
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:shape="oval">
++    android:shape="rectangle">
++    <corners android:radius="4dp"/>
+     <solid android:color="@color/fab_color"/>
+ </shape>
+diff --git a/packages/apps/Contacts/res/drawable/floating_action_button.xml b/packages/apps/Contacts/res/drawable/floating_action_button.xml
+index 796920e..91461fc 100644
+--- a/packages/apps/Contacts/res/drawable/floating_action_button.xml
++++ b/packages/apps/Contacts/res/drawable/floating_action_button.xml
+@@ -17,7 +17,8 @@
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+         android:color="@color/contacts_accent_color">
+      <item android:id="@android:id/mask">
+-          <shape android:shape="oval">
++          <shape android:shape="rectangle">
++               <corners android:radius="4dp"/>
+                <solid android:color="@android:color/white" />
+           </shape>
+      </item>
+diff --git a/packages/apps/Contacts/res/layout/people_activity_toolbar.xml b/packages/apps/Contacts/res/layout/people_activity_toolbar.xml
+index 4e8ea2f..2e3ab3f 100644
+--- a/packages/apps/Contacts/res/layout/people_activity_toolbar.xml
++++ b/packages/apps/Contacts/res/layout/people_activity_toolbar.xml
+@@ -25,7 +25,7 @@
+         android:id="@+id/toolbar_frame"
+         android:layout_width="match_parent"
+         android:layout_height="?attr/actionBarSize"
+-        android:background="?attr/colorPrimary">
++        android:background="@drawable/bramble_title_bar">
+ 
+         <!-- the attribute padding removes the gap between this Toolbar and its parent FrameLayout on tablet -->
+         <androidx.appcompat.widget.Toolbar
+diff --git a/packages/apps/Contacts/res/values/colors.xml b/packages/apps/Contacts/res/values/colors.xml
+index 429695e..683418a 100644
+--- a/packages/apps/Contacts/res/values/colors.xml
++++ b/packages/apps/Contacts/res/values/colors.xml
+@@ -40,7 +40,7 @@
+     <!-- Color of the status bar above the contextual selection bar. -->
+     <color name="contextual_selection_bar_status_bar_color">#bababa</color>
+ 
+-    <color name="primary_color_dark">@*android:color/system_accent1_700</color>
++    <color name="primary_color_dark">#1392D6</color>
+     <color name="primary_color">@*android:color/system_accent1_600</color>
+ 
+     <color name="group_primary_color_dark">@*android:color/system_neutral1_900</color>
+@@ -100,7 +100,7 @@
+     <color name="section_header_text_color">@color/dialtacts_theme_color</color>
+ 
+     <!-- Color of the theme of the People app -->
+-    <color name="people_app_theme_color">@*android:color/system_neutral1_800</color>
++    <color name="people_app_theme_color">@*android:color/system_accent1_600</color>
+ 
+     <!-- Color of the theme of the Dialer app -->
+     <color name="dialtacts_theme_color">@*android:color/system_accent1_600</color>
+diff --git a/packages/apps/Contacts/res/values/dimens.xml b/packages/apps/Contacts/res/values/dimens.xml
+index 9bd8bbe..b73da50 100644
+--- a/packages/apps/Contacts/res/values/dimens.xml
++++ b/packages/apps/Contacts/res/values/dimens.xml
+@@ -160,7 +160,7 @@
+     <dimen name="expanding_entry_card_item_icon_margin_right">12dp</dimen>
+     <dimen name="expanding_entry_card_item_header_only_margin_top">6dp</dimen>
+ 
+-    <dimen name="expanding_entry_card_card_corner_radius">28dp</dimen>
++    <dimen name="expanding_entry_card_card_corner_radius">2dp</dimen>
+     <dimen name="expanding_entry_card_header_margin_bottom">2dp</dimen>
+     <!-- The top margin when the sub header and text views are both gone -->
+     <dimen name="expanding_entry_card_item_header_only_margin_bottom">2dp</dimen>
+@@ -186,7 +186,7 @@
+ 
+     <dimen name="contact_browser_list_item_padding_top_or_bottom">7dp</dimen>
+ 
+-    <dimen name="contact_browser_list_item_height">56dp</dimen>
++    <dimen name="contact_browser_list_item_height">52dp</dimen>
+ 
+     <!-- Default activity margins, per the Android Material Design guidelines. -->
+     <dimen name="activity_horizontal_margin">16dp</dimen>
+diff --git a/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java b/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java
+index 1468ed7..bfc0a8b 100644
+--- a/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java
++++ b/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java
+@@ -999,7 +999,7 @@ class ContactPhotoManagerImpl extends ContactPhotoManager implements Callback {
+             final RoundedBitmapDrawable drawable =
+                     RoundedBitmapDrawableFactory.create(resources, bitmap);
+             drawable.setAntiAlias(true);
+-            drawable.setCornerRadius(bitmap.getHeight() / 2);
++            drawable.setCornerRadius(0);
+             return drawable;
+         } else {
+             return new BitmapDrawable(resources, bitmap);
+diff --git a/packages/apps/Contacts/src/com/android/contacts/lettertiles/LetterTileDrawable.java b/packages/apps/Contacts/src/com/android/contacts/lettertiles/LetterTileDrawable.java
+index fd299bf..83f37e0 100644
+--- a/packages/apps/Contacts/src/com/android/contacts/lettertiles/LetterTileDrawable.java
++++ b/packages/apps/Contacts/src/com/android/contacts/lettertiles/LetterTileDrawable.java
+@@ -144,7 +144,10 @@ public class LetterTileDrawable extends Drawable {
+         final int minDimension = Math.min(bounds.width(), bounds.height());
+ 
+         if (mIsCircle) {
+-            canvas.drawCircle(bounds.centerX(), bounds.centerY(), minDimension / 2, sPaint);
++            // BrambleOS: square, like BB10. Centred, as the circle was.
++            final float half = minDimension / 2f;
++            canvas.drawRect(bounds.centerX() - half, bounds.centerY() - half,
++                    bounds.centerX() + half, bounds.centerY() + half, sPaint);
+         } else {
+             canvas.drawRect(bounds, sPaint);
+         }
+diff --git a/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java b/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java
+index ccb8a82..84a2db0 100644
+--- a/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java
++++ b/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java
+@@ -63,7 +63,7 @@ public class ViewUtil {
+             OVAL_OUTLINE_PROVIDER = new ViewOutlineProvider() {
+                 @Override
+                 public void getOutline(View view, Outline outline) {
+-                    outline.setOval(0, 0, view.getWidth(), view.getHeight());
++                    outline.setRect(0, 0, view.getWidth(), view.getHeight());
+                 }
+             };
+         } else {

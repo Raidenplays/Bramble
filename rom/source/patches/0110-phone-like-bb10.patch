@@ -1,0 +1,751 @@
+diff --git a/packages/apps/Dialer/java/com/android/dialer/app/contactinfo/ContactPhotoLoader.java b/packages/apps/Dialer/java/com/android/dialer/app/contactinfo/ContactPhotoLoader.java
+index 4615d39..0509f45 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/app/contactinfo/ContactPhotoLoader.java
++++ b/packages/apps/Dialer/java/com/android/dialer/app/contactinfo/ContactPhotoLoader.java
+@@ -106,7 +106,7 @@ public class ContactPhotoLoader {
+       final RoundedBitmapDrawable drawable =
+           RoundedBitmapDrawableFactory.create(context.getResources(), bitmap);
+       drawable.setAntiAlias(true);
+-      drawable.setCircular(true);
++      drawable.setCircular(false);
+       return drawable;
+     } catch (IOException e) {
+       LogUtil.e("ContactPhotoLoader.createPhotoIconDrawable", e.toString());
+diff --git a/packages/apps/Dialer/java/com/android/dialer/contactphoto/ContactPhotoManagerImpl.java b/packages/apps/Dialer/java/com/android/dialer/contactphoto/ContactPhotoManagerImpl.java
+index dd2a33b..454b311 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/contactphoto/ContactPhotoManagerImpl.java
++++ b/packages/apps/Dialer/java/com/android/dialer/contactphoto/ContactPhotoManagerImpl.java
+@@ -580,7 +580,7 @@ class ContactPhotoManagerImpl extends ContactPhotoManager implements Callback {
+     if (request.isCircular) {
+       final RoundedBitmapDrawable drawable = RoundedBitmapDrawableFactory.create(resources, bitmap);
+       drawable.setAntiAlias(true);
+-      drawable.setCornerRadius(drawable.getIntrinsicHeight() / 2);
++      drawable.setCornerRadius(0);
+       return drawable;
+     } else {
+       return new BitmapDrawable(resources, bitmap);
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_dialpad.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_dialpad.xml
+new file mode 100644
+index 0000000..9e36a8a
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_dialpad.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++  <solid android:color="#0A0A0A" />
++</shape>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_key.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_key.xml
+new file mode 100644
+index 0000000..30e9a9c
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/drawable/bramble_key.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<!-- Each key draws the line on its left and above it. A press fills it with blue. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++  <item>
++    <selector android:exitFadeDuration="120">
++      <item android:state_pressed="true"><shape android:shape="rectangle"><solid android:color="#0078AD" /></shape></item>
++      <item><shape android:shape="rectangle"><solid android:color="#141414" /></shape></item>
++    </selector>
++  </item>
++  <item android:gravity="start" android:width="1px"><shape android:shape="rectangle"><solid android:color="#383838" /></shape></item>
++  <item android:gravity="top" android:height="1px"><shape android:shape="rectangle"><solid android:color="#383838" /></shape></item>
++</layer-list>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_fragment.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_fragment.xml
+index 71c2977..966ff7b 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_fragment.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_fragment.xml
+@@ -66,6 +66,7 @@
+       android:src="@drawable/quantum_ic_call_vd_theme_24"
+       android:tint="?colorIconOnUnthemedDarkBackground"
+       android:visibility="invisible"
++      app:shapeAppearanceOverlay="@style/BrambleFab"
+       app:backgroundTint="@color/dialer_call_green"
+       app:colorControlNormal="?colorIconOnUnthemedDarkBackground"
+       app:elevation="@dimen/floating_action_button_translation_z"/>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_view_unthemed.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_view_unthemed.xml
+index b7fe92e..1d1fac3 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_view_unthemed.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/layout/dialpad_view_unthemed.xml
+@@ -89,7 +89,7 @@
+         android:src="@drawable/quantum_ic_close_vd_theme_24"
+         android:tintMode="src_in"
+         android:visibility="gone"
+-        app:tint="@color/dialer_theme_color_light" />
++        app:tint="@android:color/white" />
+ 
+     <ImageButton
+         android:id="@+id/dialpad_overflow"
+@@ -104,7 +104,7 @@
+         android:src="@drawable/quantum_ic_more_vert_vd_theme_24"
+         android:tintMode="src_in"
+         android:visibility="gone"
+-        app:tint="@color/dialer_theme_color_light"
++        app:tint="@android:color/white"
+         tools:visibility="visible"/>
+ 
+       <FrameLayout android:layout_width="0dp"
+@@ -116,7 +116,7 @@
+             android:focusable="false"
+             android:gravity="center"
+             android:textSize="14sp"
+-            android:textColor="?colorIcon"
++            android:textColor="#9C9C9C"
+             android:visibility="gone"
+           />
+         <com.android.dialer.dialpadview.DigitsEditText
+@@ -152,7 +152,7 @@
+         android:src="@drawable/quantum_ic_backspace_vd_theme_24"
+         android:state_enabled="false"
+         android:tintMode="src_in"
+-        app:tint="@color/dialer_theme_color_light" />
++        app:tint="@android:color/white" />
+   </LinearLayout>
+ 
+   <View
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/dimens.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/dimens.xml
+index e5c865a..5d33ae7 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/dimens.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/dimens.xml
+@@ -18,7 +18,7 @@
+   <!-- Text dimensions for dialpad keys -->
+   <dimen name="dialpad_key_pound_size">23sp</dimen>
+   <dimen name="dialpad_key_star_size">36sp</dimen>
+-  <dimen name="dialpad_key_height">64dp</dimen>
++  <dimen name="dialpad_key_height">54dp</dimen>
+   <dimen name="dialpad_symbol_margin_bottom">13dp</dimen>
+   <dimen name="dialpad_digits_text_min_size">24sp</dimen>
+   <dimen name="dialpad_digits_padding">16dp</dimen>
+@@ -27,7 +27,7 @@
+   <dimen name="dialpad_voicemail_icon_size">18dp</dimen>
+   <dimen name="dialpad_key_button_translate_y">100dp</dimen>
+   <dimen name="dialpad_overflow_margin">8dp</dimen>
+-  <dimen name="dialpad_space_above_keys">14dp</dimen>
++  <dimen name="dialpad_space_above_keys">0dp</dimen>
+   <dimen name="dialpad_space_below_keys">8dp</dimen>
+ 
+   <!-- Top/Bottom padding around the ILD rate display box. -->
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/styles.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/styles.xml
+index 712af38..c78a2d7 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/styles.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/res/values/styles.xml
+@@ -19,7 +19,7 @@
+   <style name="DialpadSpaceStyle">
+     <item name="android:layout_width">0dp</item>
+     <item name="android:layout_height">match_parent</item>
+-    <item name="android:layout_weight">1</item>
++    <item name="android:layout_weight">0</item>
+   </style>
+ 
+   <style name="DialpadKeyNumberStyle">
+@@ -70,7 +70,7 @@
+     <item name="android:layout_height">match_parent</item>
+     <item name="android:layout_weight">15</item>
+     <item name="android:minHeight">@dimen/dialpad_key_height</item>
+-    <item name="android:background">@drawable/btn_dialpad_key</item>
++    <item name="android:background">@drawable/bramble_key</item>
+     <item name="android:focusable">true</item>
+   </style>
+ 
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/dimens.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/dimens.xml
+index e90ee1c..4895913 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/dimens.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/dimens.xml
+@@ -16,10 +16,10 @@
+   -->
+ <resources>
+   <!-- Text dimensions for dialpad keys -->
+-  <dimen name="dialpad_key_numbers_default_size">36dp</dimen>
++  <dimen name="dialpad_key_numbers_default_size">30dp</dimen>
+   <dimen name="dialpad_key_letters_default_size_for_single_alphabet">12sp</dimen>
+   <dimen name="dialpad_key_letters_default_size_for_dual_alphabets">10sp</dimen>
+-  <dimen name="dialpad_key_number_default_margin_bottom">3dp</dimen>
++  <dimen name="dialpad_key_number_default_margin_bottom">0dp</dimen>
+   <dimen name="dialpad_digits_text_size">34sp</dimen>
+   <dimen name="dialpad_digits_height">60dp</dimen>
+   <!-- The bottom space of the dialpad to account for the dial button -->
+diff --git a/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/styles.xml b/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/styles.xml
+index 9729b91..ebba5c9 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/styles.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/dialpadview/theme/res/values/styles.xml
+@@ -27,9 +27,10 @@
+   </style>
+ 
+   <style name="Dialpad.Themed">
+-    <item name="dialpad_text_color">@color/dialer_theme_color_light</item>
+-    <item name="dialpad_text_color_primary">@color/dialer_theme_color_light</item>
+-    <item name="dialpad_text_color_secondary">?android:attr/textColorSecondary</item>
+-    <item name="dialpad_background">@drawable/rounded_dialpad_bg</item>
++    <!-- Black in either theme, so nothing here follows it -->
++    <item name="dialpad_text_color">@android:color/white</item>
++    <item name="dialpad_text_color_primary">@android:color/white</item>
++    <item name="dialpad_text_color_secondary">#33ADE0</item>
++    <item name="dialpad_background">@drawable/bramble_dialpad</item>
+   </style>
+ </resources>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/glidephotomanager/impl/GlidePhotoManagerImpl.java b/packages/apps/Dialer/java/com/android/dialer/glidephotomanager/impl/GlidePhotoManagerImpl.java
+index 078a6ce..5820af2 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/glidephotomanager/impl/GlidePhotoManagerImpl.java
++++ b/packages/apps/Dialer/java/com/android/dialer/glidephotomanager/impl/GlidePhotoManagerImpl.java
+@@ -119,7 +119,7 @@ public class GlidePhotoManagerImpl implements GlidePhotoManager {
+         .fallback(defaultDrawable); // when there's nothing to load.
+ 
+     if (circleCrop) {
+-      request.circleCrop();
++      request.centerCrop();
+     }
+ 
+     return request;
+diff --git a/packages/apps/Dialer/java/com/android/dialer/lettertile/LetterTileDrawable.java b/packages/apps/Dialer/java/com/android/dialer/lettertile/LetterTileDrawable.java
+index bfd51b8..6e53c0d 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/lettertile/LetterTileDrawable.java
++++ b/packages/apps/Dialer/java/com/android/dialer/lettertile/LetterTileDrawable.java
+@@ -202,7 +202,10 @@ public class LetterTileDrawable extends Drawable {
+     final int minDimension = Math.min(bounds.width(), bounds.height());
+ 
+     if (isCircle) {
+-      canvas.drawCircle(bounds.centerX(), bounds.centerY(), minDimension / 2, paint);
++      // BrambleOS: square, like BB10. Centred, as the circle was.
++      float half = minDimension / 2f;
++      canvas.drawRect(bounds.centerX() - half, bounds.centerY() - half,
++          bounds.centerX() + half, bounds.centerY() + half, paint);
+     } else {
+       canvas.drawRect(bounds, paint);
+     }
+@@ -286,7 +289,7 @@ public class LetterTileDrawable extends Drawable {
+   @Override
+   public void getOutline(Outline outline) {
+     if (isCircle) {
+-      outline.setOval(getBounds());
++      outline.setRect(getBounds());
+     } else {
+       outline.setRect(getBounds());
+     }
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/BottomNavItem.java b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/BottomNavItem.java
+index 7cc457a..33317f4 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/BottomNavItem.java
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/BottomNavItem.java
+@@ -37,7 +37,6 @@ import androidx.annotation.StringRes;
+ import com.android.dialer.R;
+ import com.android.dialer.common.Assert;
+ import com.android.dialer.common.MathUtil;
+-import com.android.dialer.util.DialerUtils;
+ import com.android.incallui.answer.impl.utils.Interpolators;
+ 
+ import com.google.android.material.navigation.NavigationBarItemView;
+@@ -66,7 +65,7 @@ final class BottomNavItem extends LinearLayout {
+   protected void onFinishInflate() {
+     super.onFinishInflate();
+     activeIndicatorView = findViewById(R.id.active_indicator);
+-    activeIndicatorView.setBackgroundResource(R.drawable.pill);
++    activeIndicatorView.setBackgroundResource(R.drawable.bramble_tab_line);
+     image = findViewById(R.id.bottom_nav_item_image);
+     text = findViewById(R.id.bottom_nav_item_text);
+     notificationBadge = findViewById(R.id.notification_badge);
+@@ -76,9 +75,8 @@ final class BottomNavItem extends LinearLayout {
+   @Override
+   public void setSelected(boolean selected) {
+     super.setSelected(selected);
+-    int colorId = selected
+-            ? DialerUtils.resolveColor(getContext(), android.R.attr.textColorPrimary)
+-            : DialerUtils.resolveColor(getContext(), android.R.attr.textColorSecondary);
++    // The bar is black in either theme.
++    int colorId = selected ? 0xFFFFFFFF : 0xFFB4B4B4;
+     image.setImageResource(selected ? drawableResSelected : drawableRes);
+     image.setImageTintList(ColorStateList.valueOf(colorId));
+     text.setTextColor(colorId);
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/drawable/notification_badge.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/drawable/notification_badge.xml
+index 65bc8f9..6a4ce0f 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/drawable/notification_badge.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/drawable/notification_badge.xml
+@@ -17,7 +17,6 @@
+ <shape
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-  <solid android:color="?android:attr/colorPrimary"/>
++  <solid android:color="#D9261C"/>
+   <corners android:radius="20dp"/>
+-  <stroke android:color="?android:attr/colorBackgroundFloating" android:width="2dp"/>
+ </shape>
+\ No newline at end of file
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_bar_layout.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_bar_layout.xml
+index 668a655..e454e09 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_bar_layout.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_bar_layout.xml
+@@ -19,7 +19,7 @@
+     android:orientation="horizontal"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:background="@color/rounded_dialpad_bg_color"
++    android:background="@drawable/bramble_action_bar"
+     android:elevation="8dp">
+ 
+   <include
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_item.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_item.xml
+index 7f4cacf..cf1acac 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_item.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/bottomnav/res/layout/bottom_nav_item.xml
+@@ -22,50 +22,41 @@
+     android:layout_height="wrap_content"
+     android:minWidth="80dp"
+     android:minHeight="56dp"
+-    android:gravity="center">
++    android:gravity="top|center_horizontal">
++
++  <!-- BrambleOS: a blue line across the top of the tab you're on, like BB10 -->
++  <View
++      android:id="@+id/active_indicator"
++      android:layout_width="match_parent"
++      android:layout_height="3dp"
++      android:background="@drawable/bramble_tab_line"/>
+ 
+   <FrameLayout
+       android:layout_width="wrap_content"
+-      android:layout_height="wrap_content">
+-
+-    <FrameLayout
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:layout_marginTop="16dp"
+-        android:layout_marginBottom="8dp">
+-
+-    <View
+-        android:id="@+id/active_indicator"
+-        android:layout_width="64dp"
+-        android:layout_height="32dp"
+-        android:background="@drawable/pill"
+-        android:gravity="center"
+-        android:visibility="visible"/>
++      android:layout_height="wrap_content"
++      android:layout_marginTop="4dp">
+ 
+     <ImageView
+         android:id="@+id/bottom_nav_item_image"
+         android:layout_width="24dp"
+         android:layout_height="24dp"
+-        android:layout_marginTop="4dp"
+-        android:layout_marginBottom="4dp"
+-        android:layout_gravity="center"
++        android:layout_marginStart="16dp"
++        android:layout_marginEnd="16dp"
++        android:layout_marginTop="2dp"
+         tools:src="@drawable/quantum_ic_star_vd_theme_24"/>
+-    </FrameLayout>
+ 
+     <TextView
+         android:id="@+id/notification_badge"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="top|end"
+-        android:layout_marginTop="2dp"
+-        android:paddingStart="6dp"
+-        android:paddingEnd="6dp"
+-        android:paddingBottom="1dp"
+-        android:minHeight="20dp"
+-        android:minWidth="20dp"
++        android:paddingStart="5dp"
++        android:paddingEnd="5dp"
++        android:minHeight="16dp"
++        android:minWidth="16dp"
+         android:gravity="center"
+-        android:textSize="12sp"
+-        android:textColor="?android:attr/textColorPrimaryInverse"
++        android:textSize="11sp"
++        android:textColor="@android:color/white"
+         android:background="@drawable/notification_badge"
+         android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
+         android:visibility="invisible"/>
+@@ -75,9 +66,10 @@
+       android:id="@+id/bottom_nav_item_text"
+       android:layout_width="wrap_content"
+       android:layout_height="wrap_content"
+-      android:layout_marginBottom="16dp"
++      android:layout_marginTop="1dp"
++      android:layout_marginBottom="4dp"
+       android:gravity="center_horizontal"
++      android:singleLine="true"
+       android:textSize="12sp"
+-      style="@style/Dialer.TextAppearance.OVERLINE"
+-      android:textColor="?android:attr/textColorPrimary"/>
++      android:textColor="@android:color/white"/>
+ </com.android.dialer.main.impl.bottomnav.BottomNavItem>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/res/layout/main_activity.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/res/layout/main_activity.xml
+index 1f6ecfa..a0d14ce 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/res/layout/main_activity.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/res/layout/main_activity.xml
+@@ -20,7 +20,8 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/root_layout"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent">
++    android:layout_height="match_parent"
++    android:background="?android:attr/colorBackground">
+ 
+   <!-- MainToolbar -->
+   <include
+@@ -56,6 +57,7 @@
+         android:tint="@color/dialer_fab_icon_color"
+         app:tint="@color/dialer_fab_icon_color"
+         android:contentDescription="@string/dialpad_button_content_description"
++        app:shapeAppearanceOverlay="@style/BrambleFab"
+         app:backgroundTint="@color/dialer_theme_color_light"/>
+ 
+     <include android:id="@+id/promotion_bottom_sheet"
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/res/values/styles.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/res/values/styles.xml
+index 322d62a..c10adec 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/res/values/styles.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/res/values/styles.xml
+@@ -27,16 +27,20 @@
+   <!-- Activities should use this theme as their style -->
+   <style name="MainActivityTheme" parent="MainActivityThemeBase">
+     <!-- Used to change the navigation bar color -->
+-    <item name="android:windowLightNavigationBar">true</item>
+-    <item name="android:navigationBarColor">@color/rounded_dialpad_bg_color</item>
++    <item name="android:windowLightNavigationBar">false</item>
++    <item name="android:navigationBarColor">@android:color/black</item>
+     <item name="android:navigationBarDividerColor">@null</item>
++    <item name="android:windowBackground">@drawable/bramble_window</item>
++    <item name="android:windowLightStatusBar">false</item>
+   </style>
+ 
+   <style name="MainActivityTheme.Dark" parent="MainActivityThemeBase.Dark">
+     <!-- Used to change the navigation bar color -->
+-    <item name="android:windowLightNavigationBar">true</item>
+-    <item name="android:navigationBarColor">@color/rounded_dialpad_bg_color</item>
++    <item name="android:windowLightNavigationBar">false</item>
++    <item name="android:navigationBarColor">@android:color/black</item>
+     <item name="android:navigationBarDividerColor">@null</item>
++    <item name="android:windowBackground">@drawable/bramble_window</item>
++    <item name="android:windowLightStatusBar">false</item>
+   </style>
+ 
+   <!-- Used as a procy for values-v27/styles.xml -->
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners.xml
+index 2acd72f..39fd1ae 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners.xml
+@@ -20,7 +20,7 @@
+     <item android:id="@android:id/mask">
+         <shape android:shape="rectangle">
+             <solid android:color="@android:color/white" />
+-            <corners android:radius="28dp" />
++            <corners android:radius="4dp" />
+         </shape>
+     </item>
+ 
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners_shape.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners_shape.xml
+index 62f1e61..4fe3cb8 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners_shape.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/drawable/search_bar_background_rounded_corners_shape.xml
+@@ -17,5 +17,5 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+   android:shape="rectangle">
+   <solid android:color="?attr/colorBackgroundSearchBar"/>
+-  <corners android:radius="28dp"/>
++  <corners android:radius="4dp"/>
+ </shape>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/layout/toolbar_layout.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/layout/toolbar_layout.xml
+index 0df4fa2..424cf22 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/layout/toolbar_layout.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/layout/toolbar_layout.xml
+@@ -20,6 +20,7 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:layout_width="match_parent"
+     android:layout_height="@dimen/expanded_search_bar_height"
++    android:background="@drawable/bramble_title_bar"
+     app:contentInsetEnd="0dp"
+     app:contentInsetStart="0dp">
+   <FrameLayout
+diff --git a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/values/dimens.xml b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/values/dimens.xml
+index ed6f197..f648ab0 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/values/dimens.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/main/impl/toolbar/res/values/dimens.xml
+@@ -15,8 +15,8 @@
+   ~ limitations under the License
+   -->
+ <resources>
+-  <dimen name="search_bar_margin">8dp</dimen>
+-  <dimen name="collapsed_search_bar_height">48dp</dimen>
++  <dimen name="search_bar_margin">6dp</dimen>
++  <dimen name="collapsed_search_bar_height">44dp</dimen>
+   <!-- collapsed + margin * 2 -->
+-  <dimen name="expanded_search_bar_height">64dp</dimen>
++  <dimen name="expanded_search_bar_height">56dp</dimen>
+ </resources>
+\ No newline at end of file
+diff --git a/packages/apps/Dialer/java/com/android/dialer/speeddial/res/values/dimens.xml b/packages/apps/Dialer/java/com/android/dialer/speeddial/res/values/dimens.xml
+index f8e02c7..e6ad7a2 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/speeddial/res/values/dimens.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/speeddial/res/values/dimens.xml
+@@ -15,6 +15,6 @@
+   ~ limitations under the License
+   -->
+ <resources>
+-  <dimen name="expanded_search_bar_height">64dp</dimen>
+-  <dimen name="expanded_search_bar_height_minus">-64dp</dimen>
++  <dimen name="expanded_search_bar_height">56dp</dimen>
++  <dimen name="expanded_search_bar_height_minus">-56dp</dimen>
+ </resources>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_action_bar.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_action_bar.xml
+new file mode 100644
+index 0000000..377e184
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_action_bar.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++  <gradient android:angle="270" android:startColor="#2B2B2B" android:endColor="#101010" />
++</shape>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_tab_line.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_tab_line.xml
+new file mode 100644
+index 0000000..f9a852d
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_tab_line.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++  <solid android:color="#0092CC" />
++</shape>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_title_bar.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_title_bar.xml
+new file mode 100644
+index 0000000..85185d5
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_title_bar.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++  <gradient android:angle="270" android:startColor="#1392D6" android:endColor="#0A6CA8" />
++</shape>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_window.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_window.xml
+new file mode 100644
+index 0000000..b4fa0b7
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/drawable/bramble_window.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<!-- Blue behind the status bar, so it runs into the title bar. Black behind any buttons at the bottom. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++  <item android:drawable="@android:color/black" />
++  <item android:gravity="top" android:height="120dp">
++    <shape android:shape="rectangle"><solid android:color="#1392D6" /></shape>
++  </item>
++</layer-list>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values-night/colors.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values-night/colors.xml
+index 41b308d..90736de 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values-night/colors.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values-night/colors.xml
+@@ -16,7 +16,7 @@
+   -->
+ <!-- The colors in this file aren't configured at the theme level. -->
+ <resources>
+-  <color name="dialer_call_green">#3ee0a0</color>
++  <color name="dialer_call_green">#2E9E4F</color>
+   <color name="dialer_end_call_button_color">#e46962</color>
+   <color name="dialer_link_color">#b5c4ff</color>
+   <color name="dialer_snackbar_action_text_color">@android:color/system_accent1_600</color>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/bramble.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/bramble.xml
+new file mode 100644
+index 0000000..188365e
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/bramble.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- Square buttons with barely rounded corners -->
++  <style name="BrambleFab" parent="">
++    <item name="cornerFamily">rounded</item>
++    <item name="cornerSize">4dp</item>
++  </style>
++</resources>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/colors.xml b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/colors.xml
+index 2e9e3b6..73ae381 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/colors.xml
++++ b/packages/apps/Dialer/java/com/android/dialer/theme/common/res/values/colors.xml
+@@ -16,7 +16,7 @@
+   -->
+ <!-- The colors in this file aren't configured at the theme level. -->
+ <resources>
+-  <color name="dialer_call_green">#006c49</color>
++  <color name="dialer_call_green">#2E9E4F</color>
+   <color name="dialer_end_call_button_color">#dc362e</color>
+   <color name="dialer_divider_line_color">#D8D8D8</color>
+   <color name="dialer_link_color">#2A56C6</color>
+diff --git a/packages/apps/Dialer/java/com/android/dialer/util/DrawableConverter.java b/packages/apps/Dialer/java/com/android/dialer/util/DrawableConverter.java
+index 22fe22c..a4d3da7 100644
+--- a/packages/apps/Dialer/java/com/android/dialer/util/DrawableConverter.java
++++ b/packages/apps/Dialer/java/com/android/dialer/util/DrawableConverter.java
+@@ -92,7 +92,7 @@ public class DrawableConverter {
+       RoundedBitmapDrawable drawable =
+           RoundedBitmapDrawableFactory.create(context.getResources(), scaledBitmap);
+       drawable.setAntiAlias(true);
+-      drawable.setCornerRadius(drawable.getIntrinsicHeight() / 2);
++      drawable.setCornerRadius(0);
+       return drawable;
+     }
+     return null;
+diff --git a/packages/apps/Dialer/java/com/android/incallui/commontheme/res/drawable/bramble_end_call.xml b/packages/apps/Dialer/java/com/android/incallui/commontheme/res/drawable/bramble_end_call.xml
+new file mode 100644
+index 0000000..90b20c2
+--- /dev/null
++++ b/packages/apps/Dialer/java/com/android/incallui/commontheme/res/drawable/bramble_end_call.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#80FFFFFF">
++  <item>
++    <shape android:shape="rectangle">
++      <solid android:color="@color/dialer_end_call_button_color"/>
++      <corners android:radius="4dp"/>
++    </shape>
++  </item>
++</ripple>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background.xml b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background.xml
+index c8bd295..ff7c464 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background.xml
+@@ -13,7 +13,8 @@
+       <item
+         android:id="@android:id/mask"
+         android:gravity="center">
+-        <shape android:shape="oval">
++        <shape android:shape="rectangle">
++  <corners android:radius="4dp"/>
+           <solid android:color="@android:color/white"/>
+         </shape>
+       </item>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_checked.xml b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_checked.xml
+index b0f310b..3a40de3 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_checked.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_checked.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+-  android:shape="oval">
++  android:shape="rectangle">
++  <corners android:radius="4dp"/>
+   <solid android:color="@color/incall_button_background"/>
+ </shape>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_more.xml b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_more.xml
+index 10fe297..3ea669e 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_more.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_more.xml
+@@ -27,7 +27,8 @@
+       <item
+         android:id="@android:id/mask"
+         android:gravity="center">
+-        <shape android:shape="oval">
++        <shape android:shape="rectangle">
++  <corners android:radius="4dp"/>
+           <solid android:color="@android:color/white"/>
+         </shape>
+       </item>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_unchecked.xml b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_unchecked.xml
+index f7ffa4d..64354a0 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_unchecked.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/drawable/incall_button_background_unchecked.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+-  android:shape="oval">
+-  <solid android:color="@android:color/transparent"/>
++  android:shape="rectangle">
++  <solid android:color="#26FFFFFF"/>
++  <corners android:radius="4dp"/>
+ </shape>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/layout/frag_incall_voice.xml b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/layout/frag_incall_voice.xml
+index 45870f3..2216c0b 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/layout/frag_incall_voice.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/incall/impl/res/layout/frag_incall_voice.xml
+@@ -113,8 +113,14 @@
+     <ImageButton
+         android:id="@+id/incall_end_call"
+         style="@style/Incall.Button.End"
+-        android:layout_marginTop="36dp"
+-        android:layout_marginBottom="36dp"
++        android:layout_width="match_parent"
++        android:layout_height="52dp"
++        android:layout_marginStart="16dp"
++        android:layout_marginEnd="16dp"
++        android:layout_marginTop="12dp"
++        android:layout_marginBottom="12dp"
++        android:background="@drawable/bramble_end_call"
++        android:elevation="0dp"
+         android:layout_alignParentBottom="true"
+         android:layout_centerHorizontal="true"
+         android:contentDescription="@string/incall_content_description_end_call"/>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/theme/res/values-night/colors.xml b/packages/apps/Dialer/java/com/android/incallui/theme/res/values-night/colors.xml
+index d6522b1..9a54042 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/theme/res/values-night/colors.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/theme/res/values-night/colors.xml
+@@ -1,9 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="incall_background_gradient_top">@color/dialer_theme_color_dark</color>
+-    <color name="incall_background_gradient_middle">@color/dialer_theme_color_dark</color>
+-    <color name="incall_background_gradient_bottom">@color/dialer_theme_color_dark</color>
+-    <color name="incall_background_multiwindow">@color/dialer_theme_color_dark</color>
++    <color name="incall_background_gradient_top">#FF12435C</color>
++    <color name="incall_background_gradient_middle">#FF0B2230</color>
++    <color name="incall_background_gradient_bottom">#FF050505</color>
++    <color name="incall_background_multiwindow">#FF0B2230</color>
+     <color name="incall_button_icon_color">@android:color/black</color>
+     <!-- There is a nearby, more-convenient universe in which the following neutral colors are
+          automatically adapted and do not need to be specified separately in this -night variant.
+diff --git a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/colors.xml b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/colors.xml
+index a1e5863..7b519e0 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/colors.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/colors.xml
+@@ -51,11 +51,11 @@
+     <item>#841F10</item>
+   </array>
+ 
+-  <color name="incall_background_gradient_top">@android:color/system_accent1_600</color>
+-  <color name="incall_background_gradient_middle">@android:color/system_accent1_500</color>
+-  <color name="incall_background_gradient_bottom">@android:color/system_accent1_400</color>
++  <color name="incall_background_gradient_top">#FF12435C</color>
++  <color name="incall_background_gradient_middle">#FF0B2230</color>
++  <color name="incall_background_gradient_bottom">#FF050505</color>
+ 
+-  <color name="incall_background_multiwindow">@android:color/system_accent1_500</color>
++  <color name="incall_background_multiwindow">#FF0B2230</color>
+ 
+   <color name="incall_background_gradient_spam_top">#E5A30B0B</color>
+   <color name="incall_background_gradient_spam_middle">#D6C01111</color>
+diff --git a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/dimens.xml b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/dimens.xml
+index c340677..c711a72 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/dimens.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/dimens.xml
+@@ -27,7 +27,7 @@
+     @dimen/dialpad_key_letters_default_size_for_single_alphabet
+   </dimen>
+   <dimen name="incall_dialpad_key_numbers_size">36dp</dimen>
+-  <dimen name="incall_end_call_spacing">116dp</dimen>
++  <dimen name="incall_end_call_spacing">76dp</dimen>
+ 
+   <!-- Dimension used to possibly down-scale high-res photo into what is suitable
+        for notification's large icon. -->
+diff --git a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/styles.xml b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/styles.xml
+index bfedd14..bd28920 100644
+--- a/packages/apps/Dialer/java/com/android/incallui/theme/res/values/styles.xml
++++ b/packages/apps/Dialer/java/com/android/incallui/theme/res/values/styles.xml
+@@ -43,9 +43,9 @@
+     <item name="dialpad_key_numbers_size">@dimen/incall_dialpad_key_numbers_size</item>
+     <item name="dialpad_end_key_spacing">@dimen/incall_end_call_spacing</item>
+     <item name="dialpad_elevation">10dp</item>
+-    <item name="dialpad_text_color">@color/dialer_theme_color_light</item>
+-    <item name="dialpad_text_color_primary">@color/dialer_theme_color_light</item>
+-    <item name="dialpad_text_color_secondary">@color/dialer_secondary_text_color</item>
++    <item name="dialpad_text_color">@android:color/white</item>
++    <item name="dialpad_text_color_primary">@android:color/white</item>
++    <item name="dialpad_text_color_secondary">#33ADE0</item>
+   </style>
+ 
+   <style name="AfterCallNotificationTheme" parent="Dialer.ThemeBase.NoActionBar">
