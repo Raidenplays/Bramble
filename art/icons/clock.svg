@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#DB6A55"/><stop offset="1" stop-color="#74231F"/></linearGradient>
+<linearGradient id="r" gradientUnits="userSpaceOnUse" x1="44" y1="32" x2="62" y2="84"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCC6BE"/></linearGradient>
+<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="54" y1="38" x2="54" y2="78"><stop offset="0" stop-color="#FFF9F0"/><stop offset="1" stop-color="#F3E3D2"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- feet -->
+<path d="M38.5,74 L33,82" stroke="#4A1513" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M69.5,74 L75,82" stroke="#4A1513" stroke-width="5" stroke-linecap="round" fill="none"/>
+<!-- hammer and bells -->
+<path d="M54,35 L54,27.5" stroke="#F0DCD3" stroke-width="3" fill="none"/>
+<path d="M49.8,23.6 L58.2,23.6 C59.3,23.6 60,24.3 60,25.4 L60,27.2 C60,28.3 59.3,29 58.2,29 L49.8,29 C48.7,29 48,28.3 48,27.2 L48,25.4 C48,24.3 48.7,23.6 49.8,23.6Z" fill="#F0DCD3"/>
+<path d="M27.6,43.2 C25,35.6 29.8,27 37.6,25.4 C41.4,24.7 44.6,25.8 47,28.2Z" fill="#F2B84B"/>
+<path d="M80.4,43.2 C83,35.6 78.2,27 70.4,25.4 C66.6,24.7 63.4,25.8 61,28.2Z" fill="#D6962B"/>
+<!-- case -->
+<path d="M54,33.4 a23.4,23.4 0 1,0 .01,0Z" fill="#000000" fill-opacity=".26"/>
+<path d="M54,31.4 a23.4,23.4 0 1,0 .01,0Z" fill="url(#r)"/>
+<path d="M54,35.6 a19.2,19.2 0 1,0 .01,0Z" fill="#8C3730"/>
+<path d="M54,37 a17.8,17.8 0 1,0 .01,0Z" fill="url(#f)"/>
+<!-- quarter marks -->
+<path d="M52.8,39h2.4v4.2h-2.4z M52.8,66.4h2.4v4.2h-2.4z M38.2,53.6h4.2v2.4h-4.2z M65.6,53.6h4.2v2.4h-4.2z" fill="#C99A8B"/>
+<!-- hour leaf, pointing to ten -->
+<path d="M54,54.8 C48.4,55.6 43.8,53 42.6,47.4 C48.4,46.4 52.8,49.2 54,54.8Z" fill="#3F9467"/>
+<!-- minute leaf, pointing to two -->
+<path d="M54,54.8 C54.8,48.6 60,44.6 67,45.2 C65.6,51.6 60.8,55.6 54,54.8Z" fill="#57B17E"/>
+<path d="M54,54.8 C58.2,51.2 62.4,48 67,45.2 C65.6,51.6 60.8,55.6 54,54.8Z" fill="#3F9467"/>
+<!-- the pin is a berry -->
+<path d="M54,51.2 a3.6,3.6 0 1,0 .01,0Z" fill="#6246B2"/>
+<path d="M51.9,53.6 a1.1,.9 0 1,0 2.2,-.7 a1.1,.9 0 1,0 -2.2,.7Z" fill="#B9A7EC"/>
+</svg>

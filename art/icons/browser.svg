@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#2C86D6"/><stop offset="1" stop-color="#0C2F6B"/></linearGradient>
+<linearGradient id="o" gradientUnits="userSpaceOnUse" x1="40" y1="28" x2="62" y2="80"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9CDEE"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M51,28.4 a25,25 0 1,0 .01,0Z" fill="#000000" fill-opacity=".26"/>
+<path d="M51,26.4 a25,25 0 1,0 .01,0Z" fill="url(#o)"/>
+<!-- lines of the globe -->
+<path d="M51,27.5 C39.4,37 39.4,65.8 51,75.3 M51,27.5 C62.6,37 62.6,65.8 51,75.3 M26.6,51.4 L75.4,51.4 M31,38.6 C42,43.2 60,43.2 71,38.6 M31,64.2 C42,59.6 60,59.6 71,64.2" fill="none" stroke="#7FB2DF" stroke-width="1.5"/>
+<!-- continents -->
+<path d="M33,55.6 C28.8,46.4 33.4,35.4 45,30.6 C50,41 45.6,51.8 33,55.6Z" fill="#57B17E"/>
+<path d="M33,55.6 C35.4,46.4 39.4,37.8 45,30.6 C50,41 45.6,51.8 33,55.6Z" fill="#3F9467"/>
+<path d="M53.4,43.6 C56,36.4 62.6,33.6 70,36 C68,43.2 61.4,46.6 53.4,43.6Z" fill="#57B17E"/>
+<path d="M53.4,43.6 C59,42 64.8,39.6 70,36 C68,43.2 61.4,46.6 53.4,43.6Z" fill="#3F9467"/>
+<path d="M44.6,74.2 C43,67 46.6,61 54,59 C56.6,66.2 53,72.6 44.6,74.2Z" fill="#57B17E"/>
+<path d="M44.6,74.2 C46.4,68.6 49.6,63.4 54,59 C56.6,66.2 53,72.6 44.6,74.2Z" fill="#3F9467"/>
+<!-- pointer -->
+<path d="M59,52.6 L84,64.2 L73.8,68.2 L69.8,78.4Z" transform="translate(0,2)" fill="#000000" fill-opacity=".3" stroke="#000000" stroke-opacity=".3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M59,52.6 L84,64.2 L73.8,68.2 L69.8,78.4Z" fill="#6A4BC0" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+</svg>

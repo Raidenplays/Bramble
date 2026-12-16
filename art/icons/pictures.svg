@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#D65C93"/><stop offset="1" stop-color="#6B1C4C"/></linearGradient>
+<linearGradient id="s" gradientUnits="userSpaceOnUse" x1="54" y1="36" x2="54" y2="64"><stop offset="0" stop-color="#F7A95C"/><stop offset="1" stop-color="#FCE3B0"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- the print behind -->
+<path d="M37.4,24.8 L80.6,32.4 C82.4,32.7 83.3,34 83,35.8 L76.2,74.4 L28.2,66 L34.9,27.2 C35.2,25.3 35.8,24.5 37.4,24.8Z" fill="#000000" fill-opacity=".2" transform="translate(0,1.6)"/>
+<path d="M37.4,24.8 L80.6,32.4 C82.4,32.7 83.3,34 83,35.8 L76.2,74.4 L28.2,66 L34.9,27.2 C35.2,25.3 35.8,24.5 37.4,24.8Z" fill="#E9CBDA"/>
+<!-- the print in front -->
+<path d="M28.4,34.6 L75.6,34.6 C77.2,34.6 78,35.4 78,37 L78,79.2 C78,80.8 77.2,81.6 75.6,81.6 L28.4,81.6 C26.8,81.6 26,80.8 26,79.2 L26,37 C26,35.4 26.8,34.6 28.4,34.6Z" fill="#000000" fill-opacity=".28"/>
+<path d="M28.4,32.6 L75.6,32.6 C77.2,32.6 78,33.4 78,35 L78,77.2 C78,78.8 77.2,79.6 75.6,79.6 L28.4,79.6 C26.8,79.6 26,78.8 26,77.2 L26,35 C26,33.4 26.8,32.6 28.4,32.6Z" fill="#FFFFFF"/>
+<path d="M30,36.6 L74,36.6 L74,70.6 L30,70.6Z" fill="url(#s)"/>
+<!-- sun -->
+<path d="M62,42 a5.4,5.4 0 1,0 .01,0Z" fill="#FFF7DF"/>
+<!-- far hill, near hill, meadow -->
+<path d="M30,61 C35,52.6 39.6,46.4 43.4,46.4 C48,46.4 55,56 62,63 L62,70.6 L30,70.6Z" fill="#8C6AD0"/>
+<path d="M46,70.6 C53,60.4 59,54.4 63,54.4 C66.6,54.4 70.6,58.6 74,63 L74,70.6Z" fill="#553A9C"/>
+<path d="M30,65.6 C40,62.4 56,63.4 74,68 L74,70.6 L30,70.6Z" fill="#3F9467"/>
+<!-- a leaf tucked into the corner -->
+<path d="M66.4,80.4 C65.4,73.4 69.8,67.4 79,66 C81,73.4 76,79.8 66.4,80.4Z" fill="#8ADBA9"/>
+<path d="M66.4,80.4 C70.8,75.6 75,70.8 79,66 C81,73.4 76,79.8 66.4,80.4Z" fill="#57B17E"/>
+</svg>
