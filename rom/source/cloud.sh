@@ -43,6 +43,7 @@ S
     echo; echo 'Started. You can close this page. Check on it with: bash cloud.sh status' ;;
 status)
     echo "Computer: $(vm describe "$VM" --format='value(status)' 2>/dev/null || echo none)"
+    if ! gcloud storage ls "$B/build.log" >/dev/null 2>&1; then echo 'No log yet. Last lines from the computer itself:'; gcloud compute instances get-serial-port-output "$VM" --zone "$ZONE" --project "$P" 2>/dev/null | tail -n 15; exit; fi
     gcloud storage cat "$B/build.log" 2>/dev/null | tr '\r' '\n' | tail -n "${2:-15}" || echo 'No log yet. It shows up a few minutes after starting.' ;;
 get)
     gcloud storage ls "$B/"; gcloud storage cp "$B/keys.tar" .; gcloud storage cp "$B/Bramble-ROM-*.zip" .

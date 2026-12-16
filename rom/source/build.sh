@@ -24,6 +24,8 @@ deps() {
 }
 
 sync() {
+    # Once it's all here it stays put. Syncing again over patched files fails, and newer source would mean building it all again.
+    if [ -f "$WORK/manifest.xml" ] && [ "${RESYNC:-0}" != 1 ]; then say 'Source already downloaded'; return; fi
     say "Downloading $LINEAGE_BRANCH. This is the long download."
     mkdir -p "$SRC/.repo/local_manifests"; cd "$SRC"
     [ -d .repo/manifests ] || repo init -q -u https://github.com/LineageOS/android.git -b "$LINEAGE_BRANCH" --git-lfs --no-clone-bundle --depth=1 </dev/null
@@ -35,7 +37,7 @@ sync() {
 </manifest>
 X
     local n; for n in 1 2 3 4 5; do
-        if repo sync -c -j8 --no-tags --no-clone-bundle --force-sync --optimized-fetch -q </dev/null; then repo manifest -r -o "$WORK/manifest.xml"; return; fi
+        if repo sync -c -j8 --no-tags --no-clone-bundle --force-sync --optimized-fetch $([ "${RESYNC:-0}" = 1 ] && echo --force-checkout) -q </dev/null; then repo manifest -r -o "$WORK/manifest.xml"; return; fi
         say "Download interrupted, try $n of 5"; sleep 60
     done; return 1
 }
@@ -78,8 +80,11 @@ inputs() {
 
 patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture device/unihertz/titan_pocket)
 patch() {
-    say 'Applying patches'
-    cd "$SRC"; local p f
+    say 'Patches'
+    cd "$SRC"; local p f now; now="$(cat device/unihertz/titan_pocket/pocket/patches/android/*.patch "$HERE"/patches/*.patch 2>/dev/null | sha256sum)"
+    # Putting the same patches on again would only make the build redo work.
+    if [ "$(cat "$WORK/patched" 2>/dev/null)" != "$now" ]; then
+    rm -f "$WORK/patched"
     for p in "${patched[@]}"; do git -C "$p" reset -q --hard; git -C "$p" clean -qfd; done
     # The first one is for roge-rm's own audit build only.
     for f in device/unihertz/titan_pocket/pocket/patches/android/*.patch "$HERE"/patches/*.patch; do
@@ -88,10 +93,12 @@ patch() {
         command patch -p1 -s -N --no-backup-if-mismatch < "$f" || { echo "Does not apply: $f" >&2; return 1; }
         echo "  $(basename "$f")"
     done
-    rm -rf vendor/bramble; cp -R "$HERE/vendor/bramble" vendor/bramble
-    cp -R "$HERE/../overlay" vendor/bramble/switcher
-    cp "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
     echo '$(call inherit-product, vendor/bramble/bramble.mk)' >> device/unihertz/titan_pocket/lineage_titan_pocket.mk
+    echo "$now" > "$WORK/patched"
+    fi
+    rm -rf vendor/bramble; cp -Rp "$HERE/vendor/bramble" vendor/bramble
+    cp -Rp "$HERE/../overlay" vendor/bramble/switcher
+    cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
 }
 
 build() {
