@@ -6,7 +6,7 @@
 set -euo pipefail
 trap 'echo "STOPPED at line $LINENO: $BASH_COMMAND" >&2' ERR; set -E
 HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/config.sh"
-WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; OUT="$WORK/out"
+WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; DEST="$WORK/out"  # not OUT: Android's own setup uses that name and would change ours
 PROP="$SRC/vendor/unihertz/titan_pocket/proprietary"
 say() { printf '\n== %s  %s\n' "$(date +%H:%M)" "$*"; }
 check() { echo "$2  $1" | sha256sum -c --quiet - || { echo "Wrong file: $1" >&2; exit 1; }; }
@@ -111,14 +111,21 @@ build() {
     set +u; m systemimage productimage; set -u
 }
 
+fingerprint() { openssl x509 -noout -fingerprint -sha256; }
+signed_by_us() {
+    local ours theirs; ours="$(fingerprint < "$KEYS/platform.x509.pem")"
+    theirs="$(unzip -p "$1" 'META-INF/*.RSA' | openssl pkcs7 -inform DER -print_certs | fingerprint)"
+    [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
+}
+
 pack() {
     say 'Packing'
-    local p="$SRC/out/target/product/titan_pocket" v; v="$(date +%Y%m%d)"; mkdir -p "$OUT"; cd "$p"
-    # Both must be signed with our key, or the phone won't start.
-    "$SRC/prebuilts/sdk/tools/linux/bin/apksigner" verify --print-certs system/framework/framework-res.apk 2>/dev/null | grep -q 'CN=Bramble' || echo 'WARNING: framework-res is not signed with the Bramble key'
-    rm -f "$OUT/Bramble-ROM-$v.zip"; sha256sum system.img product.img > "$OUT/SHA256SUMS"
-    zip -q -j "$OUT/Bramble-ROM-$v.zip" system.img product.img "$OUT/SHA256SUMS" "$WORK/manifest.xml"
-    say "Done: $OUT/Bramble-ROM-$v.zip"
+    local p="$SRC/out/target/product/titan_pocket" v; v="$(date +%Y%m%d)"; mkdir -p "$DEST"; cd "$p"
+    # Signed with anything but our own key, the phone won't start.
+    signed_by_us system/framework/framework-res.apk || { echo 'framework-res is not signed with our key' >&2; return 1; }
+    rm -f "$DEST/Bramble-ROM-$v.zip"; sha256sum system.img product.img > "$DEST/SHA256SUMS"
+    zip -q -j "$DEST/Bramble-ROM-$v.zip" system.img product.img "$DEST/SHA256SUMS" "$WORK/manifest.xml"
+    say "Done: $DEST/Bramble-ROM-$v.zip"
 }
 
 if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi
