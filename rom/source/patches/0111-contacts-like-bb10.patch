@@ -1,41 +1,18 @@
 diff --git a/packages/apps/Contacts/res/drawable/bramble_title_bar.xml b/packages/apps/Contacts/res/drawable/bramble_title_bar.xml
 new file mode 100644
-index 0000000..85185d5
+index 0000000..d43e724
 --- /dev/null
 +++ b/packages/apps/Contacts/res/drawable/bramble_title_bar.xml
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,9 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- BrambleOS -->
-+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-+  <gradient android:angle="270" android:startColor="#1392D6" android:endColor="#0A6CA8" />
-+</shape>
-diff --git a/packages/apps/Contacts/res/drawable/fab_bg.xml b/packages/apps/Contacts/res/drawable/fab_bg.xml
-index a652678..6a17711 100644
---- a/packages/apps/Contacts/res/drawable/fab_bg.xml
-+++ b/packages/apps/Contacts/res/drawable/fab_bg.xml
-@@ -4,6 +4,7 @@
-   SPDX-License-Identifier: Apache-2.0
- -->
- <shape xmlns:android="http://schemas.android.com/apk/res/android"
--    android:shape="oval">
-+    android:shape="rectangle">
-+    <corners android:radius="4dp"/>
-     <solid android:color="@color/fab_color"/>
- </shape>
-diff --git a/packages/apps/Contacts/res/drawable/floating_action_button.xml b/packages/apps/Contacts/res/drawable/floating_action_button.xml
-index 796920e..91461fc 100644
---- a/packages/apps/Contacts/res/drawable/floating_action_button.xml
-+++ b/packages/apps/Contacts/res/drawable/floating_action_button.xml
-@@ -17,7 +17,8 @@
- <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-         android:color="@color/contacts_accent_color">
-      <item android:id="@android:id/mask">
--          <shape android:shape="oval">
-+          <shape android:shape="rectangle">
-+               <corners android:radius="4dp"/>
-                <solid android:color="@android:color/white" />
-           </shape>
-      </item>
++<!-- A bar with the blue line under it -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++  <item><shape android:shape="rectangle"><solid android:color="@color/bramble_bar" /></shape></item>
++  <item android:gravity="bottom" android:height="2dp">
++    <shape android:shape="rectangle"><gradient android:startColor="#087099" android:endColor="#0092CC" /></shape>
++  </item>
++</layer-list>
 diff --git a/packages/apps/Contacts/res/layout/people_activity_toolbar.xml b/packages/apps/Contacts/res/layout/people_activity_toolbar.xml
 index 4e8ea2f..2e3ab3f 100644
 --- a/packages/apps/Contacts/res/layout/people_activity_toolbar.xml
@@ -49,21 +26,163 @@ index 4e8ea2f..2e3ab3f 100644
  
          <!-- the attribute padding removes the gap between this Toolbar and its parent FrameLayout on tablet -->
          <androidx.appcompat.widget.Toolbar
+diff --git a/packages/apps/Contacts/res/layout/quickcontact_title_and_phoneticname.xml b/packages/apps/Contacts/res/layout/quickcontact_title_and_phoneticname.xml
+index 350c5e9..247209b 100644
+--- a/packages/apps/Contacts/res/layout/quickcontact_title_and_phoneticname.xml
++++ b/packages/apps/Contacts/res/layout/quickcontact_title_and_phoneticname.xml
+@@ -26,7 +26,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="top|start"
+-        android:textColor="@color/actionbar_text_color"
++        android:textColor="@android:color/white"
+         android:maxLines="@integer/quickcontact_title_lines"
+         android:textSize="@dimen/quickcontact_maximum_title_size"
+         android:textAlignment="viewStart"
+@@ -38,7 +38,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_below="@+id/large_title"
+-        android:textColor="@color/actionbar_text_color"
++        android:textColor="@android:color/white"
+         android:maxLines="@integer/quickcontact_title_lines"
+         android:textSize="@dimen/quickcontact_maximum_phonetic_name_size"
+         android:textAlignment="viewStart"
+diff --git a/packages/apps/Contacts/res/values-night/bramble.xml b/packages/apps/Contacts/res/values-night/bramble.xml
+new file mode 100644
+index 0000000..fb54c7f
+--- /dev/null
++++ b/packages/apps/Contacts/res/values-night/bramble.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- The look of BB10 10.3 -->
++  <color name="bramble_bar">#262626</color>
++  <color name="bramble_text">#F2F2F2</color>
++  <color name="bramble_rule">#3C3C3C</color>
++  <color name="bramble_head">#B4B4B4</color>
++</resources>
+diff --git a/packages/apps/Contacts/res/values-night/colors.xml b/packages/apps/Contacts/res/values-night/colors.xml
+index fc5bb30..9bb23c1 100644
+--- a/packages/apps/Contacts/res/values-night/colors.xml
++++ b/packages/apps/Contacts/res/values-night/colors.xml
+@@ -5,14 +5,14 @@
+ -->
+ <resources>
+     <!-- Background color of pinned header items. -->
+-    <color name="list_item_pinned_header_color">@*android:color/system_neutral1_900</color>
++    <color name="list_item_pinned_header_color">#000000</color>
+ 
+     <!-- Color of contact name in list. -->
+     <color name="contact_list_name_text_color">#dadada</color>
+ 
+     <!-- Color of the background of the contact detail and editor pages -->
+-    <color name="background_primary">@*android:color/system_neutral1_900</color>
+-    <color name="contact_all_list_background_color">@*android:color/system_neutral1_900</color>
++    <color name="background_primary">#000000</color>
++    <color name="contact_all_list_background_color">#000000</color>
+ 
+-    <color name="fab_color">@android:color/system_accent1_100</color>
++    <color name="fab_color">#0092CC</color>
+ </resources>
+diff --git a/packages/apps/Contacts/res/values-v27/styles.xml b/packages/apps/Contacts/res/values-v27/styles.xml
+index 3702fb2..3d0cdb5 100644
+--- a/packages/apps/Contacts/res/values-v27/styles.xml
++++ b/packages/apps/Contacts/res/values-v27/styles.xml
+@@ -4,7 +4,7 @@
+         <item name="android:forceDarkAllowed">true</item>
+         <item name="android:actionBarStyle">@style/ContactsActionBarStyle</item>
+         <!-- Style for the overflow button in the actionbar. -->
+-        <item name="android:actionOverflowButtonStyle">@style/ContactsActionBarOverflowQP</item>
++        <item name="android:actionOverflowButtonStyle">@style/ContactsActionBarOverflowOnPhoto</item>
+         <item name="android:actionModeCloseDrawable">@drawable/quantum_ic_close_vd_theme_24</item>
+         <item name="android:textColorPrimary">@color/primary_text_color</item>
+         <item name="android:textColorSecondary">@color/secondary_text_color</item>
+@@ -44,7 +44,7 @@
+         <item name="contact_browser_background">@color/background_primary</item>
+         <item name="list_item_text_indent">@dimen/contact_browser_list_item_text_indent</item>
+         <item name="list_item_text_offset_top">-2dp</item>
+-        <item name="list_item_avatar_offset_top">-1dp</item>
++        <item name="list_item_avatar_offset_top">0dp</item>
+         <!-- Favorites -->
+         <item name="favorites_padding_bottom">0dip</item>
+         <!-- Popup menu -->
+@@ -110,7 +110,7 @@
+         <item name="contact_browser_background">@color/background_primary</item>
+         <item name="list_item_text_indent">@dimen/contact_browser_list_item_text_indent</item>
+         <item name="list_item_text_offset_top">-2dp</item>
+-        <item name="list_item_avatar_offset_top">-1dp</item>
++        <item name="list_item_avatar_offset_top">0dp</item>
+         <!-- Favorites -->
+         <item name="favorites_padding_bottom">0dip</item>
+         <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
+diff --git a/packages/apps/Contacts/res/values/bramble.xml b/packages/apps/Contacts/res/values/bramble.xml
+new file mode 100644
+index 0000000..06a47b8
+--- /dev/null
++++ b/packages/apps/Contacts/res/values/bramble.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- The look of BB10 10.3 -->
++  <color name="bramble_bar">#EFEFEF</color>
++  <color name="bramble_text">#262626</color>
++  <color name="bramble_rule">#D2D2D2</color>
++  <color name="bramble_head">#5A5A5A</color>
++</resources>
+diff --git a/packages/apps/Contacts/res/values/bramble_dimens.xml b/packages/apps/Contacts/res/values/bramble_dimens.xml
+new file mode 100644
+index 0000000..a219f45
+--- /dev/null
++++ b/packages/apps/Contacts/res/values/bramble_dimens.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- The line a letter has over its contacts, and how far in the letter is -->
++  <dimen name="bramble_letter_height">32dp</dimen>
++  <dimen name="bramble_letter_margin">12dp</dimen>
++</resources>
 diff --git a/packages/apps/Contacts/res/values/colors.xml b/packages/apps/Contacts/res/values/colors.xml
-index 429695e..683418a 100644
+index 429695e..ec47255 100644
 --- a/packages/apps/Contacts/res/values/colors.xml
 +++ b/packages/apps/Contacts/res/values/colors.xml
-@@ -40,7 +40,7 @@
+@@ -32,15 +32,15 @@
+ 
+     <color name="nav_item_selected_background">#0f000000</color>
+ 
+-    <color name="action_bar_button_text_color">#FFFFFF</color>
++    <color name="action_bar_button_text_color">@color/bramble_text</color>
+ 
+     <color name="actionbar_background_color">@color/primary_color</color>
+ 
+-    <color name="contextual_selection_bar_color">#f6f6f6</color>
++    <color name="contextual_selection_bar_color">@color/bramble_bar</color>
      <!-- Color of the status bar above the contextual selection bar. -->
      <color name="contextual_selection_bar_status_bar_color">#bababa</color>
  
 -    <color name="primary_color_dark">@*android:color/system_accent1_700</color>
-+    <color name="primary_color_dark">#1392D6</color>
++    <color name="primary_color_dark">#000000</color>
      <color name="primary_color">@*android:color/system_accent1_600</color>
  
      <color name="group_primary_color_dark">@*android:color/system_neutral1_900</color>
-@@ -100,7 +100,7 @@
-     <color name="section_header_text_color">@color/dialtacts_theme_color</color>
+@@ -50,7 +50,7 @@
+     <color name="contacts_accent_color">@*android:color/system_neutral1_0</color>
+ 
+     <color name="floating_action_button_icon_color">@color/contacts_accent_color</color>
+-    <color name="fab_color">@android:color/system_accent1_600</color>
++    <color name="fab_color">#0092CC</color>
+ 
+     <!-- Horizontal separator line should be 12% dark in the light theme. -->
+     <color name="divider_line_color_light">@*android:color/transparent</color>
+@@ -97,10 +97,10 @@
+     <color name="secondary_text_color">@color/dialtacts_secondary_text_color</color>
+ 
+     <!-- Text color for section header. -->
+-    <color name="section_header_text_color">@color/dialtacts_theme_color</color>
++    <color name="section_header_text_color">@color/bramble_head</color>
  
      <!-- Color of the theme of the People app -->
 -    <color name="people_app_theme_color">@*android:color/system_neutral1_800</color>
@@ -71,8 +190,41 @@ index 429695e..683418a 100644
  
      <!-- Color of the theme of the Dialer app -->
      <color name="dialtacts_theme_color">@*android:color/system_accent1_600</color>
+@@ -171,18 +171,18 @@
+     <color name="letter_tile_font_color">#ffffff</color>
+ 
+     <!-- Color for icons in the actionbar -->
+-    <color name="actionbar_icon_color">#ffffff</color>
++    <color name="actionbar_icon_color">@color/bramble_text</color>
+ 
+     <!-- Color of the title to the Frequently Contacted section -->
+     <color name="frequently_contacted_title_color">@color/actionbar_background_color</color>
+ 
+     <!-- Color of action bar text. Ensure this stays in sync with packages/Telephony
+     phone_settings_actionbar_text_color-->
+-    <color name="actionbar_text_color">#ffffff</color>
++    <color name="actionbar_text_color">@color/bramble_text</color>
+     <!-- 54% black for icons -->
+     <color name="actionbar_icon_color_grey">#8C000000</color>
+     <!-- 87% black for actionbar text -->
+-    <color name="actionbar_text_color_black">#DF000000</color>
++    <color name="actionbar_text_color_black">@color/bramble_text</color>
+     <!-- Solid grey for status bar overlay-->
+     <color name="actionbar_color_grey_solid">#777777</color>
+ 
+@@ -196,8 +196,8 @@
+     <color name="search_shortcut_icon_color">@color/dialtacts_theme_color</color>
+ 
+     <!-- Color of the background of the contact detail and editor pages -->
+-    <color name="background_primary">@*android:color/system_neutral1_50</color>
+-    <color name="contact_all_list_background_color">@*android:color/system_neutral1_0</color>
++    <color name="background_primary">#FFFFFF</color>
++    <color name="contact_all_list_background_color">#FFFFFF</color>
+ 
+     <!-- Text color used for character counter when the max limit has been exceeded -->
+     <color name="call_subject_limit_exceeded">#d1041c</color>
 diff --git a/packages/apps/Contacts/res/values/dimens.xml b/packages/apps/Contacts/res/values/dimens.xml
-index 9bd8bbe..b73da50 100644
+index 9bd8bbe..997465f 100644
 --- a/packages/apps/Contacts/res/values/dimens.xml
 +++ b/packages/apps/Contacts/res/values/dimens.xml
 @@ -160,7 +160,7 @@
@@ -84,15 +236,96 @@ index 9bd8bbe..b73da50 100644
      <dimen name="expanding_entry_card_header_margin_bottom">2dp</dimen>
      <!-- The top margin when the sub header and text views are both gone -->
      <dimen name="expanding_entry_card_item_header_only_margin_bottom">2dp</dimen>
-@@ -186,7 +186,7 @@
+@@ -184,9 +184,9 @@
+     <dimen name="expanding_entry_card_item_icon_height">24dp</dimen>
+     <dimen name="expanding_entry_card_item_icon_width">24dp</dimen>
  
-     <dimen name="contact_browser_list_item_padding_top_or_bottom">7dp</dimen>
+-    <dimen name="contact_browser_list_item_padding_top_or_bottom">7dp</dimen>
++    <dimen name="contact_browser_list_item_padding_top_or_bottom">0dp</dimen>
  
 -    <dimen name="contact_browser_list_item_height">56dp</dimen>
-+    <dimen name="contact_browser_list_item_height">52dp</dimen>
++    <dimen name="contact_browser_list_item_height">62dp</dimen>
  
      <!-- Default activity margins, per the Android Material Design guidelines. -->
      <dimen name="activity_horizontal_margin">16dp</dimen>
+@@ -302,10 +302,10 @@
+     <dimen name="detail_network_icon_size">40dp</dimen>
+ 
+     <!-- contact browser list margins -->
+-    <dimen name="contact_browser_list_item_text_size">16sp</dimen>
+-    <dimen name="contact_browser_list_item_photo_size">40dp</dimen>
+-    <dimen name="contact_browser_list_item_gap_between_image_and_text">15dp</dimen>
+-    <dimen name="contact_browser_list_item_gap_between_indexer_and_image">16dp</dimen>
++    <dimen name="contact_browser_list_item_text_size">20sp</dimen>
++    <dimen name="contact_browser_list_item_photo_size">62dp</dimen>
++    <dimen name="contact_browser_list_item_gap_between_image_and_text">12dp</dimen>
++    <dimen name="contact_browser_list_item_gap_between_indexer_and_image">0dp</dimen>
+ 
+     <!-- Dimensions for contact letter tiles -->
+     <item name="letter_to_tile_ratio" type="dimen">67%</item>
+diff --git a/packages/apps/Contacts/res/values/styles.xml b/packages/apps/Contacts/res/values/styles.xml
+index a4c10b8..56609cb 100644
+--- a/packages/apps/Contacts/res/values/styles.xml
++++ b/packages/apps/Contacts/res/values/styles.xml
+@@ -42,7 +42,7 @@
+     <style name="PeopleTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
+         <item name="android:actionBarStyle">@style/ContactsActionBarStyle</item>
+         <!-- Style for the overflow button in the actionbar. -->
+-        <item name="android:actionOverflowButtonStyle">@style/ContactsActionBarOverflowQP</item>
++        <item name="android:actionOverflowButtonStyle">@style/ContactsActionBarOverflowOnPhoto</item>
+         <item name="android:actionModeCloseDrawable">@drawable/quantum_ic_close_vd_theme_24</item>
+         <item name="android:textColorPrimary">@color/primary_text_color</item>
+         <item name="android:textColorSecondary">@color/secondary_text_color</item>
+@@ -82,7 +82,7 @@
+         <item name="contact_browser_background">@color/background_primary</item>
+         <item name="list_item_text_indent">@dimen/contact_browser_list_item_text_indent</item>
+         <item name="list_item_text_offset_top">-2dp</item>
+-        <item name="list_item_avatar_offset_top">-1dp</item>
++        <item name="list_item_avatar_offset_top">0dp</item>
+         <!-- Favorites -->
+         <item name="favorites_padding_bottom">0dip</item>
+         <!-- Popup menu -->
+@@ -158,7 +158,7 @@
+         <item name="contact_browser_background">@color/background_primary</item>
+         <item name="list_item_text_indent">@dimen/contact_browser_list_item_text_indent</item>
+         <item name="list_item_text_offset_top">-2dp</item>
+-        <item name="list_item_avatar_offset_top">-1dp</item>
++        <item name="list_item_avatar_offset_top">0dp</item>
+         <!-- Favorites -->
+         <item name="favorites_padding_bottom">0dip</item>
+         <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
+@@ -182,8 +182,8 @@
+ 
+     <style name="DrawerArrowStyle" parent="Widget.AppCompat.DrawerArrowToggle">
+         <item name="spinBars">false</item>
+-        <item name="color">@android:color/white</item>
+-        <item name="android:color">@android:color/white</item>
++        <item name="color">@color/bramble_text</item>
++        <item name="android:color">@color/bramble_text</item>
+     </style>
+ 
+     <!-- Use the non-light style so that the up button & icons aren't black. If we use the
+@@ -262,6 +262,11 @@
+         <item name="android:tint">@color/action_bar_button_text_color</item>
+     </style>
+ 
++    <!-- BrambleOS: the same over a photo, where it has to be white -->
++    <style name="ContactsActionBarOverflowOnPhoto" parent="@style/ContactsActionBarOverflowQP">
++        <item name="android:tint">@android:color/white</item>
++    </style>
++
+     <!-- Toolbar navigation button. -->
+     <style name="ContactToolbarNavigationButtonStyle" parent="@style/Widget.AppCompat.Toolbar.Button.Navigation">
+         <item name="android:tint">@color/action_bar_button_text_color</item>
+@@ -402,7 +407,7 @@
+     </style>
+ 
+     <style name="SectionHeaderStyle" parent="@android:style/TextAppearance.Large">
+-        <item name="android:textSize">16sp</item>
++        <item name="android:textSize">18sp</item>
+         <item name="android:textAllCaps">true</item>
+         <item name="android:textColor">@color/section_header_text_color</item>
+         <item name="android:textStyle">bold</item>
 diff --git a/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java b/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java
 index 1468ed7..bfc0a8b 100644
 --- a/packages/apps/Contacts/src/com/android/contacts/ContactPhotoManager.java
@@ -122,6 +355,116 @@ index fd299bf..83f37e0 100644
          } else {
              canvas.drawRect(bounds, sPaint);
          }
+diff --git a/packages/apps/Contacts/src/com/android/contacts/list/ContactListItemView.java b/packages/apps/Contacts/src/com/android/contacts/list/ContactListItemView.java
+index aafe5b1..2f28a02 100644
+--- a/packages/apps/Contacts/src/com/android/contacts/list/ContactListItemView.java
++++ b/packages/apps/Contacts/src/com/android/contacts/list/ContactListItemView.java
+@@ -22,6 +22,7 @@ import android.content.res.TypedArray;
+ import android.database.CharArrayBuffer;
+ import android.database.Cursor;
+ import android.graphics.Canvas;
++import android.graphics.Paint;
+ import android.graphics.Color;
+ import android.graphics.Rect;
+ import android.graphics.Typeface;
+@@ -98,7 +99,9 @@ public class ContactListItemView extends ViewGroup
+     private int mTextOffsetTop;
+     private int mAvatarOffsetTop;
+     private int mNameTextViewTextSize;
+-    private int mHeaderWidth;
++    private int mHeaderHeight;
++    private int mHeaderMargin;
++    private final Paint mRulePaint = new Paint();
+     private Drawable mActivatedBackgroundDrawable;
+     private int mVideoCallIconSize = 32;
+     private int mVideoCallIconMargin = 16;
+@@ -348,8 +351,9 @@ public class ContactListItemView extends ViewGroup
+             a.recycle();
+         }
+ 
+-        mHeaderWidth =
+-                getResources().getDimensionPixelSize(R.dimen.contact_list_section_header_width);
++        mHeaderHeight = getResources().getDimensionPixelSize(R.dimen.bramble_letter_height);
++        mHeaderMargin = getResources().getDimensionPixelSize(R.dimen.bramble_letter_margin);
++        mRulePaint.setColor(getContext().getColor(R.color.bramble_rule));
+ 
+         if (mActivatedBackgroundDrawable != null) {
+             mActivatedBackgroundDrawable.setCallback(this);
+@@ -453,10 +457,6 @@ public class ContactListItemView extends ViewGroup
+             effectiveWidth = specWidth - getPaddingLeft() - getPaddingRight();
+         }
+ 
+-        if (mIsSectionHeaderEnabled) {
+-            effectiveWidth -= mHeaderWidth;
+-        }
+-
+         if (mSupportVideoCallIcon) {
+             effectiveWidth -= (mVideoCallIconSize + mVideoCallIconMargin);
+         }
+@@ -595,10 +595,12 @@ public class ContactListItemView extends ViewGroup
+         height = Math.max(height, preferredHeight);
+ 
+         // Measure the header if it is visible.
+-        if (mHeaderView != null && mHeaderView.getVisibility() == VISIBLE) {
++        if (isHeaderShown()) {
+             mHeaderView.measure(
+-                    MeasureSpec.makeMeasureSpec(mHeaderWidth, MeasureSpec.EXACTLY),
++                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
++            // BrambleOS: the letter has a line of its own over the first of its people.
++            height += mHeaderHeight;
+         }
+ 
+         setMeasuredDimension(specWidth, height);
+@@ -617,23 +619,16 @@ public class ContactListItemView extends ViewGroup
+ 
+         final boolean isLayoutRtl = ViewUtil.isViewLayoutRtl(this);
+ 
+-        // Put the section header on the left side of the contact view.
+-        if (mIsSectionHeaderEnabled) {
+-            if (mHeaderView != null) {
+-                int headerHeight = mHeaderView.getMeasuredHeight();
+-                int headerTopBound = (bottomBound + topBound - headerHeight) / 2 + mTextOffsetTop;
+-
+-                mHeaderView.layout(
+-                        isLayoutRtl ? rightBound - mHeaderWidth : leftBound,
+-                        headerTopBound,
+-                        isLayoutRtl ? rightBound : leftBound + mHeaderWidth,
+-                        headerTopBound + headerHeight);
+-            }
+-            if (isLayoutRtl) {
+-                rightBound -= mHeaderWidth;
+-            } else {
+-                leftBound += mHeaderWidth;
+-            }
++        // BrambleOS: put the section header above the contact, and the contact below it.
++        if (isHeaderShown()) {
++            final int headerTop = (mHeaderHeight - mHeaderView.getMeasuredHeight()) / 2;
++            final int headerWidth = mHeaderView.getMeasuredWidth();
++            mHeaderView.layout(
++                    isLayoutRtl ? width - mHeaderMargin - headerWidth : mHeaderMargin,
++                    headerTop,
++                    isLayoutRtl ? width - mHeaderMargin : mHeaderMargin + headerWidth,
++                    headerTop + mHeaderView.getMeasuredHeight());
++            topBound = mHeaderHeight;
+         }
+ 
+         mBoundsWithoutHeader.set(left + leftBound, topBound, left + rightBound, bottomBound);
+@@ -972,6 +967,14 @@ public class ContactListItemView extends ViewGroup
+         }
+ 
+         super.dispatchDraw(canvas);
++
++        // BrambleOS: a line over each contact.
++        final int rule = mBoundsWithoutHeader.top;
++        canvas.drawRect(0, rule, getWidth(), rule + 1, mRulePaint);
++    }
++
++    private boolean isHeaderShown() {
++        return mIsSectionHeaderEnabled && isVisible(mHeaderView);
+     }
+ 
+     /**
 diff --git a/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java b/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java
 index ccb8a82..84a2db0 100644
 --- a/packages/apps/Contacts/src/com/android/contacts/util/ViewUtil.java
