@@ -108,12 +108,16 @@ patch() {
     [ -f "$f" ] || { echo "Android's font is not where it was: $f" >&2; return 1; }
     cmp -s vendor/bramble/fonts/BrambleSans.ttf "$f" || cp vendor/bramble/fonts/BrambleSans.ttf "$f"
     # The emoji, the same way. Android keeps a few versions side by side and picks one, so all of them become ours.
-    local n=0
-    for f in "$SRC"/external/noto-fonts/emoji-compat/font/*/Noto-COLRv1-noflags.ttf; do
-        [ -f "$f" ] || continue; n=$((n + 1))
-        cmp -s vendor/bramble/fonts/BrambleEmoji.ttf "$f" || cp vendor/bramble/fonts/BrambleEmoji.ttf "$f"
+    # The country flags are in a font of their own.
+    local name ours n
+    for name in Noto-COLRv1-noflags:BrambleEmoji NotoColorEmoji-flagsonly:BrambleFlags; do
+        ours=vendor/bramble/fonts/${name#*:}.ttf; n=0
+        for f in "$SRC"/external/noto-fonts/emoji-compat/font/*/"${name%:*}.ttf"; do
+            [ -f "$f" ] || continue; n=$((n + 1))
+            cmp -s "$ours" "$f" || cp "$ours" "$f"
+        done
+        [ $n -gt 0 ] || { echo "Android's ${name%:*}.ttf is not where it was" >&2; return 1; }
     done
-    [ $n -gt 0 ] || { echo "Android's emoji font is not where it was" >&2; return 1; }
 }
 
 build() {

@@ -7,7 +7,8 @@ One file per emoji, named by its Unicode number, with the skin tone's number add
 
 `art/tools/emoji_font.py ANDROID_FONT OUT_FONT` puts them into Android's emoji font.
 The ROM uses the result, `rom/source/vendor/bramble/fonts/BrambleEmoji.ttf`. Run it again after drawing more. That takes about 40 minutes.
-Only the flags are still Google's, in their own font file.
+The 259 country flags are in a font of their own, made by `art/tools/flag_font.py`. They are the real flags, from the public
+domain set in Google's Noto Emoji repository, with our outline, gloss and shading on top. Their colours and designs are not changed.
 
 The font underneath is Google's Noto Color Emoji 2.057 (Unicode 18), `2D/fonts/Noto-COLRv1-noflags.ttf` from
 github.com/googlefonts/noto-emoji at `v2026-09-24-unicode18_0`, under the SIL Open Font License (`NOTO-EMOJI-LICENSE` next to the font).
