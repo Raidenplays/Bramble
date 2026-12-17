@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>Thumbs up</title>
+<defs>
+<radialGradient id="f" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#FFF0A0"/><stop offset=".45" stop-color="#FFD23C"/><stop offset=".85" stop-color="#F5A61A"/><stop offset="1" stop-color="#D97F0C"/></radialGradient>
+<radialGradient id="r" cx="50%" cy="30%" r="72%"><stop offset="0" stop-color="#FFB27A"/><stop offset=".5" stop-color="#F2562E"/><stop offset="1" stop-color="#B3200E"/></radialGradient>
+<radialGradient id="c" cx="50%" cy="78%" r="80%"><stop offset="0" stop-color="#FFD84A"/><stop offset=".5" stop-color="#FFE07A"/><stop offset="1" stop-color="#7CC4E8"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFEBFF"/><stop offset="1" stop-color="#1E9BE0"/></linearGradient>
+<radialGradient id="h" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FF8A8A"/><stop offset=".45" stop-color="#E9202B"/><stop offset="1" stop-color="#97060F"/></radialGradient>
+<radialGradient id="b" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#8FDCFF"/><stop offset=".45" stop-color="#0F8FD6"/><stop offset="1" stop-color="#05487F"/></radialGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F"/><stop offset="1" stop-color="#F7A01C"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6470"/><stop offset=".5" stop-color="#14181D"/><stop offset="1" stop-color="#2C333B"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B1A0C"/><stop offset="1" stop-color="#8E2A16"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C2CB"/></linearGradient>
+</defs>
+<path d="M42,58 C54,50 60,36 60,19 C60,6 79,5 81,21 C82,32 79,42 75,50 L103,50 C115,50 117,64 108,68 C117,72 115,85 106,87 C112,92 109,103 100,104 C104,110 100,119 90,119 L62,119 C52,119 47,113 42,112 Z" fill="url(#f)" stroke="#A85E06" stroke-width="2.6" stroke-linejoin="round"/><path d="M108,68 H90 M106,87 H88 M100,104 H85" fill="none" stroke="#A85E06" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10,55 H36 Q42,55 42,61 V112 Q42,118 36,118 H10 Z" fill="url(#b)" stroke="#05406F" stroke-width="2.4" stroke-linejoin="round"/><path d="M65,18 C67,11 74,12 75,21 C75,31 72,40 67,46 C69,36 67,28 65,18 Z" fill="#fff" opacity=".5"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>One tear</title>
+<defs>
+<radialGradient id="f" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#FFF0A0"/><stop offset=".45" stop-color="#FFD23C"/><stop offset=".85" stop-color="#F5A61A"/><stop offset="1" stop-color="#D97F0C"/></radialGradient>
+<radialGradient id="r" cx="50%" cy="30%" r="72%"><stop offset="0" stop-color="#FFB27A"/><stop offset=".5" stop-color="#F2562E"/><stop offset="1" stop-color="#B3200E"/></radialGradient>
+<radialGradient id="c" cx="50%" cy="78%" r="80%"><stop offset="0" stop-color="#FFD84A"/><stop offset=".5" stop-color="#FFE07A"/><stop offset="1" stop-color="#7CC4E8"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFEBFF"/><stop offset="1" stop-color="#1E9BE0"/></linearGradient>
+<radialGradient id="h" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FF8A8A"/><stop offset=".45" stop-color="#E9202B"/><stop offset="1" stop-color="#97060F"/></radialGradient>
+<radialGradient id="b" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#8FDCFF"/><stop offset=".45" stop-color="#0F8FD6"/><stop offset="1" stop-color="#05487F"/></radialGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F"/><stop offset="1" stop-color="#F7A01C"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6470"/><stop offset=".5" stop-color="#14181D"/><stop offset="1" stop-color="#2C333B"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B1A0C"/><stop offset="1" stop-color="#8E2A16"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C2CB"/></linearGradient>
+</defs>
+<circle cx="64" cy="65" r="56" fill="url(#f)" stroke="#A85E06" stroke-width="2.5"/><ellipse cx="64" cy="31" rx="38" ry="19" fill="url(#g)"/><ellipse cx="45" cy="58" rx="6" ry="9" fill="#4A2506"/><circle cx="43.2" cy="54.4" r="2.0" fill="#fff"/><ellipse cx="83" cy="58" rx="6" ry="9" fill="#4A2506"/><circle cx="81.2" cy="54.4" r="2.0" fill="#fff"/><path d="M32,44 Q40,36 50,37" fill="none" stroke="#4A2506" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96,44 Q88,36 78,37" fill="none" stroke="#4A2506" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47,94 Q64,80 81,94" fill="none" stroke="#4A2506" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M91,68 C97,78 103,85 103,93 A11.5,11.5 0 0 1 80,93 C80,85 86,78 91,68 Z" fill="url(#t)" stroke="#0F6FA8" stroke-width="1.6"/>
+</svg>
