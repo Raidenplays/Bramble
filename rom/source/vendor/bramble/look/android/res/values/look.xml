@@ -2,6 +2,8 @@
 <!-- BB10's shapes for everything Android draws: nearly square corners, rounded square icons, and light to start with. -->
 <resources>
     <integer name="config_defaultNightMode">1</integer>
+    <!-- Recent apps Android keeps listing however long ago they were used. It stops at 5, and Active Frames shows 8. -->
+    <integer name="config_minNumVisibleRecentTasks">20</integer>
     <bool name="config_useRoundIcon">false</bool>
     <string name="config_icon_mask" translatable="false">"M14 0H86A14 14 0 0 1 100 14V86A14 14 0 0 1 86 100H14A14 14 0 0 1 0 86V14A14 14 0 0 1 14 0Z"</string>
     <dimen name="config_dialogCornerRadius">4dp</dimen>

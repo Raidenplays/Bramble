@@ -31,7 +31,8 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     /** Last use of each app, by key. Active Frames is built from this. */
     private val used = HashMap<String, Long>()
     private val closed = HashMap<String, Long>()
-    val recents: List<String> get() = used.keys.filter { it in all && used[it]!! > (closed[it] ?: 0) }.sortedByDescending { used[it] }.take(FRAMES)
+    private val lately get() = used.keys.filter { it in all && used[it]!! > (closed[it] ?: 0) }.sortedByDescending { used[it] }
+    val recents: List<String> get() = lately.take(FRAMES)
     var onChange: () -> Unit = {}
     /** Lets a test supply artwork. */
     private fun iconFor(r: android.content.pm.ResolveInfo) = iconSource?.invoke(r)
@@ -130,10 +131,15 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     /** One tile on the Active Frames page. [task] is set when Bramble is the real switcher. */
     class Frame(val app: App, val task: Int?)
     fun frames(): List<Frame> =
-        if (Powers.switcher(c)) Powers.recent(c, FRAMES).mapNotNull { t -> forPkg(t.pkg)?.let { Frame(it, t.id) } }
-        else recents.mapNotNull { k -> all[k]?.let { Frame(it, null) } }
+        if (Powers.switcher(c)) fill(Powers.recent(c, 24)) else recents.mapNotNull { k -> all[k]?.let { Frame(it, null) } }
+    /** Android stops listing an app it hasn't seen for six hours once there are five, so the rest come from Bramble's own list. */
+    fun fill(open: List<Powers.Task>): List<Frame> {
+        val live = open.mapNotNull { t -> forPkg(t.pkg)?.let { Frame(it, t.id) } }.distinctBy { it.app.pkg }
+        val have = live.mapTo(HashSet()) { it.app.pkg }
+        return (live + lately.mapNotNull { all[it] }.filter { have.add(it.pkg) }.map { Frame(it, null) }).take(FRAMES)
+    }
     fun open(f: Frame) = f.task != null && Powers.resume(f.task) || launch(f.app.key)
-    fun close(f: Frame) { if (f.task != null) { Powers.end(f.task); onChange() } else closeFrame(f.app.key) }
+    fun close(f: Frame) { if (f.task != null) Powers.recent(c, 24).filter { it.pkg == f.app.pkg }.map { it.id }.plus(f.task).distinct().forEach { Powers.end(it) }; closeFrame(f.app.key) }
 
     fun closeFrame(key: String) { closed[key] = System.currentTimeMillis(); save(); onChange() }
 

@@ -122,6 +122,36 @@ class BrambleTest {
         val v = LockView(c); v.paper(picture()); a.setContentView(v); shot("r4_lock")
     }
 
+    /** Typing a reply carries on when a message is sent or a new one lands. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun replyKeepsTheCursor() {
+        fill(); a.pager.go(0, false); idle(); val i = NotifStore.visible().first { it.pkg == pkg("Messages") }; a.hub.openItem(i); idle()
+        fun key(k: Int) { a.dispatchKeyEvent(KeyEvent(0, k)); a.dispatchKeyEvent(KeyEvent(1, k)); idle() }
+        key(KeyEvent.KEYCODE_R); val box = a.hub.findFocus() as android.widget.EditText; assertTrue(box.hasFocus())
+        key(KeyEvent.KEYCODE_O); assertEquals("o", box.text.toString())
+        val d = HubView::class.java.getDeclaredField("detail").apply { isAccessible = true }.get(a.hub) as View
+        d.javaClass.getDeclaredMethod("render").apply { isAccessible = true }.invoke(d); idle()
+        assertTrue("the cursor left the reply", box.hasFocus()); key(KeyEvent.KEYCODE_W); assertEquals("ow", box.text.toString()); assertTrue(a.hub.detailOpen)
+    }
+    /** Letters always end up in search, wherever the home screen is. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun typingAlwaysLands() {
+        fun key(k: Int) { a.dispatchKeyEvent(KeyEvent(0, k)); a.dispatchKeyEvent(KeyEvent(1, k)); idle() }
+        val box = SearchView::class.java.getDeclaredField("input").apply { isAccessible = true }.get(a.search) as android.widget.EditText
+        a.apps.combine(2, 1); idle(); a.folder.open(a.apps.slots[1]); idle(); key(KeyEvent.KEYCODE_M); assertTrue(a.search.isOpen); assertFalse(a.folder.isOpen); assertEquals("m", box.text.toString()); assertEquals("Folder", a.apps.slots[1].folder)
+        key(KeyEvent.KEYCODE_A); assertEquals("ma", box.text.toString())
+        box.isFocusable = false; box.clearFocus(); box.isFocusable = true; box.isFocusableInTouchMode = true; assertFalse(box.hasFocus()); a.onKeyDown(KeyEvent.KEYCODE_P, KeyEvent(0, KeyEvent.KEYCODE_P)); assertEquals("map", box.text.toString()); assertTrue(box.hasFocus())
+        box.clearFocus(); if (!box.hasFocus()) { a.onKeyDown(KeyEvent.KEYCODE_DEL, KeyEvent(0, KeyEvent.KEYCODE_DEL)); assertEquals("ma", box.text.toString()) }
+        a.search.close(); a.side.show("Menu", listOf(MenuItem(R.drawable.i_open, "Open") {})); idle(); key(KeyEvent.KEYCODE_C); assertTrue(a.search.isOpen); assertFalse(a.side.isOpen)
+    }
+    /** Android forgets all but five apps after six hours. Active Frames shouldn't. */
+    @Test fun framesOutliveAndroidsList() {
+        val all = listOf("Music", "Reddit", "Messages", "YouTube", "Gmail", "Maps", "Notes", "Signal", "Clock", "Drive")
+        all.forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); Thread.sleep(3) }; idle()
+        val live = listOf("Drive", "Clock", "Clock", "Signal").mapIndexed { i, n -> Powers.Task(i + 1, pkg(n)) } + Powers.Task(9, "not.in.launcher")
+        val f = a.apps.fill(live); assertEquals(listOf("Drive", "Clock", "Signal", "Notes", "Maps", "Gmail", "YouTube", "Messages"), f.map { it.app.label })
+        assertEquals(listOf(1, 2, 4, null, null, null, null, null), f.map { it.task })
+        a.apps.close(f[3]); assertFalse(a.apps.fill(live).any { it.app.label == "Notes" }); assertEquals(8, a.apps.fill(live).size)
+    }
+
     /** What SystemUI sends: the app switch key, then a disconnect that must be answered. */
     @Test fun switcherAnswersSystemUi() {
         val b = Robolectric.buildService(SwitcherService::class.java).create().get().onBind(Intent())

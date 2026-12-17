@@ -411,7 +411,8 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
         actions.removeAllViews(); actions.visibility = if (i.actions.isEmpty()) GONE else VISIBLE
         if (i.actions.isNotEmpty()) actions.addView(actionStrip(context, i))
         replyBar.visibility = if (i.reply != null) VISIBLE else GONE
-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        // Not fullScroll: that also moves the cursor out of the reply box, and typing would go nowhere.
+        scroll.post { scroll.scrollTo(0, body.height) }
     }
 
     private fun send() {

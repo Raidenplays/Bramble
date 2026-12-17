@@ -1,0 +1,68 @@
+BrambleOS: the keyboard's swipe guard no longer throws away letters in the middle of typing.
+
+--- a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PadKeyGuard.java
++++ b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PadKeyGuard.java
+@@ -20,7 +20,18 @@
+     /** Stock's range: KEYCODE_A (29) to KEYCODE_GRAVE (68) exclusive, so 29 to 67. */
+     public static final int FIRST_KEY = 29, LAST_KEY = 67;
+ 
++    /**
++     * BrambleOS: this soon after a letter that counted, the next one counts too. A thumb that
++     * slides, or a second one landing while the first is still down, looks like a swipe to the pad.
++     */
++    public static final long TYPING_MILLIS = 1000;
++
+     private final Set<Integer> dropped = new HashSet<>();
++    private long typedAt = -1;
++
++    private boolean typing(long eventTimeMillis) {
++        return typedAt >= 0 && eventTimeMillis >= typedAt && eventTimeMillis - typedAt < TYPING_MILLIS;
++    }
+ 
+     public static boolean guarded(int keyCode) {
+         return keyCode >= FIRST_KEY && keyCode <= LAST_KEY;
+@@ -53,7 +64,11 @@
+     /** Returns true to consume the key down. */
+     public boolean onKeyDown(int keyCode, boolean repeat, long eventTimeMillis, String state) {
+         if (dropped.contains(keyCode)) return true;
+-        if (repeat || !guarded(keyCode) || !blocking(state, eventTimeMillis)) return false;
++        if (repeat || !guarded(keyCode)) return false;
++        if (typing(eventTimeMillis) || !blocking(state, eventTimeMillis)) {
++            typedAt = eventTimeMillis;
++            return false;
++        }
+         dropped.add(keyCode);
+         return true;
+     }
+@@ -64,5 +79,8 @@
+     }
+ 
+     /** Screen off, editor change or keyboard hidden: forget dropped downs. */
+-    public void reset() { dropped.clear(); }
++    public void reset() {
++        dropped.clear();
++        typedAt = -1;
++    }
+ }
+--- a/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PadKeyGuardTest.java
++++ b/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PadKeyGuardTest.java
+@@ -57,6 +57,19 @@
+         check(guard.onKeyDown(enter, false, 1100, "drag 1000"));
+         guard.reset();
+         check(!guard.onKeyUp(enter));
++        // BrambleOS: mid-word, a letter counts even if the pad thinks it saw a swipe.
++        PadKeyGuard word = new PadKeyGuard();
++        long gap = PadKeyGuard.TYPING_MILLIS;
++        check(!word.onKeyDown(a, false, 5000, ""));
++        check(!word.onKeyDown(z, false, 5200, "drag 5100"));
++        check(!word.onKeyDown(space, false, 5400, "lift 5100 5350"));
++        check(!word.onKeyDown(a, false, 5400 + gap - 1, "drag 6000"));
++        // A swipe that starts with no typing just before it still keeps the keys quiet.
++        check(word.onKeyDown(z, false, 5400 + gap - 1 + gap, "drag 7000"));
++        check(word.onKeyUp(z));
++        check(!word.onKeyDown(a, false, 9000, ""));
++        word.reset();
++        check(word.onKeyDown(z, false, 9100, "drag 9050"));
+         System.out.println(checks + " pad key guard assertions passed");
+     }
+ }

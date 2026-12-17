@@ -212,11 +212,15 @@ class FolderView(ctx: Context, private val apps: Apps, private val host: Launche
             addView(name, lp(MATCH, dp(56))); addView(ScrollView(ctx).apply { addView(grid, fl(MATCH, WRAP)) }, lp(MATCH, WRAP))
         }, fl(MATCH, WRAP, Gravity.CENTER).apply { setMargins(dp(16), dp(40), dp(16), dp(40)) })
         name.setOnEditorActionListener { _, _, _ -> commit(); name.clearFocus(); hideKeys(); false }
+        naming(false); name.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN) naming(true); false }
     }
     private fun hideKeys() = context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0)
+    /** The name only takes the cursor when it's being changed, or typing to search would rename the folder. */
+    private fun naming(on: Boolean) { name.isFocusable = on; name.isFocusableInTouchMode = on }
+    val renaming get() = name.hasFocus()
     private fun commit() { slot?.let { if (it.folder != null && name.text.toString() != it.folder) apps.rename(it, name.text.toString()) } }
     fun open(s: Slot, edit: Boolean = false) {
-        slot = s; name.setText(s.folder); fill(); visibility = VISIBLE; alpha = 0f; animate().alpha(1f).setDuration(120).start()
+        naming(edit); slot = s; name.setText(s.folder); fill(); visibility = VISIBLE; alpha = 0f; animate().alpha(1f).setDuration(120).start()
         if (edit) { name.requestFocus(); name.selectAll(); name.post { context.getSystemService(InputMethodManager::class.java).showSoftInput(name, 0) } }
     }
     private fun fill() {
@@ -260,6 +264,9 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         // Already typing on real keys, so the screen's keyboard would only be in the way.
         input.requestFocus(); if (typed.isEmpty()) input.post { context.getSystemService(InputMethodManager::class.java).showSoftInput(input, 0) }
     }
+    /** A key that reached the home screen because the box had lost its cursor. Typing carries on at the end. */
+    fun type(s: String) { if (input.hasFocus()) return; input.requestFocus(); input.append(s); input.setSelection(input.length()) }
+    fun erase() { if (input.hasFocus()) return; input.requestFocus(); input.text.run { if (isNotEmpty()) delete(length - 1, length) }; input.setSelection(input.length()) }
     fun close() { if (!isOpen) return; visibility = GONE; context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0) }
 
     fun match(q: String): List<App> {

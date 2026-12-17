@@ -146,8 +146,11 @@ open class LauncherActivity : Activity(), HubHost {
         if (pager.page == 0 && !side.isOpen && !search.isOpen && !quick.isOpen && hub.key(e)) return true
         // Numbers sit on the Alt layer of a keyboard phone.
         val typed = ch > 32 && ch and KeyCharacterMap.COMBINING_ACCENT == 0 && !e.isCtrlPressed && (!e.isAltPressed || ch.toChar().isDigit() || ch.toChar() in "+*#")
-        if (typed && pager.page > 0 && !search.isOpen && !folder.isOpen && !side.isOpen) {
-            quick.close(); search.open(ch.toChar().toString()); return true
+        if (search.isOpen && !side.isOpen) {
+            if (typed || ch == 32) { search.type(ch.toChar().toString()); return true }
+            if (code == KeyEvent.KEYCODE_DEL) { search.erase(); return true }
+        } else if (typed && pager.page > 0 && !folder.renaming) {
+            quick.close(); folder.close(); side.close(); search.open(ch.toChar().toString()); return true
         }
         return super.onKeyDown(code, e)
     }
