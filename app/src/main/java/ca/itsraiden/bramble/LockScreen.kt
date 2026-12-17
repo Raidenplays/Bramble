@@ -162,7 +162,8 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     /** The lock screen picture if there is one, or the home screen's. */
     private fun loadPaper(): Bitmap? = runCatching {
         val w = context.getSystemService(WallpaperManager::class.java); val m = resources.displayMetrics
-        val f = w.getWallpaperFile(WallpaperManager.FLAG_LOCK) ?: w.getWallpaperFile(WallpaperManager.FLAG_SYSTEM) ?: return null
+        val f = w.getWallpaperFile(WallpaperManager.FLAG_LOCK) ?: w.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
+            ?: return builtIn(w, m.widthPixels, m.heightPixels)
         f.use {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFileDescriptor(it.fileDescriptor, null, o)
             android.system.Os.lseek(it.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
@@ -170,6 +171,8 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
             BitmapFactory.decodeFileDescriptor(it.fileDescriptor, null, BitmapFactory.Options().apply { inSampleSize = s })
         }
     }.getOrElse { Log.w("Lock", "wallpaper", it); null }
+    /** Until somebody picks a wallpaper there's no file for one, only the picture the system came with. */
+    private fun builtIn(w: WallpaperManager, x: Int, y: Int): Bitmap? = w.getBuiltInDrawable(WallpaperManager.FLAG_SYSTEM)?.let { d -> filling(d, x, y) }
     fun paper(b: Bitmap) { paper = b; invalidate() }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -304,4 +307,11 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
         /** Last picture used, so the screen never comes on blank. It's still checked for a new one each time. */
         var kept: Bitmap? = null
     }
+}
+
+/** A picture scaled to fill x by y, cut evenly from its sides where the shape differs. */
+internal fun filling(d: android.graphics.drawable.Drawable, x: Int, y: Int): Bitmap? {
+    if (d.intrinsicWidth <= 0 || d.intrinsicHeight <= 0 || x <= 0 || y <= 0) return null
+    val k = maxOf(x / d.intrinsicWidth.toFloat(), y / d.intrinsicHeight.toFloat()); val w = Math.ceil((d.intrinsicWidth * k).toDouble()).toInt(); val h = Math.ceil((d.intrinsicHeight * k).toDouble()).toInt()
+    return Bitmap.createBitmap(x, y, Bitmap.Config.ARGB_8888).also { d.setBounds((x - w) / 2, (y - h) / 2, (x - w) / 2 + w, (y - h) / 2 + h); d.draw(android.graphics.Canvas(it)) }
 }

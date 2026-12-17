@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wallpapers>
+    <category id="bramble" title="@string/set" featured="bramble">
+        <static-wallpaper id="bramble" src="@drawable/bramble" thumbnail="@drawable/bramble_small" title="@string/bramble" />
+        <static-wallpaper id="close_up" src="@drawable/close_up" thumbnail="@drawable/close_up_small" title="@string/close_up" />
+        <static-wallpaper id="under_leaf" src="@drawable/under_leaf" thumbnail="@drawable/under_leaf_small" title="@string/under_leaf" />
+        <static-wallpaper id="first_light" src="@drawable/first_light" thumbnail="@drawable/first_light_small" title="@string/first_light" />
+        <static-wallpaper id="night_hedge" src="@drawable/night_hedge" thumbnail="@drawable/night_hedge_small" title="@string/night_hedge" />
+        <static-wallpaper id="after_rain" src="@drawable/after_rain" thumbnail="@drawable/after_rain_small" title="@string/after_rain" />
+        <static-wallpaper id="lighthouse" src="@drawable/lighthouse" thumbnail="@drawable/lighthouse_small" title="@string/lighthouse" />
+        <static-wallpaper id="blue_ribbon" src="@drawable/blue_ribbon" thumbnail="@drawable/blue_ribbon_small" title="@string/blue_ribbon" />
+        <static-wallpaper id="ember" src="@drawable/ember" thumbnail="@drawable/ember_small" title="@string/ember" />
+        <static-wallpaper id="facets" src="@drawable/facets" thumbnail="@drawable/facets_small" title="@string/facets" />
+        <static-wallpaper id="first_snow" src="@drawable/first_snow" thumbnail="@drawable/first_snow_small" title="@string/first_snow" />
+        <static-wallpaper id="slate" src="@drawable/slate" thumbnail="@drawable/slate_small" title="@string/slate" />
+    </category>
+</wallpapers>

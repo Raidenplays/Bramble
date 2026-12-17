@@ -187,6 +187,7 @@ open class LauncherActivity : Activity(), HubHost {
             if (Drawn.has(a.pkg) && IconPack.chosen(this) == IconPack.TILES && !IconPack.plain(this, a.pkg)) { val now = IconPack.symbol(this, a.pkg)
                 MenuItem(R.drawable.i_edit, if (now) "Use Bramble's drawing" else "Use its symbol") { IconPack.setSymbol(this, a.pkg, !now); apps.load() } } else null,
             MenuItem(R.drawable.i_star, "Icons") { root.post { iconMenu() } },
+            MenuItem(R.drawable.i_rotate, "Wallpaper") { wallpaper() },
             MenuItem(R.drawable.i_trash, "Uninstall") { go(Sys.uninstall(a.pkg)) }))
     }
 
@@ -201,6 +202,8 @@ open class LauncherActivity : Activity(), HubHost {
     }
 
     fun open(key: String) { if (!apps.launch(key)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }
+    /** The system's own picker if it's there, or whatever else can set one. */
+    private fun wallpaper() { val i = Intent(Intent.ACTION_SET_WALLPAPER); val own = Intent(i).setPackage("com.android.wallpaper"); go(if (own.resolveActivity(packageManager) != null) own else i) }
     private fun go(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Toast.makeText(this, "No app can do that", Toast.LENGTH_SHORT).show() } }
     fun web(q: String) {
         runCatching { startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

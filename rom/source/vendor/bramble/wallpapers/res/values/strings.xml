@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BrambleOS wallpapers</string>
+    <string name="set">BrambleOS</string>
+    <!-- Spelt as the picker spells it. Bramble is in the list already. -->
+    <bool name="default_wallpapper_hidden">true</bool>
+    <string name="bramble">Bramble</string>
+    <string name="close_up">Close Up</string>
+    <string name="under_leaf">Under the Leaf</string>
+    <string name="first_light">First Light</string>
+    <string name="night_hedge">Night Hedge</string>
+    <string name="after_rain">After Rain</string>
+    <string name="lighthouse">Lighthouse</string>
+    <string name="blue_ribbon">Blue Ribbon</string>
+    <string name="ember">Ember</string>
+    <string name="facets">Facets</string>
+    <string name="first_snow">First Snow</string>
+    <string name="slate">Slate</string>
+</resources>

@@ -47,7 +47,7 @@ class BrambleTest {
         NotifStore::class.java.getDeclaredField("muted").apply { isAccessible = true }.set(NotifStore, emptySet<String>())
         for (n in listOf("read", "seen", "listeners")) NotifStore::class.java.getDeclaredField(n).apply { isAccessible = true }.let { (it.get(NotifStore) as MutableCollection<*>).clear() }
         NotifStore.init(app); NotifStore.backend = backend; NotifStore.reset(emptyList())
-        val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B1E2D.toInt(), 0xFF2B6A7C.toInt(), 0xFFB9785A.toInt(), 0xFF2A1420.toInt())); idle()
+        val c = Robolectric.buildActivity(TestLauncher::class.java).setup(); a = c.get(); a.window.decorView.background = BitmapDrawable(app.resources, wall("bramble")); idle()
     }
     private val glyphs = listOf(R.drawable.i_phone, R.drawable.i_camera, R.drawable.i_web, R.drawable.i_alarm, R.drawable.i_folder, R.drawable.i_star, R.drawable.i_send, R.drawable.i_edit, R.drawable.i_bell, R.drawable.i_info, R.drawable.i_bright, R.drawable.i_sound)
     private val shades = intArrayOf(0xFFEFB310.toInt(), 0xFF2F5FA8.toInt(), 0xFF1BA1E2.toInt(), 0xFF3C3F94.toInt(), 0xFF2E7D32.toInt(), 0xFFB3261E.toInt(), 0xFF00897B.toInt(), 0xFFEF7D00.toInt(), 0xFF455A64.toInt(), 0xFF7B2D8E.toInt())
@@ -249,7 +249,13 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         val w = Banner(ContextThemeWrapper(app, R.style.Launcher), { null }, { "" }, { replied = it }, { gone++ }); a.setContentView(w); w.show(NotifStore.visible().first { it.pkg == pkg("Messages") })
         idle(5000); assertEquals(1, gone); idle(2500); assertEquals(2, gone)
     }
-    private fun picture(): Bitmap { val b = Bitmap.createBitmap(716, 720, Bitmap.Config.ARGB_8888); GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B1E2D.toInt(), 0xFF2B6A7C.toInt(), 0xFFB9785A.toInt(), 0xFF2A1420.toInt())).apply { setBounds(0, 0, 716, 720); draw(Canvas(b)) }; return b }
+    private fun wall(n: String): Bitmap = javaClass.getResourceAsStream("/$n.jpg")!!.use { BitmapFactory.decodeStream(it) }
+    private fun picture() = wall("bramble")
+    @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun wallpapers() {
+        val d = BitmapDrawable(app.resources, wall("first_light")); val b = filling(d, 716, 720)!!; assertEquals(716, b.width); assertEquals(720, b.height); for (p in listOf(0 to 0, 715 to 0, 0 to 719, 715 to 719)) assertEquals(255, Color.alpha(b.getPixel(p.first, p.second)))
+        assertNull(filling(ColorDrawable(0), 716, 720)); assertEquals("Wallpaper", SettingsPages.find("wallp").first().first); assertEquals("Wallpaper", SettingsPages.find("backg").first().first)
+        for (n in listOf("bramble", "close_up", "under_leaf", "first_light", "night_hedge", "after_rain", "lighthouse", "blue_ribbon", "ember", "facets", "first_snow", "slate")) { a.window.decorView.background = BitmapDrawable(app.resources, wall(n)); idle(); val v = a.window.decorView; val p = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(p)); File("build/shots/wall_$n.png").outputStream().use { p.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }

@@ -32,6 +32,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **Bedside clock:** pull down on the lock screen. Red on black, with your next alarm. It only keeps the screen on while charging.
 - **134 icons drawn by hand for popular downloaded apps** (`art/icons/apps`), from what each one does. None copy the app's logo. Hold the app to use its own symbol or icon instead.
 - **Matching icons:** other apps' own one-colour symbols on a Bramble tile in the app's colour. Hold an app to give it back its own icon, or pick an icon pack.
+- **Our own wallpapers:** twelve, painted for the square screen in `art/wallpapers`. Hold an app and choose Wallpaper to change it.
 - **Our own sounds:** 10 ringtones, 12 notifications, 5 alarms and 24 system noises, written in `art/sounds`. They replace Android's.
 - **The home button only reads your finger**, since a swipe leaves an app. Hold it to go home.
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.

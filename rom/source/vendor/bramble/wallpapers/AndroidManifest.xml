@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing but pictures. The wallpaper picker finds them through this receiver, which is never called. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ca.itsraiden.bramble.wallpapers">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
+    <application android:label="@string/app_name" android:hasCode="false">
+        <receiver android:name=".Wallpapers" android:exported="true">
+            <intent-filter><action android:name="com.android.launcher3.action.PARTNER_CUSTOMIZATION" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

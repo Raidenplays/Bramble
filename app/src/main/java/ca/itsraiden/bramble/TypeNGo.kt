@@ -80,7 +80,7 @@ class Learned(c: Context) {
 /** Settings pages that can be found by typing. */
 object SettingsPages {
     private val all = listOf("Settings" to Settings.ACTION_SETTINGS, "Wi-Fi wifi network" to Settings.ACTION_WIFI_SETTINGS, "Bluetooth" to Settings.ACTION_BLUETOOTH_SETTINGS, "Mobile network data sim" to Settings.ACTION_NETWORK_OPERATOR_SETTINGS,
-        "Airplane mode" to Settings.ACTION_AIRPLANE_MODE_SETTINGS, "Display brightness screen" to Settings.ACTION_DISPLAY_SETTINGS, "Sound volume ringtone vibration" to Settings.ACTION_SOUND_SETTINGS, "Battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
+        "Airplane mode" to Settings.ACTION_AIRPLANE_MODE_SETTINGS, "Display brightness screen" to Settings.ACTION_DISPLAY_SETTINGS, "Wallpaper background picture" to Intent.ACTION_SET_WALLPAPER, "Sound volume ringtone vibration" to Settings.ACTION_SOUND_SETTINGS, "Battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
         "Battery saver" to Settings.ACTION_BATTERY_SAVER_SETTINGS, "Storage" to Settings.ACTION_INTERNAL_STORAGE_SETTINGS, "Apps" to Settings.ACTION_APPLICATION_SETTINGS, "Notifications" to "android.settings.NOTIFICATION_SETTINGS",
         "Do Not Disturb" to "android.settings.ZEN_MODE_SETTINGS", "Location gps" to Settings.ACTION_LOCATION_SOURCE_SETTINGS, "Security lock pin password fingerprint" to Settings.ACTION_SECURITY_SETTINGS, "Privacy" to Settings.ACTION_PRIVACY_SETTINGS,
         "Accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "Keyboard input" to Settings.ACTION_INPUT_METHOD_SETTINGS, "Language" to Settings.ACTION_LOCALE_SETTINGS, "Date and time clock" to Settings.ACTION_DATE_SETTINGS,

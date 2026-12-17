@@ -97,3 +97,13 @@ prebuilt_etc {
     sub_dir: "sysconfig",
     product_specific: true,
 }
+
+// BrambleOS's wallpapers, in place of LineageOS's set.
+android_app {
+    name: "BrambleWallpapers",
+    manifest: "wallpapers/AndroidManifest.xml",
+    resource_dirs: ["wallpapers/res"],
+    overrides: ["Backgrounds"],
+    sdk_version: "current",
+    product_specific: true,
+}
