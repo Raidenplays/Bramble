@@ -109,7 +109,7 @@ class BrambleTest {
     @Test @Config(sdk = [30], qualifiers = "w358dp-h360dp-xhdpi") fun squareKeyboardPhone() {
         shot("t1_apps"); assertEquals(15, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
         listOf("Music", "Reddit", "Messages", "Gmail").forEach { n -> a.open(a.apps.forPkg(pkg(n))!!.key); idle(20) }
-        a.pager.go(1); shot("t2_frames"); a.quick.open(); shot("t3_quick"); a.quick.close(); idle(); a.pager.go(0); shot("t4_hub")
+        a.pager.go(1); shot("t2_frames"); a.quick.open(); shot("t3_quick"); a.quick.close(); idle(); a.pager.go(0); shot("t4_hub"); a.hub.findViewWithText("Accounts")?.performClick(); shot("t4_drawer"); a.hub.closeDrawer(); idle(); (find(a.hub, "More") as View).performClick(); shot("t4_menu"); a.side.close(); idle(); swipe(300f, 500f, 300f, 60f); shot("t4_scrolled"); a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Discord") }); shot("t5_plain"); a.hub.closeDetail(); idle()
         a.hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); shot("t5_detail"); a.hub.closeDetail(); a.pager.go(2); idle()
         a.window.decorView.clearFocus(); a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_S)); assertTrue(a.search.isOpen); shot("t6_search")
     }

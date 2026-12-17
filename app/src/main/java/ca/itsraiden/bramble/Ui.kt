@@ -11,9 +11,11 @@ import android.widget.*
 
 /** Shared look: flat black surfaces split by hairlines, square corners, one blue, red only for "new". */
 object Ui {
-    const val ACCENT = 0xFF1BA1E2.toInt()
-    const val BG = 0xFF0A0A0A.toInt()
-    const val SURFACE = 0xFF1A1A1A.toInt()
+    const val ACCENT = 0xFF0092CC.toInt()
+    /** Whatever is selected or pressed. */
+    const val DEEP = 0xFF087099.toInt()
+    const val BG = 0xFF000000.toInt()
+    const val SURFACE = 0xFF1E1E1E.toInt()
     const val RAISED = 0xFF2A2A2A.toInt()
     const val LINE = 0xFF333333.toInt()
     const val TEXT = 0xFFFAFAFA.toInt()
@@ -21,13 +23,24 @@ object Ui {
     const val SPARK = 0xFFD9261C.toInt()
     const val BAR = 56
     // The Hub and other reading screens are black on white.
-    const val PAPER = 0xFFFCFCFC.toInt()
-    const val INK = 0xFF1C1C1C.toInt()
+    const val PAPER = 0xFFFFFFFF.toInt()
+    const val BAND = 0xFFEFEFEF.toInt()
+    const val INK = 0xFF262626.toInt()
     const val INK2 = 0xFF6A6A6A.toInt()
     const val PLINE = 0xFFDADADA.toInt()
-    const val BLUE = 0xFF0A78B8.toInt()
-    fun titleBar(): Drawable = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF1392D6.toInt(), 0xFF0A6CA8.toInt()))
-    fun actionBar(): Drawable = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF2B2B2B.toInt(), 0xFF101010.toInt()))
+    const val BLUE = 0xFF0092CC.toInt()
+    /** BlackBerry 10.3's title bar: light, flat, with a thin blue rule underneath. */
+    fun titleBar(c: Context): Drawable = object : Drawable() {
+        private val p = Paint(); private val rule = 2 * c.resources.displayMetrics.density
+        override fun draw(c: Canvas) {
+            val b = bounds; p.shader = null; p.color = BAND; c.drawRect(b, p)
+            p.shader = LinearGradient(b.left.toFloat(), 0f, b.right.toFloat(), 0f, DEEP, ACCENT, Shader.TileMode.CLAMP)
+            c.drawRect(b.left.toFloat(), b.bottom - rule, b.right.toFloat(), b.bottom.toFloat(), p)
+        }
+        override fun setAlpha(a: Int) {}
+        override fun setColorFilter(f: ColorFilter?) {}
+        @Deprecated("") override fun getOpacity() = PixelFormat.OPAQUE
+    }
 
     var regular: Typeface = Typeface.DEFAULT; private set
     var light: Typeface = Typeface.DEFAULT; private set
@@ -38,7 +51,7 @@ object Ui {
 
     fun pressable(color: Int = 0, radius: Float = 0f): Drawable {
         val base = GradientDrawable().apply { setColor(color); cornerRadius = radius }
-        val down = GradientDrawable().apply { setColor(ACCENT); alpha = 150; cornerRadius = radius }
+        val down = GradientDrawable().apply { setColor(DEEP); alpha = 190; cornerRadius = radius }
         // A solid blue press, not a ripple.
         return LayerDrawable(arrayOf(base, StateListDrawable().apply { setExitFadeDuration(160); addState(intArrayOf(android.R.attr.state_pressed), down); addState(intArrayOf(), ColorDrawable(0)) }))
     }
@@ -139,7 +152,7 @@ class SideMenu(ctx: Context) : FrameLayout(ctx) {
                 addView(context.label(m.title, 16f, if (m.on) Ui.ACCENT else Ui.TEXT, lines = 2), lp(0, WRAP, 1f))
                 setOnClickListener { close(); m.run() }
             }
-            if (last) { foot.addView(line(context), lp(MATCH, 1)); foot.addView(r, lp(MATCH, dp(54))) } else items.addView(r, lp(MATCH, dp(54)))
+            if (last) { foot.addView(line(context), lp(MATCH, 1)); foot.addView(r, lp(MATCH, dp(54))) } else { items.addView(r, lp(MATCH, dp(50))); items.addView(line(context), lp(MATCH, 1)) }
         }
         visibility = VISIBLE; panel.translationX = w.toFloat(); scrim.alpha = 0f
         panel.animate().translationX(0f).setDuration(170).setListener(null).start(); scrim.animate().alpha(1f).setDuration(170).start()
@@ -153,11 +166,33 @@ class SideMenu(ctx: Context) : FrameLayout(ctx) {
 }
 
 /** An action bar button: icon with its name underneath. */
-fun Context.action(res: Int, name: String, selected: Boolean = false, click: () -> Unit) = col(this).apply {
-    gravity = Gravity.CENTER; contentDescription = name
-    background = Ui.pressable(if (selected) 0xFF3A3A3A.toInt() else 0)
-    addView(icon(res, "", pad = 0), lp(dp(23), dp(23))); addView(label(name, 10.5f, lines = 1).apply { setPadding(0, dp(4), 0, 0) }, lp(WRAP, WRAP))
+fun Context.action(res: Int, name: String, click: () -> Unit) = col(this).apply {
+    gravity = Gravity.CENTER; contentDescription = name; background = Ui.pressable()
+    addView(icon(res, "", Ui.INK, 0), lp(dp(24), dp(24))); addView(label(name, 10.5f, Ui.INK, lines = 1).apply { setPadding(0, dp(4), 0, 0) }, lp(WRAP, WRAP))
     setOnClickListener { click() }
+}
+
+/**
+ * The bar along the bottom of BlackBerry 10.3's apps. The thing you do most sits in the middle in a blue circle that
+ * stands above the bar, with one action either side of it. Lay it over the bottom of the page, [HEIGHT] + [RISE] tall.
+ */
+class ActionBar(ctx: Context, start: View, left: View?, mainIcon: Int, mainName: String, right: View?, end: View?, main: () -> Unit) : FrameLayout(ctx) {
+    private val circle = ctx.icon(mainIcon, mainName, -1, 13)
+    private val name = ctx.label(mainName, 10.5f, Ui.INK, lines = 1)
+    init {
+        addView(View(ctx).apply { setBackgroundColor(0xFAEFEFEF.toInt()); isClickable = true }, fl(MATCH, dp(HEIGHT), Gravity.BOTTOM))
+        addView(start, fl(dp(54), dp(HEIGHT), Gravity.BOTTOM or Gravity.START))
+        left?.let { addView(it, fl(dp(SIDE), dp(HEIGHT), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { rightMargin = dp(69) }) }
+        right?.let { addView(it, fl(dp(SIDE), dp(HEIGHT), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { leftMargin = dp(69) }) }
+        end?.let { addView(it, fl(dp(48), dp(HEIGHT), Gravity.BOTTOM or Gravity.END)) }
+        fun disc(c: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c) }
+        circle.background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), disc(Ui.DEEP)); addState(intArrayOf(), disc(Ui.ACCENT)) }
+        addView(circle, fl(dp(48), dp(48), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(name, fl(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(3) })
+        circle.setOnClickListener { main() }
+    }
+    fun set(icon: Int, text: String) { circle.setImageResource(icon); circle.contentDescription = text; name.text = text }
+    companion object { const val HEIGHT = 48; const val RISE = 16; const val SIDE = 66 }
 }
 
 /** Slanted blue rule that sets the back button apart. */

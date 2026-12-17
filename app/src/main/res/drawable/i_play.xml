@@ -1,1 +1,2 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:pathData="M6,3L20,12L6,21L6,3z" android:strokeColor="#FFFFFF" android:fillColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" /></vector>
+<!-- play, from Material Design Icons (Apache 2.0), pictogrammers.com -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:pathData="M8,5.14V19.14L19,12.14L8,5.14Z" android:fillColor="#FFFFFF" /></vector>

@@ -134,7 +134,7 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
             val hsv = FloatArray(3).also { Color.colorToHSV(a.tint, it) }
             background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(a.tint, Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], hsv[2] * .55f)))); contentDescription = a.label
-            val bar = dp(34)
+            val bar = dp(if (short) 28 else 34)
             if (art != null) addView(ImageView(context).apply { setImageBitmap(art); scaleType = ImageView.ScaleType.CENTER_CROP }, fl(MATCH, MATCH).apply { bottomMargin = bar })
             if (shot != null && art == null) addView(Shot(shot), fl(MATCH, MATCH).apply { bottomMargin = bar })
             if (shot != null && (n == null || !NotifStore.unread(n)) && art == null) Unit
@@ -146,11 +146,11 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
                 addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || shot != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
             }, fl(MATCH, WRAP, if (art != null || shot != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
             addView(row(context).apply {
-                setBackgroundColor(0xFF141414.toInt()); setPadding(dp(8), 0, 0, 0)
+                setBackgroundColor(0xF5FFFFFF.toInt()); setPadding(dp(4), 0, 0, 0)
                 addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(20), dp(20)))
-                addView(context.label(a.label, 13f, lines = 1).apply { setPadding(dp(8), 0, 0, 0) }, lp(0, WRAP, 1f))
+                addView(context.label(a.label, 14f, Ui.INK, lines = 1).apply { setPadding(dp(5), 0, 0, 0) }, lp(0, WRAP, 1f))
                 if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
-                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.TEXT, 9) { apps.close(f) }, lp(bar, bar))
+                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.INK, if (short) 7 else 9) { apps.close(f) }, lp(bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
             foreground = Ui.pressable(); setOnClickListener { launch(f) }
         }
