@@ -1,0 +1,194 @@
+--- a/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml
++++ b/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml
+@@ -69,16 +69,26 @@
+         <item>Flashlight</item>
+         <item>Camera</item>
+         <item>Browser</item>
+-        <item>Notifications</item>
++        <item>Bramble Hub</item>
++        <item>Search</item>
+         <item>Settings</item>
++        <item>Phone</item>
++        <item>Messages</item>
++        <item>Music</item>
++        <item>Lock the phone</item>
+     </string-array>
+     <string-array name="press_values">
+         <item>none</item>
+         <item>flashlight</item>
+         <item>camera</item>
+         <item>browser</item>
+-        <item>notifications</item>
++        <item>hub</item>
++        <item>search</item>
+         <item>settings</item>
++        <item>phone</item>
++        <item>messages</item>
++        <item>music</item>
++        <item>lock</item>
+     </string-array>
+ 
+     <!-- Display mode screen -->
+--- a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java
++++ b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java
+@@ -68,8 +68,15 @@
+     }
+ 
+     public static KeyboardSettings defaults() {
++        // BrambleOS: both shortcut keys do something from the start. 326 is FUNC1 on the keyboard
++        // and 327 the side key, as in PocketKeyPolicy.
++        Map<Press, String> presses = new HashMap<>();
++        presses.put(new Press(326, false), "hub");
++        presses.put(new Press(326, true), "flashlight");
++        presses.put(new Press(327, false), "camera");
++        presses.put(new Press(327, true), "search");
+         return new KeyboardSettings(SwipeMode.OFF, true, 3500, 250, 0.08,
+-                Collections.emptyMap());
++                Collections.emptyMap(), presses);
+     }
+ 
+     public static final class Chord {
+--- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4400,6 +4400,8 @@
+     @Override
+     public boolean interceptUnhandledKey(KeyEvent event, IBinder focusedToken) {
+         // Note: This method is only called if the initial down was unhandled.
++        // BrambleOS: Sym, and Alt with a letter, where no text field wanted them.
++        if (mPocketKeys != null && mPocketKeys.unhandledKey(event)) return true;
+         if (DEBUG_INPUT) {
+             final KeyInterceptionInfo info =
+                     mWindowManagerInternal.getKeyInterceptionInfoFromToken(focusedToken);
+--- a/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java
+@@ -4,7 +4,6 @@
+ package com.android.server.policy;
+ 
+ import android.app.KeyguardManager;
+-import android.app.StatusBarManager;
+ import android.content.ActivityNotFoundException;
+ import android.content.BroadcastReceiver;
+ import android.content.Context;
+@@ -316,6 +315,76 @@
+         schedule();
+     }
+ 
++    /** How long one press of Alt waits for its letter. */
++    private static final long ALT_WAIT_MILLIS = 2000;
++    /** Alt went down by itself. Both are set on the input dispatcher thread. */
++    private boolean mAltAlone;
++    private long mAltTapped = -ALT_WAIT_MILLIS;
++
++    /**
++     * BrambleOS: a key on the phone's keyboard that the app in front had no use for. In a text
++     * field Sym and Alt type, and never get here. Anywhere else Sym searches, and Alt with a
++     * letter opens an app. The letters are ones whose Alt symbol isn't a digit, because typing a
++     * number on the home screen dials it.
++     */
++    boolean unhandledKey(KeyEvent event) {
++        InputDevice device = event.getDevice();
++        if (device == null || !"aw9523-key".equals(device.getName())) return false;
++        int code = event.getKeyCode();
++        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
++        if (code == KeyEvent.KEYCODE_ALT_LEFT || code == KeyEvent.KEYCODE_ALT_RIGHT) {
++            if (down) {
++                if (event.getRepeatCount() == 0) mAltAlone = true;
++            } else {
++                if (mAltAlone && !event.isCanceled()) mAltTapped = event.getEventTime();
++                mAltAlone = false;
++            }
++            return false;
++        }
++        String action = null;
++        if (code == KeyEvent.KEYCODE_SYM) {
++            action = "search";
++        } else {
++            boolean alt = event.isAltPressed()
++                    || event.getDownTime() - mAltTapped < ALT_WAIT_MILLIS;
++            if (alt) action = letterAction(code);
++            if (!down) mAltTapped = -ALT_WAIT_MILLIS;
++        }
++        mAltAlone = false;
++        if (action == null) return false;
++        if (down && event.getRepeatCount() == 0) {
++            final String run = action;
++            mHandler.post(() -> run(run));
++        }
++        return true;
++    }
++
++    private static String letterAction(int keyCode) {
++        switch (keyCode) {
++            case KeyEvent.KEYCODE_A: return "contacts";
++            case KeyEvent.KEYCODE_B: return "browser";
++            case KeyEvent.KEYCODE_I: return "pictures";
++            case KeyEvent.KEYCODE_K: return "lock";
++            case KeyEvent.KEYCODE_L: return "calendar";
++            case KeyEvent.KEYCODE_M: return "messages";
++            case KeyEvent.KEYCODE_N: return "music";
++            case KeyEvent.KEYCODE_O: return "settings";
++            case KeyEvent.KEYCODE_P: return "phone";
++            case KeyEvent.KEYCODE_T: return "clock";
++            case KeyEvent.KEYCODE_U: return "calculator";
++            default: return null;
++        }
++    }
++
++    private static Intent app(String category) {
++        return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category);
++    }
++
++    private static Intent bramble(String screen) {
++        return new Intent("ca.itsraiden.bramble." + screen)
++                .setClassName("ca.itsraiden.bramble", "ca.itsraiden.bramble.LauncherActivity");
++    }
++
+     /** Registered action IDs, the same names the settings app saves. */
+     private void run(String action) {
+         if ("flashlight".equals(action)) {
+@@ -324,14 +393,40 @@
+         }
+         KeyguardManager keyguard = mContext.getSystemService(KeyguardManager.class);
+         if (keyguard == null || keyguard.isKeyguardLocked()) return;
+-        if ("notifications".equals(action)) {
+-            StatusBarManager bar = mContext.getSystemService(StatusBarManager.class);
+-            if (bar != null) bar.expandNotificationsPanel();
++        if ("lock".equals(action)) {
++            PowerManager power = mContext.getSystemService(PowerManager.class);
++            if (power != null) power.goToSleep(SystemClock.uptimeMillis());
+             return;
+         }
+         Intent intent;
+-        if ("browser".equals(action)) {
+-            intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER);
++        // BrambleOS has no notification shade: the Hub is where notifications are.
++        if ("notifications".equals(action) || "hub".equals(action)) {
++            intent = bramble("HUB");
++        } else if ("search".equals(action)) {
++            intent = bramble("SEARCH");
++        } else if ("contacts".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_CONTACTS);
++        } else if ("pictures".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_GALLERY);
++        } else if ("calendar".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_CALENDAR);
++        } else if ("messages".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_MESSAGING);
++        } else if ("music".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_MUSIC);
++        } else if ("calculator".equals(action)) {
++            intent = app(Intent.CATEGORY_APP_CALCULATOR);
++        } else if ("phone".equals(action)) {
++            intent = new Intent(Intent.ACTION_DIAL);
++        } else if ("clock".equals(action)) {
++            intent = new Intent("android.intent.action.SHOW_ALARMS");
++        } else if ("browser".equals(action)) {
++            // The one picked in Settings. Not every browser answers to the browser category.
++            String name = mContext.getPackageManager().getDefaultBrowserPackageNameAsUser(
++                    UserHandle.myUserId());
++            intent = name == null ? null
++                    : mContext.getPackageManager().getLaunchIntentForPackage(name);
++            if (intent == null) intent = app(Intent.CATEGORY_APP_BROWSER);
+         } else if ("camera".equals(action)) {
+             // MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA; MediaStore is in an apex services.core doesn't link.
+             intent = new Intent("android.media.action.STILL_IMAGE_CAMERA");

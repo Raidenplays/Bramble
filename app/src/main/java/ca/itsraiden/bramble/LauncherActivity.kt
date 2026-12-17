@@ -103,9 +103,13 @@ open class LauncherActivity : Activity(), HubHost {
     }
     /** Requests from the switcher service. */
     private fun act(a: String?): Boolean {
-        if (a != FRAMES && a != SEARCH) return false
+        if (a != FRAMES && a != SEARCH && a != HUB) return false
+        val onHub = pager.page == 0 && !wasAway && !search.isOpen && !quick.isOpen
         side.close(); quick.close(); folder.close(); hub.shut()
-        if (a == SEARCH) { pager.go(2, false); search.open() } else { search.close(); pager.go(1, !wasAway) }
+        if (a == SEARCH) { pager.go(2, false); search.open() } else if (a == HUB) {
+            // The Fn key: the Hub from anywhere, and pressed again there, back home.
+            search.close(); pager.go(if (onHub) homePage() else 0, !wasAway)
+        } else { search.close(); pager.go(1, !wasAway) }
         return true
     }
     private val wasAway get() = !hasWindowFocus()
@@ -113,6 +117,7 @@ open class LauncherActivity : Activity(), HubHost {
     companion object {
         const val FRAMES = "ca.itsraiden.bramble.FRAMES"
         const val SEARCH = "ca.itsraiden.bramble.SEARCH"
+        const val HUB = "ca.itsraiden.bramble.HUB"
         var inFront = false; private set
         private var page = -1
         val hubInFront get() = inFront && page == 0

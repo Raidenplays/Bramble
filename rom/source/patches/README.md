@@ -8,6 +8,9 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 
 - `0112` to `0126` give every other built-in app the same look: title bar, tabs, buttons, switches, menus and dialogs. The look itself isn't in them. They point each app at `vendor/bramble/kit`, so change it there (`make.py`) and every app follows.
 
+- `0127` gives the phone's own keys a word bar: suggestions, autocorrect, an emoji button, and the keyboard's dark theme in BB10's colours. `PhysicalTyping.java` is the heart of it.
+- `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator.
+
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 
 The app icons are overlays in `vendor/bramble/icons`, made from the drawings in `art/icons`. Edit a drawing there, then run `python3 art/icons/to_android.py rom/source/vendor/bramble/icons`.

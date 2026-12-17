@@ -137,6 +137,7 @@ class BrambleTest {
     @Test fun framesRequestLandsOnFrames() {
         a.pager.go(0, false); a.onNewIntent(Intent(LauncherActivity.FRAMES)); idle(); assertEquals(1, a.pager.page)
         a.onNewIntent(Intent(LauncherActivity.SEARCH)); idle(); assertTrue(a.search.isOpen)
+        a.onNewIntent(Intent(LauncherActivity.HUB)); idle(); assertFalse(a.search.isOpen); assertEquals(0, a.pager.page)
     }
     /** The Hub over another app: half pulled, open, stepped back out of. */
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun peekOverAnotherApp() {

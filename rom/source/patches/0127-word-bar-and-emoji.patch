@@ -1,0 +1,836 @@
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_alt_on.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_alt_on.xml
+new file mode 100644
+index 0000000..ec5c72c
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_alt_on.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="26dp" android:viewportWidth="26" android:viewportHeight="26">
++    <path android:pathData="M2.5,18 L6,8 L9.5,18 M3.8,14.6 H8.2 M12.5,8 V18 H16.5 M17.5,8 H24 M20.75,8 V18" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
++</vector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_emoji_key.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_emoji_key.xml
+new file mode 100644
+index 0000000..ac81be4
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_emoji_key.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<!-- A round smile, drawn for this bar -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="26dp" android:viewportWidth="26" android:viewportHeight="26">
++    <path android:pathData="M13,3.2 A9.8,9.8 0 1 1 12.99,3.2 Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" />
++    <path android:pathData="M9.3,8.9 A1.4,1.6 0 1 1 9.29,8.9 Z M16.7,8.9 A1.4,1.6 0 1 1 16.69,8.9 Z" android:fillColor="#FFFFFF" />
++    <path android:pathData="M7.9,14.6 C9.2,20 16.8,20 18.1,14.6" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" />
++</vector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_plain.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_plain.xml
+new file mode 100644
+index 0000000..9788bda
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_plain.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@color/key_background_lxx_dark" />
++    <item android:gravity="start" android:width="1px" android:drawable="@color/bramble_key_line" />
++    <item android:gravity="top" android:height="1px" android:drawable="@color/bramble_key_line" />
++</layer-list>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_side.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_side.xml
+new file mode 100644
+index 0000000..7d20bfd
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_key_side.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@color/bramble_key_side" />
++    <item android:gravity="start" android:width="1px" android:drawable="@color/bramble_key_line" />
++    <item android:gravity="top" android:height="1px" android:drawable="@color/bramble_key_line" />
++</layer-list>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_shift_on.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_shift_on.xml
+new file mode 100644
+index 0000000..4e8ba17
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_shift_on.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="26dp" android:viewportWidth="26" android:viewportHeight="26">
++    <path android:pathData="M13,4.5 L21.5,13.5 H17 V21 H9 V13.5 H4.5 Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
++</vector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_bar.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_bar.xml
+new file mode 100644
+index 0000000..59afaf6
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_bar.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item>
++        <shape android:shape="rectangle">
++            <gradient android:angle="270" android:startColor="#2B2B2B" android:endColor="#101010" />
++        </shape>
++    </item>
++    <item android:gravity="top" android:height="1dp" android:drawable="@color/highlight_color_lxx_dark" />
++</layer-list>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_divider.xml b/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_divider.xml
+new file mode 100644
+index 0000000..55df036
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/drawable/bramble_word_divider.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetTop="9dp" android:insetBottom="9dp">
++    <shape android:shape="rectangle">
++        <size android:width="1dp" />
++        <solid android:color="#4A4A4A" />
++    </shape>
++</inset>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_functional_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_functional_lxx_dark.xml
+index fd1dbb9..0dc3767 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_functional_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_functional_lxx_dark.xml
+@@ -18,5 +18,5 @@
+     <!-- Functional keys. -->
+     <item android:state_pressed="true"
+           android:drawable="@color/key_background_pressed_lxx_dark" />
+-    <item android:drawable="@color/key_background_lxx_dark" />
++    <item android:drawable="@drawable/bramble_key_side" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_lxx_dark.xml
+index 161592d..8ab3eb5 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/btn_keyboard_key_lxx_dark.xml
+@@ -17,9 +17,9 @@
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <!-- Action keys. -->
+     <item android:state_active="true" android:state_pressed="true"
+-          android:drawable="@drawable/btn_keyboard_key_active_pressed_lxx_dark" />
++          android:drawable="@color/highlight_color_lxx_dark" />
+     <item android:state_active="true"
+-          android:drawable="@drawable/btn_keyboard_key_active_lxx_dark" />
++          android:drawable="@color/key_background_pressed_lxx_dark" />
+ 
+     <!-- Toggle keys. Use checkable/checked state. -->
+     <item android:state_checkable="true" android:state_checked="true" android:state_pressed="true"
+@@ -40,5 +40,5 @@
+     <!-- Normal keys. -->
+     <item android:state_pressed="true"
+           android:drawable="@color/key_background_pressed_lxx_dark" />
+-    <item android:drawable="@color/key_background_lxx_dark" />
++    <item android:drawable="@drawable/bramble_key_plain" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_activity_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_activity_lxx_dark.xml
+index b916d4f..ec1c2db 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_activity_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_activity_lxx_dark.xml
+@@ -25,9 +25,9 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_activity_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_activity_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_activity_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item
+         android:drawable="@drawable/ic_emoji_activity_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_emoticons_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_emoticons_lxx_dark.xml
+index a8f167a..c4b6135 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_emoticons_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_emoticons_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_emoticons_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_emoticons_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_emoticons_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_emoticons_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_flag_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_flag_lxx_dark.xml
+index 8bd0fd7..b0ecf3b 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_flag_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_flag_lxx_dark.xml
+@@ -25,9 +25,9 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_flag_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_flag_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_flag_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item
+         android:drawable="@drawable/ic_emoji_flag_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_food_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_food_lxx_dark.xml
+index 19d7d57..737e9eb 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_food_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_food_lxx_dark.xml
+@@ -25,9 +25,9 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_food_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_food_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_food_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item
+         android:drawable="@drawable/ic_emoji_food_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_nature_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_nature_lxx_dark.xml
+index 6f03e50..562eab5 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_nature_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_nature_lxx_dark.xml
+@@ -25,9 +25,9 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_nature_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_nature_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_nature_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item
+         android:drawable="@drawable/ic_emoji_nature_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_objects_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_objects_lxx_dark.xml
+index cf150f4..d0eaaf1 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_objects_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_objects_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_objects_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_objects_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_objects_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_objects_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_people_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_people_lxx_dark.xml
+index f91b5c4..850f0bd 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_people_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_people_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_people_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_people_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_people_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_people_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_places_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_places_lxx_dark.xml
+index ace0364..3fec28d 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_places_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_places_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_places_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_places_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_places_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_places_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_recents_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_recents_lxx_dark.xml
+index 50f0e08..96ff680 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_recents_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_recents_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_recents_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_recents_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_recents_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_recents_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_symbols_lxx_dark.xml b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_symbols_lxx_dark.xml
+index d2dbc22..365b5fa 100644
+--- a/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_symbols_lxx_dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/drawable/ic_emoji_symbols_lxx_dark.xml
+@@ -25,8 +25,8 @@
+     <item
+         android:state_pressed="true"
+         android:drawable="@drawable/ic_emoji_symbols_activated_lxx_dark" />
+-    <item
+-        android:state_selected="true"
+-        android:drawable="@drawable/ic_emoji_symbols_activated_lxx_dark" />
++    <item android:state_selected="true">
++        <bitmap android:gravity="center" android:src="@drawable/ic_emoji_symbols_activated_lxx_dark" android:tint="@color/highlight_color_lxx_dark" />
++    </item>
+     <item android:drawable="@drawable/ic_emoji_symbols_normal_lxx_dark" />
+ </selector>
+diff --git a/packages/inputmethods/LatinIME/java/res/layout/suggestions_strip.xml b/packages/inputmethods/LatinIME/java/res/layout/suggestions_strip.xml
+index 47e9a91..8295baa 100644
+--- a/packages/inputmethods/LatinIME/java/res/layout/suggestions_strip.xml
++++ b/packages/inputmethods/LatinIME/java/res/layout/suggestions_strip.xml
+@@ -24,6 +24,8 @@
+          We just need to ignore the system's audio and haptic feedback settings. -->
+     <LinearLayout
+         android:id="@+id/suggestions_strip"
++        android:layout_toRightOf="@+id/suggestions_strip_emoji_key"
++        android:layout_toLeftOf="@+id/suggestions_strip_voice_key"
+         android:orientation="horizontal"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+@@ -52,6 +54,16 @@
+             android:textSize="16sp"
+             style="?attr/suggestionWordStyle" />
+     </LinearLayout>
++    <ImageButton
++        android:id="@+id/suggestions_strip_emoji_key"
++        android:layout_width="@dimen/config_suggestions_strip_edge_key_width"
++        android:layout_height="fill_parent"
++                android:layout_alignParentLeft="true"
++        android:layout_centerVertical="true"
++        android:src="@drawable/bramble_emoji_key"
++        android:scaleType="center"
++        android:contentDescription="@string/spoken_description_emoji"
++        style="?attr/suggestionWordStyle" />
+     <ImageButton
+         android:id="@+id/suggestions_strip_voice_key"
+         android:layout_width="@dimen/config_suggestions_strip_edge_key_width"
+diff --git a/packages/inputmethods/LatinIME/java/res/values/bramble.xml b/packages/inputmethods/LatinIME/java/res/values/bramble.xml
+new file mode 100644
+index 0000000..4315d26
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/res/values/bramble.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++    <color name="bramble_key_line">#383838</color>
++    <color name="bramble_key_side">#262626</color>
++</resources>
+diff --git a/packages/inputmethods/LatinIME/java/res/values/colors.xml b/packages/inputmethods/LatinIME/java/res/values/colors.xml
+index 03619d2..e557a16 100644
+--- a/packages/inputmethods/LatinIME/java/res/values/colors.xml
++++ b/packages/inputmethods/LatinIME/java/res/values/colors.xml
+@@ -39,22 +39,22 @@
+     <color name="emoji_tab_page_indicator_background_lxx_light">#E4E7E9</color>
+     <!-- Color resources for LXX_Dark theme.
+          10%:0x19 50%:0x80 70%:0xB3 75%:0xC0 80%:0xCC 85%:0xD9 90%:0xE6  -->
+-    <color name="key_text_color_lxx_dark">#CCFFFFFF</color>
+-    <color name="key_functional_text_color_lxx_dark">#CCFFFFFF</color>
++    <color name="key_text_color_lxx_dark">#FFFFFF</color>
++    <color name="key_functional_text_color_lxx_dark">#33ADE0</color>
+     <color name="key_text_inactive_color_lxx_dark">#80FFFFFF</color>
+-    <color name="key_hint_letter_color_lxx_dark">#80FFFFFF</color>
++    <color name="key_hint_letter_color_lxx_dark">#8A8A8A</color>
+     <color name="language_on_spacebar_text_color_lxx_dark">#B3FFFFFF</color>
+-    <color name="highlight_color_lxx_dark">#80CBC4</color>
+-    <color name="auto_correct_color_lxx_dark">#FFFFFF</color>
+-    <color name="typed_word_color_lxx_dark">#D9FFFFFF</color>
+-    <color name="suggested_word_color_lxx_dark">#B3FFFFFF</color>
+-    <color name="gesture_trail_color_lxx_dark">#80CBC4</color>
+-    <color name="sliding_key_input_preview_color_lxx_dark">#B380CBC4</color>
+-    <color name="key_background_lxx_dark">#263238</color>
+-    <color name="key_background_pressed_lxx_dark">#19FFFFFF</color>
+-    <color name="suggested_word_background_selected_lxx_dark">#19FFFFFF</color>
+-    <color name="gesture_floating_preview_color_lxx_dark">#E621272B</color>
+-    <color name="emoji_tab_page_indicator_background_lxx_dark">#21272B</color>
++    <color name="highlight_color_lxx_dark">#33ADE0</color>
++    <color name="auto_correct_color_lxx_dark">#33ADE0</color>
++    <color name="typed_word_color_lxx_dark">#FFFFFF</color>
++    <color name="suggested_word_color_lxx_dark">#D0D0D0</color>
++    <color name="gesture_trail_color_lxx_dark">#33ADE0</color>
++    <color name="sliding_key_input_preview_color_lxx_dark">#B333ADE0</color>
++    <color name="key_background_lxx_dark">#141414</color>
++    <color name="key_background_pressed_lxx_dark">#0078AD</color>
++    <color name="suggested_word_background_selected_lxx_dark">#0078AD</color>
++    <color name="gesture_floating_preview_color_lxx_dark">#E6141414</color>
++    <color name="emoji_tab_page_indicator_background_lxx_dark">#262626</color>
+     <!-- Color resources for setup wizard and tutorial -->
+     <color name="setup_background">#FFEBEBEB</color>
+     <color name="setup_text_dark">#FF707070</color>
+diff --git a/packages/inputmethods/LatinIME/java/res/values/themes-lxx-dark.xml b/packages/inputmethods/LatinIME/java/res/values/themes-lxx-dark.xml
+index ae8dd1d..3271c86 100644
+--- a/packages/inputmethods/LatinIME/java/res/values/themes-lxx-dark.xml
++++ b/packages/inputmethods/LatinIME/java/res/values/themes-lxx-dark.xml
+@@ -42,7 +42,7 @@
+         name="KeyboardView.LXX_Dark"
+         parent="KeyboardView.LXX"
+     >
+-        <item name="android:background">@drawable/keyboard_background_lxx_dark</item>
++        <item name="android:background">#0A0A0A</item>
+         <item name="keyBackground">@drawable/btn_keyboard_key_lxx_dark</item>
+         <item name="functionalKeyBackground">@drawable/btn_keyboard_key_functional_lxx_dark</item>
+         <item name="spacebarBackground">@drawable/btn_keyboard_spacebar_lxx_dark</item>
+@@ -138,8 +138,8 @@
+         <item name="centerSuggestionPercentile">@fraction/config_center_suggestion_percentile</item>
+         <item name="maxMoreSuggestionsRow">@integer/config_max_more_suggestions_row</item>
+         <item name="minMoreSuggestionsWidth">@fraction/config_min_more_suggestions_width</item>
+-        <item name="android:background">@drawable/keyboard_suggest_strip_lxx_dark</item>
+-        <item name="android:src">@drawable/suggestions_strip_divider_lxx_dark</item>
++        <item name="android:background">@drawable/bramble_word_bar</item>
++        <item name="android:src">@drawable/bramble_word_divider</item>
+         <item name="suggestionStripOptions">autoCorrectBold|validTypedWordBold</item>
+         <item name="colorValidTypedWord">@color/typed_word_color_lxx_dark</item>
+         <item name="colorTypedWord">@color/typed_word_color_lxx_dark</item>
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
+index 0e813ae..fe43006 100644
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
+@@ -291,7 +291,10 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
+             @Nonnull final KeyboardSwitchState toggleState) {
+         final int visibility =  isImeSuppressedByHardwareKeyboard(settingsValues, toggleState)
+                 ? View.GONE : View.VISIBLE;
+-        mKeyboardView.setVisibility(visibility);
++        // BrambleOS: just the word bar over the phone's own keys.
++        final boolean barOnly = toggleState == KeyboardSwitchState.OTHER
++                && mLatinIME.usesPhysicalBar();
++        mKeyboardView.setVisibility(barOnly ? View.GONE : visibility);
+         // The visibility of {@link #mKeyboardView} must be aligned with {@link #MainKeyboardFrame}.
+         // @see #getVisibleKeyboardView() and
+         // @see LatinIME#onComputeInset(android.inputmethodservice.InputMethodService.Insets)
+@@ -350,7 +353,11 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
+     public void onToggleKeyboard(@Nonnull final KeyboardSwitchState toggleState) {
+         KeyboardSwitchState currentState = getKeyboardSwitchState();
+         Log.w(TAG, "onToggleKeyboard() : Current = " + currentState + " : Toggle = " + toggleState);
+-        if (currentState == toggleState) {
++        if (currentState == toggleState && mLatinIME.usesPhysicalBar()) {
++            // Back to the bar it was opened from.
++            resetKeyboardStateToAlphabet(0, RecapitalizeStatus.NOT_A_RECAPITALIZE_MODE);
++            setAlphabetKeyboard();
++        } else if (currentState == toggleState) {
+             mLatinIME.stopShowingInputView();
+             mLatinIME.hideWindow();
+             setAlphabetKeyboard();
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardTheme.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardTheme.java
+index 0b5c0d7..392a08e 100644
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardTheme.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardTheme.java
+@@ -42,7 +42,7 @@ public final class KeyboardTheme implements Comparable<KeyboardTheme> {
+     public static final int THEME_ID_AUTO_DARK = 5;
+     public static final int THEME_ID_YOU = 6;
+     public static final int THEME_ID_OLED = 7;
+-    public static final int DEFAULT_THEME_ID = THEME_ID_AUTO_DARK;
++    public static final int DEFAULT_THEME_ID = THEME_ID_LXX_DARK; // BrambleOS
+ 
+     private static KeyboardTheme[] AVAILABLE_KEYBOARD_THEMES;
+ 
+@@ -115,7 +115,9 @@ public final class KeyboardTheme implements Comparable<KeyboardTheme> {
+     /* package private for testing */
+     static KeyboardTheme getDefaultKeyboardTheme(final SharedPreferences prefs,
+             final int sdkVersion, final KeyboardTheme[] availableThemeArray) {
+-        // TODO: This search algorithm isn't optimal if there are many themes.
++        // BrambleOS: ours first, rather than whichever is newest.
++        final KeyboardTheme ours = searchKeyboardThemeById(DEFAULT_THEME_ID, availableThemeArray);
++        if (ours != null) return ours;
+         for (final KeyboardTheme theme : availableThemeArray) {
+             if (sdkVersion >= theme.mMinApiVersion) {
+                 return theme;
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
+index f840c79..5ee0176 100644
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
+@@ -123,6 +123,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+         DictionaryFacilitator.DictionaryInitializationListener,
+         PermissionsManager.PermissionsResultCallback {
+     private org.lineageos.pocketinput.PocketInputRuntime mPocketInput;
++    private final PhysicalTyping mPhysicalTyping = new PhysicalTyping(this);
+     static final String TAG = LatinIME.class.getSimpleName();
+     private static final boolean TRACE = false;
+ 
+@@ -616,8 +617,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+         KeyboardSwitcher.init(this);
+         super.onCreate();
+         mPocketInput = new org.lineageos.pocketinput.PocketInputRuntime(this);
+-        mPocketInput.setSymbolsPage(() -> mKeyboardSwitcher.onToggleKeyboard(
+-                KeyboardSwitcher.KeyboardSwitchState.SYMBOLS_SHIFTED));
++        mPocketInput.setSymbolsPage(this::onSymKey);
+ 
+         mHandler.onCreate();
+ 
+@@ -933,6 +933,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+     }
+ 
+     void onStartInputInternal(final EditorInfo editorInfo, final boolean restarting) {
++        mPhysicalTyping.reset();
++        // The field before this one may not have wanted the bar, or may have.
++        if (isInputViewShown()) updateInputViewShown();
+         super.onStartInput(editorInfo, restarting);
+ 
+         // If the primary hint language does not match the current subtype language, then try
+@@ -1293,13 +1296,17 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+         final int suggestionsHeight = (!mKeyboardSwitcher.isShowingEmojiPalettes()
+                 && mSuggestionStripView.getVisibility() == View.VISIBLE)
+                 ? mSuggestionStripView.getHeight() : 0;
+-        final int visibleTopY = inputHeight - visibleKeyboardView.getHeight() - suggestionsHeight;
++        // A hidden keyboard keeps its last height, and the bar stands on its own without it.
++        final int keyboardHeight = visibleKeyboardView.isShown()
++                ? visibleKeyboardView.getHeight() : 0;
++        final int visibleTopY = inputHeight - keyboardHeight - suggestionsHeight;
+         mSuggestionStripView.setMoreSuggestionsHeight(visibleTopY);
+         // Need to set expanded touchable region only if a keyboard view is being shown.
+-        if (visibleKeyboardView.isShown()) {
++        if (visibleKeyboardView.isShown() || suggestionsHeight > 0) {
+             final int touchLeft = 0;
+-            final int touchTop = mKeyboardSwitcher.isShowingMoreKeysPanel() ? 0 : visibleTopY;
+-            final int touchRight = visibleKeyboardView.getWidth();
++            final int touchTop = mKeyboardSwitcher.isShowingMoreKeysPanel()
++                    || mSuggestionStripView.isShowingMoreSuggestionPanel() ? 0 : visibleTopY;
++            final int touchRight = mInputView.getWidth();
+             final int touchBottom = inputHeight;
+             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+             outInsets.touchableRegion.set(touchLeft, touchTop, touchRight, touchBottom);
+@@ -1326,7 +1333,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+ 
+     @Override
+     public boolean onShowInputRequested(final int flags, final boolean configChange) {
+-        if (isImeSuppressedByHardwareKeyboard()) {
++        if (isImeSuppressedByHardwareKeyboard() || usesPhysicalBar()) {
+             return true;
+         }
+         return super.onShowInputRequested(flags, configChange);
+@@ -1337,7 +1344,49 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+         if (mIsExecutingStartShowingInputView) {
+             return true;
+         }
+-        return super.onEvaluateInputViewShown();
++        return super.onEvaluateInputViewShown() || usesPhysicalBar();
++    }
++
++    /** BrambleOS: with the phone's own keys, writing gets just the word bar, not a keyboard. */
++    public boolean usesPhysicalBar() {
++        return Settings.readHasHardwareKeyboard(getResources().getConfiguration())
++                && mPhysicalTyping.fits(getCurrentInputEditorInfo());
++    }
++
++    void onPhysicalEvent(final Event event, final int shiftMode) {
++        if (mKeyboardSwitcher.getKeyboardSwitchState()
++                != KeyboardSwitcher.KeyboardSwitchState.HIDDEN) {
++            // Typing puts the emoji or symbols away.
++            mKeyboardSwitcher.resetKeyboardStateToAlphabet(getCurrentAutoCapsState(),
++                    getCurrentRecapitalizeState());
++            mKeyboardSwitcher.setAlphabetKeyboard();
++        }
++        updateStateAfterInputTransaction(mInputLogic.onCodeInput(mSettings.getCurrent(), event,
++                shiftMode, mKeyboardSwitcher.getCurrentKeyboardScriptId(), mHandler));
++        mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
++    }
++
++    /** The Sym key steps through symbols, then emoji, then back to the bar. */
++    private void onSymKey() {
++        final KeyboardSwitcher.KeyboardSwitchState showing =
++                mKeyboardSwitcher.getKeyboardSwitchState();
++        mKeyboardSwitcher.onToggleKeyboard(
++                showing == KeyboardSwitcher.KeyboardSwitchState.SYMBOLS_SHIFTED
++                || showing == KeyboardSwitcher.KeyboardSwitchState.EMOJI
++                        ? KeyboardSwitcher.KeyboardSwitchState.EMOJI
++                        : KeyboardSwitcher.KeyboardSwitchState.SYMBOLS_SHIFTED);
++    }
++
++    /** Shows on the bar that Shift or Alt is waiting for a letter. */
++    void showPhysicalModifiers(final boolean shift, final boolean alt, final boolean locked) {
++        if (hasSuggestionStripView()) mSuggestionStripView.showModifiers(shift, alt, locked);
++    }
++
++    void finishPhysicalWord() {
++        if (!isInputViewShown()) return;
++        mHandler.cancelUpdateSuggestionStrip();
++        mInputLogic.finishInput();
++        setNeutralSuggestionStrip();
+     }
+ 
+     @Override
+@@ -1899,6 +1948,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+     @Override
+     public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
+         if (mPocketInput != null && mPocketInput.onKeyDown(keyEvent)) return true;
++        if (mPhysicalTyping.onKeyDown(keyCode, keyEvent)) return true;
+         if (mEmojiAltPhysicalKeyDetector == null) {
+             mEmojiAltPhysicalKeyDetector = new EmojiAltPhysicalKeyDetector(
+                     getApplicationContext().getResources());
+@@ -1925,8 +1975,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
+     public boolean onKeyUp(final int keyCode, final KeyEvent keyEvent) {
+         if (mPocketInput != null && mPocketInput.onKeyUp(keyEvent)) {
+             if (mPocketInput.takeCapsLockChange()) showPocketCapsLock();
++            mPhysicalTyping.onKeyUp(keyCode, keyEvent);
+             return true;
+         }
++        if (mPhysicalTyping.onKeyUp(keyCode, keyEvent)) return true;
+         if (mEmojiAltPhysicalKeyDetector == null) {
+             mEmojiAltPhysicalKeyDetector = new EmojiAltPhysicalKeyDetector(
+                     getApplicationContext().getResources());
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/PhysicalTyping.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/PhysicalTyping.java
+new file mode 100644
+index 0000000..761df29
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/PhysicalTyping.java
+@@ -0,0 +1,190 @@
++package com.android.inputmethod.latin;
++
++import android.view.KeyCharacterMap;
++import android.view.KeyEvent;
++import android.view.inputmethod.EditorInfo;
++import android.view.inputmethod.InputConnection;
++
++import com.android.inputmethod.event.Event;
++import com.android.inputmethod.latin.common.Constants;
++
++import java.util.HashSet;
++import java.util.Set;
++
++/**
++ * BrambleOS: puts what is typed on the phone's own keys through the word engine, so it gets
++ * suggestions and autocorrect like the on-screen keyboard does.
++ *
++ * Android leaves one-press Shift and Alt to the app's text field. The field never sees a letter
++ * taken here, so this keeps its own copy of them and clears the field's after each letter.
++ */
++final class PhysicalTyping {
++    private static final int ANY_SHIFT_OR_ALT = KeyEvent.META_SHIFT_MASK | KeyEvent.META_ALT_MASK;
++
++    private final LatinIME mIme;
++    private final Set<Integer> mTaken = new HashSet<>();
++    private EditorInfo mCheckedEditor;
++    private boolean mEditorFits;
++    private final OneShot mShift = new OneShot();
++    private final OneShot mAlt = new OneShot();
++
++    PhysicalTyping(final LatinIME ime) {
++        mIme = ime;
++    }
++
++    /** Ordinary writing only. Passwords, numbers, addresses and terminals keep the plain keys. */
++    boolean fits(final EditorInfo editor) {
++        if (editor == null || editor.inputType == EditorInfo.TYPE_NULL) return false;
++        if (editor != mCheckedEditor) {
++            mCheckedEditor = editor;
++            mEditorFits = new InputAttributes(editor, false /* isFullscreenMode */,
++                    mIme.getPackageName()).mShouldShowSuggestions;
++        }
++        return mEditorFits;
++    }
++
++    void reset() {
++        mShift.mState = OneShot.OFF;
++        mAlt.mState = OneShot.OFF;
++        mCheckedEditor = null;
++    }
++
++    boolean onKeyDown(final int keyCode, final KeyEvent event) {
++        if (!mIme.usesPhysicalBar()) return false;
++        if (isShiftOrAlt(keyCode)) {
++            if (event.getRepeatCount() == 0) modifier(keyCode).down();
++            showModifiers();
++            return false;
++        }
++        if (KeyEvent.isModifierKey(keyCode)) return false;
++        if (event.isCtrlPressed() || event.isMetaPressed()) return leaveToApp();
++
++        final int meta = event.getMetaState() | heldMeta();
++        if (keyCode == KeyEvent.KEYCODE_DEL) {
++            if ((meta & ANY_SHIFT_OR_ALT) != 0 || !mIme.isInputViewShown()) return leaveToApp();
++            mIme.onPhysicalEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT,
++                    Constants.CODE_DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE,
++                    event.getRepeatCount() > 0), WordComposer.CAPS_MODE_OFF);
++            mTaken.add(keyCode);
++            return true;
++        }
++        // Enter means send, search or a new line, and only the app knows which.
++        if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_TAB) return leaveToApp();
++
++        int character = event.getUnicodeChar(meta);
++        if (character <= 0 || (character & KeyCharacterMap.COMBINING_ACCENT) != 0
++                || Character.isISOControl(character)) return leaveToApp();
++        if (mShift.mState == OneShot.LOCKED) character = Character.toUpperCase(character);
++        if (!mIme.isInputViewShown()) {
++            // The bar was put away, or was never asked for. Bring it up, and let the app have
++            // this letter. The engine picks the word up from the field.
++            usedModifiers();
++            if (event.getRepeatCount() == 0) mIme.requestShowSelf(0);
++            return false;
++        }
++
++        final boolean letter = Character.isLetter(character);
++        if (letter && event.getRepeatCount() > 0) {
++            // Holding a letter makes it a capital, as on a BlackBerry.
++            if (event.getRepeatCount() == 1 && mTaken.contains(keyCode)
++                    && Character.isLowerCase(character)) {
++                mIme.onPhysicalEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT,
++                        Constants.CODE_DELETE, Constants.NOT_A_COORDINATE,
++                        Constants.NOT_A_COORDINATE, false), WordComposer.CAPS_MODE_OFF);
++                type(Character.toUpperCase(character), WordComposer.CAPS_MODE_MANUAL_SHIFTED, false);
++            }
++            mTaken.add(keyCode);
++            return true;
++        }
++        int caps = WordComposer.CAPS_MODE_OFF;
++        if (letter && Character.isUpperCase(character)) {
++            caps = WordComposer.CAPS_MODE_MANUAL_SHIFTED;
++        } else if (letter && mIme.getCurrentAutoCapsState() != Constants.TextUtils.CAP_MODE_OFF) {
++            character = Character.toUpperCase(character);
++            caps = WordComposer.CAPS_MODE_AUTO_SHIFTED;
++        }
++        type(character, caps, event.getRepeatCount() > 0);
++        final InputConnection connection = mIme.getCurrentInputConnection();
++        if (mShift.mState + mAlt.mState > 0 && connection != null) connection.clearMetaKeyStates(ANY_SHIFT_OR_ALT);
++        usedModifiers();
++        mTaken.add(keyCode);
++        return true;
++    }
++
++    boolean onKeyUp(final int keyCode, final KeyEvent event) {
++        if (isShiftOrAlt(keyCode)) {
++            modifier(keyCode).up();
++            if (mIme.usesPhysicalBar()) showModifiers();
++        }
++        return mTaken.remove(keyCode);
++    }
++
++    private void type(final int character, final int caps, final boolean repeat) {
++        // Where the letter sits on the keyboard lets the engine spot a slip onto the key beside it.
++        final int[] at = mIme.getCoordinatesForCurrentKeyboard(new int[] {
++                character, Character.toLowerCase(character), Character.toUpperCase(character) });
++        int x = Constants.NOT_A_COORDINATE, y = Constants.NOT_A_COORDINATE;
++        for (int i = 0; i + 1 < at.length; i += 2) {
++            if (at[i] == Constants.NOT_A_COORDINATE) continue;
++            x = at[i];
++            y = at[i + 1];
++            break;
++        }
++        mIme.onPhysicalEvent(Event.createSoftwareKeypressEvent(character, Event.NOT_A_KEY_CODE,
++                x, y, repeat), caps);
++    }
++
++    /** Settle the word being typed, so the key lands after it. */
++    private boolean leaveToApp() {
++        mIme.finishPhysicalWord();
++        return false;
++    }
++
++    private int heldMeta() {
++        int meta = 0;
++        if (mShift.mState != OneShot.OFF && mShift.mState != OneShot.LOCKED) meta |= KeyEvent.META_SHIFT_ON;
++        if (mAlt.mState != OneShot.OFF) meta |= KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
++        return meta;
++    }
++
++    private void usedModifiers() {
++        mShift.used();
++        mAlt.used();
++        showModifiers();
++    }
++
++    private void showModifiers() {
++        mIme.showPhysicalModifiers(mShift.mState != OneShot.OFF, mAlt.mState != OneShot.OFF,
++                mShift.mState == OneShot.LOCKED || mAlt.mState == OneShot.LOCKED);
++    }
++
++    private OneShot modifier(final int keyCode) {
++        return keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT
++                ? mShift : mAlt;
++    }
++
++    /** Press once for the next key, twice to lock, or hold it down. The same as a text field's. */
++    private static final class OneShot {
++        static final int OFF = 0, DOWN = 1, DOWN_USED = 2, NEXT_KEY = 3, LOCKED = 4;
++        int mState;
++
++        void down() {
++            mState = mState == NEXT_KEY ? LOCKED : mState == LOCKED ? OFF : DOWN;
++        }
++
++        void up() {
++            if (mState == DOWN) mState = NEXT_KEY;
++            else if (mState == DOWN_USED) mState = OFF;
++        }
++
++        void used() {
++            if (mState == DOWN) mState = DOWN_USED;
++            else if (mState == NEXT_KEY) mState = OFF;
++        }
++    }
++
++    private static boolean isShiftOrAlt(final int keyCode) {
++        return keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT
++                || keyCode == KeyEvent.KEYCODE_ALT_LEFT || keyCode == KeyEvent.KEYCODE_ALT_RIGHT;
++    }
++}
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/suggestions/SuggestionStripView.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/suggestions/SuggestionStripView.java
+index 5dba492..4a5b4ba 100644
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/suggestions/SuggestionStripView.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/suggestions/SuggestionStripView.java
+@@ -68,6 +68,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
+ 
+     private final ViewGroup mSuggestionsStrip;
+     private final ImageButton mVoiceKey;
++    private final ImageButton mEmojiKey;
+     private final View mImportantNoticeStrip;
+     MainKeyboardView mMainKeyboardView;
+ 
+@@ -178,6 +179,8 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
+         keyboardAttr.recycle();
+         mVoiceKey.setImageDrawable(iconVoice);
+         mVoiceKey.setOnClickListener(this);
++        mEmojiKey = (ImageButton)findViewById(R.id.suggestions_strip_emoji_key);
++        mEmojiKey.setOnClickListener(this);
+     }
+ 
+     /**
+@@ -193,7 +196,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
+         final int visibility = shouldBeVisible ? VISIBLE : (isFullscreenMode ? GONE : INVISIBLE);
+         setVisibility(visibility);
+         final SettingsValues currentSettingsValues = Settings.getInstance().getCurrent();
+-        mVoiceKey.setVisibility(currentSettingsValues.mShowsVoiceInputKey ? VISIBLE : INVISIBLE);
++        mVoiceKey.setVisibility(currentSettingsValues.mShowsVoiceInputKey ? VISIBLE : GONE);
+     }
+ 
+     public void setSuggestions(final SuggestedWords suggestedWords, final boolean isRtlLanguage) {
+@@ -205,6 +208,13 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
+         mStripVisibilityGroup.showSuggestionsStrip();
+     }
+ 
++    /** BrambleOS: the emoji button becomes a sign for Shift or Alt while one is waiting. */
++    public void showModifiers(final boolean shift, final boolean alt, final boolean locked) {
++        mEmojiKey.setImageResource(alt ? R.drawable.bramble_alt_on
++                : shift ? R.drawable.bramble_shift_on : R.drawable.bramble_emoji_key);
++        mEmojiKey.setBackgroundColor(locked ? 0xFF0078AD : Color.TRANSPARENT);
++    }
++
+     public void setMoreSuggestionsHeight(final int remainingHeight) {
+         mLayoutHelper.setMoreSuggestionsHeight(remainingHeight);
+     }
+@@ -453,6 +463,12 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
+             mListener.showImportantNoticeContents();
+             return;
+         }
++        if (view == mEmojiKey) {
++            mListener.onCodeInput(Constants.CODE_EMOJI,
++                    Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE,
++                    false /* isKeyRepeat */);
++            return;
++        }
+         if (view == mVoiceKey) {
+             mListener.onCodeInput(Constants.CODE_SHORTCUT,
+                     Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE,
