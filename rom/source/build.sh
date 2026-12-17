@@ -145,6 +145,13 @@ signed_by_us() {
     [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
 }
 
+fingerprint() { openssl x509 -noout -fingerprint -sha256; }
+signed_by_us() {
+    local ours theirs; ours="$(fingerprint < "$KEYS/platform.x509.pem")"
+    theirs="$(unzip -p "$1" 'META-INF/*.RSA' | openssl pkcs7 -inform DER -print_certs | fingerprint)"
+    [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
+}
+
 pack() {
     say 'Packing'
     local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$DEST"; cd "$p"
