@@ -1,0 +1,180 @@
+diff --git a/packages/apps/Recorder/app/Android.bp b/packages/apps/Recorder/app/Android.bp
+index 0d32d36..6cda43b 100644
+--- a/packages/apps/Recorder/app/Android.bp
++++ b/packages/apps/Recorder/app/Android.bp
+@@ -16,6 +16,7 @@ android_app {
+     product_specific: true,
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity-ktx",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Recorder/app/src/main/res/drawable/bramble_recorder.xml b/packages/apps/Recorder/app/src/main/res/drawable/bramble_recorder.xml
+new file mode 100644
+index 0000000..9a5cc2b
+--- /dev/null
++++ b/packages/apps/Recorder/app/src/main/res/drawable/bramble_recorder.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<!-- The deep blue to black of the call screen -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <gradient android:angle="270" android:startColor="#12435C" android:centerColor="#0B2230" android:endColor="#050505" />
++</shape>
+diff --git a/packages/apps/Recorder/app/src/main/res/layout/activity_list.xml b/packages/apps/Recorder/app/src/main/res/layout/activity_list.xml
+index d04cc23..ac6a5df 100644
+--- a/packages/apps/Recorder/app/src/main/res/layout/activity_list.xml
++++ b/packages/apps/Recorder/app/src/main/res/layout/activity_list.xml
+@@ -17,6 +17,8 @@
+ 
+         <androidx.appcompat.widget.Toolbar
+             android:id="@+id/toolbar"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
++            app:popupTheme="@style/ThemeOverlay.Bramble.Popup"
+             android:layout_width="match_parent"
+             android:layout_height="?attr/actionBarSize" />
+     </com.google.android.material.appbar.AppBarLayout>
+diff --git a/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml b/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
+index a9d1ed4..17090fd 100644
+--- a/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
++++ b/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
+@@ -7,7 +7,18 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     xmlns:tools="http://schemas.android.com/tools"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent">
++    android:layout_height="match_parent"
++    android:background="@drawable/bramble_recorder">
++
++    <!-- BrambleOS: black bar behind the buttons -->
++    <View
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:background="@drawable/bramble_tab_bar"
++        app:layout_constraintBottom_toBottomOf="parent"
++        app:layout_constraintEnd_toEndOf="parent"
++        app:layout_constraintStart_toStartOf="parent"
++        app:layout_constraintTop_toTopOf="@id/floatingActionButton" />
+ 
+     <TextView
+         android:id="@+id/titleTextView"
+@@ -15,7 +26,7 @@
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+         android:textAlignment="center"
+-        android:textColor="?android:attr/textColorPrimary"
++        android:textColor="@android:color/white"
+         app:layout_constraintBottom_toTopOf="@id/recordingWaveFormView"
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent"
+@@ -26,6 +37,7 @@
+         android:id="@+id/elapsedTimeTextView"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
++        android:textColor="@android:color/white"
+         android:textSize="28sp"
+         android:visibility="gone"
+         app:layout_constraintEnd_toEndOf="parent"
+@@ -36,18 +48,22 @@
+ 
+     <com.google.android.material.floatingactionbutton.FloatingActionButton
+         android:id="@+id/floatingActionButton"
+-        style="@style/Widget.Material3.FloatingActionButton.Large.Primary"
++        style="@style/Widget.Bramble.Fab"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:layout_marginBottom="16dp"
++        android:layout_marginBottom="0dp"
+         android:clipToPadding="false"
+         android:contentDescription="@string/main_sound_action"
+         android:src="@drawable/ic_mic"
+-        app:backgroundTint="?attr/colorSurface"
++        app:backgroundTint="@color/bramble_stop"
++        app:elevation="0dp"
++        app:fabCustomSize="72dp"
++        app:maxImageSize="32dp"
++        app:shapeAppearance="@style/ShapeAppearance.Bramble.4"
+         app:layout_constraintBottom_toBottomOf="parent"
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent"
+-        app:tint="?attr/colorOnSurface" />
++        app:tint="@android:color/white" />
+ 
+     <org.lineageos.recorder.ui.WaveFormView
+         android:id="@+id/recordingWaveFormView"
+@@ -70,7 +86,7 @@
+         app:layout_constraintEnd_toStartOf="@id/floatingActionButton"
+         app:layout_constraintStart_toStartOf="parent"
+         app:layout_constraintTop_toTopOf="@id/floatingActionButton"
+-        app:tint="?attr/colorOnBackground"
++        app:tint="@android:color/white"
+         tools:src="@drawable/avd_pause_to_play"
+         tools:visibility="visible" />
+ 
+@@ -83,7 +99,7 @@
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toEndOf="@id/settingsImageView"
+         app:layout_constraintTop_toTopOf="@id/floatingActionButton"
+-        app:tint="?attr/colorOnBackground" />
++        app:tint="@android:color/white" />
+ 
+     <ImageView
+         android:id="@+id/settingsImageView"
+@@ -94,6 +110,6 @@
+         app:layout_constraintEnd_toStartOf="@+id/openSoundListImageView"
+         app:layout_constraintStart_toEndOf="@id/floatingActionButton"
+         app:layout_constraintTop_toTopOf="@id/floatingActionButton"
+-        app:tint="?attr/colorOnBackground" />
++        app:tint="@android:color/white" />
+ 
+ </androidx.constraintlayout.widget.ConstraintLayout>
+diff --git a/packages/apps/Recorder/app/src/main/res/values/styles.xml b/packages/apps/Recorder/app/src/main/res/values/styles.xml
+index 546ab97..640a439 100644
+--- a/packages/apps/Recorder/app/src/main/res/values/styles.xml
++++ b/packages/apps/Recorder/app/src/main/res/values/styles.xml
+@@ -4,12 +4,8 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+-        <item name="android:navigationBarColor">@android:color/transparent</item>
+-        <item name="android:statusBarColor">@android:color/transparent</item>
++    <style name="AppTheme" parent="Theme.Bramble">
+         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+-        <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
+-        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+         <item name="alertDialogTheme">@style/Theme.Recorder.AlertDialog</item>
+         <item name="materialAlertDialogTheme">@style/Theme.Recorder.AlertDialog</item>
+         <item name="windowActionModeOverlay">true</item>
+@@ -21,18 +17,19 @@
+         <item name="android:windowContentOverlay">@null</item>
+         <item name="android:windowIsFloating">true</item>
+         <item name="android:windowAnimationStyle">@null</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
+     </style>
+ 
+     <style name="AppTheme.RecordTitle">
+         <item name="android:layout_width">wrap_content</item>
+         <item name="android:layout_height">wrap_content</item>
+-        <item name="android:paddingTop">24dp</item>
+-        <item name="android:paddingBottom">24dp</item>
+         <item name="android:paddingStart">16dp</item>
+         <item name="android:paddingEnd">16dp</item>
+         <item name="android:textColor">?android:attr/colorAccent</item>
+-        <item name="android:textSize">36sp</item>
+         <item name="android:maxLines">1</item>
++        <item name="android:textSize">26sp</item>
++        <item name="android:paddingTop">12dp</item>
++        <item name="android:paddingBottom">12dp</item>
+     </style>
+ 
+     <style name="AppTheme.ImageButton">
+@@ -58,6 +55,6 @@
+     <!-- Alert dialog theme. -->
+     <style name="Theme.Recorder.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+         <item name="android:colorBackground">?attr/colorSurface</item>
+-        <item name="dialogCornerRadius">16dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ </resources>

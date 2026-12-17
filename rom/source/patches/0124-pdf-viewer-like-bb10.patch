@@ -1,0 +1,24 @@
+diff --git a/packages/apps/Camelot/app/Android.bp b/packages/apps/Camelot/app/Android.bp
+index cd6cee9..f7be7c6 100644
+--- a/packages/apps/Camelot/app/Android.bp
++++ b/packages/apps/Camelot/app/Android.bp
+@@ -20,6 +20,7 @@ android_app {
+     use_embedded_native_libs: true,
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Camelot/app/src/main/res/values/themes.xml b/packages/apps/Camelot/app/src/main/res/values/themes.xml
+index 6036e9a..6aca9b3 100644
+--- a/packages/apps/Camelot/app/src/main/res/values/themes.xml
++++ b/packages/apps/Camelot/app/src/main/res/values/themes.xml
+@@ -4,5 +4,6 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <style name="Theme.Camelot" parent="Theme.Material3.DayNight.NoActionBar" />
++    <style name="Theme.Camelot" parent="Theme.Bramble">
++    </style>
+ </resources>

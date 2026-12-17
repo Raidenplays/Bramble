@@ -1,0 +1,155 @@
+diff --git a/packages/apps/Aperture/app/Android.bp b/packages/apps/Aperture/app/Android.bp
+index b24f014..51ff761 100644
+--- a/packages/apps/Aperture/app/Android.bp
++++ b/packages/apps/Aperture/app/Android.bp
+@@ -29,6 +29,7 @@ android_app {
+     ],
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity-ktx",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Aperture/app/src/main/res/drawable/lens_selector_button_background.xml b/packages/apps/Aperture/app/src/main/res/drawable/lens_selector_button_background.xml
+index c3791ad..481b4a6 100644
+--- a/packages/apps/Aperture/app/src/main/res/drawable/lens_selector_button_background.xml
++++ b/packages/apps/Aperture/app/src/main/res/drawable/lens_selector_button_background.xml
+@@ -5,5 +5,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-    <corners android:radius="8dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/packages/apps/Aperture/app/src/main/res/drawable/location_permissions_dialog_background.xml b/packages/apps/Aperture/app/src/main/res/drawable/location_permissions_dialog_background.xml
+index 40d8840..481b4a6 100644
+--- a/packages/apps/Aperture/app/src/main/res/drawable/location_permissions_dialog_background.xml
++++ b/packages/apps/Aperture/app/src/main/res/drawable/location_permissions_dialog_background.xml
+@@ -5,5 +5,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-    <corners android:radius="16dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/activity_camera.xml b/packages/apps/Aperture/app/src/main/res/layout/activity_camera.xml
+index d5f291f..5f06550 100644
+--- a/packages/apps/Aperture/app/src/main/res/layout/activity_camera.xml
++++ b/packages/apps/Aperture/app/src/main/res/layout/activity_camera.xml
+@@ -296,7 +296,7 @@
+             android:layout_marginStart="32dp"
+             android:backgroundTint="?colorSecondaryContainer"
+             android:scaleType="fitXY"
+-            app:cardCornerRadius="8dp"
++            app:cardCornerRadius="2dp"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintStart_toStartOf="parent"
+             app:layout_constraintTop_toTopOf="parent">
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/activity_settings.xml b/packages/apps/Aperture/app/src/main/res/layout/activity_settings.xml
+index 04de566..9c4beb0 100644
+--- a/packages/apps/Aperture/app/src/main/res/layout/activity_settings.xml
++++ b/packages/apps/Aperture/app/src/main/res/layout/activity_settings.xml
+@@ -19,14 +19,12 @@
+         app:liftOnScrollTargetViewId="@+id/settings">
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+-            style="?attr/collapsingToolbarLayoutLargeStyle"
+-            android:layout_width="match_parent"
+-            android:layout_height="179dp"
++                        android:layout_width="match_parent"
++            android:layout_height="?attr/actionBarSize"
+             app:expandedTitleMarginBottom="31dp"
+             app:expandedTitleMarginStart="24dp"
+             app:expandedTitleTextAppearance="?attr/textAppearanceDisplaySmall"
+-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+-            app:titleCollapseMode="fade"
++            app:titleEnabled="false"
+             app:toolbarId="@id/toolbar">
+ 
+             <com.google.android.material.appbar.MaterialToolbar
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/island_view.xml b/packages/apps/Aperture/app/src/main/res/layout/island_view.xml
+index b685444..e817804 100644
+--- a/packages/apps/Aperture/app/src/main/res/layout/island_view.xml
++++ b/packages/apps/Aperture/app/src/main/res/layout/island_view.xml
+@@ -9,7 +9,7 @@
+     android:layout_width="match_parent"
+     android:layout_height="36dp"
+     app:cardBackgroundColor="?attr/colorSurface"
+-    app:cardCornerRadius="18dp">
++    app:cardCornerRadius="2dp">
+ 
+     <androidx.recyclerview.widget.RecyclerView
+         android:id="@+id/itemsRecyclerView"
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_action_button.xml b/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_action_button.xml
+index afc0ee2..f1ef8ed 100644
+--- a/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_action_button.xml
++++ b/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_action_button.xml
+@@ -15,6 +15,6 @@
+     android:textSize="15sp"
+     android:textStyle="normal"
+     android:typeface="normal"
+-    app:cornerRadius="8dp"
++    app:cornerRadius="2dp"
+     app:strokeColor="?attr/colorOnSurfaceVariant"
+     app:strokeWidth="1dp" />
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_dialog.xml b/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_dialog.xml
+index ba930af..b1e07ab 100644
+--- a/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_dialog.xml
++++ b/packages/apps/Aperture/app/src/main/res/layout/qr_bottom_sheet_dialog.xml
+@@ -32,7 +32,7 @@
+         android:clickable="true"
+         android:foreground="?attr/selectableItemBackground"
+         app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+-        app:cardCornerRadius="12dp"
++        app:cardCornerRadius="2dp"
+         app:cardElevation="0dp"
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent"
+diff --git a/packages/apps/Aperture/app/src/main/res/values/themes.xml b/packages/apps/Aperture/app/src/main/res/values/themes.xml
+index 7d061a2..00049fc 100644
+--- a/packages/apps/Aperture/app/src/main/res/values/themes.xml
++++ b/packages/apps/Aperture/app/src/main/res/values/themes.xml
+@@ -5,14 +5,12 @@
+ -->
+ <resources xmlns:tools="http://schemas.android.com/tools">
+     <!-- Base application theme. -->
+-    <style name="Theme.Aperture" parent="Theme.Material3.DayNight.NoActionBar">
+-        <item name="android:navigationBarColor">@android:color/transparent</item>
+-        <item name="dialogCornerRadius">28dp</item>
++    <style name="Theme.Aperture" parent="Theme.Bramble">
+         <item name="enableEdgeToEdge">true</item>
+     </style>
+ 
+     <!-- Main activity theme. -->
+-    <style name="Theme.Aperture.Camera" parent="Theme.Material3.Dark.NoActionBar">
++    <style name="Theme.Aperture.Camera" parent="Theme.Bramble.Dark">
+         <item name="android:navigationBarColor">@android:color/transparent</item>
+         <item name="android:windowBackground">@android:color/black</item>
+         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="O_MR1">
+diff --git a/packages/apps/Aperture/app/src/main/res/values/themes_settingslib.xml b/packages/apps/Aperture/app/src/main/res/values/themes_settingslib.xml
+index 3286e8c..bb6281e 100644
+--- a/packages/apps/Aperture/app/src/main/res/values/themes_settingslib.xml
++++ b/packages/apps/Aperture/app/src/main/res/values/themes_settingslib.xml
+@@ -5,18 +5,18 @@
+ -->
+ <resources>
+     <!-- Settings activity theme. -->
+-    <style name="Theme.SettingsLib" parent="Theme.Material3.DayNight.NoActionBar">
+-        <item name="android:listPreferredItemPaddingLeft">24dp</item>
+-        <item name="android:listPreferredItemPaddingStart">24dp</item>
++    <style name="Theme.SettingsLib" parent="Theme.Bramble">
+         <item name="alertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="materialAlertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="preferenceTheme">@style/Theme.SettingsLib.PreferenceTheme</item>
++        <item name="android:listPreferredItemPaddingLeft">16dp</item>
++        <item name="android:listPreferredItemPaddingStart">16dp</item>
+     </style>
+ 
+     <!-- Settings alert dialog theme. -->
+     <style name="Theme.SettingsLib.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+         <item name="android:colorBackground">?attr/colorSurface</item>
+-        <item name="dialogCornerRadius">16dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <!-- Settings preference style. -->

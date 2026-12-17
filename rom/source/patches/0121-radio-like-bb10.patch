@@ -1,0 +1,88 @@
+diff --git a/packages/apps/FMRadio/Android.bp b/packages/apps/FMRadio/Android.bp
+index 8bb7993..e05c4f5 100644
+--- a/packages/apps/FMRadio/Android.bp
++++ b/packages/apps/FMRadio/Android.bp
+@@ -29,7 +29,8 @@ android_app {
+         "privapp_whitelist_com.android.fmradio.xml",
+         "FmRecordingsProvider",
+     ],
+-    static_libs: ["androidx.cardview_cardview"],
++    static_libs: [
++        "BrambleKit","androidx.cardview_cardview"],
+ 
+     optimize: {
+         enabled: false,
+diff --git a/packages/apps/FMRadio/res/drawable/circle_button.xml b/packages/apps/FMRadio/res/drawable/circle_button.xml
+index cef039e..0ce5257 100644
+--- a/packages/apps/FMRadio/res/drawable/circle_button.xml
++++ b/packages/apps/FMRadio/res/drawable/circle_button.xml
+@@ -18,9 +18,9 @@
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="@color/floating_action_button_touch_tint" >
+     <item android:id="@android:id/mask">
+-        <shape android:shape="oval">
++        <shape android:shape="rectangle">
+             <solid android:color="@color/floating_action_button_touch_tint" />
+-            <corners android:radius="90dp"/>
++            <corners android:radius="4dp"/>
+         </shape>
+     </item>
+ <!--     <item android:drawable="@color/theme_primary_color" /> -->
+diff --git a/packages/apps/FMRadio/res/values/colors.xml b/packages/apps/FMRadio/res/values/colors.xml
+index fe39aca..6aec8e7 100644
+--- a/packages/apps/FMRadio/res/values/colors.xml
++++ b/packages/apps/FMRadio/res/values/colors.xml
+@@ -19,14 +19,14 @@
+     <color name="white_color">#FFFFFF</color>
+     <color name="black_color">#000000</color>
+     <color name="floating_action_button_icon_color">@color/white_color</color>
+-    <color name="fm_main_color">#004466</color>
++    <color name="fm_main_color">@color/bramble_accent</color>
+     <color name="theme_title_color">#DEFFFFFF</color>
+-    <color name="theme_primarydark_color">#455A64</color>
+-    <color name="theme_primary_color">#607D8B</color>
+-    <color name="theme_windowBackground">#607D8B</color>
++    <color name="theme_primarydark_color">@color/bramble_bar_top</color>
++    <color name="theme_primary_color">@color/bramble_bar_top</color>
++    <color name="theme_windowBackground">#0B2230</color>
+     <color name="floating_action_button_touch_tint">#80ffffff</color>
+     <color name="actionbar_overflow_title_color">#DE000000</color>
+     <color name="actionbar_overflow_title_disabled_color">#33000000</color>
+     <!-- FM main page text color -->
+-    <color name="text_fm_color">#CFD8DC</color>
++    <color name="text_fm_color">#33ADE0</color>
+ </resources>
+diff --git a/packages/apps/FMRadio/res/values/styles.xml b/packages/apps/FMRadio/res/values/styles.xml
+index 4d58427..7114aaa 100644
+--- a/packages/apps/FMRadio/res/values/styles.xml
++++ b/packages/apps/FMRadio/res/values/styles.xml
+@@ -31,6 +31,7 @@
+         <item name="android:colorPrimary">@color/theme_primary_color</item>
+         <item name="android:windowBackground">@color/white_color</item>
+         <item name="android:windowNoTitle">false</item>
++        <item name="android:actionBarStyle">@style/BrambleActionBar</item>
+     </style>
+ 
+     <!-- The more menu icon in Light theme is black, change it to white -->
+@@ -38,4 +39,8 @@
+         <item name="android:src">@drawable/ic_menu_moreoverflow_material</item>
+     </style>
+ 
++    <style name="BrambleActionBar" parent="@android:style/Widget.Material.Light.ActionBar.Solid">
++        <item name="android:background">@drawable/bramble_title_bar</item>
++        <item name="android:elevation">0dp</item>
++    </style>
+ </resources>
+diff --git a/packages/apps/FMRadio/src/com/android/fmradio/views/FmVisualizerView.java b/packages/apps/FMRadio/src/com/android/fmradio/views/FmVisualizerView.java
+index 549c367..e2d596a 100644
+--- a/packages/apps/FMRadio/src/com/android/fmradio/views/FmVisualizerView.java
++++ b/packages/apps/FMRadio/src/com/android/fmradio/views/FmVisualizerView.java
+@@ -84,7 +84,7 @@ public final class FmVisualizerView extends View {
+     }
+ 
+     private void init() {
+-        mPaint.setColor(0xff607d8b);
++        mPaint.setColor(0xff33ade0);
+         mPaint.setAntiAlias(true);
+         mPaint.setStrokeWidth(0.3f);
+         mPaint.setStrokeCap(Paint.Cap.ROUND);

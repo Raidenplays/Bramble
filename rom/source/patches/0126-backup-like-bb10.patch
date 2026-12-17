@@ -1,0 +1,108 @@
+diff --git a/packages/apps/Seedvault/Android.bp b/packages/apps/Seedvault/Android.bp
+index 23c03c4..88d17a7 100644
+--- a/packages/apps/Seedvault/Android.bp
++++ b/packages/apps/Seedvault/Android.bp
+@@ -23,6 +23,7 @@ android_app {
+         local_include_dirs: ["app/src/main/proto"],
+     },
+     static_libs: [
++        "BrambleKit",
+         "kotlin-stdlib-jdk8",
+         "libprotobuf-java-lite",
+         "androidx.core_core-ktx",
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_about.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_about.xml
+index eebad9a..470d6f2 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_about.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_about.xml
+@@ -11,6 +11,7 @@
+     android:orientation="vertical">
+ 
+     <androidx.appcompat.widget.Toolbar
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:id="@+id/toolbar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_app_status.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_app_status.xml
+index 35ff301..91d7a1e 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_app_status.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_app_status.xml
+@@ -9,6 +9,7 @@
+     android:layout_height="match_parent">
+ 
+     <androidx.appcompat.widget.Toolbar
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:id="@+id/toolbar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_input.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_input.xml
+index 0f1453a..5b69600 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_input.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_input.xml
+@@ -11,6 +11,7 @@
+     android:orientation="vertical">
+ 
+     <androidx.appcompat.widget.Toolbar
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:id="@+id/toolbar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_output.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_output.xml
+index b1329cb..a0d18dd 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_output.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_recovery_code_output.xml
+@@ -11,6 +11,7 @@
+     tools:context=".ui.recoverycode.RecoveryCodeActivity">
+ 
+     <androidx.appcompat.widget.Toolbar
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:id="@+id/toolbar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_restore_app_selection.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_restore_app_selection.xml
+index 0d627ed..26b8f81 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_restore_app_selection.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_restore_app_selection.xml
+@@ -6,6 +6,7 @@
+     android:layout_height="match_parent">
+ 
+     <com.google.android.material.appbar.AppBarLayout
++        android:background="?attr/colorSurface"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content">
+ 
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/fragment_settings.xml b/packages/apps/Seedvault/app/src/main/res/layout/fragment_settings.xml
+index a13d2cb..1b06963 100644
+--- a/packages/apps/Seedvault/app/src/main/res/layout/fragment_settings.xml
++++ b/packages/apps/Seedvault/app/src/main/res/layout/fragment_settings.xml
+@@ -12,6 +12,7 @@
+     tools:context=".settings.SettingsFragment">
+ 
+     <androidx.appcompat.widget.Toolbar
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:id="@+id/toolbar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+diff --git a/packages/apps/Seedvault/app/src/main/res/values/themes.xml b/packages/apps/Seedvault/app/src/main/res/values/themes.xml
+index fc91f56..38bf01a 100644
+--- a/packages/apps/Seedvault/app/src/main/res/values/themes.xml
++++ b/packages/apps/Seedvault/app/src/main/res/values/themes.xml
+@@ -4,17 +4,10 @@
+   -->
+ <resources xmlns:tools="http://schemas.android.com/tools">
+ 
+-    <style name="AppTheme" parent="@style/Theme.Material3.DayNight.NoActionBar">
+-        <item name="colorPrimary">@color/accent_primary</item>
+-        <item name="colorAccent">@color/accent_primary</item>
+-        <item name="colorError">@color/red</item>
+-        <item name="android:windowBackground">@color/background</item>
++    <style name="AppTheme" parent="Theme.Bramble">
+         <item name="fontFamily">@*android:string/config_bodyFontFamily</item>
+         <item name="preferenceTheme">@style/PreferenceTheme</item>
+-        <item name="android:windowLightStatusBar">@bool/isLight</item>
+-        <item name="android:statusBarColor">@color/background</item>
+-        <item name="android:windowLightNavigationBar">@bool/isLight</item>
+-        <item name="android:navigationBarColor">@color/background</item>
++        <item name="android:windowBackground">@drawable/bramble_window</item>
+     </style>
+ 
+     <style name="PreferenceTheme" parent="PreferenceThemeOverlay">

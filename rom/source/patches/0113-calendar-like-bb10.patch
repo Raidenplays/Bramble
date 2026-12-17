@@ -1,0 +1,190 @@
+diff --git a/packages/apps/Etar/app/Android.bp b/packages/apps/Etar/app/Android.bp
+index 5e16edd..ce39f87 100644
+--- a/packages/apps/Etar/app/Android.bp
++++ b/packages/apps/Etar/app/Android.bp
+@@ -21,6 +21,7 @@ android_app {
+     product_specific: true,
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.appcompat_appcompat",
+         "androidx.concurrent_concurrent-futures",
+diff --git a/packages/apps/Etar/app/src/main/java/com/android/calendar/theme/DynamicTheme.kt b/packages/apps/Etar/app/src/main/java/com/android/calendar/theme/DynamicTheme.kt
+index 89f06eb..e4d782a 100644
+--- a/packages/apps/Etar/app/src/main/java/com/android/calendar/theme/DynamicTheme.kt
++++ b/packages/apps/Etar/app/src/main/java/com/android/calendar/theme/DynamicTheme.kt
+@@ -195,7 +195,8 @@ private fun setSystemBarsColors(activity: Activity) {
+     val windowInsetsController =
+         WindowCompat.getInsetsController(activity.window, rootView)
+ 
+-    windowInsetsController.isAppearanceLightStatusBars = lightAppearance
++    // BrambleOS: white on the blue bar, in either theme
++    windowInsetsController.isAppearanceLightStatusBars = false
+     windowInsetsController.isAppearanceLightNavigationBars = lightAppearance
+ 
+ }
+diff --git a/packages/apps/Etar/app/src/main/res/layout/all_in_one_material.xml b/packages/apps/Etar/app/src/main/res/layout/all_in_one_material.xml
+index 5493dc8..3dc4778 100644
+--- a/packages/apps/Etar/app/src/main/res/layout/all_in_one_material.xml
++++ b/packages/apps/Etar/app/src/main/res/layout/all_in_one_material.xml
+@@ -22,11 +22,13 @@
+ 
+         <com.google.android.material.appbar.AppBarLayout
+             android:layout_width="match_parent"
+-            android:layout_height="wrap_content">
++            android:layout_height="wrap_content"
++            android:fitsSystemWindows="true">
+ 
+             <androidx.appcompat.widget.Toolbar
+                 android:id="@+id/toolbar"
+-                android:background="?attr/android:windowBackground"
++                android:theme="@style/ThemeOverlay.Bramble.Bar"
++                app:popupTheme="@style/ThemeOverlay.Bramble.Popup"
+                 android:layout_width="match_parent"
+                 android:layout_height="?attr/actionBarSize"
+                 android:minHeight="?attr/actionBarSize"
+diff --git a/packages/apps/Etar/app/src/main/res/layout/app_bar.xml b/packages/apps/Etar/app/src/main/res/layout/app_bar.xml
+index 6198693..247ec0c 100644
+--- a/packages/apps/Etar/app/src/main/res/layout/app_bar.xml
++++ b/packages/apps/Etar/app/src/main/res/layout/app_bar.xml
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <androidx.appcompat.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/toolbar"
++    style="@style/Widget.Bramble.Toolbar.Bar"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:minHeight="?attr/actionBarSize" />
+diff --git a/packages/apps/Etar/app/src/main/res/values-night-v27/themes.xml b/packages/apps/Etar/app/src/main/res/values-night-v27/themes.xml
+index 7b30885..403d657 100644
+--- a/packages/apps/Etar/app/src/main/res/values-night-v27/themes.xml
++++ b/packages/apps/Etar/app/src/main/res/values-night-v27/themes.xml
+@@ -2,8 +2,6 @@
+ <resources>
+ 
+     <style name="Theme.Etar" parent="BaseTheme">
+-        <item name="android:windowLightStatusBar">false</item>
+-        <item name="android:windowLightNavigationBar">false</item>
+     </style>
+ 
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values-night-v31/colors.xml b/packages/apps/Etar/app/src/main/res/values-night-v31/colors.xml
+index e600841..d4f7c06 100644
+--- a/packages/apps/Etar/app/src/main/res/values-night-v31/colors.xml
++++ b/packages/apps/Etar/app/src/main/res/values-night-v31/colors.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="colorSecondaryContainer">@android:color/system_accent1_800</color>
++    <color name="colorSecondaryContainer">@color/bramble_tint</color>
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values-night/colors.xml b/packages/apps/Etar/app/src/main/res/values-night/colors.xml
+index 77b07b5..d00ddb7 100644
+--- a/packages/apps/Etar/app/src/main/res/values-night/colors.xml
++++ b/packages/apps/Etar/app/src/main/res/values-night/colors.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+ 
+-    <color name="colorSecondaryContainer">#388d7f</color>
++    <color name="colorSecondaryContainer">@color/bramble_tint</color>
+ 
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values-night/themes.xml b/packages/apps/Etar/app/src/main/res/values-night/themes.xml
+index 902ac9c..403d657 100644
+--- a/packages/apps/Etar/app/src/main/res/values-night/themes.xml
++++ b/packages/apps/Etar/app/src/main/res/values-night/themes.xml
+@@ -2,7 +2,6 @@
+ <resources>
+ 
+     <style name="Theme.Etar" parent="BaseTheme">
+-        <item name="android:windowLightStatusBar">false</item>
+     </style>
+ 
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values-v27/themes.xml b/packages/apps/Etar/app/src/main/res/values-v27/themes.xml
+index 589f3c9..403d657 100644
+--- a/packages/apps/Etar/app/src/main/res/values-v27/themes.xml
++++ b/packages/apps/Etar/app/src/main/res/values-v27/themes.xml
+@@ -2,8 +2,6 @@
+ <resources>
+ 
+     <style name="Theme.Etar" parent="BaseTheme">
+-        <item name="android:windowLightStatusBar">true</item>
+-        <item name="android:windowLightNavigationBar">true</item>
+     </style>
+ 
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values-v31/colors.xml b/packages/apps/Etar/app/src/main/res/values-v31/colors.xml
+index 7ad8d64..4f7c8fd 100644
+--- a/packages/apps/Etar/app/src/main/res/values-v31/colors.xml
++++ b/packages/apps/Etar/app/src/main/res/values-v31/colors.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="colorAccent">@android:color/system_accent1_500</color>
+-    <color name="colorSecondaryContainer">@android:color/system_accent1_200</color>
++    <color name="colorAccent">@color/bramble_accent</color>
++    <color name="colorSecondaryContainer">@color/bramble_tint</color>
+ </resources>
+diff --git a/packages/apps/Etar/app/src/main/res/values/colors.xml b/packages/apps/Etar/app/src/main/res/values/colors.xml
+index b07bb31..22ca080 100644
+--- a/packages/apps/Etar/app/src/main/res/values/colors.xml
++++ b/packages/apps/Etar/app/src/main/res/values/colors.xml
+@@ -19,10 +19,10 @@
+ -->
+ <resources>
+ 
+-    <color name="colorPrimary">#41c3b1</color>
+-    <color name="colorPrimaryDark">#388d7f</color>
+-    <color name="colorSecondaryContainer">#90eee2</color>
+-    <color name="colorAccent">#1dc1ab</color>
++    <color name="colorPrimary">@color/bramble_bar_top</color>
++    <color name="colorPrimaryDark">@color/bramble_bar_bottom</color>
++    <color name="colorSecondaryContainer">@color/bramble_tint</color>
++    <color name="colorAccent">@color/bramble_accent</color>
+     <color name="titleTextColor">@android:color/white</color>
+     <color name="app_bar">@color/colorPrimary</color>
+ 
+@@ -67,7 +67,7 @@
+     <color name="month_day_number">#FF555555</color>
+     <color name="month_mini_day_number">#FF000000</color>
+     <color name="month_day_number_other">#FF999999</color>
+-    <color name="month_week_num_color">#41c3b1</color>
++    <color name="month_week_num_color">@color/bramble_accent</color>
+     <color name="month_day_names_color">#757575</color>
+     <color name="month_today_number">#FF555555</color>
+     <color name="month_event_color">#FF333333</color>
+@@ -81,7 +81,7 @@
+ 
+     <!-- Background Color of the selected week for the mini calendar on the tablet size -->
+     <color name="month_selected_week_bgcolor">#FFDDDDDD</color>
+-    <color name="month_today_bgcolor">#25a2ff00</color>
++    <color name="month_today_bgcolor">#330092CC</color>
+     <color name="month_focus_month_bgcolor">#FFFFFFFF</color>
+     <color name="month_bgcolor">#FFF2F2F2</color>
+     <color name="month_other_bgcolor">#FFEEEEEE</color>
+diff --git a/packages/apps/Etar/app/src/main/res/values/themes.xml b/packages/apps/Etar/app/src/main/res/values/themes.xml
+index 14c041b..6cff347 100644
+--- a/packages/apps/Etar/app/src/main/res/values/themes.xml
++++ b/packages/apps/Etar/app/src/main/res/values/themes.xml
+@@ -3,17 +3,11 @@
+ <resources>
+ 
+     <!-- Base application theme. -->
+-    <style name="BaseTheme" parent="Theme.Material3.DayNight.NoActionBar">
+-        <item name="colorAccent">@color/colorAccent</item>
+-        <item name="colorPrimary">@color/colorAccent</item>
+-        <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
+-        <item name="android:statusBarColor">?android:colorBackground</item>
+-        <item name="android:navigationBarColor">?android:colorBackground</item>
++    <style name="BaseTheme" parent="Theme.Bramble">
+     </style>
+ 
+     <!-- Inherit base theme to allow overriding Light Theme as per API levels -->
+     <style name="Theme.Etar" parent="BaseTheme">
+-        <item name="android:windowLightStatusBar">true</item>
+     </style>
+ 
+     <style name="CalendarAppThemeLightTeal" parent="Theme.AppCompat.Light.NoActionBar">

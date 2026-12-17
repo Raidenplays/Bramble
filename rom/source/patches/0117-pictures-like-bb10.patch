@@ -1,0 +1,150 @@
+diff --git a/packages/apps/Glimpse/app/Android.bp b/packages/apps/Glimpse/app/Android.bp
+index eb61716..9bd1bf9 100644
+--- a/packages/apps/Glimpse/app/Android.bp
++++ b/packages/apps/Glimpse/app/Android.bp
+@@ -40,6 +40,7 @@ android_app {
+     ],
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Glimpse/app/src/main/res/drawable/bg_thumbnail.xml b/packages/apps/Glimpse/app/src/main/res/drawable/bg_thumbnail.xml
+index a732680..18c5164 100644
+--- a/packages/apps/Glimpse/app/src/main/res/drawable/bg_thumbnail.xml
++++ b/packages/apps/Glimpse/app/src/main/res/drawable/bg_thumbnail.xml
+@@ -5,5 +5,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-    <corners android:radius="4dp" />
++    <corners android:radius="0dp" />
+ </shape>
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/activity_settings.xml b/packages/apps/Glimpse/app/src/main/res/layout/activity_settings.xml
+index 04de566..9c4beb0 100644
+--- a/packages/apps/Glimpse/app/src/main/res/layout/activity_settings.xml
++++ b/packages/apps/Glimpse/app/src/main/res/layout/activity_settings.xml
+@@ -19,14 +19,12 @@
+         app:liftOnScrollTargetViewId="@+id/settings">
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+-            style="?attr/collapsingToolbarLayoutLargeStyle"
+-            android:layout_width="match_parent"
+-            android:layout_height="179dp"
++                        android:layout_width="match_parent"
++            android:layout_height="?attr/actionBarSize"
+             app:expandedTitleMarginBottom="31dp"
+             app:expandedTitleMarginStart="24dp"
+             app:expandedTitleTextAppearance="?attr/textAppearanceDisplaySmall"
+-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+-            app:titleCollapseMode="fade"
++            app:titleEnabled="false"
+             app:toolbarId="@id/toolbar">
+ 
+             <com.google.android.material.appbar.MaterialToolbar
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/date_header_view.xml b/packages/apps/Glimpse/app/src/main/res/layout/date_header_view.xml
+index 3c7eb50..161eae2 100644
+--- a/packages/apps/Glimpse/app/src/main/res/layout/date_header_view.xml
++++ b/packages/apps/Glimpse/app/src/main/res/layout/date_header_view.xml
+@@ -8,6 +8,6 @@
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:paddingHorizontal="12dp"
+-    android:paddingVertical="18dp"
++    android:paddingVertical="10dp"
+     android:textAppearance="?attr/textAppearanceTitleSmall"
+     android:textColor="?attr/colorOnSurface" />
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/fragment_main.xml b/packages/apps/Glimpse/app/src/main/res/layout/fragment_main.xml
+index 6030cc1..4750615 100644
+--- a/packages/apps/Glimpse/app/src/main/res/layout/fragment_main.xml
++++ b/packages/apps/Glimpse/app/src/main/res/layout/fragment_main.xml
+@@ -27,11 +27,11 @@
+ 
+             <com.google.android.material.button.MaterialButton
+                 android:id="@+id/settingsMaterialButton"
+-                style="?attr/materialIconButtonFilledTonalStyle"
++                style="?attr/materialIconButtonStyle"
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="end"
+-                android:layout_marginEnd="16dp"
++                android:layout_marginEnd="4dp"
+                 android:contentDescription="@string/title_activity_settings"
+                 android:tooltipText="@string/title_activity_settings"
+                 app:icon="@drawable/ic_settings" />
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/thumbnail_view.xml b/packages/apps/Glimpse/app/src/main/res/layout/thumbnail_view.xml
+index ed50d86..5a597d2 100644
+--- a/packages/apps/Glimpse/app/src/main/res/layout/thumbnail_view.xml
++++ b/packages/apps/Glimpse/app/src/main/res/layout/thumbnail_view.xml
+@@ -7,7 +7,7 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:padding="4dp">
++    android:padding="2dp">
+ 
+     <ImageView
+         android:id="@+id/thumbnailImageView"
+diff --git a/packages/apps/Glimpse/app/src/main/res/values/themes.xml b/packages/apps/Glimpse/app/src/main/res/values/themes.xml
+index 4c2766d..bb4bc08 100644
+--- a/packages/apps/Glimpse/app/src/main/res/values/themes.xml
++++ b/packages/apps/Glimpse/app/src/main/res/values/themes.xml
+@@ -5,7 +5,7 @@
+ -->
+ <resources>
+     <!-- Base application theme -->
+-    <style name="Theme.Glimpse" parent="Theme.Material3.DayNight.NoActionBar">
++    <style name="Theme.Glimpse" parent="Theme.Bramble">
+         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+         <item name="windowActionModeOverlay">true</item>
+     </style>
+@@ -23,8 +23,9 @@
+     </style>
+ 
+     <!-- Media viewer -->
+-    <style name="Theme.Glimpse.MediaViewer" parent="Theme.Material3.Dark.NoActionBar">
++    <style name="Theme.Glimpse.MediaViewer" parent="Theme.Bramble.Dark">
+         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
++        <item name="appBarLayoutStyle">@style/Widget.Material3.AppBarLayout</item>
+     </style>
+ 
+     <!-- Media viewer bottom sheet -->
+diff --git a/packages/apps/Glimpse/app/src/main/res/values/themes_settingslib.xml b/packages/apps/Glimpse/app/src/main/res/values/themes_settingslib.xml
+index daae313..c215ab3 100644
+--- a/packages/apps/Glimpse/app/src/main/res/values/themes_settingslib.xml
++++ b/packages/apps/Glimpse/app/src/main/res/values/themes_settingslib.xml
+@@ -5,19 +5,19 @@
+ -->
+ <resources>
+     <!-- Settings activity theme. -->
+-    <style name="Theme.SettingsLib" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+-        <item name="android:listPreferredItemPaddingLeft">24dp</item>
+-        <item name="android:listPreferredItemPaddingStart">24dp</item>
++    <style name="Theme.SettingsLib" parent="Theme.Bramble">
+         <item name="alertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="materialAlertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="materialSwitchStyle">@style/Widget.SettingsLib.MaterialSwitch</item>
+         <item name="preferenceTheme">@style/Theme.SettingsLib.PreferenceTheme</item>
++        <item name="android:listPreferredItemPaddingLeft">16dp</item>
++        <item name="android:listPreferredItemPaddingStart">16dp</item>
+     </style>
+ 
+     <!-- Settings alert dialog theme. -->
+     <style name="Theme.SettingsLib.AlertDialog" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+         <item name="android:colorBackground">?attr/colorSurface</item>
+-        <item name="dialogCornerRadius">16dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <!-- Settings preference style. -->
+@@ -41,8 +41,6 @@
+     </style>
+ 
+     <!-- MaterialSwitch style -->
+-    <style name="Widget.SettingsLib.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+-        <item name="thumbIcon">@drawable/settingslib_switch_thumb_icon</item>
+-        <item name="thumbIconTint">@color/settingslib_switch_thumb_icon</item>
++    <style name="Widget.SettingsLib.MaterialSwitch" parent="Widget.Bramble.Switch">
+     </style>
+ </resources>

@@ -1,0 +1,13 @@
+// The look every app shares. An app lists this in static_libs and takes its theme from it.
+android_library {
+    name: "BrambleKit",
+    sdk_version: "current",
+    min_sdk_version: "23",
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "androidx.cardview_cardview",
+        "com.google.android.material_material",
+    ],
+}

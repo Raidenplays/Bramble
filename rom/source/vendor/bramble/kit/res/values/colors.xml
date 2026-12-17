@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by make.py. Edit that, not this. -->
+<resources>
+    <color name="bramble_blue">#0092CC</color>
+    <color name="bramble_bar_top">#1392D6</color>
+    <color name="bramble_bar_bottom">#0A6CA8</color>
+    <color name="bramble_tabs_top">#2B2B2B</color>
+    <color name="bramble_tabs_bottom">#101010</color>
+    <color name="bramble_tab_off">#B4B4B4</color>
+    <color name="bramble_go">#2E9E4F</color>
+    <color name="bramble_stop">#D9261C</color>
+    <color name="bramble_accent">#0078AD</color>
+    <color name="bramble_accent_text">#FFFFFF</color>
+    <color name="bramble_tint">#D6ECF7</color>
+    <color name="bramble_tint_text">#00344D</color>
+    <color name="bramble_page">#FFFFFF</color>
+    <color name="bramble_panel">#F2F2F2</color>
+    <color name="bramble_panel_high">#E6E6E6</color>
+    <color name="bramble_text">#262626</color>
+    <color name="bramble_text_dim">#666666</color>
+    <color name="bramble_line">#DCDCDC</color>
+    <color name="bramble_outline">#8A8A8A</color>
+    <color name="bramble_error">#C4201A</color>
+</resources>

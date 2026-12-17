@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by make.py. Edit that, not this. -->
+<!-- A blue line over the tab you're on, like the Phone app -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item android:gravity="top" android:height="3dp" android:drawable="@color/bramble_blue" />
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

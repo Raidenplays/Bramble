@@ -79,7 +79,7 @@ inputs() {
     cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
 }
 
-patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts vendor/lineage device/unihertz/titan_pocket)
+patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
     cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"

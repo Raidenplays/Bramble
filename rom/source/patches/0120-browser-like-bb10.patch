@@ -1,0 +1,169 @@
+diff --git a/packages/apps/Jelly/app/Android.bp b/packages/apps/Jelly/app/Android.bp
+index 1500f12..653297d 100644
+--- a/packages/apps/Jelly/app/Android.bp
++++ b/packages/apps/Jelly/app/Android.bp
+@@ -34,6 +34,7 @@ android_app {
+     ],
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.annotation_annotation",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_thumb.xml b/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_thumb.xml
+index 152ab77..48958c0 100644
+--- a/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_thumb.xml
++++ b/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_thumb.xml
+@@ -9,7 +9,8 @@
+         android:left="4dp"
+         android:right="4dp"
+         android:top="4dp">
+-        <shape android:shape="oval">
++        <shape android:shape="rectangle">
++            <corners android:radius="2dp" />
+             <size
+                 android:width="20dp"
+                 android:height="20dp" />
+diff --git a/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_track.xml b/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_track.xml
+index 92058f7..193120e 100644
+--- a/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_track.xml
++++ b/packages/apps/Jelly/app/src/main/res/drawable/settingslib_switch_track.xml
+@@ -9,5 +9,5 @@
+     android:shape="rectangle">
+ 
+     <solid android:color="@color/settingslib_switch_track_color" />
+-    <corners android:radius="35dp" />
++    <corners android:radius="4dp" />
+ </shape>
+\ No newline at end of file
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/activity_background_shortcut.xml b/packages/apps/Jelly/app/src/main/res/layout/activity_background_shortcut.xml
+index 66ce79a..a5f10d5 100644
+--- a/packages/apps/Jelly/app/src/main/res/layout/activity_background_shortcut.xml
++++ b/packages/apps/Jelly/app/src/main/res/layout/activity_background_shortcut.xml
+@@ -11,6 +11,7 @@
+ 
+     <com.google.android.material.appbar.MaterialToolbar
+         android:id="@+id/toolbar"
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:layout_width="match_parent"
+         android:layout_height="?actionBarSize" />
+ 
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/activity_favorites.xml b/packages/apps/Jelly/app/src/main/res/layout/activity_favorites.xml
+index 06ef009..c08a50c 100644
+--- a/packages/apps/Jelly/app/src/main/res/layout/activity_favorites.xml
++++ b/packages/apps/Jelly/app/src/main/res/layout/activity_favorites.xml
+@@ -12,6 +12,7 @@
+ 
+     <com.google.android.material.appbar.MaterialToolbar
+         android:id="@+id/toolbar"
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:layout_width="match_parent"
+         android:layout_height="?actionBarSize" />
+ 
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/activity_history.xml b/packages/apps/Jelly/app/src/main/res/layout/activity_history.xml
+index 078642b..778bb2d 100644
+--- a/packages/apps/Jelly/app/src/main/res/layout/activity_history.xml
++++ b/packages/apps/Jelly/app/src/main/res/layout/activity_history.xml
+@@ -12,6 +12,7 @@
+ 
+     <com.google.android.material.appbar.MaterialToolbar
+         android:id="@+id/toolbar"
++        style="@style/Widget.Bramble.Toolbar.Bar"
+         android:layout_width="match_parent"
+         android:layout_height="?actionBarSize" />
+ 
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/activity_settings.xml b/packages/apps/Jelly/app/src/main/res/layout/activity_settings.xml
+index c162db1..f8da0ae 100644
+--- a/packages/apps/Jelly/app/src/main/res/layout/activity_settings.xml
++++ b/packages/apps/Jelly/app/src/main/res/layout/activity_settings.xml
+@@ -16,15 +16,13 @@
+         android:layout_height="wrap_content">
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+-            style="?attr/collapsingToolbarLayoutLargeStyle"
+-            android:layout_width="match_parent"
+-            android:layout_height="179dp"
++                        android:layout_width="match_parent"
++            android:layout_height="?attr/actionBarSize"
+             app:collapsedTitleTextAppearance="@style/Theme.Jelly.Settings.ToolbarCollapsed"
+             app:expandedTitleMarginBottom="31dp"
+             app:expandedTitleMarginStart="24dp"
+             app:expandedTitleTextAppearance="@style/Theme.Jelly.Settings.ToolbarExpanded"
+-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+-            app:titleCollapseMode="fade"
++            app:titleEnabled="false"
+             app:toolbarId="@id/toolbar">
+ 
+             <com.google.android.material.appbar.MaterialToolbar
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/url_bar_layout.xml b/packages/apps/Jelly/app/src/main/res/layout/url_bar_layout.xml
+index 7db412b..62c5e4a 100644
+--- a/packages/apps/Jelly/app/src/main/res/layout/url_bar_layout.xml
++++ b/packages/apps/Jelly/app/src/main/res/layout/url_bar_layout.xml
+@@ -7,7 +7,7 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="?attr/colorSurface">
++    android:background="@android:color/transparent">
+ 
+     <!-- URL group -->
+     <androidx.constraintlayout.widget.Group
+@@ -26,7 +26,7 @@
+         android:layout_marginEnd="4dp"
+         android:layout_marginBottom="8dp"
+         android:backgroundTint="?attr/colorSurfaceVariant"
+-        app:cardCornerRadius="32dp"
++        app:cardCornerRadius="2dp"
+         app:layout_constraintBottom_toBottomOf="parent"
+         app:layout_constraintEnd_toStartOf="@+id/moreButton"
+         app:layout_constraintStart_toStartOf="parent"
+@@ -140,7 +140,7 @@
+         android:layout_marginEnd="4dp"
+         android:layout_marginBottom="8dp"
+         android:backgroundTint="?attr/colorSurfaceVariant"
+-        app:cardCornerRadius="32dp"
++        app:cardCornerRadius="2dp"
+         app:layout_constraintBottom_toBottomOf="parent"
+         app:layout_constraintEnd_toStartOf="@+id/searchPreviousButton"
+         app:layout_constraintStart_toEndOf="@+id/searchCancelButton"
+diff --git a/packages/apps/Jelly/app/src/main/res/values/styles.xml b/packages/apps/Jelly/app/src/main/res/values/styles.xml
+index d9deed5..c2c8e65 100644
+--- a/packages/apps/Jelly/app/src/main/res/values/styles.xml
++++ b/packages/apps/Jelly/app/src/main/res/values/styles.xml
+@@ -5,14 +5,11 @@
+ -->
+ <resources xmlns:tools="http://schemas.android.com/tools">
+ 
+-    <style name="Theme.Jelly" parent="Theme.Material3.DayNight">
+-        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">true</item>
+-        <item name="android:navigationBarColor">@android:color/transparent</item>
+-        <item name="android:statusBarColor">@android:color/transparent</item>
+-        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+-        <item name="alertDialogTheme">@style/Theme.Jelly.AlertDialog</item>
+-        <item name="materialAlertDialogTheme">@style/Theme.Jelly.AlertDialog</item>
++    <style name="Theme.Jelly" parent="Theme.Bramble">
+         <item name="autoCompleteTextViewStyle">@style/Theme.Jelly.AutoCompleteTextViewStyle</item>
++        <item name="alertDialogTheme">@style/ThemeOverlay.Bramble.Dialog</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Bramble.Dialog</item>
++        <item name="android:windowBackground">@drawable/bramble_window</item>
+     </style>
+ 
+     <style name="Theme.Jelly.NoActionBar">
+@@ -20,7 +17,7 @@
+         <item name="windowNoTitle">true</item>
+     </style>
+ 
+-    <style name="Theme.Jelly.ToolbarTheme" parent="Widget.Material3.Toolbar">
++    <style name="Theme.Jelly.ToolbarTheme" parent="Widget.Bramble.Toolbar">
+         <item name="contentInsetStart">0dp</item>
+     </style>
+ 
+@@ -94,7 +91,7 @@
+     <!-- Alert dialog theme. -->
+     <style name="Theme.Jelly.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+         <item name="android:colorBackground">?attr/colorSurface</item>
+-        <item name="dialogCornerRadius">16dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <!-- Settings switch theme. -->

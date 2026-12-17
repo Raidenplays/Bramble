@@ -1,0 +1,295 @@
+diff --git a/packages/apps/DeskClock/Android.bp b/packages/apps/DeskClock/Android.bp
+index 4263431..d84905e 100644
+--- a/packages/apps/DeskClock/Android.bp
++++ b/packages/apps/DeskClock/Android.bp
+@@ -19,6 +19,7 @@ android_app {
+     ],
+     product_specific: true,
+     static_libs: [
++        "BrambleKit",
+         "androidx.annotation_annotation",
+         "androidx.collection_collection",
+         "androidx.arch.core_core-common",
+diff --git a/packages/apps/DeskClock/res/drawable/alarm_background.xml b/packages/apps/DeskClock/res/drawable/alarm_background.xml
+index c61bcb7..9294086 100644
+--- a/packages/apps/DeskClock/res/drawable/alarm_background.xml
++++ b/packages/apps/DeskClock/res/drawable/alarm_background.xml
+@@ -20,5 +20,5 @@
+     android:shape="rectangle">
+ 
+     <solid android:color="?attr/colorSurfaceVariant" />
+-    <corners android:radius="28dp" />
++    <corners android:radius="0dp" />
+ </shape>
+diff --git a/packages/apps/DeskClock/res/drawable/bg_day_selected.xml b/packages/apps/DeskClock/res/drawable/bg_day_selected.xml
+index e740d43..8890e57 100644
+--- a/packages/apps/DeskClock/res/drawable/bg_day_selected.xml
++++ b/packages/apps/DeskClock/res/drawable/bg_day_selected.xml
+@@ -4,7 +4,8 @@
+         android:left="8dp"
+         android:right="8dp"
+         android:bottom="8dp">
+-        <shape android:shape="oval" >
++        <shape android:shape="rectangle" >
++            <corners android:radius="2dp" />
+             <size android:height="20dp" android:width="20dp" />
+             <solid android:color="?attr/colorPrimary" />
+         </shape>
+diff --git a/packages/apps/DeskClock/res/drawable/bg_day_unselected.xml b/packages/apps/DeskClock/res/drawable/bg_day_unselected.xml
+index 0699c35..92e4123 100644
+--- a/packages/apps/DeskClock/res/drawable/bg_day_unselected.xml
++++ b/packages/apps/DeskClock/res/drawable/bg_day_unselected.xml
+@@ -4,7 +4,8 @@
+         android:left="8dp"
+         android:right="8dp"
+         android:bottom="8dp">
+-        <shape android:shape="oval" >
++        <shape android:shape="rectangle" >
++            <corners android:radius="2dp" />
+             <size android:height="20dp" android:width="20dp" />
+             <stroke android:width="1dp" android:color="?attr/colorSecondary" />
+         </shape>
+diff --git a/packages/apps/DeskClock/res/drawable/bg_material_button.xml b/packages/apps/DeskClock/res/drawable/bg_material_button.xml
+index 35b84a1..5fc1962 100644
+--- a/packages/apps/DeskClock/res/drawable/bg_material_button.xml
++++ b/packages/apps/DeskClock/res/drawable/bg_material_button.xml
+@@ -11,7 +11,7 @@
+     <item>
+         <shape android:shape="rectangle">
+             <solid android:color="?attr/colorSurfaceVariant" />
+-            <corners android:radius="512dp" />
++            <corners android:radius="4dp" />
+         </shape>
+     </item>
+ </ripple>
+diff --git a/packages/apps/DeskClock/res/drawable/popup_background.xml b/packages/apps/DeskClock/res/drawable/popup_background.xml
+index 5bfdf58..3aa9fd5 100644
+--- a/packages/apps/DeskClock/res/drawable/popup_background.xml
++++ b/packages/apps/DeskClock/res/drawable/popup_background.xml
+@@ -2,6 +2,6 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+ 
+-    <corners android:radius="28dp" />
++    <corners android:radius="2dp" />
+     <solid android:color="?attr/colorSurfaceVariant" />
+ </shape>
+diff --git a/packages/apps/DeskClock/res/layout/desk_clock.xml b/packages/apps/DeskClock/res/layout/desk_clock.xml
+index 9d45b56..5a2986c 100644
+--- a/packages/apps/DeskClock/res/layout/desk_clock.xml
++++ b/packages/apps/DeskClock/res/layout/desk_clock.xml
+@@ -23,19 +23,21 @@
+     android:layout_height="match_parent"
+     android:orientation="vertical"
+     app:statusBarBackground="@null"
+-    android:fitsSystemWindows="true">
++    android:fitsSystemWindows="false">
+ 
+     <com.google.android.material.appbar.AppBarLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:background="@null"
++        android:fitsSystemWindows="true"
+         app:elevation="0dp">
+ 
+         <androidx.appcompat.widget.Toolbar
+             android:id="@+id/toolbar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
+             app:contentInsetStart="0dp"
++            app:popupTheme="@style/ThemeOverlay.Bramble.Popup.Dark"
+             tools:ignore="RtlSymmetry"
+             android:gravity="center">
+ 
+@@ -44,7 +46,7 @@
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="start"
+-                android:layout_marginStart="24dp"
++                android:layout_marginStart="16dp"
+                 style="@style/TextAppearance.Title" />
+ 
+         </androidx.appcompat.widget.Toolbar>
+@@ -121,11 +123,6 @@
+         android:id="@+id/bottom_view"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:background="?attr/colorSurfaceVariant"
+         app:menu="@menu/bottom_navigation_menu"
+-        app:itemIconTint="@color/tab_tint_color"
+-        app:itemTextColor="@color/tab_tint_color"
+-        app:itemTextAppearanceActive="@style/navText"
+-        app:itemTextAppearanceInactive="@style/navText"
+         app:labelVisibilityMode="labeled" />
+ </LinearLayout>
+diff --git a/packages/apps/DeskClock/res/layout/toolbar_base_layout.xml b/packages/apps/DeskClock/res/layout/toolbar_base_layout.xml
+index 36ff0ca..dd30300 100644
+--- a/packages/apps/DeskClock/res/layout/toolbar_base_layout.xml
++++ b/packages/apps/DeskClock/res/layout/toolbar_base_layout.xml
+@@ -25,7 +25,6 @@
+         android:id="@+id/app_bar"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:background="?colorPrimary"
+         android:fitsSystemWindows="true"
+         android:outlineAmbientShadowColor="@android:color/transparent"
+         android:outlineSpotShadowColor="@android:color/transparent"
+diff --git a/packages/apps/DeskClock/res/values/dimens.xml b/packages/apps/DeskClock/res/values/dimens.xml
+index 6c2669d..0a7e00f 100644
+--- a/packages/apps/DeskClock/res/values/dimens.xml
++++ b/packages/apps/DeskClock/res/values/dimens.xml
+@@ -108,7 +108,7 @@
+     <dimen name="fab_margin">16dp</dimen>
+ 
+     <!-- Floating action button container height -->
+-    <dimen name="fab_height">88dp</dimen>
++    <dimen name="fab_height">64dp</dimen>
+ 
+     <dimen name="fab_container_height">120dp</dimen>
+     <dimen name="fab_container_width">0dp</dimen>
+diff --git a/packages/apps/DeskClock/res/values/styles.xml b/packages/apps/DeskClock/res/values/styles.xml
+index 33a71dd..3d674d5 100644
+--- a/packages/apps/DeskClock/res/values/styles.xml
++++ b/packages/apps/DeskClock/res/values/styles.xml
+@@ -73,8 +73,7 @@
+         <item name="android:textSize">12sp</item>
+     </style>
+ 
+-    <style name="Widget.ActionBar" parent="Widget.AppCompat.ActionBar">
+-        <item name="android:background">@null</item>
++    <style name="Widget.ActionBar" parent="Widget.Bramble.ActionBar">
+ 
+         <!-- Attributes from androidx.appcompat.appcompat -->
+         <item name="displayOptions">showTitle|homeAsUp</item>
+@@ -85,25 +84,23 @@
+         <item name="displayOptions">homeAsUp</item>
+     </style>
+ 
+-    <style name="Widget.Button.TimerSetupDigit" parent="Widget.Material3Expressive.Button.TonalButton">
+-        <item name="shapeAppearanceOverlay">@style/Widget.Button.TimerSetupDigit.CircleOverlay</item>
++    <style name="Widget.Button.TimerSetupDigit" parent="Widget.Bramble.Button.Tonal">
+         <item name="android:insetTop">0dp</item>
+         <item name="android:insetBottom">0dp</item>
+         <item name="android:insetLeft">0dp</item>
+         <item name="android:insetRight">0dp</item>
+-        <item name="android:textSize">36sp</item>
+-        <item name="android:layout_margin">2.0dip</item>
+         <item name="android:padding">0dp</item>
+-        <item name="layout_constraintDimensionRatio">1:1</item>
+-        <item name="autoSizeMaxTextSize">36sp</item>
+         <item name="autoSizeTextType">uniform</item>
+         <item name="backgroundTint">?attr/colorSurfaceVariant</item>
+         <item name="android:textColor">?attr/colorOnSurface</item>
++        <item name="android:textSize">26sp</item>
++        <item name="autoSizeMaxTextSize">26sp</item>
++        <item name="android:layout_margin">1dp</item>
+     </style>
+ 
+     <style name="Widget.Button.TimerSetupDigit.CircleOverlay">
+         <item name="cornerFamily">rounded</item>
+-        <item name="cornerSize">50%</item>
++        <item name="cornerSize">2dp</item>
+     </style>
+ 
+     <style name="Widget.TimePicker" parent="android:Widget.Material.TimePicker">
+@@ -115,7 +112,7 @@
+ 
+     <style name="AlertDialogTheme" parent="@style/ThemeOverlay.AppCompat.Dialog.Alert">
+         <item name="android:background">@drawable/popup_background</item>
+-        <item name="dialogCornerRadius">28dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <style name="DeskClock.Settings.DropDownSpinnerStyle" parent="@android:style/Widget.Material.Spinner">
+@@ -127,10 +124,10 @@
+     </style>
+ 
+     <style name="MaterialCardViewStyle">
+-        <item name="android:layout_marginTop">8.0dip</item>
+-        <item name="android:layout_marginStart">16.0dip</item>
+-        <item name="android:layout_marginEnd">16.0dip</item>
+         <item name="elevation">0.0dip</item>
++        <item name="android:layout_marginTop">1dp</item>
++        <item name="android:layout_marginStart">0dp</item>
++        <item name="android:layout_marginEnd">0dp</item>
+     </style>
+ 
+     <style name="DayButtonStyle">
+@@ -159,8 +156,7 @@
+         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+     </style>
+ 
+-    <style name="TextAppearance.Title" parent="@style/TextAppearance.AppCompat.Widget.ActionBar.Title">
+-        <item name="android:textSize">22.0sp</item>
++    <style name="TextAppearance.Title" parent="@style/TextAppearance.Bramble.Title">
+     </style>
+ 
+     <style name="TimerSetupTime">
+diff --git a/packages/apps/DeskClock/res/values/themes.xml b/packages/apps/DeskClock/res/values/themes.xml
+index 9c481b7..86d76b8 100644
+--- a/packages/apps/DeskClock/res/values/themes.xml
++++ b/packages/apps/DeskClock/res/values/themes.xml
+@@ -17,11 +17,8 @@
+ 
+ <resources>
+ 
+-    <style name="Theme.DeskClock" parent="Theme.Material3Expressive.DynamicColors.Dark.NoActionBar">
++    <style name="Theme.DeskClock" parent="Theme.Bramble.Expressive.Dark">
+         <item name="android:colorBackgroundFloating">?attr/colorBackgroundFloating</item>
+-        <item name="android:navigationBarColor">?attr/colorSurfaceVariant</item>
+-        <item name="popupMenuBackground">@drawable/popup_background</item>
+-        <item name="floatingActionButtonStyle">@style/Widget.DeskClock.FloatingActionButton</item>
+ 
+         <item name="android:timePickerStyle">@style/Widget.TimePicker</item>
+         <item name="android:windowBackground">?attr/colorSurface</item>
+@@ -32,17 +29,12 @@
+         <item name="colorControlActivated">?attr/colorPrimary</item>
+         <item name="colorControlNormal">?attr/colorOnSurfaceVariant</item>
+         <item name="colorPrimaryDark">?android:attr/colorBackground</item>
+-
+-        <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+         <item name="snackbarStyle">@style/SnackBarStyle</item>
+         <item name="snackbarButtonStyle">@style/SnackBarButtonStyle</item>
+         <item name="snackbarTextViewStyle">@style/SnackBarTextStyle</item>
+-        <item name="actionBarSize">64dp</item>
+     </style>
+ 
+     <style name="Theme.DeskClock.Settings">
+-        <item name="colorPrimary">?attr/colorSurface</item>
+-        <item name="elevationOverlayColor">?attr/colorPrimary</item>
+         <item name="colorControlActivated">?attr/colorAccent</item>
+         <item name="android:dropDownSpinnerStyle">@style/DeskClock.Settings.DropDownSpinnerStyle</item>
+     </style>
+@@ -54,15 +46,9 @@
+         <item name="windowNoTitle">false</item>
+     </style>
+ 
+-    <style name="Widget.DeskClock.FloatingActionButton"
+-        parent="Widget.Material3Expressive.FloatingActionButton">
+-        <item name="shapeAppearanceOverlay">
+-            @style/ShapeAppearance.Material3.Corner.Full
+-        </item>
++    <style name="Widget.DeskClock.FloatingActionButton" parent="Widget.Bramble.Fab">
+     </style>
+ 
+-    <style name="Theme.DeskClock.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+-        <item name="thumbIcon">@drawable/switch_thumb_icon</item>
+-        <item name="thumbIconTint">@color/switch_thumb_icon</item>
++    <style name="Theme.DeskClock.MaterialSwitch" parent="Widget.Bramble.Switch">
+     </style>
+ </resources>
+diff --git a/packages/apps/DeskClock/res/values/themes_settingslib.xml b/packages/apps/DeskClock/res/values/themes_settingslib.xml
+index cd9facc..815abb9 100644
+--- a/packages/apps/DeskClock/res/values/themes_settingslib.xml
++++ b/packages/apps/DeskClock/res/values/themes_settingslib.xml
+@@ -15,8 +15,6 @@
+   limitations under the License.
+ -->
+ <resources>
+-    <style name="Theme.Toolbar.Settings" parent="Theme.Material3Expressive.DynamicColors.Dark.NoActionBar">
+-        <item name="colorPrimary">?attr/colorSurface</item>
+-        <item name="colorSecondary">?attr/colorPrimary</item>
++    <style name="Theme.Toolbar.Settings" parent="Theme.Bramble.Expressive.Dark">
+     </style>
+ </resources>

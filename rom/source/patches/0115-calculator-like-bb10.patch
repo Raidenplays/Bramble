@@ -1,0 +1,221 @@
+diff --git a/packages/apps/ExactCalculator/Android.bp b/packages/apps/ExactCalculator/Android.bp
+index 8b81f42..2cf7e75 100644
+--- a/packages/apps/ExactCalculator/Android.bp
++++ b/packages/apps/ExactCalculator/Android.bp
+@@ -25,6 +25,7 @@ android_app {
+     product_specific: true,
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.graphics_graphics-shapes",
+         "androidx.gridlayout_gridlayout",
+diff --git a/packages/apps/ExactCalculator/res/drawable/activity_background.xml b/packages/apps/ExactCalculator/res/drawable/activity_background.xml
+index b702a46..a46a2f2 100644
+--- a/packages/apps/ExactCalculator/res/drawable/activity_background.xml
++++ b/packages/apps/ExactCalculator/res/drawable/activity_background.xml
+@@ -1,15 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:fromDegrees="180">
+-    <shape>
+-        <gradient
+-            android:centerX="-10.0"
+-            android:startColor="@color/display_background_color"
+-            android:endColor="?colorSurface"
+-            android:type="sweep" />
+-    </shape>
+-</rotate>
++<!-- BrambleOS -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="#383838" />
++</shape>
+diff --git a/packages/apps/ExactCalculator/res/drawable/rounded_bottom.xml b/packages/apps/ExactCalculator/res/drawable/rounded_bottom.xml
+index 591c00b..207ca33 100644
+--- a/packages/apps/ExactCalculator/res/drawable/rounded_bottom.xml
++++ b/packages/apps/ExactCalculator/res/drawable/rounded_bottom.xml
+@@ -6,6 +6,6 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="@color/display_background_color" />
+     <corners
+-         android:bottomLeftRadius="@dimen/display_corner_radius"
+-         android:bottomRightRadius="@dimen/display_corner_radius" />
++         android:bottomLeftRadius="0dp"
++         android:bottomRightRadius="0dp" />
+ </shape>
+diff --git a/packages/apps/ExactCalculator/res/layout/advanced_pad.xml b/packages/apps/ExactCalculator/res/layout/advanced_pad.xml
+index 98d03b5..9548bb0 100644
+--- a/packages/apps/ExactCalculator/res/layout/advanced_pad.xml
++++ b/packages/apps/ExactCalculator/res/layout/advanced_pad.xml
+@@ -10,7 +10,7 @@
+     style="@style/PadLayoutStyle.Advanced"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="?colorSurface">
++    android:background="#383838">
+ 
+     <com.android.calculator2.HapticButton
+         android:id="@+id/op_sqrt"
+diff --git a/packages/apps/ExactCalculator/res/layout/input_pad.xml b/packages/apps/ExactCalculator/res/layout/input_pad.xml
+index c841f75..9d21908 100644
+--- a/packages/apps/ExactCalculator/res/layout/input_pad.xml
++++ b/packages/apps/ExactCalculator/res/layout/input_pad.xml
+@@ -10,7 +10,7 @@
+     style="@style/PadLayoutStyle"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="?colorSurface">
++    android:background="#383838">
+ 
+     <com.android.calculator2.HapticButton
+         android:id="@+id/clr"
+diff --git a/packages/apps/ExactCalculator/res/layout/toolbar.xml b/packages/apps/ExactCalculator/res/layout/toolbar.xml
+index afc6770..0b1f7a3 100644
+--- a/packages/apps/ExactCalculator/res/layout/toolbar.xml
++++ b/packages/apps/ExactCalculator/res/layout/toolbar.xml
+@@ -8,7 +8,9 @@
+     android:id="@+id/toolbar"
+     android:layout_width="match_parent"
+     android:layout_height="?attr/actionBarSize"
+-    android:layout_gravity="top">
++    android:layout_gravity="top"
++    android:background="@drawable/bramble_title_bar"
++    android:theme="@style/ThemeOverlay.Bramble.Bar">
+ 
+     <TextView
+         android:id="@+id/mode"
+@@ -16,6 +18,7 @@
+         android:layout_height="wrap_content"
+         android:fontFamily="sans-serif-medium"
+         android:textAllCaps="true"
++        android:textColor="@android:color/white"
+         android:textSize="16sp" />
+ 
+ </androidx.appcompat.widget.Toolbar>
+diff --git a/packages/apps/ExactCalculator/res/values/bramble.xml b/packages/apps/ExactCalculator/res/values/bramble.xml
+new file mode 100644
+index 0000000..70ff47d
+--- /dev/null
++++ b/packages/apps/ExactCalculator/res/values/bramble.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++    <style name="ShapeAppearance.Bramble.Key" parent="">
++        <item name="cornerFamily">rounded</item>
++        <item name="cornerSize">0dp</item>
++    </style>
++</resources>
+diff --git a/packages/apps/ExactCalculator/res/values/dimens.xml b/packages/apps/ExactCalculator/res/values/dimens.xml
+index 0fd3098..46030c9 100644
+--- a/packages/apps/ExactCalculator/res/values/dimens.xml
++++ b/packages/apps/ExactCalculator/res/values/dimens.xml
+@@ -30,9 +30,9 @@
+     <dimen name="result_textsize">32dip</dimen>
+ 
+     <!-- Pads -->
+-    <dimen name="pads_horizontal_edge_padding">8dp</dimen>
+-    <dimen name="pads_vertical_edge_padding">8dp</dimen>
+-    <dimen name="pads_intra_padding">4dp</dimen>
++    <dimen name="pads_horizontal_edge_padding">0dp</dimen>
++    <dimen name="pads_vertical_edge_padding">0dp</dimen>
++    <dimen name="pads_intra_padding">0dp</dimen>
+ 
+     <!-- Buttons -->
+     <dimen name="button_horizontal_margin">4dp</dimen>
+diff --git a/packages/apps/ExactCalculator/res/values/styles.xml b/packages/apps/ExactCalculator/res/values/styles.xml
+index 3855c43..547b1cc 100644
+--- a/packages/apps/ExactCalculator/res/values/styles.xml
++++ b/packages/apps/ExactCalculator/res/values/styles.xml
+@@ -54,7 +54,11 @@
+         <item name="android:padding">0dp</item>
+         <item name="android:onClick">onButtonClick</item>
+         <item name="android:fontFeatureSettings">tnum, cv03, cv04</item>
+-        <item name="android:layout_marginHorizontal">@dimen/button_horizontal_margin</item>
++        <item name="android:layout_marginHorizontal">0.5dp</item>
++        <item name="android:layout_marginVertical">0.5dp</item>
++        <item name="android:insetTop">0dp</item>
++        <item name="android:insetBottom">0dp</item>
++        <item name="shapeAppearance">@style/ShapeAppearance.Bramble.Key</item>
+     </style>
+ 
+     <style name="PadButtonStyle.Caps">
+diff --git a/packages/apps/ExactCalculator/res/values/themes.xml b/packages/apps/ExactCalculator/res/values/themes.xml
+index 6fbc2af..45b9fa9 100644
+--- a/packages/apps/ExactCalculator/res/values/themes.xml
++++ b/packages/apps/ExactCalculator/res/values/themes.xml
+@@ -5,11 +5,7 @@
+ -->
+ <resources>
+ 
+-    <style name="Theme" parent="Theme.Material3Expressive.DayNight">
+-        <item name="android:statusBarColor">@color/display_background_color</item>
+-        <item name="android:windowLightStatusBar">?isLightTheme</item>
+-        <item name="android:navigationBarColor">?colorSurface</item>
+-        <item name="android:windowLightNavigationBar">?isLightTheme</item>
++    <style name="Theme" parent="Theme.Bramble.Expressive.ActionBar">
+     </style>
+ 
+     <style name="Theme.Calculator">
+@@ -19,44 +15,40 @@
+         <item name="android:layoutDirection">ltr</item>
+     </style>
+ 
+-    <style name="Theme.Licenses" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+-        <item name="android:statusBarColor">?colorSurface</item>
+-        <item name="android:windowLightStatusBar">?isLightTheme</item>
+-        <item name="android:navigationBarColor">?colorSurface</item>
+-        <item name="android:windowLightNavigationBar">?isLightTheme</item>
++    <style name="Theme.Licenses" parent="Theme.Bramble.Expressive">
+     </style>
+ 
+     <style name="Theme.Button" parent="ThemeOverlay.Material3Expressive.Button.TextButton">
+     </style>
+ 
+     <style name="Theme.Button.Advanced">
+-        <item name="colorContainer">?colorSurface</item>
+-        <item name="colorOnContainer">?colorOnSurface</item>
++        <item name="colorContainer">#0A0A0A</item>
++        <item name="colorOnContainer">#33ADE0</item>
+     </style>
+ 
+     <style name="Theme.Button.Numeric">
+-        <item name="colorContainer">?colorSurfaceVariant</item>
+-        <item name="colorOnContainer">?colorOnSurface</item>
++        <item name="colorContainer">#141414</item>
++        <item name="colorOnContainer">#FFFFFF</item>
+     </style>
+ 
+     <style name="Theme.Button.Operator">
+-        <item name="colorContainer">?colorSecondaryContainer</item>
+-        <item name="colorOnContainer">?colorOnSecondaryContainer</item>
++        <item name="colorContainer">#262626</item>
++        <item name="colorOnContainer">#33ADE0</item>
+     </style>
+ 
+     <style name="Theme.Button.Clear">
+-        <item name="colorContainer">?colorSurfaceVariant</item>
+-        <item name="colorOnContainer">?colorOnSurfaceVariant</item>
++        <item name="colorContainer">#262626</item>
++        <item name="colorOnContainer">#FFFFFF</item>
+     </style>
+ 
+     <style name="Theme.Button.Action">
+-        <item name="colorContainer">?colorPrimaryContainer</item>
+-        <item name="colorOnContainer">?colorOnPrimaryContainer</item>
++        <item name="colorContainer">#262626</item>
++        <item name="colorOnContainer">#FFFFFF</item>
+     </style>
+ 
+     <style name="Theme.Button.Equals">
+-        <item name="colorContainer">?colorTertiary</item>
+-        <item name="colorOnContainer">?colorOnTertiary</item>
++        <item name="colorContainer">#0078AD</item>
++        <item name="colorOnContainer">#FFFFFF</item>
+     </style>
+ 
+ </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by make.py. Edit that, not this. -->
+<resources>
+    <dimen name="bramble_bar">52dp</dimen>
+    <dimen name="bramble_tabs">56dp</dimen>
+    <dimen name="bramble_row">56dp</dimen>
+</resources>

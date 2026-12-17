@@ -1,0 +1,623 @@
+diff --git a/packages/apps/Twelve/app/Android.bp b/packages/apps/Twelve/app/Android.bp
+index 19724c3..598d9fe 100644
+--- a/packages/apps/Twelve/app/Android.bp
++++ b/packages/apps/Twelve/app/Android.bp
+@@ -48,6 +48,7 @@ android_app {
+     ],
+ 
+     static_libs: [
++        "BrambleKit",
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Twelve/app/src/main/res/drawable/bg_item_header_scrim.xml b/packages/apps/Twelve/app/src/main/res/drawable/bg_item_header_scrim.xml
+index 2be9626..b1af61b 100644
+--- a/packages/apps/Twelve/app/src/main/res/drawable/bg_item_header_scrim.xml
++++ b/packages/apps/Twelve/app/src/main/res/drawable/bg_item_header_scrim.xml
+@@ -8,6 +8,6 @@
+         android:angle="90"
+         android:centerColor="#00000000"
+         android:endColor="#00000000"
+-        android:startColor="?attr/colorSurface"
++        android:startColor="#CC000000"
+         android:type="linear" />
+ </shape>
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/activity_settings.xml b/packages/apps/Twelve/app/src/main/res/layout/activity_settings.xml
+index 04de566..9c4beb0 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/activity_settings.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/activity_settings.xml
+@@ -19,14 +19,12 @@
+         app:liftOnScrollTargetViewId="@+id/settings">
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+-            style="?attr/collapsingToolbarLayoutLargeStyle"
+-            android:layout_width="match_parent"
+-            android:layout_height="179dp"
++                        android:layout_width="match_parent"
++            android:layout_height="?attr/actionBarSize"
+             app:expandedTitleMarginBottom="31dp"
+             app:expandedTitleMarginStart="24dp"
+             app:expandedTitleTextAppearance="?attr/textAppearanceDisplaySmall"
+-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+-            app:titleCollapseMode="fade"
++            app:titleEnabled="false"
+             app:toolbarId="@id/toolbar">
+ 
+             <com.google.android.material.appbar.MaterialToolbar
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_album.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_album.xml
+index 982eec7..ed48c4c 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_album.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_album.xml
+@@ -19,6 +19,7 @@
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             style="?attr/collapsingToolbarLayoutLargeStyle"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:expandedTitleTextColor="@android:color/transparent"
+@@ -55,7 +56,7 @@
+                     android:layout_width="0dp"
+                     android:layout_height="0dp"
+                     android:alpha="0.4"
+-                    android:background="?attr/colorSurface"
++                    android:background="@android:color/black"
+                     android:fitsSystemWindows="true"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintEnd_toEndOf="parent"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_artist.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_artist.xml
+index 07d7b31..0f8f6b2 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_artist.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_artist.xml
+@@ -19,6 +19,7 @@
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             style="?attr/collapsingToolbarLayoutLargeStyle"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:expandedTitleTextColor="@android:color/transparent"
+@@ -55,7 +56,7 @@
+                     android:layout_width="0dp"
+                     android:layout_height="0dp"
+                     android:alpha="0.4"
+-                    android:background="?attr/colorSurface"
++                    android:background="@android:color/black"
+                     android:fitsSystemWindows="true"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintEnd_toEndOf="parent"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_genre.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_genre.xml
+index 1c05a2b..ff02ee4 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_genre.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_genre.xml
+@@ -19,6 +19,7 @@
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             style="?attr/collapsingToolbarLayoutLargeStyle"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:expandedTitleTextColor="@android:color/transparent"
+@@ -55,7 +56,7 @@
+                     android:layout_width="0dp"
+                     android:layout_height="0dp"
+                     android:alpha="0.4"
+-                    android:background="?attr/colorSurface"
++                    android:background="@android:color/black"
+                     android:fitsSystemWindows="true"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintEnd_toEndOf="parent"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_main.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_main.xml
+index b841e11..f8b265b 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_main.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_main.xml
+@@ -26,11 +26,11 @@
+ 
+             <com.google.android.material.button.MaterialButton
+                 android:id="@+id/settingsMaterialButton"
+-                style="?attr/materialIconButtonFilledTonalStyle"
++                style="?attr/materialIconButtonStyle"
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:layout_gravity="end"
+-                android:layout_marginEnd="16dp"
++                android:layout_marginEnd="4dp"
+                 android:contentDescription="@string/title_activity_settings"
+                 android:tooltipText="@string/title_activity_settings"
+                 app:icon="@drawable/ic_settings" />
+@@ -76,7 +76,7 @@
+             app:icon="@drawable/ic_shuffle_play"
+             app:iconTint="?attr/colorOnTertiaryContainer"
+             app:layout_behavior="@string/hide_bottom_view_on_scroll_behavior"
+-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium" />
++            app:shapeAppearance="@style/ShapeAppearance.Bramble.4" />
+ 
+     </androidx.coordinatorlayout.widget.CoordinatorLayout>
+ 
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_media_item_bottom_sheet_dialog.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_media_item_bottom_sheet_dialog.xml
+index 497db77..5280f59 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_media_item_bottom_sheet_dialog.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_media_item_bottom_sheet_dialog.xml
+@@ -28,7 +28,7 @@
+                 style="?attr/materialCardViewFilledStyle"
+                 android:layout_width="72dp"
+                 android:layout_height="72dp"
+-                app:cardCornerRadius="8dp"
++                app:cardCornerRadius="2dp"
+                 app:layout_constraintBottom_toBottomOf="parent"
+                 app:layout_constraintStart_toStartOf="parent"
+                 app:layout_constraintTop_toTopOf="parent">
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_now_playing.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_now_playing.xml
+index 7838931..5d9cffe 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_now_playing.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_now_playing.xml
+@@ -12,16 +12,14 @@
+     <com.google.android.material.appbar.AppBarLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:fitsSystemWindows="true">
++        android:fitsSystemWindows="true"
++        app:liftOnScrollTargetViewId="@+id/nestedScrollView">
+ 
+         <com.google.android.material.appbar.MaterialToolbar
+             android:id="@+id/toolbar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:navigationIcon="@drawable/ic_keyboard_arrow_down"
+-            app:navigationIconTint="?attr/colorOnSurface"
+-            app:titleCentered="true"
+-            app:titleTextAppearance="?attr/textAppearanceTitleMedium"
+             tools:title="Eyes shut, mouth still">
+ 
+             <include
+@@ -36,133 +34,107 @@
+ 
+     </com.google.android.material.appbar.AppBarLayout>
+ 
+-    <androidx.core.widget.NestedScrollView
+-        android:id="@+id/nestedScrollView"
++    <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        android:clipToPadding="false"
+-        android:fillViewport="true"
++        android:orientation="horizontal"
+         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+ 
+         <androidx.constraintlayout.widget.ConstraintLayout
+-            android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:orientation="vertical">
+-
+-            <com.google.android.material.progressindicator.LinearProgressIndicator
+-                android:id="@+id/linearProgressIndicator"
+-                android:layout_width="0dp"
+-                android:layout_height="wrap_content"
+-                android:indeterminate="true"
+-                android:visibility="gone"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent"
+-                app:layout_constraintTop_toTopOf="parent" />
++            android:id="@+id/albumArtConstraintLayout"
++            android:layout_width="0dp"
++            android:layout_height="match_parent"
++            android:layout_margin="24dp"
++            android:layout_weight="1">
+ 
+             <com.google.android.material.card.MaterialCardView
+                 android:id="@+id/albumArtMaterialCardView"
+                 style="?attr/materialCardViewFilledStyle"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_marginHorizontal="40dp"
+-                android:layout_marginBottom="16dp"
+-                app:cardCornerRadius="16dp"
+-                app:layout_constraintBottom_toTopOf="@+id/labelsLinearLayout"
++                android:layout_width="0dp"
++                android:layout_height="0dp"
++                android:layout_gravity="center"
++                app:cardCornerRadius="2dp"
++                app:layout_constraintBottom_toBottomOf="parent"
++                app:layout_constraintDimensionRatio="1:1"
+                 app:layout_constraintEnd_toEndOf="parent"
+                 app:layout_constraintStart_toStartOf="parent"
+-                app:layout_constraintTop_toTopOf="parent"
+-                app:layout_constraintVertical_bias="0.5">
++                app:layout_constraintTop_toTopOf="parent">
+ 
+-                <androidx.constraintlayout.widget.ConstraintLayout
++                <ImageView
++                    android:id="@+id/albumArtImageView"
+                     android:layout_width="match_parent"
+-                    android:layout_height="wrap_content">
+-
+-                    <ImageView
+-                        android:id="@+id/albumArtImageView"
+-                        android:layout_width="match_parent"
+-                        android:layout_height="0dp"
+-                        android:contentDescription="@string/content_description_thumbnail"
+-                        app:layout_constraintDimensionRatio="H,1:1"
+-                        app:layout_constraintEnd_toEndOf="parent"
+-                        app:layout_constraintStart_toStartOf="parent"
+-                        app:layout_constraintTop_toTopOf="parent" />
+-
+-                    <SurfaceView
+-                        android:id="@+id/visualizerSurfaceView"
+-                        android:layout_width="0dp"
+-                        android:layout_height="0dp"
+-                        android:background="#55000000"
+-                        android:visibility="visible"
+-                        app:layout_constraintBottom_toBottomOf="@+id/albumArtImageView"
+-                        app:layout_constraintEnd_toEndOf="parent"
+-                        app:layout_constraintStart_toStartOf="parent"
+-                        app:layout_constraintTop_toTopOf="parent" />
+-
+-                </androidx.constraintlayout.widget.ConstraintLayout>
++                    android:layout_height="match_parent"
++                    android:contentDescription="@string/content_description_thumbnail" />
++
++                <SurfaceView
++                    android:id="@+id/visualizerSurfaceView"
++                    android:layout_width="match_parent"
++                    android:layout_height="match_parent"
++                    android:background="#55000000" />
+ 
+             </com.google.android.material.card.MaterialCardView>
+ 
+-            <include
+-                android:id="@+id/labelsLinearLayout"
+-                layout="@layout/now_playing_labels"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_marginHorizontal="40dp"
+-                android:layout_marginBottom="20dp"
+-                app:layout_constraintBottom_toTopOf="@+id/progressSliderLinearLayout"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent"
+-                app:layout_constraintTop_toBottomOf="@+id/albumArtMaterialCardView"
+-                app:layout_constraintVertical_bias="0.5" />
++        </androidx.constraintlayout.widget.ConstraintLayout>
+ 
+-            <include
+-                android:id="@+id/progressSliderLinearLayout"
+-                layout="@layout/now_playing_progress_slider"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                app:layout_constraintBottom_toTopOf="@+id/mediaControlsLinearLayout"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent"
+-                app:layout_constraintTop_toBottomOf="@+id/labelsLinearLayout"
+-                app:layout_constraintVertical_bias="0.5" />
++        <androidx.core.widget.NestedScrollView
++            android:id="@+id/nestedScrollView"
++            android:layout_width="0dp"
++            android:layout_height="match_parent"
++            android:layout_weight="2"
++            android:clipToPadding="false"
++            android:fillViewport="true">
+ 
+-            <include
+-                android:id="@+id/mediaControlsLinearLayout"
+-                layout="@layout/now_playing_media_controls"
++            <LinearLayout
++                android:id="@+id/mainLinearLayout"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+-                android:layout_marginHorizontal="22dp"
+-                android:layout_marginBottom="24dp"
+-                app:layout_constraintBottom_toTopOf="@+id/bottomBarMaterialCardView"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent"
+-                app:layout_constraintTop_toBottomOf="@+id/progressSliderLinearLayout"
+-                app:layout_constraintVertical_bias="0.5" />
++                android:gravity="center"
++                android:orientation="vertical">
+ 
+-            <include
+-                android:id="@+id/bottomBarMaterialCardView"
+-                layout="@layout/now_playing_bottom_bar"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:layout_marginHorizontal="24dp"
+-                android:layout_marginBottom="24dp"
+-                app:layout_constraintBottom_toTopOf="@+id/lyricsMaterialCardView"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent" />
++                <include
++                    layout="@layout/now_playing_labels"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:layout_marginHorizontal="40dp"
++                    android:layout_marginBottom="20dp" />
+ 
+-            <include
+-                android:id="@+id/lyricsMaterialCardView"
+-                layout="@layout/now_playing_lyrics"
+-                android:layout_width="0dp"
+-                android:layout_height="wrap_content"
+-                android:layout_marginHorizontal="24dp"
+-                android:layout_marginBottom="24dp"
+-                app:layout_constraintBottom_toBottomOf="parent"
+-                app:layout_constraintEnd_toEndOf="parent"
+-                app:layout_constraintStart_toStartOf="parent" />
++                <include
++                    layout="@layout/now_playing_progress_slider"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content" />
+ 
+-        </androidx.constraintlayout.widget.ConstraintLayout>
++                <include
++                    layout="@layout/now_playing_media_controls"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:layout_marginHorizontal="22dp"
++                    android:layout_marginBottom="24dp" />
++
++                <include
++                    layout="@layout/now_playing_bottom_bar"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginHorizontal="24dp"
++                    android:layout_marginBottom="24dp" />
++
++                <include
++                    layout="@layout/now_playing_lyrics"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:layout_marginHorizontal="24dp" />
+ 
+-    </androidx.core.widget.NestedScrollView>
++            </LinearLayout>
++
++        </androidx.core.widget.NestedScrollView>
++
++    </LinearLayout>
++
++    <com.google.android.material.progressindicator.LinearProgressIndicator
++        android:id="@+id/linearProgressIndicator"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:indeterminate="true"
++        android:visibility="gone"
++        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+ 
+ </androidx.coordinatorlayout.widget.CoordinatorLayout>
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_playback_control_bottom_sheet_dialog.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_playback_control_bottom_sheet_dialog.xml
+index 0f7a0f5..efcaf6f 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_playback_control_bottom_sheet_dialog.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_playback_control_bottom_sheet_dialog.xml
+@@ -54,7 +54,7 @@
+                 android:textAppearance="?attr/textAppearanceTitleLarge"
+                 android:textColor="?attr/colorOnPrimaryContainer"
+                 app:backgroundTint="?attr/colorPrimaryContainer"
+-                app:cornerRadius="8dp"
++                app:cornerRadius="2dp"
+                 tool:text="1.5x" />
+ 
+             <Button
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_playlist.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_playlist.xml
+index 2a8f3c6..b4ca797 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_playlist.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_playlist.xml
+@@ -19,6 +19,7 @@
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             style="?attr/collapsingToolbarLayoutLargeStyle"
++            android:theme="@style/ThemeOverlay.Bramble.Bar"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:expandedTitleTextColor="@android:color/transparent"
+@@ -55,7 +56,7 @@
+                     android:layout_width="0dp"
+                     android:layout_height="0dp"
+                     android:alpha="0.4"
+-                    android:background="?attr/colorSurface"
++                    android:background="@android:color/black"
+                     android:fitsSystemWindows="true"
+                     app:layout_constraintBottom_toBottomOf="parent"
+                     app:layout_constraintEnd_toEndOf="parent"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/fragment_provider_information_bottom_sheet_dialog.xml b/packages/apps/Twelve/app/src/main/res/layout/fragment_provider_information_bottom_sheet_dialog.xml
+index ea329e3..5be5ff8 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/fragment_provider_information_bottom_sheet_dialog.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/fragment_provider_information_bottom_sheet_dialog.xml
+@@ -25,7 +25,7 @@
+                 style="?attr/materialCardViewFilledStyle"
+                 android:layout_width="72dp"
+                 android:layout_height="72dp"
+-                app:cardCornerRadius="8dp">
++                app:cardCornerRadius="2dp">
+ 
+                 <ImageView
+                     android:id="@+id/providerIconImageView"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/horizontal_media_item_view.xml b/packages/apps/Twelve/app/src/main/res/layout/horizontal_media_item_view.xml
+index c0f773e..1d3d7a4 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/horizontal_media_item_view.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/horizontal_media_item_view.xml
+@@ -17,7 +17,7 @@
+         android:layout_height="128dp"
+         android:layout_marginBottom="8dp"
+         app:cardBackgroundColor="@android:color/transparent"
+-        app:cardCornerRadius="8dp">
++        app:cardCornerRadius="2dp">
+ 
+         <ImageView
+             android:id="@+id/placeholderImageView"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/item_media_item_grid.xml b/packages/apps/Twelve/app/src/main/res/layout/item_media_item_grid.xml
+index 516f9a5..982e94d 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/item_media_item_grid.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/item_media_item_grid.xml
+@@ -23,7 +23,7 @@
+             android:layout_width="0dp"
+             android:layout_height="0dp"
+             app:cardBackgroundColor="@android:color/transparent"
+-            app:cardCornerRadius="8dp"
++            app:cardCornerRadius="2dp"
+             app:layout_constraintDimensionRatio="W,1:1"
+             app:layout_constraintEnd_toEndOf="parent"
+             app:layout_constraintStart_toStartOf="parent"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/now_playing_bottom_bar.xml b/packages/apps/Twelve/app/src/main/res/layout/now_playing_bottom_bar.xml
+index 7f5062a..90e8c9f 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/now_playing_bottom_bar.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/now_playing_bottom_bar.xml
+@@ -10,7 +10,7 @@
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+     app:cardBackgroundColor="?attr/colorSecondaryContainer"
+-    app:cardCornerRadius="12dp">
++    app:cardCornerRadius="2dp">
+ 
+     <LinearLayout
+         android:layout_width="wrap_content"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml b/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
+index 33708b9..da3d54e 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
+@@ -42,26 +42,35 @@
+         <com.google.android.material.button.MaterialButton
+             android:id="@+id/previousTrackMaterialButton"
+             style="?attr/materialIconButtonFilledTonalStyle"
+-            android:layout_width="wrap_content"
++            android:layout_width="48dp"
++            android:paddingHorizontal="0dp"
++            app:iconGravity="textStart"
++            app:iconPadding="0dp"
+             android:layout_height="wrap_content"
+             app:icon="@drawable/ic_skip_previous"
+-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Large.Narrow" />
++            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
+ 
+         <com.google.android.material.button.MaterialButton
+             android:id="@+id/playPauseMaterialButton"
+             style="?attr/materialIconButtonFilledStyle"
+-            android:layout_width="wrap_content"
++            android:layout_width="56dp"
++            android:paddingHorizontal="0dp"
++            app:iconGravity="textStart"
++            app:iconPadding="0dp"
+             android:layout_height="wrap_content"
+             app:icon="@drawable/ic_play_arrow"
+-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Large.Wide.Square" />
++            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square" />
+ 
+         <com.google.android.material.button.MaterialButton
+             android:id="@+id/nextTrackMaterialButton"
+             style="?attr/materialIconButtonFilledTonalStyle"
+-            android:layout_width="wrap_content"
++            android:layout_width="48dp"
++            android:paddingHorizontal="0dp"
++            app:iconGravity="textStart"
++            app:iconPadding="0dp"
+             android:layout_height="wrap_content"
+             app:icon="@drawable/ic_skip_next"
+-            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Large.Narrow" />
++            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
+ 
+     </com.google.android.material.button.MaterialButtonGroup>
+ 
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/now_playing_stats_button.xml b/packages/apps/Twelve/app/src/main/res/layout/now_playing_stats_button.xml
+index b194666..93ac26d 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/now_playing_stats_button.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/now_playing_stats_button.xml
+@@ -9,8 +9,8 @@
+     style="?attr/materialCardViewFilledStyle"
+     android:layout_width="wrap_content"
+     android:layout_height="wrap_content"
+-    app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+-    app:cardCornerRadius="8dp">
++    app:cardBackgroundColor="#26FFFFFF"
++    app:cardCornerRadius="2dp">
+ 
+     <LinearLayout
+         android:layout_width="wrap_content"
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/play_buttons.xml b/packages/apps/Twelve/app/src/main/res/layout/play_buttons.xml
+index 5029888..c64494e 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/play_buttons.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/play_buttons.xml
+@@ -17,6 +17,7 @@
+         android:layout_height="wrap_content"
+         android:layout_marginEnd="8dp"
+         app:marginBottomSystemWindowInsets="false"
++        app:shapeAppearance="@style/ShapeAppearance.Bramble.4"
+         app:marginTopSystemWindowInsets="false">
+ 
+         <com.google.android.material.overflow.OverflowLinearLayout
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/view_activity_tab.xml b/packages/apps/Twelve/app/src/main/res/layout/view_activity_tab.xml
+index 4bf5d9b..1a8fe21 100644
+--- a/packages/apps/Twelve/app/src/main/res/layout/view_activity_tab.xml
++++ b/packages/apps/Twelve/app/src/main/res/layout/view_activity_tab.xml
+@@ -11,7 +11,7 @@
+     android:layout_height="wrap_content"
+     android:layout_marginHorizontal="16dp"
+     android:layout_marginVertical="8dp"
+-    app:cardCornerRadius="16dp"
++    app:cardCornerRadius="2dp"
+     app:contentPaddingBottom="16dp"
+     app:contentPaddingTop="16dp">
+ 
+diff --git a/packages/apps/Twelve/app/src/main/res/values/dimens_ListItem.xml b/packages/apps/Twelve/app/src/main/res/values/dimens_ListItem.xml
+index 843b9c3..06daca8 100644
+--- a/packages/apps/Twelve/app/src/main/res/values/dimens_ListItem.xml
++++ b/packages/apps/Twelve/app/src/main/res/values/dimens_ListItem.xml
+@@ -4,5 +4,5 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <dimen name="list_item_default_corner_radius">16dp</dimen>
++    <dimen name="list_item_default_corner_radius">2dp</dimen>
+ </resources>
+diff --git a/packages/apps/Twelve/app/src/main/res/values/themes.xml b/packages/apps/Twelve/app/src/main/res/values/themes.xml
+index 6b75fdc..fb2fb36 100644
+--- a/packages/apps/Twelve/app/src/main/res/values/themes.xml
++++ b/packages/apps/Twelve/app/src/main/res/values/themes.xml
+@@ -5,11 +5,9 @@
+ -->
+ <resources>
+     <!-- Application theme -->
+-    <style name="Theme.Twelve" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+-        <item name="android:enforceNavigationBarContrast">true</item>
+-        <item name="android:navigationBarColor">@android:color/transparent</item>
++    <style name="Theme.Twelve" parent="Theme.Bramble.Expressive">
+         <item name="enableEdgeToEdge">true</item>
+-        <item name="materialSwitchStyle">@style/Widget.SettingsLib.MaterialSwitch</item>
++        <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+     </style>
+ 
+     <!-- Base dialog theme -->
+diff --git a/packages/apps/Twelve/app/src/main/res/values/themes_settingslib.xml b/packages/apps/Twelve/app/src/main/res/values/themes_settingslib.xml
+index daae313..b48b180 100644
+--- a/packages/apps/Twelve/app/src/main/res/values/themes_settingslib.xml
++++ b/packages/apps/Twelve/app/src/main/res/values/themes_settingslib.xml
+@@ -5,19 +5,19 @@
+ -->
+ <resources>
+     <!-- Settings activity theme. -->
+-    <style name="Theme.SettingsLib" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+-        <item name="android:listPreferredItemPaddingLeft">24dp</item>
+-        <item name="android:listPreferredItemPaddingStart">24dp</item>
++    <style name="Theme.SettingsLib" parent="Theme.Bramble.Expressive">
+         <item name="alertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="materialAlertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
+         <item name="materialSwitchStyle">@style/Widget.SettingsLib.MaterialSwitch</item>
+         <item name="preferenceTheme">@style/Theme.SettingsLib.PreferenceTheme</item>
++        <item name="android:listPreferredItemPaddingLeft">16dp</item>
++        <item name="android:listPreferredItemPaddingStart">16dp</item>
+     </style>
+ 
+     <!-- Settings alert dialog theme. -->
+     <style name="Theme.SettingsLib.AlertDialog" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+         <item name="android:colorBackground">?attr/colorSurface</item>
+-        <item name="dialogCornerRadius">16dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <!-- Settings preference style. -->
+@@ -41,8 +41,6 @@
+     </style>
+ 
+     <!-- MaterialSwitch style -->
+-    <style name="Widget.SettingsLib.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+-        <item name="thumbIcon">@drawable/settingslib_switch_thumb_icon</item>
+-        <item name="thumbIconTint">@color/settingslib_switch_thumb_icon</item>
++    <style name="Widget.SettingsLib.MaterialSwitch" parent="Widget.Bramble.Switch">
+     </style>
+ </resources>

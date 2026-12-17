@@ -1,0 +1,218 @@
+diff --git a/packages/apps/DocumentsUI/Android.bp b/packages/apps/DocumentsUI/Android.bp
+index 848b192..2a49fb0 100644
+--- a/packages/apps/DocumentsUI/Android.bp
++++ b/packages/apps/DocumentsUI/Android.bp
+@@ -54,6 +54,7 @@ java_defaults {
+     name: "documentsui_defaults",
+ 
+     static_libs: [
++        "BrambleKit",
+         "android.provider.flags-aconfig-java",
+         "androidx.appcompat_appcompat",
+         "androidx.legacy_legacy-support-core-ui",
+diff --git a/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml b/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
+index ab657c3..f30d54f 100644
+--- a/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
++++ b/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
+@@ -23,7 +23,7 @@
+         android:start="@dimen/search_bar_background_margin_start"
+         android:end="@dimen/search_bar_background_margin_end">
+         <shape android:shape="rectangle">
+-            <solid android:color="?android:attr/colorBackgroundFloating"/>
++            <solid android:color="#33FFFFFF" />
+             <corners android:radius="@dimen/search_bar_radius"/>
+         </shape>
+     </item>
+diff --git a/packages/apps/DocumentsUI/res/layout/directory_app_bar.xml b/packages/apps/DocumentsUI/res/layout/directory_app_bar.xml
+index ad80ec2..7312f9e 100644
+--- a/packages/apps/DocumentsUI/res/layout/directory_app_bar.xml
++++ b/packages/apps/DocumentsUI/res/layout/directory_app_bar.xml
+@@ -20,7 +20,7 @@
+     android:id="@+id/app_bar"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:background="?android:attr/colorBackground">
++    android:background="@drawable/bramble_title_bar">
+ 
+     <com.google.android.material.appbar.CollapsingToolbarLayout
+         android:id="@+id/collapsing_toolbar"
+@@ -43,7 +43,7 @@
+             android:layout_width="match_parent"
+             android:layout_height="?android:attr/actionBarSize"
+             android:layout_margin="@dimen/search_bar_margin"
+-            android:background="?android:attr/colorBackground"
++            android:background="@android:color/transparent"
+             android:theme="?actionBarTheme"
+             android:popupTheme="?actionBarPopupTheme"
+             android:elevation="@dimen/search_bar_elevation"
+diff --git a/packages/apps/DocumentsUI/res/layout/directory_header.xml b/packages/apps/DocumentsUI/res/layout/directory_header.xml
+index af73082..d05cd96 100644
+--- a/packages/apps/DocumentsUI/res/layout/directory_header.xml
++++ b/packages/apps/DocumentsUI/res/layout/directory_header.xml
+@@ -18,6 +18,7 @@
+     android:id="@+id/directory_header"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
++    android:background="?android:attr/colorBackground"
+     android:orientation="vertical">
+ 
+     <com.android.documentsui.HorizontalBreadcrumb
+diff --git a/packages/apps/DocumentsUI/res/layout/drawer_layout.xml b/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
+index d08c17d..10f4fa5 100644
+--- a/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
++++ b/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
+@@ -82,13 +82,13 @@
+             android:background="?android:attr/colorBackground">
+ 
+             <androidx.appcompat.widget.Toolbar
++            android:background="@drawable/bramble_title_bar"
+                 android:id="@+id/roots_toolbar"
+                 android:layout_width="match_parent"
+                 android:layout_height="?android:attr/actionBarSize"
+-                android:background="?android:attr/colorBackground"
+                 android:elevation="0dp"
+                 app:titleTextAppearance="@style/DrawerMenuTitle"
+-                app:titleTextColor="?android:colorAccent"/>
++                app:titleTextColor="@android:color/white"/>
+ 
+             <FrameLayout
+                 android:id="@+id/container_roots"
+diff --git a/packages/apps/DocumentsUI/res/values-night/themes.xml b/packages/apps/DocumentsUI/res/values-night/themes.xml
+index 8ade731..04a90f3 100644
+--- a/packages/apps/DocumentsUI/res/values-night/themes.xml
++++ b/packages/apps/DocumentsUI/res/values-night/themes.xml
+@@ -36,12 +36,11 @@
+ 
+         <!-- System | Widget section -->
+         <item name="android:listDivider">@drawable/list_divider</item>
+-        <item name="android:statusBarColor">?android:attr/colorBackground</item>
+         <item name="android:windowBackground">?android:attr/colorBackground</item>
+-        <item name="android:windowLightStatusBar">false</item>
+         <item name="android:windowLightNavigationBar">false</item>
+         <item name="android:windowNoTitle">true</item>
+         <item name="android:windowSoftInputMode">stateUnspecified|adjustUnspecified</item>
+-
++        <item name="android:statusBarColor">@color/bramble_bar_top</item>
++        <item name="android:windowLightStatusBar">false</item>
+     </style>
+ </resources>
+diff --git a/packages/apps/DocumentsUI/res/values/dimens.xml b/packages/apps/DocumentsUI/res/values/dimens.xml
+index 0373753..e60c35c 100644
+--- a/packages/apps/DocumentsUI/res/values/dimens.xml
++++ b/packages/apps/DocumentsUI/res/values/dimens.xml
+@@ -96,7 +96,7 @@
+     <dimen name="search_chip_spacing">8dp</dimen>
+     <dimen name="search_chip_half_spacing">4dp</dimen>
+     <dimen name="search_chip_icon_padding">4dp</dimen>
+-    <dimen name="search_chip_radius">16dp</dimen>
++    <dimen name="search_chip_radius">2dp</dimen>
+ 
+     <dimen name="dialog_content_padding_top">18dp</dimen>
+     <dimen name="dialog_content_padding_bottom">24dp</dimen>
+@@ -114,8 +114,8 @@
+     <dimen name="apps_row_exit_icon_margin_bottom">6dp</dimen>
+     <dimen name="apps_row_item_text_margin_horizontal">8dp</dimen>
+ 
+-    <dimen name="search_bar_elevation">3dp</dimen>
+-    <dimen name="search_bar_radius">8dp</dimen>
++    <dimen name="search_bar_elevation">0dp</dimen>
++    <dimen name="search_bar_radius">2dp</dimen>
+     <dimen name="search_bar_background_margin_start">0dp</dimen>
+     <dimen name="search_bar_background_margin_end">0dp</dimen>
+     <dimen name="search_bar_margin">8dp</dimen>
+diff --git a/packages/apps/DocumentsUI/res/values/styles.xml b/packages/apps/DocumentsUI/res/values/styles.xml
+index 1efd1d5..d948450 100644
+--- a/packages/apps/DocumentsUI/res/values/styles.xml
++++ b/packages/apps/DocumentsUI/res/values/styles.xml
+@@ -16,14 +16,18 @@
+ 
+ <resources xmlns:android="http://schemas.android.com/apk/res/android">
+     <style name="ActionBarThemeCommon" parent="@style/ThemeOverlay.AppCompat.ActionBar">
+-        <item name="colorControlNormal">?android:textColorSecondary</item>
+         <!-- Modern platform themes set actionMenuTextColor to textColorPrimary. For example,
+              see Theme.Material in frameworks/base/core/res/res/values/themes_material.xml.
+              However, if the platform theme does not set actionMenuTextColor we are going to
+              crash, so let's set it here. Additionally, most of our ActionBarTheme themes
+              override this -->
+-        <item name="android:actionMenuTextColor">?android:textColorPrimary</item>
+         <item name="android:textAllCaps">false</item>
++        <item name="colorControlNormal">@android:color/white</item>
++        <item name="android:colorControlNormal">@android:color/white</item>
++        <item name="android:actionMenuTextColor">@android:color/white</item>
++        <item name="android:textColorPrimary">@android:color/white</item>
++        <item name="android:textColorSecondary">#D9FFFFFF</item>
++        <item name="android:textColorHint">#B3FFFFFF</item>
+     </style>
+ 
+     <!-- This gets overridden for specific platform versions and/or configs -->
+@@ -33,7 +37,8 @@
+         <!-- attr "height" was used by support lib should not in overlay scope -->
+         <item name="height">@dimen/action_bar_size</item>
+         <item name="titleTextStyle">@style/ActionModeTitle</item>
+-        <item name="android:layout_margin">@dimen/search_bar_margin</item>
++        <item name="background">@drawable/bramble_title_bar</item>
++        <item name="android:layout_margin">0dp</item>
+     </style>
+ 
+     <style name="CardViewStyle" parent="@style/Widget.MaterialComponents.CardView">
+@@ -69,8 +74,8 @@
+     </style>
+ 
+     <style name="OverflowButtonStyle" parent="@style/Widget.AppCompat.ActionButton.Overflow">
+-        <item name="android:tint">?android:colorControlNormal</item>
+         <item name="android:minWidth">@dimen/button_touch_size</item>
++        <item name="android:tint">@android:color/white</item>
+     </style>
+ 
+     <style name="OverflowMenuStyle" parent="@style/Widget.AppCompat.PopupMenu.Overflow">
+diff --git a/packages/apps/DocumentsUI/res/values/styles_text.xml b/packages/apps/DocumentsUI/res/values/styles_text.xml
+index 0149ef7..5a30937 100644
+--- a/packages/apps/DocumentsUI/res/values/styles_text.xml
++++ b/packages/apps/DocumentsUI/res/values/styles_text.xml
+@@ -32,9 +32,9 @@
+     </style>
+ 
+     <style name="SearchBarTitle" parent="@style/TextAppearance.Widget.AppCompat.Toolbar.Subtitle">
+-        <item name="android:textColor">?android:attr/textColorSecondary</item>
+         <item name="android:textSize">@dimen/search_bar_text_size</item>
+         <item name="fontFamily">@string/config_fontFamily</item>
++        <item name="android:textColor">@android:color/white</item>
+     </style>
+ 
+     <style name="SearchChipText">
+@@ -65,10 +65,12 @@
+ 
+     <style name="ActionModeTitle" parent="@style/ToolbarTitle">
+         <item name="android:textSize">@dimen/action_mode_text_size</item>
++        <item name="android:textColor">@android:color/white</item>
+     </style>
+ 
+     <style name="ToolbarTitle" parent="@android:style/TextAppearance.Material.Title">
+         <item name="fontFamily">@string/config_fontFamilyMedium</item>
++        <item name="android:textColor">@android:color/white</item>
+     </style>
+ 
+     <style name="DrawerMenuTitle" parent="@android:style/TextAppearance.Material.Title">
+diff --git a/packages/apps/DocumentsUI/res/values/themes.xml b/packages/apps/DocumentsUI/res/values/themes.xml
+index 4433742..6e206cd 100644
+--- a/packages/apps/DocumentsUI/res/values/themes.xml
++++ b/packages/apps/DocumentsUI/res/values/themes.xml
+@@ -36,16 +36,15 @@
+ 
+         <!-- System | Widget section -->
+         <item name="android:listDivider">@drawable/list_divider</item>
+-        <item name="android:statusBarColor">?android:colorBackground</item>
+         <item name="android:navigationBarColor">?android:colorBackground</item>
+         <item name="android:windowBackground">?android:colorBackground</item>
+-        <item name="android:windowLightStatusBar">true</item>
+         <item name="android:windowLightNavigationBar">true</item>
+         <item name="android:windowSoftInputMode">stateUnspecified|adjustUnspecified</item>
+ 
+         <!-- OEM should not overlay this attr -->
+         <item name="android:windowNoTitle">true</item>
+-
++        <item name="android:statusBarColor">@color/bramble_bar_top</item>
++        <item name="android:windowLightStatusBar">false</item>
+     </style>
+ 
+     <style name="DocumentsDefaultTheme" parent="@style/Theme.MaterialComponents.DayNight.NoActionBar">

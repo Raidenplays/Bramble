@@ -1,0 +1,300 @@
+diff --git a/packages/apps/Messaging/Android.bp b/packages/apps/Messaging/Android.bp
+index 703f949..c6a8999 100644
+--- a/packages/apps/Messaging/Android.bp
++++ b/packages/apps/Messaging/Android.bp
+@@ -61,6 +61,7 @@ android_app {
+     defaults: ["messaging_defaults"],
+ 
+     static_libs: [
++        "BrambleKit",
+         "androidx.activity_activity",
+         "androidx.annotation_annotation",
+         "androidx.appcompat_appcompat",
+diff --git a/packages/apps/Messaging/res/drawable/message_bubble_incoming_no_arrow.xml b/packages/apps/Messaging/res/drawable/message_bubble_incoming_no_arrow.xml
+index 050da48..058c3fa 100644
+--- a/packages/apps/Messaging/res/drawable/message_bubble_incoming_no_arrow.xml
++++ b/packages/apps/Messaging/res/drawable/message_bubble_incoming_no_arrow.xml
+@@ -16,5 +16,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="@color/color_filter_base_color" />
+-    <corners android:radius="28dp" />
++    <corners android:radius="4dp" />
+ </shape>
+diff --git a/packages/apps/Messaging/res/drawable/message_bubble_outgoing_no_arrow.xml b/packages/apps/Messaging/res/drawable/message_bubble_outgoing_no_arrow.xml
+index 050da48..058c3fa 100644
+--- a/packages/apps/Messaging/res/drawable/message_bubble_outgoing_no_arrow.xml
++++ b/packages/apps/Messaging/res/drawable/message_bubble_outgoing_no_arrow.xml
+@@ -16,5 +16,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="@color/color_filter_base_color" />
+-    <corners android:radius="28dp" />
++    <corners android:radius="4dp" />
+ </shape>
+diff --git a/packages/apps/Messaging/res/drawable/messages_title_bar.xml b/packages/apps/Messaging/res/drawable/messages_title_bar.xml
+new file mode 100644
+index 0000000..55c46dc
+--- /dev/null
++++ b/packages/apps/Messaging/res/drawable/messages_title_bar.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@drawable/bramble_title_bar" />
++</layer-list>
+diff --git a/packages/apps/Messaging/res/drawable/msg_bubble_input_rounded.xml b/packages/apps/Messaging/res/drawable/msg_bubble_input_rounded.xml
+index e66d863..9c052af 100644
+--- a/packages/apps/Messaging/res/drawable/msg_bubble_input_rounded.xml
++++ b/packages/apps/Messaging/res/drawable/msg_bubble_input_rounded.xml
+@@ -9,5 +9,5 @@
+     android:shape="rectangle">
+ 
+     <solid android:color="@color/compose_send_text_background_color" />
+-    <corners android:radius="28dp" />
++    <corners android:radius="4dp" />
+ </shape>
+diff --git a/packages/apps/Messaging/res/drawable/send_arrow_background.xml b/packages/apps/Messaging/res/drawable/send_arrow_background.xml
+index 4434997..be38a8c 100644
+--- a/packages/apps/Messaging/res/drawable/send_arrow_background.xml
++++ b/packages/apps/Messaging/res/drawable/send_arrow_background.xml
+@@ -19,13 +19,15 @@
+     <item
+         android:state_pressed="true">
+         <shape
+-            android:shape="oval" >
++            android:shape="rectangle" >
++            <corners android:radius="4dp" />
+             <solid android:color="@color/compose_message_send_color_pressed" />
+         </shape>
+      </item>
+     <item>
+         <shape
+-            android:shape="oval" >
++            android:shape="rectangle" >
++            <corners android:radius="4dp" />
+             <solid android:color="@color/compose_message_send_color" />
+         </shape>
+     </item>
+diff --git a/packages/apps/Messaging/res/drawable/subject_editor_bubble.xml b/packages/apps/Messaging/res/drawable/subject_editor_bubble.xml
+index 5a85b9f..bc948f8 100644
+--- a/packages/apps/Messaging/res/drawable/subject_editor_bubble.xml
++++ b/packages/apps/Messaging/res/drawable/subject_editor_bubble.xml
+@@ -18,7 +18,7 @@
+     <item>
+          <shape>
+              <solid android:color="@color/subject_editor_bubble" />
+-             <corners android:radius="16dp" />
++             <corners android:radius="4dp" />
+          </shape>
+     </item>
+ </layer-list>
+diff --git a/packages/apps/Messaging/res/values/colors.xml b/packages/apps/Messaging/res/values/colors.xml
+index 1b48f34..aae150d 100644
+--- a/packages/apps/Messaging/res/values/colors.xml
++++ b/packages/apps/Messaging/res/values/colors.xml
+@@ -21,7 +21,7 @@
+ 
+     <!--  Action bar -->
+     <color name="action_bar_title_text_color">@android:color/system_neutral1_0</color>
+-    <color name="action_bar_background_color">@android:color/system_accent1_600</color>
++    <color name="action_bar_background_color">@color/bramble_bar_top</color>
+     <color name="action_bar_background_color_dark">@android:color/system_accent1_700</color>
+     <color name="contextual_action_bar_background_color">@android:color/system_accent1_600</color>
+     <color name="archived_conversation_action_bar_background_color">@android:color/system_accent1_700</color>
+diff --git a/packages/apps/Messaging/res/values/dimens.xml b/packages/apps/Messaging/res/values/dimens.xml
+index 72c1c86..52c8887 100644
+--- a/packages/apps/Messaging/res/values/dimens.xml
++++ b/packages/apps/Messaging/res/values/dimens.xml
+@@ -17,7 +17,7 @@
+ -->
+ <resources>
+ 
+-    <dimen name="action_bar_height">56dp</dimen>
++    <dimen name="action_bar_height">52dp</dimen>
+     <dimen name="action_bar_text_size">20sp</dimen>
+     <dimen name="conversation_message_text_size">16sp</dimen>
+     <dimen name="conversation_status_text_size">12sp</dimen>
+@@ -29,9 +29,9 @@
+     <dimen name="contact_icon_view_small_size">12dp</dimen>
+     <dimen name="conversation_list_item_view_padding">16dp</dimen>
+     <dimen name="conversation_list_first_item_extra_padding">8dp</dimen>
+-    <dimen name="conversation_list_image_preview_corner_radius">3dp</dimen>
++    <dimen name="conversation_list_image_preview_corner_radius">2dp</dimen>
+     <dimen name="conversation_list_image_preview_size">56dp</dimen>
+-    <dimen name="conversation_list_contact_icon_size">56dp</dimen>
++    <dimen name="conversation_list_contact_icon_size">48dp</dimen>
+     <dimen name="conversation_message_contact_icon_size">48dp</dimen>
+     <dimen name="conversation_message_photo_min_size">96dp</dimen>
+     <dimen name="conversation_list_empty_text_bottom_margin">30dp</dimen>
+@@ -97,7 +97,7 @@
+ 
+     <!-- Videos in the message list view should at least be this big in the smallest dimension -->
+     <dimen name="video_message_min_size">320dp</dimen>
+-    <dimen name="attachment_rounded_corner_radius">16dp</dimen>
++    <dimen name="attachment_rounded_corner_radius">2dp</dimen>
+     <dimen name="participant_list_text_size">18sp</dimen>
+     <dimen name="people_and_options_header_text_size">16sp</dimen>
+     <dimen name="image_attachment_fallback_width">240dp</dimen>
+@@ -149,7 +149,7 @@
+     <dimen name="fastscroll_thumb_height">48dp</dimen>
+     <dimen name="fastscroll_preview_min_width">88dp</dimen>
+     <dimen name="fastscroll_preview_height">88dp</dimen>
+-    <dimen name="fastscroll_preview_corner_radius">44dp</dimen>
++    <dimen name="fastscroll_preview_corner_radius">2dp</dimen>
+     <dimen name="fastscroll_preview_padding">24dp</dimen>
+     <dimen name="fastscroll_preview_margin_top">8dp</dimen>
+     <dimen name="fastscroll_preview_margin_left_right">8dp</dimen>
+diff --git a/packages/apps/Messaging/res/values/styles.xml b/packages/apps/Messaging/res/values/styles.xml
+index cb035b9..9e8bbca 100644
+--- a/packages/apps/Messaging/res/values/styles.xml
++++ b/packages/apps/Messaging/res/values/styles.xml
+@@ -19,11 +19,9 @@
+     <!--
+         Base application theme
+     -->
+-    <style name="BugleBaseTheme" parent="Theme.MaterialComponents.Light.DarkActionBar">
+-        <item name="android:forceDarkAllowed">true</item>
+-        <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+-        <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
++    <style name="BugleBaseTheme" parent="Theme.Bramble.ActionBar">
+         <item name="android:elegantTextHeight">true</item>
++        <item name="android:forceDarkAllowed">true</item>
+     </style>
+ 
+     <!-- Application theme. -->
+@@ -39,7 +37,7 @@
+         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
+     </style>
+ 
+-    <style name="LaunchTheme" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
++    <style name="LaunchTheme" parent="Theme.Bramble.ActionBar">
+          <item name="colorPrimary">@color/action_bar_background_color</item>
+          <item name="colorPrimaryDark">@color/action_bar_background_color_dark</item>
+          <item name="android:elegantTextHeight">true</item>
+@@ -61,12 +59,12 @@
+     <style name="BugleTheme.DialogActivity" parent="@style/Theme.MaterialComponents.DayNight.Dialog">
+         <item name="android:windowNoTitle">false</item>
+         <item name="android:background">@color/window_background</item>
+-        <item name="android:dialogCornerRadius">28dp</item>
++        <item name="android:dialogCornerRadius">2dp</item>
+         <item name="android:elegantTextHeight">true</item>
+     </style>
+ 
+     <style name="BugleTheme.ConversationListActivity" parent="BugleTheme">
+-        <item name="android:windowBackground">@color/window_background</item>
++        <item name="android:windowBackground">@color/bramble_page</item>
+     </style>
+ 
+     <style name="BugleTheme.ArchivedConversationListActivity" parent="BugleTheme.ConversationListActivity">
+@@ -88,15 +86,12 @@
+         <item name="android:windowNoDisplay">true</item>
+     </style>
+ 
+-    <style name="BugleActionBar" parent="@style/Widget.AppCompat.Light.ActionBar.Solid">
++    <style name="BugleActionBar" parent="@style/Widget.Bramble.ActionBar">
+         <item name="height">@dimen/action_bar_height</item>
+         <item name="displayOptions">showTitle</item>
+-        <item name="titleTextStyle">@style/BugleActionBarTitleTextStyle</item>
+     </style>
+ 
+-    <style name="BugleActionBarTitleTextStyle" parent="@style/TextAppearance.AppCompat.Widget.ActionBar.Title">
+-      <item name="android:textColor">@color/action_bar_title_text_color</item>
+-      <item name="android:textSize">@dimen/action_bar_text_size</item>
++    <style name="BugleActionBarTitleTextStyle" parent="@style/TextAppearance.Bramble.Title">
+       <item name="android:lines">1</item>
+       <item name="android:textAlignment">viewStart</item>
+     </style>
+@@ -584,7 +579,7 @@
+ 
+     <style name="AlertDialogTheme" parent="@style/ThemeOverlay.AppCompat.Dialog.Alert">
+         <item name="android:background">@color/window_background</item>
+-        <item name="dialogCornerRadius">28dp</item>
++        <item name="dialogCornerRadius">2dp</item>
+     </style>
+ 
+     <style name="AppPreferenceThemeOverlay" parent="@style/PreferenceThemeOverlay">
+@@ -597,7 +592,7 @@
+ 
+     <style name="ShapeAppearanceOverlay" parent="">
+         <item name="cornerFamily">rounded</item>
+-        <item name="cornerSize">16dp</item>
++        <item name="cornerSize">4dp</item>
+     </style>
+ 
+ </resources>
+diff --git a/packages/apps/Messaging/src/com/android/messaging/ui/conversation/ConversationFragment.java b/packages/apps/Messaging/src/com/android/messaging/ui/conversation/ConversationFragment.java
+index 68fbb21..36bc1da 100644
+--- a/packages/apps/Messaging/src/com/android/messaging/ui/conversation/ConversationFragment.java
++++ b/packages/apps/Messaging/src/com/android/messaging/ui/conversation/ConversationFragment.java
+@@ -1467,8 +1467,9 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
+     }
+ 
+     private void updateActionAndStatusBarColor(final ActionBar actionBar) {
+-        final int themeColor = ConversationDrawables.get().getConversationThemeColor();
+-        actionBar.setBackgroundDrawable(new ColorDrawable(themeColor));
++        final int themeColor = getResources().getColor(R.color.action_bar_background_color, null);
++        actionBar.setBackgroundDrawable(getResources().getDrawable(
++                R.drawable.messages_title_bar, null));
+         UiUtils.setStatusBarColor(getActivity(), themeColor);
+     }
+ 
+diff --git a/packages/apps/Messaging/src/com/android/messaging/ui/conversation/SimIconView.java b/packages/apps/Messaging/src/com/android/messaging/ui/conversation/SimIconView.java
+index de75b9e..5c2a82b 100644
+--- a/packages/apps/Messaging/src/com/android/messaging/ui/conversation/SimIconView.java
++++ b/packages/apps/Messaging/src/com/android/messaging/ui/conversation/SimIconView.java
+@@ -34,7 +34,7 @@ public class SimIconView extends ContactIconView {
+         setOutlineProvider(new ViewOutlineProvider() {
+             @Override
+             public void getOutline(View v, Outline outline) {
+-                outline.setOval(0, 0, v.getWidth(), v.getHeight());
++                outline.setRect(0, 0, v.getWidth(), v.getHeight());
+             }
+         });
+     }
+diff --git a/packages/apps/Messaging/src/com/android/messaging/ui/conversationlist/ConversationListActivity.java b/packages/apps/Messaging/src/com/android/messaging/ui/conversationlist/ConversationListActivity.java
+index d20173c..81e1a78 100644
+--- a/packages/apps/Messaging/src/com/android/messaging/ui/conversationlist/ConversationListActivity.java
++++ b/packages/apps/Messaging/src/com/android/messaging/ui/conversationlist/ConversationListActivity.java
+@@ -51,8 +51,8 @@ public class ConversationListActivity extends AbstractConversationListActivity {
+         actionBar.setDisplayShowTitleEnabled(true);
+         actionBar.setDisplayHomeAsUpEnabled(false);
+         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
+-        actionBar.setBackgroundDrawable(new ColorDrawable(
+-                getResources().getColor(R.color.action_bar_background_color)));
++        actionBar.setBackgroundDrawable(getResources().getDrawable(
++                R.drawable.messages_title_bar, null));
+         actionBar.show();
+         super.updateActionBar(actionBar);
+     }
+diff --git a/packages/apps/Messaging/src/com/android/messaging/util/ImageUtils.java b/packages/apps/Messaging/src/com/android/messaging/util/ImageUtils.java
+index 278bad9..56bc304 100644
+--- a/packages/apps/Messaging/src/com/android/messaging/util/ImageUtils.java
++++ b/packages/apps/Messaging/src/com/android/messaging/util/ImageUtils.java
+@@ -148,11 +148,11 @@ public class ImageUtils {
+         bitmapPaint.setAntiAlias(true);
+         if (fillBackground) {
+             bitmapPaint.setColor(backgroundColor);
+-            canvas.drawCircle(dest.centerX(), dest.centerX(), dest.width() / 2f, bitmapPaint);
++            canvas.drawRect(dest, bitmapPaint); // BrambleOS: square, like BB10
+         }
+ 
+         bitmapPaint.setShader(shader);
+-        canvas.drawCircle(dest.centerX(), dest.centerX(), dest.width() / 2f, bitmapPaint);
++        canvas.drawRect(dest, bitmapPaint); // BrambleOS: square, like BB10
+         bitmapPaint.setShader(null);
+ 
+         if (strokeColor != 0) {
+@@ -162,10 +162,8 @@ public class ImageUtils {
+             stroke.setStyle(Paint.Style.STROKE);
+             final float strokeWidth = 6f;
+             stroke.setStrokeWidth(strokeWidth);
+-            canvas.drawCircle(dest.centerX(),
+-                    dest.centerX(),
+-                    dest.width() / 2f - stroke.getStrokeWidth() / 2f,
+-                    stroke);
++            canvas.drawRect(dest.left + strokeWidth / 2f, dest.top + strokeWidth / 2f,
++                    dest.right - strokeWidth / 2f, dest.bottom - strokeWidth / 2f, stroke);
+         }
+     }
+ 

@@ -1,0 +1,57 @@
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/button/ActionBar.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/button/ActionBar.kt
+index f9caf60..b21dd65 100644
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/button/ActionBar.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/button/ActionBar.kt
+@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.outlined.Pause
+ import androidx.compose.material.icons.outlined.PlayArrow
+@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.vector.ImageVector
++import androidx.compose.ui.unit.dp
+ import com.android.settingslib.spa.debug.UiModePreviews
+ import com.android.settingslib.spa.framework.theme.SettingsDimension
+ import com.android.settingslib.spa.framework.theme.SettingsSpace
+@@ -33,6 +35,9 @@ import com.android.settingslib.spa.framework.theme.SettingsTheme
+ import com.android.settingslib.spa.widget.scaffold.MoreOptionsAction
+ import com.android.settingslib.spa.widget.scaffold.MoreOptionsScope
+ 
++// BrambleOS: barely rounded, like every other button
++private val BrambleShape = RoundedCornerShape(4.dp)
++
+ @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+ @Composable
+ fun ActionBar(
+@@ -50,7 +55,7 @@ fun ActionBar(
+             when (button) {
+                 is ActionBarButton.Tonal -> FilledTonalButton(
+                     onClick = button.onClick,
+-                    shapes = ButtonDefaults.shapes(),
++                    shapes = ButtonDefaults.shapes(BrambleShape, BrambleShape),
+                     enabled = button.enabled,
+                 ) {
+                     Text(button.text)
+@@ -58,7 +63,7 @@ fun ActionBar(
+ 
+                 is ActionBarButton.Outlined -> OutlinedButton(
+                     onClick = button.onClick,
+-                    shapes = ButtonDefaults.shapes(),
++                    shapes = ButtonDefaults.shapes(BrambleShape, BrambleShape),
+                     enabled = button.enabled,
+                 ) {
+                     Text(button.text)
+@@ -66,7 +71,7 @@ fun ActionBar(
+ 
+                 is ActionBarButton.Icon -> FilledIconButton(
+                     onClick = button.onClick,
+-                    shapes = IconButtonDefaults.shapes(),
++                    shapes = IconButtonDefaults.shapes(BrambleShape, BrambleShape),
+                     enabled = button.enabled,
+                 ) {
+                     Icon(
