@@ -1,0 +1,15 @@
+// Bramble's own look for LineageOS's recovery. Only the menu: installing, wiping and signature checks are LineageOS's code.
+cc_library_static {
+    name: "librecovery_ui_bramble",
+    recovery_available: true,
+    defaults: ["recovery_defaults"],
+    srcs: ["bramble_ui.cpp"],
+    shared_libs: [
+        "libbase",
+        "librecovery_ui",
+    ],
+    static_libs: [
+        "libminui",
+        "libotautil",
+    ],
+}

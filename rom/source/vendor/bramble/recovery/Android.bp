@@ -1,0 +1,14 @@
+sh_binary {
+    name: "bramble-keep-recovery",
+    src: "keep/bramble-keep-recovery.sh",
+    init_rc: ["keep/bramble-keep-recovery.rc"],
+    system_ext_specific: true,
+    required: ["bramble-recovery.img"],
+}
+
+// The same recovery that's on its own partition. build.sh makes it first, then puts it here.
+prebuilt_etc {
+    name: "bramble-recovery.img",
+    src: "recovery.img",
+    system_ext_specific: true,
+}

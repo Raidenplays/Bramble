@@ -1,0 +1,26 @@
+--- a/device/unihertz/titan_pocket/BoardConfig.integration.mk
++++ b/device/unihertz/titan_pocket/BoardConfig.integration.mk
+@@ -21,6 +21,11 @@
+ BOARD_USES_RECOVERY_AS_BOOT := false
+ BOARD_USES_VENDORIMAGE := true
+ TARGET_RECOVERY_FSTAB := device/unihertz/titan_pocket/rootdir/etc/recovery.fstab
++# Bramble's recovery: its own menu and pictures on LineageOS's recovery, and a policy for the guard that keeps it there.
++TARGET_RECOVERY_UI_LIB := librecovery_ui_bramble
++TARGET_RECOVERY_DENSITY := xhdpi
++TARGET_PRIVATE_RES_DIRS := vendor/bramble/recovery/res
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/bramble/recovery/sepolicy
+ TARGET_COPY_OUT_VENDOR := vendor
+ TARGET_COPY_OUT_PRODUCT := product
+ TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
+--- a/device/unihertz/titan_pocket/recovery/init.recovery.mt6771.rc
++++ b/device/unihertz/titan_pocket/recovery/init.recovery.mt6771.rc
+@@ -1,4 +1,9 @@
+ # Lineage recovery on our 5.10 kernel, imported by recovery's init.rc as init.recovery.${ro.hardware}.rc.
++# The kernel restarts the phone when anything has been stuck for 120 seconds. Android sets that up for itself (llkd.rc), but
++# here nothing turned it off, so recovery restarted by itself after about 4 minutes.
++on early-init
++    write /proc/sys/kernel/hung_task_timeout_secs 0
++
+ # From stock init.recovery.mt6771.rc: the configfs gadget. Recovery's init.rc builds g1 with
+ # ffs.adb and ffs.fastboot and binds it to sys.usb.controller, the 5.10 UDC name.
+ on init

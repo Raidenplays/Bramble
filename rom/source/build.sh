@@ -16,7 +16,7 @@ deps() {
     say 'Installing build tools'
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf \
-        imagemagick lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2 libxml2-utils lz4 lzop protobuf-compiler python3 python3-protobuf python3-pil python3-cairocffi rsync \
+        imagemagick lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2 libxml2-utils lz4 lzop protobuf-compiler python3 python3-protobuf python3-pil python3-cairocffi rsync brotli \
         squashfs-tools xsltproc zip unzip zlib1g-dev e2fsprogs openssl >/dev/null
     if ! command -v repo >/dev/null; then sudo curl -sfL -o /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo; sudo chmod 755 /usr/local/bin/repo; fi
     git config --global user.name >/dev/null || git config --global user.name bramble-builder
@@ -101,6 +101,8 @@ patch() {
     grep -q TARGET_BOOTANIMATION device/unihertz/titan_pocket/BoardConfig.mk || printf '%s\n' 'TARGET_SCREEN_WIDTH := 720' 'TARGET_SCREEN_HEIGHT := 720' 'TARGET_BOOTANIMATION := vendor/bramble/bootanimation.zip' >> device/unihertz/titan_pocket/BoardConfig.mk
     rm -rf vendor/bramble; cp -Rp "$HERE/vendor/bramble" vendor/bramble
     cp -Rp "$HERE/../overlay" vendor/bramble/switcher
+    # The recovery goes in the system too, so the phone can put it back. The build step replaces this with the real one.
+    if [ -f "$WORK/recovery.img" ]; then cp -p "$WORK/recovery.img" vendor/bramble/recovery/recovery.img; else echo 'not built yet' > vendor/bramble/recovery/recovery.img; fi
     fetch "$ENGINE_URL" "$ENGINE_SHA" "$IN/engine-$ENGINE_VERSION.aar"; bash "$HERE/messenger.sh" "$IN/engine-$ENGINE_VERSION.aar" vendor/bramble/Messenger.apk
     fetch "$MICROG_REPO/com.google.android.gms-$MICROG_VERSION.apk" "$MICROG_SHA" "$IN/microg-$MICROG_VERSION.apk"; cp "$IN/microg-$MICROG_VERSION.apk" vendor/bramble/microg/MicroG.apk
     fetch "$MICROG_REPO/com.android.vending-$COMPANION_VERSION.apk" "$COMPANION_SHA" "$IN/companion-$COMPANION_VERSION.apk"; cp "$IN/companion-$COMPANION_VERSION.apk" vendor/bramble/microg/MicroGCompanion.apk
@@ -126,7 +128,14 @@ build() {
     export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$WORK/ccache"; ccache -M 40G >/dev/null
     set +eu; . build/envsetup.sh >/dev/null; lunch "lineage_titan_pocket-$LINEAGE_RELEASE-userdebug"; local r=$?; set -eu
     [ $r = 0 ] || return 1
-    set +u; m systemimage productimage; set -u
+    set +u; m recoveryimage; set -u
+    local p="$SRC/out/target/product/titan_pocket"
+    [ "$(head -c 8 "$p/recovery.img")" = 'ANDROID!' ] || { echo 'recovery.img is not a boot image' >&2; return 1; }
+    # Copied only when it changed, so an unchanged recovery doesn't mean building the system again.
+    cmp -s "$p/recovery.img" vendor/bramble/recovery/recovery.img || { cp "$p/recovery.img" vendor/bramble/recovery/recovery.img; cp -p vendor/bramble/recovery/recovery.img "$WORK/recovery.img"; }
+    set +u; m systemimage productimage; m updater; set -u
+    # The tool that installs updates goes in the update, not in the system.
+    cp "$p/obj/EXECUTABLES/updater_intermediates/updater" "$WORK/updater"; rm -f "$p/system/bin/updater"
 }
 
 pack() {
@@ -134,9 +143,15 @@ pack() {
     local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$OUT"; cd "$p"
     # Both must be signed with our key, or the phone won't start.
     "$SRC/prebuilts/sdk/tools/linux/bin/apksigner" verify --print-certs system/framework/framework-res.apk 2>/dev/null | grep -q 'CN=Bramble' || echo 'WARNING: framework-res is not signed with the Bramble key'
-    rm -f "$OUT/BrambleOS-$v-titan_pocket.zip"; sha256sum system.img product.img > "$OUT/SHA256SUMS"
-    zip -q -j "$OUT/BrambleOS-$v-titan_pocket.zip" system.img product.img "$OUT/SHA256SUMS" "$WORK/manifest.xml"
-    say "Done: $OUT/BrambleOS-$v-titan_pocket.zip"
+    # What the phone puts back has to be exactly what the update writes.
+    local r=vendor/bramble/recovery/recovery.img; cmp "$SRC/$r" system/system_ext/etc/bramble-recovery.img
+    rm -f "$OUT/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$OUT/recovery.img"; (sha256sum system.img product.img; cd "$OUT"; sha256sum recovery.img) > "$OUT/SHA256SUMS"
+    zip -q -j "$OUT/BrambleOS-$v-titan_pocket.zip" system.img product.img "$OUT/recovery.img" "$OUT/SHA256SUMS" "$WORK/manifest.xml"
+    say 'Making the update'
+    prop() { sed -n "s/^$1=//p" system/build.prop | head -n 1; }
+    python3 "$HERE/ota.py" --system system.img --product product.img --recovery "$OUT/recovery.img" --updater "$WORK/updater" --key "$KEYS/releasekey" --version "$v" \
+        --date "$(prop ro.build.date.utc)" --patch-level "$(prop ro.build.version.security_patch)" --vendor-bytes "$VENDOR_BYTES" --super-bytes "$SUPER_BYTES" "$OUT/BrambleOS-$v-update.zip"
+    say "Done: $OUT/BrambleOS-$v-titan_pocket.zip for a PC, and BrambleOS-$v-update.zip for phones that have BrambleOS"
 }
 
 if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi

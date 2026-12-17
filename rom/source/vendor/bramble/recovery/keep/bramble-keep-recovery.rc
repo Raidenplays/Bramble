@@ -1,0 +1,10 @@
+# After the phone has started, so anything that replaces the recovery during the start has already been.
+on property:sys.boot_completed=1
+    start bramble_keep_recovery
+
+service bramble_keep_recovery /system_ext/bin/bramble-keep-recovery
+    user root
+    group root
+    disabled
+    oneshot
+    ioprio idle 7

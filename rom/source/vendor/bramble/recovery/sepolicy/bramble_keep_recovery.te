@@ -1,0 +1,17 @@
+# Compares the recovery partition with our copy in the system, and writes it if they differ. It can reach nothing else.
+type bramble_keep_recovery, domain, coredomain;
+type bramble_keep_recovery_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(bramble_keep_recovery)
+
+allow bramble_keep_recovery shell_exec:file rx_file_perms;
+allow bramble_keep_recovery toolbox_exec:file rx_file_perms;
+allow bramble_keep_recovery system_file:file r_file_perms;
+allow bramble_keep_recovery block_device:dir search;
+allow bramble_keep_recovery recovery_block_device:blk_file rw_file_perms;
+# blockdev --flushbufs
+allow bramble_keep_recovery self:global_capability_class_set sys_admin;
+
+# persist.bramble.keep_recovery: 0 from adb shell leaves another recovery alone.
+system_internal_prop(bramble_keep_recovery_prop)
+set_prop(shell, bramble_keep_recovery_prop)
+get_prop(bramble_keep_recovery, bramble_keep_recovery_prop)

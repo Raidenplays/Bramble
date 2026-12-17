@@ -15,6 +15,7 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0130` teaches text layout, and the build's own font check, about Emoji 17 and 18. `0131` puts them in the keyboard's emoji picker. The emoji themselves are in `vendor/bramble/fonts/BrambleEmoji.ttf`, made from `art/emoji`.
 - `0132` stops the keyboard's swipe guard from throwing away letters in the middle of typing.
 - `0133` adds skin tones to the keyboard's emoji picker: hold an emoji to choose. `EmojiTones.java` is made from Unicode 18's list.
+- `0134` switches the phone's recovery to Bramble's menu (`vendor/bramble/recovery`), stops it restarting by itself after 4 minutes, and lets the guard in `vendor/bramble/recovery/keep` put it back if something replaces it.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

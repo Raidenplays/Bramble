@@ -22,3 +22,7 @@ MICROG_VERSION=252432036
 MICROG_SHA=1094fa60ace2367ac52bd08d1bd4f33fa8144ba930e355121b28234b8ebbf382
 COMPANION_VERSION=84022636
 COMPANION_SHA=3f1bde2f72bca746fbb53b61a32c2a85fcb026f886ee96d6fe9a05de9a6c6d5b
+
+# What an update has to fit in: the phone's whole space for system, product and vendor, and the part vendor takes.
+SUPER_BYTES=4831838208
+VENDOR_BYTES=452345856
