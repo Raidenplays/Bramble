@@ -156,7 +156,8 @@ class Steps(c: Context, go: () -> Unit) : LinearLayout(c) {
                 addView(context.text(t, 14.5f).apply { setPadding(dp(10), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
             }) }
             addView(context.button(R.string.link_go, go), LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(8) })
-            addView(context.text(R.string.link_note, 12.5f, color = DIM).apply { setPadding(0, dp(10), 0, 0) })
+            addView(context.text(R.string.app_long, 12.5f, true, DIM).apply { setPadding(0, dp(12), 0, 0) })
+            addView(context.text(R.string.link_note, 12.5f, color = DIM).apply { setPadding(0, dp(2), 0, 0) })
         }) }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 }

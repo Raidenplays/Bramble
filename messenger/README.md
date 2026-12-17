@@ -1,8 +1,8 @@
-# Messenger
+# BRM: Bramble RCS Messenger
 
 RCS on the Titan, in the look of BlackBerry 10.3's messenger. It links to Google Messages on the phone that has your number.
 
-Google blocks RCS on phones with an unlocked bootloader, so the Titan can't have it itself. Messenger runs Google's own
+Google blocks RCS on phones with an unlocked bootloader, so the Titan can't have it itself. BRM runs Google's own
 [Messages for web](https://messages.google.com/web/) in Firefox's engine (GeckoView) and changes only how it looks.
 Google does the sign-in and the linking. The app never sees your password, and the script that applies the look never reads a message.
 
