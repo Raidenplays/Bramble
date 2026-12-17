@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrambleOS -->
+<!-- A white knob with O on it for off and I for on -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:state_enabled="false" android:state_checked="true">
+    <layer-list>
+      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#B0FFFFFF" /></shape></item>
+      <item android:gravity="center" android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="#800092CC" /></shape></item>
+    </layer-list>
+  </item>
+  <item android:state_enabled="false">
+    <layer-list>
+      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#B0FFFFFF" /></shape></item>
+      <item android:gravity="center" android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#808A8A8A" /></shape></item>
+    </layer-list>
+  </item>
+  <item android:state_checked="true">
+    <layer-list>
+      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#FFFFFF" /></shape></item>
+      <item android:gravity="center" android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="#0092CC" /></shape></item>
+    </layer-list>
+  </item>
+  <item>
+    <layer-list>
+      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#FFFFFF" /></shape></item>
+      <item android:gravity="center" android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#8A8A8A" /></shape></item>
+    </layer-list>
+  </item>
+</selector>

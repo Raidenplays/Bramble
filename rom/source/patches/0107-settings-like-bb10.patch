@@ -1,3 +1,33 @@
+diff --git a/packages/apps/Settings/res/layout-v34/settingslib_main_switch_bar.xml b/packages/apps/Settings/res/layout-v34/settingslib_main_switch_bar.xml
+index 3a44d2a..091d4a5 100644
+--- a/packages/apps/Settings/res/layout-v34/settingslib_main_switch_bar.xml
++++ b/packages/apps/Settings/res/layout-v34/settingslib_main_switch_bar.xml
+@@ -17,11 +17,10 @@
+ 
+ <LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:layout_height="wrap_content"
+     android:layout_width="match_parent"
+     android:minHeight="?android:attr/listPreferredItemHeight"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingTop="@dimen/settingslib_switchbar_margin"
+     android:paddingBottom="@dimen/settingslib_switchbar_margin"
+     android:orientation="vertical">
+@@ -57,6 +56,12 @@
+             android:background="@null"
+             android:clickable="false"
+             android:focusable="false"
++            app:thumbIcon="@null"
++            app:thumbTint="@null"
++            app:track="@drawable/settingslib_switch_track"
++            app:trackDecoration="@null"
++            app:trackTint="@null"
++            android:thumb="@drawable/settingslib_switch_thumb"
+             android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+     </LinearLayout>
+ 
 diff --git a/packages/apps/Settings/res/layout/homepage_preference.xml b/packages/apps/Settings/res/layout/homepage_preference.xml
 index 032c630..65e0612 100644
 --- a/packages/apps/Settings/res/layout/homepage_preference.xml
@@ -143,6 +173,28 @@ index 032c630..65e0612 100644
 +        android:layout_height="1px"
 +        android:background="@androidprv:color/materialColorOutlineVariant"/>
  </LinearLayout>
+diff --git a/packages/apps/Settings/res/layout/preference_widget_switch_compat.xml b/packages/apps/Settings/res/layout/preference_widget_switch_compat.xml
+index e833171..b7b2d89 100644
+--- a/packages/apps/Settings/res/layout/preference_widget_switch_compat.xml
++++ b/packages/apps/Settings/res/layout/preference_widget_switch_compat.xml
+@@ -17,10 +17,17 @@
+ 
+ <com.google.android.material.materialswitch.MaterialSwitch
+     xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/switchWidget"
+     android:layout_width="wrap_content"
+     android:layout_height="wrap_content"
+     android:background="@null"
+     android:clickable="false"
+     android:focusable="false"
++    app:thumbIcon="@null"
++    app:thumbTint="@null"
++    app:track="@drawable/settingslib_switch_track"
++    app:trackDecoration="@null"
++    app:trackTint="@null"
++    android:thumb="@drawable/settingslib_switch_thumb"
+     android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
 diff --git a/packages/apps/Settings/res/layout/search_bar.xml b/packages/apps/Settings/res/layout/search_bar.xml
 index 45bb582..098237a 100644
 --- a/packages/apps/Settings/res/layout/search_bar.xml
@@ -156,6 +208,42 @@ index 45bb582..098237a 100644
          android:gravity="center_vertical"
          android:orientation="horizontal"
          android:paddingStart="24dp"
+diff --git a/packages/apps/Settings/res/layout/settings_homepage_container.xml b/packages/apps/Settings/res/layout/settings_homepage_container.xml
+index 1d9d6fa..00da6bf 100644
+--- a/packages/apps/Settings/res/layout/settings_homepage_container.xml
++++ b/packages/apps/Settings/res/layout/settings_homepage_container.xml
+@@ -65,6 +65,19 @@
+         app:elevation="0dp"
+         android:touchscreenBlocksFocus="false"
+         android:keyboardNavigationCluster="false">
++
++        <!-- BrambleOS: a title like every other page has -->
++        <TextView
++            android:layout_width="match_parent"
++            android:layout_height="54dp"
++            android:accessibilityHeading="true"
++            android:background="@drawable/settingslib_bramble_title_bar"
++            android:gravity="center_vertical"
++            android:paddingStart="16dp"
++            android:paddingEnd="16dp"
++            android:text="@string/bramble_system_settings"
++            android:textAppearance="@style/BrambleTitle.SettingsLib"/>
++
+         <LinearLayout
+             android:id="@+id/app_bar_container"
+             android:layout_width="match_parent"
+diff --git a/packages/apps/Settings/res/values/bramble.xml b/packages/apps/Settings/res/values/bramble.xml
+new file mode 100644
+index 0000000..7201623
+--- /dev/null
++++ b/packages/apps/Settings/res/values/bramble.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- Over the list on the first page of Settings -->
++  <string name="bramble_system_settings">System Settings</string>
++</resources>
 diff --git a/packages/apps/Settings/res/values/styles.xml b/packages/apps/Settings/res/values/styles.xml
 index 4b0ca89..4d48f14 100644
 --- a/packages/apps/Settings/res/values/styles.xml

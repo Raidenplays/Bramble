@@ -1,31 +1,156 @@
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/BehindReceiver.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/BehindReceiver.java
+new file mode 100644
+index 000000000..d932821c9
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/BehindReceiver.java
+@@ -0,0 +1,15 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.statusbar.phone;
++
++import com.android.systemui.plugins.DarkIconDispatcher.DarkReceiver;
++
++/** BrambleOS: hears how light the app behind the status bar is. */
++public interface BehindReceiver extends DarkReceiver {
++
++    /** The app behind the bar got lighter or darker, from 0 for dark to 1 for light. */
++    void onBehindChanged(float light);
++}
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
-index 09cf935d..97d89f33 100644
+index 09cf935df..22851503d 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
-@@ -157,6 +157,8 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
+@@ -59,6 +59,7 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
+     private int mLightModeContrastColor = DEFAULT_INVERSE_ICON_TINT;
+ 
+     private float mDarkIntensity;
++    private float mBehind;
+     private int mDarkModeIconColorSingleTone;
+     private int mLightModeIconColorSingleTone;
+ 
+@@ -112,6 +113,9 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
+ 
+     public void addDarkReceiver(DarkReceiver receiver) {
+         mReceivers.put(receiver, receiver);
++        if (receiver instanceof BehindReceiver behind) {
++            behind.onBehindChanged(mBehind);
++        }
+         receiver.onDarkChanged(mTintAreas, mDarkIntensity, mIconTint);
+         receiver.onDarkChangedWithContrast(mTintAreas, mIconTint, mContrastTint);
+     }
+@@ -157,6 +161,10 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
  
      @Override
      public void applyDarkIntensity(float darkIntensity) {
-+        // BrambleOS: white icons over any app, because the bar darkens what is behind it.
++        // BrambleOS: white icons over any app. One that wants dark icons has something light up
++        // there, so the bar goes black behind them instead.
++        mBehind = darkIntensity;
 +        darkIntensity = 0f;
          mDarkIntensity = darkIntensity;
          ArgbEvaluator evaluator = ArgbEvaluator.getInstance();
  
+@@ -174,6 +182,11 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
+     }
+ 
+     private void applyIconTint() {
++        for (int i = 0; i < mReceivers.size(); i++) {
++            if (mReceivers.valueAt(i) instanceof BehindReceiver behind) {
++                behind.onBehindChanged(mBehind);
++            }
++        }
+         mDarkChangeFlow.setValue(new DarkChange(mTintAreas, mDarkIntensity, mIconTint));
+         for (int i = 0; i < mReceivers.size(); i++) {
+             mReceivers.valueAt(i).onDarkChanged(mTintAreas, mDarkIntensity, mIconTint);
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
-index fa015deb..34491ee6 100644
+index fa015debd..d8098504e 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
-@@ -127,6 +127,8 @@ public class PhoneStatusBarView extends FrameLayout {
+@@ -40,6 +40,7 @@ import androidx.annotation.NonNull;
+ 
+ import com.android.internal.policy.SystemBarUtils;
+ import com.android.systemui.Gefingerpoken;
++import com.android.systemui.plugins.DarkIconDispatcher;
+ import com.android.systemui.res.R;
+ import com.android.systemui.shade.ShadeExpandsOnStatusBarLongPress;
+ import com.android.systemui.shade.StatusBarLongPressGestureDetector;
+@@ -51,9 +52,11 @@ import com.android.systemui.user.ui.viewmodel.StatusBarUserChipViewModel;
+ import com.android.systemui.util.leak.RotationUtils;
+ 
+ import java.util.Objects;
++import java.util.ArrayList;
+ import java.util.function.BooleanSupplier;
+ 
+-public class PhoneStatusBarView extends FrameLayout {
++public class PhoneStatusBarView extends FrameLayout
++        implements BehindReceiver {
+     private static final String TAG = "PhoneStatusBarView";
+ 
+     private StatusBarWindowControllerStore mStatusBarWindowControllerStore;
+@@ -88,6 +91,31 @@ public class PhoneStatusBarView extends FrameLayout {
+         super(context, attrs);
+     }
+ 
++    // BrambleOS: black over an app, as BB10 had it. An app with something dark of its own up there,
++    // like the home screen's wallpaper, shows through a little. The icons are always white.
++    private static final int STRIP = 0x8C000000;
++    @Nullable
++    private DarkIconDispatcher mDarkIconDispatcher;
++
++    /** Says who knows how light an app is behind this bar. */
++    public void setDarkIconDispatcher(@NonNull DarkIconDispatcher dispatcher) {
++        mDarkIconDispatcher = dispatcher;
++        if (isAttachedToWindow()) {
++            dispatcher.addDarkReceiver(this);
++        }
++    }
++
++    @Override
++    public void onDarkChanged(ArrayList<Rect> areas, float darkIntensity, int tint) {
++        // Nothing of this view's own is tinted.
++    }
++
++    @Override
++    public void onBehindChanged(float light) {
++        final int strip = STRIP >>> 24;
++        setBackgroundColor(Math.round(strip + (0xFF - strip) * light) << 24);
++    }
++
+     void setLongPressGestureDetector(
+             StatusBarLongPressGestureDetector statusBarLongPressGestureDetector) {
+         if (ShadeExpandsOnStatusBarLongPress.isEnabled()) {
+@@ -127,6 +155,7 @@ public class PhoneStatusBarView extends FrameLayout {
      @Override
      public void onFinishInflate() {
          super.onFinishInflate();
-+        // BrambleOS: a darker strip of whatever the app has behind it. The icons are always white.
-+        setBackgroundColor(0x8C000000);
++        setBackgroundColor(STRIP);
          mCutoutSpace = findViewById(R.id.cutout_space_view);
  
          updateResources();
+@@ -135,6 +164,9 @@ public class PhoneStatusBarView extends FrameLayout {
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
++        if (mDarkIconDispatcher != null) {
++            mDarkIconDispatcher.addDarkReceiver(this);
++        }
+         if (updateDisplayParameters()) {
+             updateLayoutForCutout();
+             updateWindowHeight();
+@@ -144,6 +176,9 @@ public class PhoneStatusBarView extends FrameLayout {
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
++        if (mDarkIconDispatcher != null) {
++            mDarkIconDispatcher.removeDarkReceiver(this);
++        }
+         mDisplayCutout = null;
+     }
+ 
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
-index a050bca9..47a8914d 100644
+index a050bca95..47a8914db 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
 @@ -543,8 +543,6 @@ fun BatteryBody(
@@ -104,7 +229,7 @@ index a050bca9..47a8914d 100644
          val s = pathSpec.scaleTo(size.width, size.height)
          scale(s, pivot = Offset.Zero) { drawPath(pathSpec.path, color = color) }
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
-index 4d811778..1cb77b4a 100644
+index 4d8117785..1cb77b4a8 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
 @@ -594,7 +594,7 @@ constructor(
@@ -117,7 +242,7 @@ index 4d811778..1cb77b4a 100644
          )
      }
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
-index 01030eff..bb5d17e5 100644
+index 01030eff7..77327821f 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
 @@ -18,6 +18,7 @@ package com.android.systemui.statusbar.pipeline.shared.ui.composable
@@ -128,7 +253,15 @@ index 01030eff..bb5d17e5 100644
  import android.view.LayoutInflater
  import android.view.View
  import android.view.ViewGroup
-@@ -548,7 +549,7 @@ fun chipsMaxWidth(
+@@ -255,6 +256,7 @@ fun StatusBarRoot(
+                 val inflater = LayoutInflater.from(context)
+                 val phoneStatusBarView =
+                     inflater.inflate(R.layout.status_bar, parent, false) as PhoneStatusBarView
++                phoneStatusBarView.setDarkIconDispatcher(darkIconDispatcher)
+ 
+                 if (StatusBarChipsModernization.isEnabled) {
+                     addStartSideComposable(
+@@ -548,7 +550,7 @@ fun chipsMaxWidth(
      return (widthInPx / density).dp
  }
  
@@ -137,7 +270,7 @@ index 01030eff..bb5d17e5 100644
  private fun addBatteryComposable(
      phoneStatusBarView: PhoneStatusBarView,
      statusBarViewModel: HomeStatusBarViewModel,
-@@ -583,9 +584,21 @@ private fun addBatteryComposable(
+@@ -583,9 +585,21 @@ private fun addBatteryComposable(
              }
              setId(R.id.battery_composable_view)
          }
@@ -163,7 +296,7 @@ index 01030eff..bb5d17e5 100644
  
  /**
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
-index 97c71b2c..ca01b940 100644
+index 97c71b2c3..ca01b9408 100644
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
 @@ -439,7 +439,7 @@ public class Clock extends TextView implements

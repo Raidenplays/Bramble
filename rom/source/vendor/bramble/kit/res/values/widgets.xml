@@ -250,6 +250,7 @@
         <item name="track">@drawable/bramble_switch_track</item>
         <item name="trackDecoration">@null</item>
         <item name="android:thumb">@drawable/bramble_switch_thumb</item>
+        <item name="thumbTint">@null</item>
         <item name="thumbIcon">@null</item>
     </style>
     <style name="Widget.Bramble.Slider" parent="Widget.Material3.Slider.Legacy">

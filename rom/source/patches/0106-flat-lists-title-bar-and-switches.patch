@@ -1,0 +1,546 @@
+diff --git a/frameworks/base/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml b/frameworks/base/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
+index 9848749..8e18749 100644
+--- a/frameworks/base/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
++++ b/frameworks/base/packages/SettingsLib/CollapsingToolbarBaseActivity/res/layout-v31/collapsing_toolbar_content_layout.xml
+@@ -25,14 +25,16 @@
+         android:fitsSystemWindows="true"
+         android:outlineAmbientShadowColor="@android:color/transparent"
+         android:outlineSpotShadowColor="@android:color/transparent"
+-        android:background="@android:color/transparent"
++        android:background="@drawable/settingslib_bramble_title_bar"
+         android:theme="@style/Theme.CollapsingToolbar.Settings">
+ 
+         <com.google.android.material.appbar.CollapsingToolbarLayout
+             android:id="@+id/collapsing_toolbar"
+             android:layout_width="match_parent"
+-            android:layout_height="@dimen/settingslib_toolbar_layout_height"
+-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
++            android:layout_height="wrap_content"
++            app:contentScrim="@android:color/transparent"
++            app:layout_scrollFlags="noScroll"
++            app:titleEnabled="false"
+             app:toolbarId="@id/action_bar"
+             style="@style/CollapsingToolbarLayoutStyle.SettingsLib">
+ 
+@@ -41,6 +43,7 @@
+                 android:layout_width="match_parent"
+                 android:layout_height="?attr/actionBarSize"
+                 android:theme="?android:attr/actionBarTheme"
++                android:titleTextAppearance="@style/BrambleTitle.SettingsLib"
+                 android:transitionName="shared_element_view"
+                 app:layout_collapseMode="pin"/>
+ 
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v34/settingslib_main_switch_text_color.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v34/settingslib_main_switch_text_color.xml
+index a7ccfc2..532a9f6 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v34/settingslib_main_switch_text_color.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v34/settingslib_main_switch_text_color.xml
+@@ -1,23 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2023 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+--->
+-
++<!-- BrambleOS -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="false"
+-          android:color="@android:color/system_accent1_100"
+-          android:alpha="?android:attr/disabledAlpha" />
+-    <item android:color="@android:color/system_accent1_100"/>
+-</selector>
+\ No newline at end of file
++  <item android:state_enabled="false" android:alpha="0.4" android:color="@color/settingslib_bramble_text" />
++  <item android:color="@color/settingslib_bramble_text" />
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v36/settingslib_main_switch_text_color.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v36/settingslib_main_switch_text_color.xml
+index ea15a67..532a9f6 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v36/settingslib_main_switch_text_color.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-night-v36/settingslib_main_switch_text_color.xml
+@@ -1,23 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+--->
+-
++<!-- BrambleOS -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="false"
+-          android:color="@color/settingslib_materialColorOnPrimaryContainer"
+-          android:alpha="?android:attr/disabledAlpha" />
+-    <item android:color="@color/settingslib_materialColorOnPrimaryContainer"/>
+-</selector>
+\ No newline at end of file
++  <item android:state_enabled="false" android:alpha="0.4" android:color="@color/settingslib_bramble_text" />
++  <item android:color="@color/settingslib_bramble_text" />
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v34/settingslib_main_switch_text_color.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v34/settingslib_main_switch_text_color.xml
+index e33905b..532a9f6 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v34/settingslib_main_switch_text_color.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v34/settingslib_main_switch_text_color.xml
+@@ -1,23 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2023 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+--->
+-
++<!-- BrambleOS -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="false"
+-          android:color="@android:color/system_accent1_900"
+-          android:alpha="?android:attr/disabledAlpha" />
+-    <item android:color="@android:color/system_accent1_900"/>
+-</selector>
+\ No newline at end of file
++  <item android:state_enabled="false" android:alpha="0.4" android:color="@color/settingslib_bramble_text" />
++  <item android:color="@color/settingslib_bramble_text" />
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v36/settingslib_main_switch_text_color.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v36/settingslib_main_switch_text_color.xml
+index ea15a67..532a9f6 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v36/settingslib_main_switch_text_color.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/color-v36/settingslib_main_switch_text_color.xml
+@@ -1,23 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+--->
+-
++<!-- BrambleOS -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="false"
+-          android:color="@color/settingslib_materialColorOnPrimaryContainer"
+-          android:alpha="?android:attr/disabledAlpha" />
+-    <item android:color="@color/settingslib_materialColorOnPrimaryContainer"/>
+-</selector>
+\ No newline at end of file
++  <item android:state_enabled="false" android:alpha="0.4" android:color="@color/settingslib_bramble_text" />
++  <item android:color="@color/settingslib_bramble_text" />
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
+index 088e82b..685d908 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_disabled.xml
+@@ -1,26 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
+-        <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_off_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
+-        </shape>
+-    </item>
++<!-- BrambleOS -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#400092CC">
++  <item><shape android:shape="rectangle"><solid android:color="@color/settingslib_bramble_bar" /></shape></item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
+index 088e82b..685d908 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_off.xml
+@@ -1,26 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
+-        <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_off_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
+-        </shape>
+-    </item>
++<!-- BrambleOS -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#400092CC">
++  <item><shape android:shape="rectangle"><solid android:color="@color/settingslib_bramble_bar" /></shape></item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
+index 250188b..685d908 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/drawable-v31/settingslib_switch_bar_bg_on.xml
+@@ -1,26 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:attr/colorControlHighlight">
+-    <item>
+-        <shape android:shape="rectangle">
+-            <solid android:color="@color/settingslib_state_on_color"/>
+-            <corners android:radius="@dimen/settingslib_switch_bar_radius"/>
+-        </shape>
+-    </item>
++<!-- BrambleOS -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#400092CC">
++  <item><shape android:shape="rectangle"><solid android:color="@color/settingslib_bramble_bar" /></shape></item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
+index e55302f..65fca0d 100644
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
+@@ -18,7 +18,7 @@
+ <resources>
+ 
+     <!-- Size of layout margin -->
+-    <dimen name="settingslib_switchbar_margin">16dp</dimen>
++    <dimen name="settingslib_switchbar_margin">0dp</dimen>
+ 
+     <!-- Size of layout margin left -->
+     <dimen name="settingslib_switchbar_padding_left">20dp</dimen>
+@@ -33,7 +33,7 @@
+     <dimen name="settingslib_min_switch_bar_height">72dp</dimen>
+ 
+     <!-- Radius of switch bar -->
+-    <dimen name="settingslib_switch_bar_radius">28dp</dimen>
++    <dimen name="settingslib_switch_bar_radius">0dp</dimen>
+ 
+     <!-- Radius of entry background -->
+     <dimen name="settingslib_entry_bg_radius">20dp</dimen>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
+index 87c6dea..fa981be 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_thumb.xml
+@@ -1,29 +1,29 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2021 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item
+-        android:top="4dp"
+-        android:left="4dp"
+-        android:right="4dp"
+-        android:bottom="4dp">
+-        <shape android:shape="oval" >
+-            <size android:height="20dp" android:width="20dp" />
+-            <solid android:color="@color/settingslib_switch_thumb_color" />
+-        </shape>
+-    </item>
+-</layer-list>
+\ No newline at end of file
++<!-- BrambleOS -->
++<!-- A white knob with O on it for off and I for on -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++  <item android:state_enabled="false" android:state_checked="true">
++    <layer-list>
++      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#B0FFFFFF" /></shape></item>
++      <item android:gravity="center" android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="#800092CC" /></shape></item>
++    </layer-list>
++  </item>
++  <item android:state_enabled="false">
++    <layer-list>
++      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#B0FFFFFF" /></shape></item>
++      <item android:gravity="center" android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#808A8A8A" /></shape></item>
++    </layer-list>
++  </item>
++  <item android:state_checked="true">
++    <layer-list>
++      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#FFFFFF" /></shape></item>
++      <item android:gravity="center" android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="#0092CC" /></shape></item>
++    </layer-list>
++  </item>
++  <item>
++    <layer-list>
++      <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="#FFFFFF" /></shape></item>
++      <item android:gravity="center" android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#8A8A8A" /></shape></item>
++    </layer-list>
++  </item>
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
+index cb8f3f0..2cd332a 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v31/settingslib_switch_track.xml
+@@ -1,26 +1,32 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2021 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+-  -->
+-
+-<shape
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:shape="rectangle"
+-    android:width="52dp"
+-    android:height="28dp">
+-
+-    <solid android:color="@color/settingslib_switch_track_color" />
+-    <corners android:radius="35dp" />
+-</shape>
+\ No newline at end of file
++<!-- BrambleOS -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++  <item android:state_enabled="false" android:state_checked="true">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#600092CC" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item android:state_enabled="false">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#609A9A9A" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item android:state_checked="true">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#0092CC" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item>
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#9A9A9A" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
+index 851e413..2cd332a 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v34/settingslib_switch_track.xml
+@@ -1,27 +1,32 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2023 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+--->
+-
+-<shape
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:shape="rectangle"
+-    android:width="52dp"
+-    android:height="28dp">
+-
+-    <solid android:color="@color/settingslib_switch_track_color" />
+-    <corners android:radius="35dp" />
+-    <stroke android:width="2dp" android:color="@color/settingslib_track_online_color"/>
+-</shape>
+\ No newline at end of file
++<!-- BrambleOS -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++  <item android:state_enabled="false" android:state_checked="true">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#600092CC" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item android:state_enabled="false">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#609A9A9A" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item android:state_checked="true">
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#0092CC" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++  <item>
++    <shape android:shape="rectangle">
++      <size android:width="48dp" android:height="28dp" />
++      <solid android:color="#9A9A9A" />
++      <corners android:radius="14dp" />
++    </shape>
++  </item>
++</selector>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_title_bar.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_title_bar.xml
+new file mode 100644
+index 0000000..1f20d44
+--- /dev/null
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_title_bar.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<!-- A bar with the blue line under it -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++  <item><shape android:shape="rectangle"><solid android:color="@color/settingslib_bramble_bar" /></shape></item>
++  <item android:gravity="bottom" android:height="2dp">
++    <shape android:shape="rectangle"><gradient android:startColor="#087099" android:endColor="#0092CC" /></shape>
++  </item>
++</layer-list>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml
+new file mode 100644
+index 0000000..15cfadc
+--- /dev/null
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- The look of BB10 10.3 -->
++  <color name="settingslib_bramble_bar">#262626</color>
++  <color name="settingslib_bramble_text">#F2F2F2</color>
++</resources>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml
+new file mode 100644
+index 0000000..b242d52
+--- /dev/null
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS -->
++<resources>
++  <!-- The look of BB10 10.3 -->
++  <color name="settingslib_bramble_bar">#EFEFEF</color>
++  <color name="settingslib_bramble_text">#262626</color>
++
++  <style name="BrambleTitle.SettingsLib" parent="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title">
++    <item name="android:textColor">@color/settingslib_bramble_text</item>
++    <item name="android:textSize">22sp</item>
++  </style>
++</resources>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt b/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+index 1e2df86..9bc01d6 100644
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/src/com/android/settingslib/widget/SettingsThemeHelper.kt
+@@ -21,7 +21,6 @@ import android.content.Context
+ import android.content.ContextWrapper
+ import android.os.Build
+ import androidx.annotation.ChecksSdkIntAtLeast
+-import com.android.settingslib.widget.theme.flags.Flags
+ 
+ object SettingsThemeHelper {
+     private const val IS_EXPRESSIVE_DESIGN_ENABLED = "is_expressive_design_enabled"
+@@ -53,7 +52,8 @@ object SettingsThemeHelper {
+ 
+     @JvmStatic
+     fun isExpressiveDesignEnabled(): Boolean {
+-        return Flags.isExpressiveDesignEnabled()
++        // BrambleOS: plain lists, like BB10, instead of Android 16's rounded cards.
++        return false
+     }
+ 
+     private fun getActivityFromContext(context: Context): Activity? {

@@ -137,7 +137,7 @@ s += S('Widget.Bramble.Button.Text', 'Widget.Material3.Button.TextButton', {'sha
 for n, b in (('Tonal', 'Widget.Material3.Button.TonalButton'), ('Outlined', 'Widget.Material3.Button.OutlinedButton')):
     s += S('Widget.Bramble.Button.' + n, b, {'shapeAppearance': '@style/ShapeAppearance.Bramble.4'})
 s += '\n    <!-- Switches and sliders -->\n'
-s += S('Widget.Bramble.Switch', 'Widget.Material3.CompoundButton.MaterialSwitch', {'track': '@drawable/bramble_switch_track', 'trackDecoration': '@null', 'android:thumb': '@drawable/bramble_switch_thumb', 'thumbIcon': '@null'})
+s += S('Widget.Bramble.Switch', 'Widget.Material3.CompoundButton.MaterialSwitch', {'track': '@drawable/bramble_switch_track', 'trackDecoration': '@null', 'android:thumb': '@drawable/bramble_switch_thumb', 'thumbTint': '@null', 'thumbIcon': '@null'})
 s += S('Widget.Bramble.Slider', 'Widget.Material3.Slider.Legacy', {'trackHeight': '4dp', 'thumbWidth': '14dp', 'thumbHeight': '22dp', 'thumbColor': '?attr/colorPrimary'})
 s += S('Widget.Bramble.PlainCard', 'CardView', {'cardCornerRadius': '2dp', 'cardElevation': '0dp', 'cardBackgroundColor': '?attr/colorSurfaceContainer'})
 s += '\n    <!-- Cards, dialogs, sheets -->\n'
