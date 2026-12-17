@@ -6,7 +6,7 @@
 set -euo pipefail
 trap 'echo "STOPPED at line $LINENO: $BASH_COMMAND" >&2' ERR; set -E
 HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/config.sh"
-WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; OUT="$WORK/out"
+WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WORK/inputs"; DEST="$WORK/out"  # not OUT: Android's own setup uses that name and would change ours
 PROP="$SRC/vendor/unihertz/titan_pocket/proprietary"
 say() { printf '\n== %s  %s\n' "$(date +%H:%M)" "$*"; }
 check() { echo "$2  $1" | sha256sum -c --quiet - || { echo "Wrong file: $1" >&2; exit 1; }; }
@@ -138,20 +138,27 @@ build() {
     cp "$p/obj/EXECUTABLES/updater_intermediates/updater" "$WORK/updater"; rm -f "$p/system/bin/updater"
 }
 
+fingerprint() { openssl x509 -noout -fingerprint -sha256; }
+signed_by_us() {
+    local ours theirs; ours="$(fingerprint < "$KEYS/platform.x509.pem")"
+    theirs="$(unzip -p "$1" 'META-INF/*.RSA' | openssl pkcs7 -inform DER -print_certs | fingerprint)"
+    [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
+}
+
 pack() {
     say 'Packing'
-    local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$OUT"; cd "$p"
-    # Both must be signed with our key, or the phone won't start.
-    "$SRC/prebuilts/sdk/tools/linux/bin/apksigner" verify --print-certs system/framework/framework-res.apk 2>/dev/null | grep -q 'CN=Bramble' || echo 'WARNING: framework-res is not signed with the Bramble key'
+    local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$DEST"; cd "$p"
+    # Signed with anything but our own key, the phone won't start.
+    signed_by_us system/framework/framework-res.apk || { echo 'framework-res is not signed with our key' >&2; return 1; }
     # What the phone puts back has to be exactly what the update writes.
     local r=vendor/bramble/recovery/recovery.img; cmp "$SRC/$r" system/system_ext/etc/bramble-recovery.img
-    rm -f "$OUT/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$OUT/recovery.img"; (sha256sum system.img product.img; cd "$OUT"; sha256sum recovery.img) > "$OUT/SHA256SUMS"
-    zip -q -j "$OUT/BrambleOS-$v-titan_pocket.zip" system.img product.img "$OUT/recovery.img" "$OUT/SHA256SUMS" "$WORK/manifest.xml"
+    rm -f "$DEST/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$DEST/recovery.img"; (sha256sum system.img product.img; cd "$DEST"; sha256sum recovery.img) > "$DEST/SHA256SUMS"
+    zip -q -j "$DEST/BrambleOS-$v-titan_pocket.zip" system.img product.img "$DEST/recovery.img" "$DEST/SHA256SUMS" "$WORK/manifest.xml"
     say 'Making the update'
     prop() { sed -n "s/^$1=//p" system/build.prop | head -n 1; }
-    python3 "$HERE/ota.py" --system system.img --product product.img --recovery "$OUT/recovery.img" --updater "$WORK/updater" --key "$KEYS/releasekey" --version "$v" \
-        --date "$(prop ro.build.date.utc)" --patch-level "$(prop ro.build.version.security_patch)" --vendor-bytes "$VENDOR_BYTES" --super-bytes "$SUPER_BYTES" "$OUT/BrambleOS-$v-update.zip"
-    say "Done: $OUT/BrambleOS-$v-titan_pocket.zip for a PC, and BrambleOS-$v-update.zip for phones that have BrambleOS"
+    python3 "$HERE/ota.py" --system system.img --product product.img --recovery "$DEST/recovery.img" --updater "$WORK/updater" --key "$KEYS/releasekey" --version "$v" \
+        --date "$(prop ro.build.date.utc)" --patch-level "$(prop ro.build.version.security_patch)" --vendor-bytes "$VENDOR_BYTES" --super-bytes "$SUPER_BYTES" "$DEST/BrambleOS-$v-update.zip"
+    say "Done: $DEST/BrambleOS-$v-titan_pocket.zip for a PC, and BrambleOS-$v-update.zip for phones that have BrambleOS"
 }
 
 if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi

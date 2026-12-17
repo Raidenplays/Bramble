@@ -16,7 +16,6 @@ quota() { gcloud compute regions describe "$REGION" --project "$P" --format=json
 case "${1:-}" in
 start)
     gcloud services enable compute.googleapis.com storage.googleapis.com --project "$P"
-    if vm describe "$VM" >/dev/null 2>&1; then echo 'Starting the same computer again. Finished steps are skipped.'; vm start "$VM"; exit; fi
     gcloud storage buckets describe "$B" >/dev/null 2>&1 || gcloud storage buckets create "$B" --project "$P" --location "$REGION" --uniform-bucket-level-access --public-access-prevention
     N="$(gcloud projects describe "$P" --format='value(projectNumber)')"; SA="$N-compute@developer.gserviceaccount.com"
     gcloud storage buckets add-iam-policy-binding "$B" --member "serviceAccount:$SA" --role roles/storage.objectAdmin >/dev/null
@@ -38,6 +37,10 @@ sudo -u builder /work/Bramble/rom/source/build.sh deps sync keys && { sudo -u bu
 tail -c 400000 /var/log/bramble.log > /tmp/l; gcloud storage cp -q /tmp/l $B/build.log
 poweroff
 S
+    if vm describe "$VM" >/dev/null 2>&1; then
+        echo 'Starting the same computer again. Finished steps are skipped.'
+        vm add-metadata "$VM" --metadata-from-file startup-script=/tmp/bramble-start.sh; vm start "$VM"; exit
+    fi
     vm create "$VM" --machine-type "$TYPE" --image-family ubuntu-2404-lts-amd64 --image-project ubuntu-os-cloud --boot-disk-size 500GB --boot-disk-type "$DISK" \
         --scopes storage-rw,logging-write --max-run-duration 24h --instance-termination-action STOP --metadata-from-file startup-script=/tmp/bramble-start.sh
     echo; echo 'Started. You can close this page. Check on it with: bash cloud.sh status' ;;
