@@ -24,7 +24,7 @@ class TestLauncher : LauncherActivity() { override fun loadInBackground() = fals
 @Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi")
 class BrambleTest {
     private val app get() = RuntimeEnvironment.getApplication()
-    private val names = listOf("Calendar", "Camera", "Chrome", "Clock", "Contacts", "Discord", "Drive", "Files", "Gallery", "Gmail", "Maps", "Messages", "Minecraft", "Music", "Notes", "Phone", "Photos", "Play Store", "Reddit", "Settings", "Signal", "Spotify", "Steam", "Translate", "Twitch", "Weather", "YouTube", "Wallet", "Calculator")
+    private val names = listOf("Calendar", "Camera", "Browser", "Clock", "Contacts", "Discord", "Drive", "Files", "Pictures", "Gmail", "Maps", "Messages", "BRM", "Music", "Notes", "Phone", "Radio", "Play Store", "Reddit", "Settings", "Signal", "Spotify", "Steam", "Documents", "Equalizer", "Updates", "YouTube", "Voice Notes", "Calculator")
     private val backend = object : NotifStore.Backend { val gone = ArrayList<String>(); override fun dismiss(key: String) { gone += key }; override fun snooze(key: String, ms: Long) {} }
     private lateinit var a: TestLauncher
     private lateinit var ctl: android.app.Activity
@@ -52,7 +52,10 @@ class BrambleTest {
     private val glyphs = listOf(R.drawable.i_phone, R.drawable.i_camera, R.drawable.i_web, R.drawable.i_alarm, R.drawable.i_folder, R.drawable.i_star, R.drawable.i_send, R.drawable.i_edit, R.drawable.i_bell, R.drawable.i_info, R.drawable.i_bright, R.drawable.i_sound)
     private val shades = intArrayOf(0xFFEFB310.toInt(), 0xFF2F5FA8.toInt(), 0xFF1BA1E2.toInt(), 0xFF3C3F94.toInt(), 0xFF2E7D32.toInt(), 0xFFB3261E.toInt(), 0xFF00897B.toInt(), 0xFFEF7D00.toInt(), 0xFF455A64.toInt(), 0xFF7B2D8E.toInt())
     /** Stand-in adaptive icons, so the pictures look like a real phone. */
-    private fun art(n: String): Drawable { val i = names.indexOf(n).coerceAtLeast(0)
+    private fun art(n: String): Drawable { val own = mapOf("BRM" to "messenger", "Voice Notes" to "voicenotes")[n] ?: n.lowercase()
+        // Bramble's own drawings, from art/icons. Other people's apps keep a stand-in.
+        javaClass.getResourceAsStream("/icons/$own.png")?.use { return AdaptiveIconDrawable(ColorDrawable(0), InsetDrawable(BitmapDrawable(app.resources, BitmapFactory.decodeStream(it)), 1 / 6f)) }
+        val i = names.indexOf(n).coerceAtLeast(0)
         val g = app.getDrawable(glyphs[i % glyphs.size])!!.mutate().apply { setTint(-1) }
         return AdaptiveIconDrawable(ColorDrawable(shades[(i * 7) % shades.size]), InsetDrawable(g, 0.31f)) }
     private fun idle(ms: Long = 900) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
