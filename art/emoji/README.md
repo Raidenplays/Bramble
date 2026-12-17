@@ -2,7 +2,7 @@
 
 One file per emoji, named by its Unicode number, with the skin tone's number added for toned hands.
 The faces, hearts and objects are our own drawings. The okay sign is too, posed from a photo.
-The other hands start from the shapes in Google's Noto Emoji (Apache License 2.0, `NOTO-EMOJI-LICENSE`), recoloured,
+The other hands, and the hands on the hug, shush, oops, yawn, scream and thinking faces, start from the shapes in Google's Noto Emoji (Apache License 2.0, `NOTO-EMOJI-LICENSE`), recoloured,
 outlined and shaded in our style. Each of those files says so at the top.
 Emoji we haven't drawn yet stay Android's.
 
