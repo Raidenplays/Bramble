@@ -17,6 +17,7 @@ class TilesTest {
     private val N = 160
     private fun shape(inset: Float, draw: (Canvas, Paint) -> Unit = { k, p -> k.drawCircle(108f, 108f, 108f * (1 - 2 * inset), p) }, color: Int = Color.BLACK) = BitmapDrawable(c.resources, Bitmap.createBitmap(216, 216, Bitmap.Config.ARGB_8888).also { draw(Canvas(it), Paint(1).apply { this.color = color }) })
     private fun app(bg: Int, fg: Int, mono: Drawable?) = AdaptiveIconDrawable(ColorDrawable(bg), shape(.3f, color = fg), mono)
+    private fun twoColours() = shape(0f, { k, p -> k.drawCircle(108f, 108f, 40f, p.apply { color = -1 }); k.drawCircle(108f, 108f, 20f, p.apply { color = Color.RED }) })
     private fun hue(p: Int) = FloatArray(3).also { Color.colorToHSV(p, it) }
     private fun same(a: Bitmap, b: Bitmap) = a.sameAs(b)
     @After fun down() { IconPack.choose(c, "") ; IconPack.setPlain(c, "x.one", false) }
@@ -31,8 +32,12 @@ class TilesTest {
     @Test fun colourComesFromTheSymbolWhenTheBackIsWhite() { val (t, _) = Tiles.colours(Apps.tile(app(-1, 0xFFE53935.toInt(), null), 48)); assertTrue(hue(t)[0].let { it < 12 || it > 348 }) }
     @Test fun blackAndWhiteIsSlate() { val (t, l) = Tiles.colours(Apps.tile(app(Color.BLACK, -1, null), 48)); assertEquals(0xFF56626D.toInt(), t); assertTrue(Color.luminance(l) < Color.luminance(t)) }
     @Test fun wholeIconWithoutAUsableSymbol() {
-        val plain = app(Color.BLUE, -1, null); assertTrue(same(Apps.tile(plain, N), Tiles.make(plain, N)))
-        for (bad in listOf(shape(0f, { k, _ -> k.drawColor(Color.BLACK) }), shape(0f, { _, _ -> }))) { val d = app(Color.BLUE, -1, bad); assertTrue(same(Apps.tile(d, N), Tiles.make(d, N))) }
+        val plain = AdaptiveIconDrawable(ColorDrawable(Color.BLUE), twoColours()); assertTrue(same(Apps.tile(plain, N), Tiles.make(plain, N)))
+        for (bad in listOf(shape(0f, { k, _ -> k.drawColor(Color.BLACK) }), shape(0f, { _, _ -> }))) { val d = AdaptiveIconDrawable(ColorDrawable(Color.BLUE), twoColours(), bad); assertTrue(same(Apps.tile(d, N), Tiles.make(d, N))) }
+    }
+    @Test fun onePlainColourIsASymbolToo() {
+        val d = app(0xFF5865F2.toInt(), -1, null); val t = Tiles.make(d, N); assertFalse(same(Apps.tile(d, N), t)); val m = Tiles.make(app(0xFF5865F2.toInt(), -1, shape(.3f)), N)
+        for (y in 0 until N step 7) for (x in 0 until N step 7) for (f in listOf(Color::red, Color::green, Color::blue)) assertEquals("$x $y", f(m.getPixel(x, y)).toFloat(), f(t.getPixel(x, y)).toFloat(), 6f)
     }
     @Test fun oldIconsSitOnATile() { val b = Tiles.make(ColorDrawable(Color.RED), N); assertEquals(0xFF, Color.alpha(b.getPixel(10, 80))); assertTrue(hue(b.getPixel(10, 80))[1] < .1f); assertTrue(hue(b.getPixel(80, 80))[1] > .8f) }
     @Test fun chosenUnlessToldOtherwise() {
