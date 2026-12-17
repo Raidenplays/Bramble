@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#4C6A9A"/><stop offset="1" stop-color="#141F3E"/></linearGradient>
+<linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="54" y1="23.747" x2="54" y2="84.253"><stop offset="0" stop-color="#8F73DE"/><stop offset="1" stop-color="#4C3296"/></linearGradient>
+<linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="54" y1="23.692" x2="54" y2="83.577"><stop offset="0" stop-color="#FFF6DF"/><stop offset="1" stop-color="#E6CF9F"/></linearGradient>
+<linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="54" y1="43.094" x2="54" y2="72.066"><stop offset="0" stop-color="#FFDD7C"/><stop offset="1" stop-color="#D9982B"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M32.722,28.402 L68.453,24.015 C70.637,23.747 72.643,25.314 72.911,27.498 L78.761,75.14 C79.029,77.324 77.462,79.33 75.278,79.598 L39.547,83.985 C37.363,84.253 35.357,82.686 35.089,80.502 L29.239,32.86 C28.971,30.676 30.538,28.67 32.722,28.402Z" fill="#000000" fill-opacity=".28" transform="translate(0,2)"/>
+<path d="M32.722,28.402 L68.453,24.015 C70.637,23.747 72.643,25.314 72.911,27.498 L78.761,75.14 C79.029,77.324 77.462,79.33 75.278,79.598 L39.547,83.985 C37.363,84.253 35.357,82.686 35.089,80.502 L29.239,32.86 C28.971,30.676 30.538,28.67 32.722,28.402Z" fill="url(#g0)"/>
+<path d="M37.685,27.793 L69.446,23.893 C71.084,23.692 72.588,24.868 72.789,26.505 L78.883,76.133 C79.084,77.77 77.908,79.275 76.271,79.476 L44.509,83.376 C42.872,83.577 41.367,82.401 41.166,80.764 L35.073,31.136 C34.871,29.499 36.047,27.994 37.685,27.793Z" fill="url(#g1)"/>
+<path d="M41.881,37.353 L67.687,34.184 M42.612,43.308 L62.463,40.871" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#B99A63"/>
+<path d="M46.286,65.022 C45.067,55.097 54.505,49.908 58.458,57.483 C62.567,49.926 72.353,55.777 68.244,63.334 C65.875,68.662 61.278,72.249 58.544,74.6 C53.216,72.231 47.888,69.863 46.286,65.022Z" fill="#E35B78"/>
+<path d="M58.458,57.483 C55.065,53.64 56.752,48.421 64.091,46.887 C65.017,52.816 62.763,57.054 58.458,57.483Z" fill="#8ADBA9"/>
+<path d="M58.458,57.483 C59.936,54.191 61.978,49.841 64.091,46.887 C65.017,52.816 62.763,57.054 58.458,57.483Z" fill="#57B17E"/>
+<path d="M26.505,35.211 L33.453,34.358" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#DDE3EA"/>
+<path d="M27.724,45.136 L34.672,44.283" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#DDE3EA"/>
+<path d="M28.943,55.062 L35.89,54.209" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#DDE3EA"/>
+<path d="M30.161,64.987 L37.109,64.134" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#DDE3EA"/>
+<path d="M31.38,74.913 L38.328,74.059" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#DDE3EA"/>
+<path d="M85.969,43.432 L89.909,46.511 C90.342,46.849 90.42,47.481 90.081,47.914 L71.611,71.555 C71.272,71.988 70.641,72.066 70.207,71.727 L66.267,68.649 C65.834,68.31 65.756,67.679 66.095,67.245 L84.565,43.605 C84.903,43.171 85.535,43.094 85.969,43.432Z" fill="#000000" fill-opacity=".28" transform="translate(0,2)"/>
+<path d="M85.969,43.432 L89.909,46.511 C90.342,46.849 90.42,47.481 90.081,47.914 L71.611,71.555 C71.272,71.988 70.641,72.066 70.207,71.727 L66.267,68.649 C65.834,68.31 65.756,67.679 66.095,67.245 L84.565,43.605 C84.903,43.171 85.535,43.094 85.969,43.432Z" fill="url(#g2)"/>
+<path d="M65.479,68.033 L70.995,72.343 L63.312,76.492Z" fill="#F2D5A8"/>
+<path d="M64.213,73.389 L66.105,74.867 L63.312,76.492Z" fill="#22303B"/>
+<path d="M88.825,40.588 L91.977,43.051 C92.627,43.559 92.744,44.506 92.236,45.156 L91.004,46.732 C90.497,47.383 89.549,47.499 88.899,46.991 L85.747,44.528 C85.097,44.02 84.98,43.073 85.488,42.423 L86.72,40.847 C87.228,40.197 88.175,40.08 88.825,40.588Z" fill="#B7467E"/>
+</svg>

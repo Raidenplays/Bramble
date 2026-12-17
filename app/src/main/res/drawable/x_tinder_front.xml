@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,54 C55,66 52,74 54,88" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#2F7A53" />
+    <path android:pathData="M54,74 C52.893,65.528 60.088,59.89 71.659,64.611 C67.412,73.664 60.349,77.42 54,74Z" android:fillColor="#8ADBA9" />
+    <path android:pathData="M54,74 C59.11,70.83 65.986,66.721 71.659,64.611 C67.412,73.664 60.349,77.42 54,74Z" android:fillColor="#57B17E" />
+    <path android:pathData="M53.5,78 C48.01,83.384 40.06,81.266 37.186,70.393 C45.994,68.542 52.519,71.585 53.5,78Z" android:fillColor="#8ADBA9" />
+    <path android:pathData="M53.5,78 C48.454,76.044 41.776,73.328 37.186,70.393 C45.994,68.542 52.519,71.585 53.5,78Z" android:fillColor="#57B17E" />
+    <group android:translateX="0" android:translateY="2"><path android:pathData="M36,38 C35,52 43,60 54,60 C65,60 73,52 72,38 C68,41 65,41 62,38 C60,34 48,34 46,38 C43,41 40,41 36,38Z" android:fillColor="#000000" android:fillAlpha=".28" /></group>
+    <path android:pathData="M36,38 C35,52 43,60 54,60 C65,60 73,52 72,38 C68,41 65,41 62,38 C60,34 48,34 46,38 C43,41 40,41 36,38Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="34" android:endX="54" android:endY="60"><item android:offset="0" android:color="#E4506A" /><item android:offset="1" android:color="#96163A" /></gradient></aapt:attr></path>
+    <path android:pathData="M42,34 C42,24 66,24 66,34 C67,46 61,52 54,52 C47,52 41,46 42,34Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="24" android:endX="54" android:endY="52"><item android:offset="0" android:color="#F27C8E" /><item android:offset="1" android:color="#B8234C" /></gradient></aapt:attr></path>
+    <path android:pathData="M48,34 C48,28 60,28 60,35 C60,41 51,41 51,36 C51,33 56,33 56,36" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#8A1236" />
+    <path android:pathData="M42,57 C47,61 61,61 66,57 C63,66 45,66 42,57Z" android:fillColor="#57B17E" />
+</vector>

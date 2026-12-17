@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#F0A346"/><stop offset="1" stop-color="#A5520E"/></linearGradient>
+<linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="54" y1="52" x2="54" y2="83"><stop offset="0" stop-color="#E2695C"/><stop offset="1" stop-color="#8A1F22"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<path d="M43,22 C39,26 47,30 43,35 M55,21 C51,25 59,29 55,34" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF" stroke-opacity="0.7"/>
+<path d="M88,22 L58,48 M84,19 L52,48" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke="#000000" stroke-opacity=".28" transform="translate(0,2)"/>
+<path d="M88,22 L58,48 M84,19 L52,48" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke="#7C211E"/>
+<path d="M25,51 C25,46.305 37.983,42.5 54,42.5 C70.017,42.5 83,46.305 83,51 C83,55.695 70.017,59.5 54,59.5 C37.983,59.5 25,55.695 25,51Z" fill="#FFE9B8"/>
+<path d="M30,51 C36,46 40,56 46,50 C52,45 56,56 62,50 C68,46 72,54 78,50 M36,54 C42,49 48,58 54,53 C60,49 66,57 72,53" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="#E0A63A"/>
+<path d="M30.5,48 C30.5,45.349 33.858,43.2 38,43.2 C42.142,43.2 45.5,45.349 45.5,48 C45.5,50.651 42.142,52.8 38,52.8 C33.858,52.8 30.5,50.651 30.5,48Z" fill="#FFFFFF"/>
+<path d="M34.2,48 C34.2,46.509 35.901,45.3 38,45.3 C40.099,45.3 41.8,46.509 41.8,48 C41.8,49.491 40.099,50.7 38,50.7 C35.901,50.7 34.2,49.491 34.2,48Z" fill="#F7A93A"/>
+<path d="M63,39 L73,39 C73.55,39 74,39.45 74,40 L74,50 C74,50.55 73.55,51 73,51 L63,51 C62.45,51 62,50.55 62,50 L62,40 C62,39.45 62.45,39 63,39Z" fill="#2F7A53"/>
+<path d="M50,51 C46.617,46.068 49.313,40.265 58.03,39.532 C58.258,46.528 55.046,51.115 50,51Z" fill="#8ADBA9"/>
+<path d="M50,51 C52.18,47.399 55.162,42.651 58.03,39.532 C58.258,46.528 55.046,51.115 50,51Z" fill="#57B17E"/>
+<path d="M24,52 C28,60 80,60 84,52 C84,68 74,76 66,78 L66,83 L42,83 L42,78 C34,76 24,68 24,52Z" fill="#000000" fill-opacity=".28" transform="translate(0,2)"/>
+<path d="M24,52 C28,60 80,60 84,52 C84,68 74,76 66,78 L66,83 L42,83 L42,78 C34,76 24,68 24,52Z" fill="url(#g0)"/>
+<path d="M32,66 C44,72 64,72 76,66" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFF6DF"/>
+<path d="M50.4,65.5 C50.4,63.512 52.012,61.9 54,61.9 C55.988,61.9 57.6,63.512 57.6,65.5 C57.6,67.488 55.988,69.1 54,69.1 C52.012,69.1 50.4,67.488 50.4,65.5Z" fill="#6A4BC0"/>
+<path d="M51.804,64.204 C51.804,63.806 52.239,63.484 52.776,63.484 C53.313,63.484 53.748,63.806 53.748,64.204 C53.748,64.602 53.313,64.924 52.776,64.924 C52.239,64.924 51.804,64.602 51.804,64.204Z" fill="#FFFFFF" fill-opacity="0.62"/>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="0" android:translateY="2"><path android:pathData="M36,42 C36,20 72,20 72,42" android:strokeAlpha=".28" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#000000" /></group>
+    <path android:pathData="M36,42 C36,20 72,20 72,42" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="54" android:startY="20" android:endX="54" android:endY="42"><item android:offset="0" android:color="#E4EAEF" /><item android:offset="1" android:color="#97A5B1" /></gradient></aapt:attr></path>
+    <group android:translateX="0" android:translateY="2"><path android:pathData="M72,18 L60,44 M78,21 L64,45" android:strokeAlpha=".28" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#000000" /></group>
+    <path android:pathData="M72,18 L60,44 M78,21 L64,45" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="54" android:startY="18" android:endX="54" android:endY="45"><item android:offset="0" android:color="#E0A869" /><item android:offset="1" android:color="#A8692E" /></gradient></aapt:attr></path>
+    <path android:pathData="M26,40 L42,36 L42,44Z M82,40 L66,36 L66,44Z" android:fillColor="#C9D1D8" />
+    <path android:pathData="M38,42 C42,32 48,40 52,36 C56,32 60,40 70,40 M42,44 C48,38 58,44 66,38" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#F0BF56" />
+    <group android:translateX="0" android:translateY="2"><path android:pathData="M28,40 L80,40 L73,82 L35,82Z" android:fillColor="#000000" android:fillAlpha=".28" /></group>
+    <path android:pathData="M28,40 L80,40 L73,82 L35,82Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="40" android:endX="54" android:endY="82"><item android:offset="0" android:color="#FFFFFF" /><item android:offset="1" android:color="#D3DAE2" /></gradient></aapt:attr></path>
+    <path android:pathData="M28,40 L40,40 L44,82 L35,82Z" android:fillColor="#000000" android:fillAlpha="0.07" />
+    <path android:pathData="M45.5,64 C45.5,60.962 47.962,58.5 51,58.5 C54.038,58.5 56.5,60.962 56.5,64 C56.5,67.038 54.038,69.5 51,69.5 C47.962,69.5 45.5,67.038 45.5,64Z" android:fillColor="#6A4BC0" />
+    <path android:pathData="M47.645,62.02 C47.645,61.412 48.31,60.92 49.13,60.92 C49.95,60.92 50.615,61.412 50.615,62.02 C50.615,62.628 49.95,63.12 49.13,63.12 C48.31,63.12 47.645,62.628 47.645,62.02Z" android:fillColor="#FFFFFF" android:fillAlpha="0.62" />
+    <path android:pathData="M53.5,64 C53.5,60.962 55.962,58.5 59,58.5 C62.038,58.5 64.5,60.962 64.5,64 C64.5,67.038 62.038,69.5 59,69.5 C55.962,69.5 53.5,67.038 53.5,64Z" android:fillColor="#B7467E" />
+    <path android:pathData="M55.645,62.02 C55.645,61.412 56.31,60.92 57.13,60.92 C57.95,60.92 58.615,61.412 58.615,62.02 C58.615,62.628 57.95,63.12 57.13,63.12 C56.31,63.12 55.645,62.628 55.645,62.02Z" android:fillColor="#FFFFFF" android:fillAlpha="0.62" />
+    <path android:pathData="M55,59 C53.151,53.763 56.964,49.206 64.959,50.644 C63.482,56.974 59.499,60.316 55,59Z" android:fillColor="#8ADBA9" />
+    <path android:pathData="M55,59 C57.82,56.294 61.637,52.752 64.959,50.644 C63.482,56.974 59.499,60.316 55,59Z" android:fillColor="#57B17E" />
+    <path android:pathData="M55,59 C50.164,61.73 45.014,58.766 45.041,50.644 C51.532,50.999 55.515,54.341 55,59Z" android:fillColor="#8ADBA9" />
+    <path android:pathData="M55,59 C51.845,56.692 47.695,53.549 45.041,50.644 C51.532,50.999 55.515,54.341 55,59Z" android:fillColor="#57B17E" />
+</vector>
