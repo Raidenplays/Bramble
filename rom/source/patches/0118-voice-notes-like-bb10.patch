@@ -36,7 +36,7 @@ index d04cc23..ac6a5df 100644
              android:layout_height="?attr/actionBarSize" />
      </com.google.android.material.appbar.AppBarLayout>
 diff --git a/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml b/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
-index a9d1ed4..17090fd 100644
+index a9d1ed4..bf5999a 100644
 --- a/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
 +++ b/packages/apps/Recorder/app/src/main/res/layout/activity_main.xml
 @@ -7,7 +7,18 @@
@@ -51,7 +51,7 @@ index a9d1ed4..17090fd 100644
 +    <View
 +        android:layout_width="0dp"
 +        android:layout_height="0dp"
-+        android:background="@drawable/bramble_tab_bar"
++        android:background="@drawable/bramble_tab_bar_dark"
 +        app:layout_constraintBottom_toBottomOf="parent"
 +        app:layout_constraintEnd_toEndOf="parent"
 +        app:layout_constraintStart_toStartOf="parent"

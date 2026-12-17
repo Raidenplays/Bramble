@@ -2,11 +2,11 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 
 - `0104` names the system: About phone shows `BrambleOS version 1.0`, its own line under the Android version. Change `BRAMBLE_OS_VERSION` there for each release; the ROM file takes its name from it.
 - `0105` points Settings' Updater at `updates/titan_pocket.json` on this repo's `main`, instead of roge-rm's feed, whose builds are signed with his keys. An empty list means no updates.
-- `0106` makes settings screens plain flat lists with nearly square switches. `0107` is the Settings main page: short rows, a line under each, BB10's order. `0108` labels the version BrambleOS.
+- `0106` makes settings screens plain flat lists. `0107` is the Settings main page: short rows, a line under each, BB10's order. `0108` labels the version BrambleOS.
 - `0109` makes that line read our number, and three quick taps on it open the Easter egg (`Egg.kt` in the app).
 - `0110` is the Phone app in BB10's style: blue title bar, black tabs along the bottom, a black keypad, a dark call screen with a wide red End bar, square photos. `0111` is Contacts to match.
 
-- `0112` to `0126` give every other built-in app the same look: title bar, tabs, buttons, switches, menus and dialogs. The look itself isn't in them. They point each app at `vendor/bramble/kit`, so change it there (`make.py`) and every app follows.
+- `0112` to `0126` give every other built-in app the same look, after BB10 10.3 (the Classic's): light title bars with a blue rule, light tabs, round main buttons, switches, menus and dialogs. The look itself isn't in them. They point each app at `vendor/bramble/kit`, so change it there (`make.py`) and every app follows.
 
 - `0127` gives the phone's own keys a word bar: suggestions, autocorrect, an emoji button, and the keyboard's dark theme in BB10's colours. `PhysicalTyping.java` is the heart of it.
 - `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator.

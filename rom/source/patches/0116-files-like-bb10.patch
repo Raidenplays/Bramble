@@ -78,7 +78,7 @@ index d08c17d..10f4fa5 100644
              <FrameLayout
                  android:id="@+id/container_roots"
 diff --git a/packages/apps/DocumentsUI/res/values-night/themes.xml b/packages/apps/DocumentsUI/res/values-night/themes.xml
-index 8ade731..04a90f3 100644
+index 8ade731..ce27769 100644
 --- a/packages/apps/DocumentsUI/res/values-night/themes.xml
 +++ b/packages/apps/DocumentsUI/res/values-night/themes.xml
 @@ -36,12 +36,11 @@
@@ -93,7 +93,7 @@ index 8ade731..04a90f3 100644
          <item name="android:windowSoftInputMode">stateUnspecified|adjustUnspecified</item>
 -
 +        <item name="android:statusBarColor">@color/bramble_bar_top</item>
-+        <item name="android:windowLightStatusBar">false</item>
++        <item name="android:windowLightStatusBar">true</item>
      </style>
  </resources>
 diff --git a/packages/apps/DocumentsUI/res/values/dimens.xml b/packages/apps/DocumentsUI/res/values/dimens.xml
@@ -121,7 +121,7 @@ index 0373753..e60c35c 100644
      <dimen name="search_bar_background_margin_end">0dp</dimen>
      <dimen name="search_bar_margin">8dp</dimen>
 diff --git a/packages/apps/DocumentsUI/res/values/styles.xml b/packages/apps/DocumentsUI/res/values/styles.xml
-index 1efd1d5..d948450 100644
+index 1efd1d5..337e6ac 100644
 --- a/packages/apps/DocumentsUI/res/values/styles.xml
 +++ b/packages/apps/DocumentsUI/res/values/styles.xml
 @@ -16,14 +16,18 @@
@@ -136,10 +136,10 @@ index 1efd1d5..d948450 100644
               override this -->
 -        <item name="android:actionMenuTextColor">?android:textColorPrimary</item>
          <item name="android:textAllCaps">false</item>
-+        <item name="colorControlNormal">@android:color/white</item>
-+        <item name="android:colorControlNormal">@android:color/white</item>
-+        <item name="android:actionMenuTextColor">@android:color/white</item>
-+        <item name="android:textColorPrimary">@android:color/white</item>
++        <item name="colorControlNormal">@color/bramble_bar_text</item>
++        <item name="android:colorControlNormal">@color/bramble_bar_text</item>
++        <item name="android:actionMenuTextColor">@color/bramble_bar_text</item>
++        <item name="android:textColorPrimary">@color/bramble_bar_text</item>
 +        <item name="android:textColorSecondary">#D9FFFFFF</item>
 +        <item name="android:textColorHint">#B3FFFFFF</item>
      </style>
@@ -161,12 +161,12 @@ index 1efd1d5..d948450 100644
      <style name="OverflowButtonStyle" parent="@style/Widget.AppCompat.ActionButton.Overflow">
 -        <item name="android:tint">?android:colorControlNormal</item>
          <item name="android:minWidth">@dimen/button_touch_size</item>
-+        <item name="android:tint">@android:color/white</item>
++        <item name="android:tint">@color/bramble_bar_text</item>
      </style>
  
      <style name="OverflowMenuStyle" parent="@style/Widget.AppCompat.PopupMenu.Overflow">
 diff --git a/packages/apps/DocumentsUI/res/values/styles_text.xml b/packages/apps/DocumentsUI/res/values/styles_text.xml
-index 0149ef7..5a30937 100644
+index 0149ef7..3d86b69 100644
 --- a/packages/apps/DocumentsUI/res/values/styles_text.xml
 +++ b/packages/apps/DocumentsUI/res/values/styles_text.xml
 @@ -32,9 +32,9 @@
@@ -176,7 +176,7 @@ index 0149ef7..5a30937 100644
 -        <item name="android:textColor">?android:attr/textColorSecondary</item>
          <item name="android:textSize">@dimen/search_bar_text_size</item>
          <item name="fontFamily">@string/config_fontFamily</item>
-+        <item name="android:textColor">@android:color/white</item>
++        <item name="android:textColor">@color/bramble_bar_text</item>
      </style>
  
      <style name="SearchChipText">
@@ -184,17 +184,17 @@ index 0149ef7..5a30937 100644
  
      <style name="ActionModeTitle" parent="@style/ToolbarTitle">
          <item name="android:textSize">@dimen/action_mode_text_size</item>
-+        <item name="android:textColor">@android:color/white</item>
++        <item name="android:textColor">@color/bramble_bar_text</item>
      </style>
  
      <style name="ToolbarTitle" parent="@android:style/TextAppearance.Material.Title">
          <item name="fontFamily">@string/config_fontFamilyMedium</item>
-+        <item name="android:textColor">@android:color/white</item>
++        <item name="android:textColor">@color/bramble_bar_text</item>
      </style>
  
      <style name="DrawerMenuTitle" parent="@android:style/TextAppearance.Material.Title">
 diff --git a/packages/apps/DocumentsUI/res/values/themes.xml b/packages/apps/DocumentsUI/res/values/themes.xml
-index 4433742..6e206cd 100644
+index 4433742..2261a10 100644
 --- a/packages/apps/DocumentsUI/res/values/themes.xml
 +++ b/packages/apps/DocumentsUI/res/values/themes.xml
 @@ -36,16 +36,15 @@
@@ -212,7 +212,7 @@ index 4433742..6e206cd 100644
          <item name="android:windowNoTitle">true</item>
 -
 +        <item name="android:statusBarColor">@color/bramble_bar_top</item>
-+        <item name="android:windowLightStatusBar">false</item>
++        <item name="android:windowLightStatusBar">true</item>
      </style>
  
      <style name="DocumentsDefaultTheme" parent="@style/Theme.MaterialComponents.DayNight.NoActionBar">

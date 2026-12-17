@@ -74,7 +74,7 @@ index c841f75..9d21908 100644
      <com.android.calculator2.HapticButton
          android:id="@+id/clr"
 diff --git a/packages/apps/ExactCalculator/res/layout/toolbar.xml b/packages/apps/ExactCalculator/res/layout/toolbar.xml
-index afc6770..0b1f7a3 100644
+index afc6770..89cae67 100644
 --- a/packages/apps/ExactCalculator/res/layout/toolbar.xml
 +++ b/packages/apps/ExactCalculator/res/layout/toolbar.xml
 @@ -8,7 +8,9 @@
@@ -92,7 +92,7 @@ index afc6770..0b1f7a3 100644
          android:layout_height="wrap_content"
          android:fontFamily="sans-serif-medium"
          android:textAllCaps="true"
-+        android:textColor="@android:color/white"
++        android:textColor="@color/bramble_bar_text"
          android:textSize="16sp" />
  
  </androidx.appcompat.widget.Toolbar>

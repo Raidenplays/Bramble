@@ -89,8 +89,36 @@ index 5a85b9f..bc948f8 100644
           </shape>
      </item>
  </layer-list>
+diff --git a/packages/apps/Messaging/res/layout/conversation_list_fragment.xml b/packages/apps/Messaging/res/layout/conversation_list_fragment.xml
+index d26b55b..43b1af6 100644
+--- a/packages/apps/Messaging/res/layout/conversation_list_fragment.xml
++++ b/packages/apps/Messaging/res/layout/conversation_list_fragment.xml
+@@ -38,13 +38,17 @@
+         android:layout_marginBottom="@dimen/conversation_list_empty_text_bottom_margin" />
+ 
+     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+-        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay"
++        app:shapeAppearance="@style/ShapeAppearance.Bramble.Round"
+         android:id="@+id/start_new_conversation_button"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:layout_gravity="bottom|end"
+-        android:layout_margin="16dp"
+-        android:text="@string/start_chat"
++        android:layout_width="56dp"
++        android:layout_height="56dp"
++        android:layout_gravity="bottom|center_horizontal"
++        android:layout_margin="10dp"
++        android:minWidth="0dp"
++        android:padding="0dp"
++        android:contentDescription="@string/start_chat"
++        app:iconGravity="textStart"
++        app:iconPadding="0dp"
+         android:forceDarkAllowed="false"
+         android:textColor="@color/fab_fg_color"
+         app:backgroundTint="@color/fab_color"
 diff --git a/packages/apps/Messaging/res/values/colors.xml b/packages/apps/Messaging/res/values/colors.xml
-index 1b48f34..aae150d 100644
+index 1b48f34..5a06ac7 100644
 --- a/packages/apps/Messaging/res/values/colors.xml
 +++ b/packages/apps/Messaging/res/values/colors.xml
 @@ -21,7 +21,7 @@
@@ -102,6 +130,24 @@ index 1b48f34..aae150d 100644
      <color name="action_bar_background_color_dark">@android:color/system_accent1_700</color>
      <color name="contextual_action_bar_background_color">@android:color/system_accent1_600</color>
      <color name="archived_conversation_action_bar_background_color">@android:color/system_accent1_700</color>
+@@ -58,7 +58,7 @@
+     <color name="message_text_color_incoming">#ffffffff</color>
+     <color name="message_text_color_incoming_download_failed">#6a6a6a</color>
+     <color name="message_text_color_outgoing">#ff323232</color>
+-    <color name="conversation_background">@color/window_background</color>
++    <color name="conversation_background">@color/bramble_chat</color>
+     <color name="conversation_edge_effect">#9d9d9d</color>
+     <color name="compose_message_send_color">@color/lineage_accent</color>
+     <color name="compose_message_send_color_pressed">#999999</color>
+@@ -129,7 +129,7 @@
+     <color name="people_and_options_header_text">#6d6d6d</color>
+     <color name="people_and_options_list_divider">#cccccc</color>
+ 
+-    <color name="fab_color">@color/lineage_accent</color>
++    <color name="fab_color">@color/bramble_accent</color>
+ 
+     <color name="message_body_size_text_color">#555555</color>
+     <color name="mms_indicator_color">#681faf</color>
 diff --git a/packages/apps/Messaging/res/values/dimens.xml b/packages/apps/Messaging/res/values/dimens.xml
 index 72c1c86..52c8887 100644
 --- a/packages/apps/Messaging/res/values/dimens.xml
@@ -146,7 +192,7 @@ index 72c1c86..52c8887 100644
      <dimen name="fastscroll_preview_margin_top">8dp</dimen>
      <dimen name="fastscroll_preview_margin_left_right">8dp</dimen>
 diff --git a/packages/apps/Messaging/res/values/styles.xml b/packages/apps/Messaging/res/values/styles.xml
-index cb035b9..9e8bbca 100644
+index cb035b9..3de35ad 100644
 --- a/packages/apps/Messaging/res/values/styles.xml
 +++ b/packages/apps/Messaging/res/values/styles.xml
 @@ -19,11 +19,9 @@
@@ -172,7 +218,18 @@ index cb035b9..9e8bbca 100644
           <item name="colorPrimary">@color/action_bar_background_color</item>
           <item name="colorPrimaryDark">@color/action_bar_background_color_dark</item>
           <item name="android:elegantTextHeight">true</item>
-@@ -61,12 +59,12 @@
+@@ -51,22 +49,22 @@
+     </style>
+ 
+     <style name="BugleTheme.ConversationActivityBase" parent="BugleTheme">
+-        <item name="android:windowBackground">@color/window_background</item>
+         <item name="windowActionBarOverlay">true</item>
+         <item name="colorAccent">@color/lineage_accent</item>
+         <item name="android:fastScrollPreviewBackgroundLeft">@drawable/contacts_fastscroll_label_left</item>
+         <item name="android:fastScrollPreviewBackgroundRight">@drawable/contacts_fastscroll_label_right</item>
++        <item name="android:windowBackground">@color/bramble_chat</item>
+     </style>
+ 
      <style name="BugleTheme.DialogActivity" parent="@style/Theme.MaterialComponents.DayNight.Dialog">
          <item name="android:windowNoTitle">false</item>
          <item name="android:background">@color/window_background</item>

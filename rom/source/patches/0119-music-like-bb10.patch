@@ -469,10 +469,10 @@ index 7f5062a..90e8c9f 100644
      <LinearLayout
          android:layout_width="wrap_content"
 diff --git a/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml b/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
-index 33708b9..da3d54e 100644
+index 33708b9..ad8d3a2 100644
 --- a/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
 +++ b/packages/apps/Twelve/app/src/main/res/layout/now_playing_media_controls.xml
-@@ -42,26 +42,35 @@
+@@ -42,26 +42,36 @@
          <com.google.android.material.button.MaterialButton
              android:id="@+id/previousTrackMaterialButton"
              style="?attr/materialIconButtonFilledTonalStyle"
@@ -488,6 +488,7 @@ index 33708b9..da3d54e 100644
  
          <com.google.android.material.button.MaterialButton
              android:id="@+id/playPauseMaterialButton"
++            app:shapeAppearance="@style/ShapeAppearance.Bramble.Round"
              style="?attr/materialIconButtonFilledStyle"
 -            android:layout_width="wrap_content"
 +            android:layout_width="56dp"

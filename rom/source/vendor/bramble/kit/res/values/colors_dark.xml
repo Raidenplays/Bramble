@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by make.py. Edit that, not this. -->
 <resources>
-    <color name="bramble_dark_accent">#33ADE0</color>
-    <color name="bramble_dark_accent_text">#00151F</color>
+    <color name="bramble_dark_bar_top">#262626</color>
+    <color name="bramble_dark_bar_bottom">#262626</color>
+    <color name="bramble_dark_bar_text">#FAFAFA</color>
+    <color name="bramble_dark_bar_dim">#B4B4B4</color>
+    <color name="bramble_dark_bar_line">#464646</color>
+    <color name="bramble_dark_chat">#12252B</color>
+    <color name="bramble_dark_accent">#0098D6</color>
+    <color name="bramble_dark_accent_text">#FFFFFF</color>
     <color name="bramble_dark_tint">#0B3B52</color>
     <color name="bramble_dark_tint_text">#D6ECF7</color>
-    <color name="bramble_dark_page">#0A0A0A</color>
+    <color name="bramble_dark_page">#000000</color>
     <color name="bramble_dark_panel">#1A1A1A</color>
     <color name="bramble_dark_panel_high">#2B2B2B</color>
     <color name="bramble_dark_text">#FAFAFA</color>

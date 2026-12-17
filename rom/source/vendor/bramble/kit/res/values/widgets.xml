@@ -10,47 +10,48 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">4dp</item>
     </style>
+    <style name="ShapeAppearance.Bramble.Round" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
     <style name="ThemeOverlay.Bramble.Fixed" parent="">
         <item name="isMaterial3DynamicColorApplied">false</item>
     </style>
 
-    <!-- Title bar: blue, white writing -->
+    <!-- Title bar: light and flat, with dark writing -->
     <style name="ThemeOverlay.Bramble.Bar" parent="">
-        <item name="colorControlNormal">@android:color/white</item>
-        <item name="android:colorControlNormal">@android:color/white</item>
-        <item name="actionMenuTextColor">@android:color/white</item>
-        <item name="colorOnSurface">@android:color/white</item>
-        <item name="colorOnSurfaceVariant">@android:color/white</item>
-        <item name="colorPrimary">@android:color/white</item>
+        <item name="colorControlNormal">@color/bramble_bar_text</item>
+        <item name="android:colorControlNormal">@color/bramble_bar_text</item>
+        <item name="actionMenuTextColor">@color/bramble_bar_text</item>
+        <item name="colorOnSurface">@color/bramble_bar_text</item>
+        <item name="colorOnSurfaceVariant">@color/bramble_bar_text</item>
+        <item name="colorPrimary">@color/bramble_bar_text</item>
         <item name="colorSecondaryContainer">#26FFFFFF</item>
-        <item name="colorOnSecondaryContainer">@android:color/white</item>
-        <item name="android:textColorPrimary">@android:color/white</item>
-        <item name="android:textColorSecondary">#D9FFFFFF</item>
-        <item name="android:textColorHint">#B3FFFFFF</item>
+        <item name="colorOnSecondaryContainer">@color/bramble_bar_text</item>
+        <item name="android:textColorPrimary">@color/bramble_bar_text</item>
+        <item name="android:textColorSecondary">@color/bramble_bar_dim</item>
+        <item name="android:textColorHint">@color/bramble_bar_dim</item>
     </style>
     <style name="TextAppearance.Bramble.Title" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
         <item name="android:textSize">19sp</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@color/bramble_bar_text</item>
     </style>
     <style name="TextAppearance.Bramble.Subtitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle">
         <item name="android:textSize">13sp</item>
-        <item name="android:textColor">#D9FFFFFF</item>
+        <item name="android:textColor">@color/bramble_bar_dim</item>
     </style>
     <style name="Widget.Bramble.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@android:color/transparent</item>
         <item name="titleTextAppearance">@style/TextAppearance.Bramble.Title</item>
-        <item name="titleTextColor">@android:color/white</item>
-        <item name="subtitleTextColor">#D9FFFFFF</item>
-        <item name="navigationIconTint">@android:color/white</item>
+        <item name="titleTextColor">@color/bramble_bar_text</item>
+        <item name="subtitleTextColor">@color/bramble_bar_dim</item>
+        <item name="navigationIconTint">@color/bramble_bar_text</item>
         <item name="titleCentered">false</item>
         <item name="materialThemeOverlay">@style/ThemeOverlay.Bramble.Bar</item>
         <item name="popupTheme">@style/ThemeOverlay.Bramble.Popup</item>
         <item name="android:minHeight">@dimen/bramble_bar</item>
         <item name="contentInsetStart">16dp</item>
         <item name="contentInsetStartWithNavigation">56dp</item>
-    </style>
-    <style name="Widget.Bramble.Toolbar.Dark" parent="Widget.Bramble.Toolbar">
-        <item name="popupTheme">@style/ThemeOverlay.Bramble.Popup.Dark</item>
     </style>
     <!-- Menus opened from the bar go back to dark writing on a light page -->
     <style name="ThemeOverlay.Bramble.Popup" parent="">
@@ -92,11 +93,11 @@
         <item name="contentScrim">@drawable/bramble_title_bar</item>
         <item name="expandedTitleTextAppearance">@style/TextAppearance.Bramble.Title</item>
         <item name="collapsedTitleTextAppearance">@style/TextAppearance.Bramble.Title</item>
-        <item name="expandedTitleTextColor">@android:color/white</item>
-        <item name="collapsedTitleTextColor">@android:color/white</item>
+        <item name="expandedTitleTextColor">@color/bramble_bar_text</item>
+        <item name="collapsedTitleTextColor">@color/bramble_bar_text</item>
     </style>
 
-    <!-- Tabs along the bottom: black, white for the one you're on -->
+    <!-- Tabs along the bottom: blue, with a blue line over it, for the one you're on -->
     <style name="TextAppearance.Bramble.Tab" parent="TextAppearance.AppCompat.Caption">
         <item name="android:textSize">12sp</item>
     </style>
@@ -120,25 +121,112 @@
     </style>
     <style name="Widget.Bramble.TopTabs" parent="Widget.Material3.TabLayout">
         <item name="android:background">@drawable/bramble_tab_bar</item>
-        <item name="tabTextColor">@color/bramble_tab_off</item>
-        <item name="tabSelectedTextColor">@android:color/white</item>
+        <item name="tabTextColor">@color/bramble_bar_text</item>
+        <item name="tabSelectedTextColor">@color/bramble_blue</item>
         <item name="tabIconTint">@color/bramble_tab_item</item>
         <item name="tabIndicator">@drawable/bramble_tab_line</item>
         <item name="tabIndicatorColor">@color/bramble_blue</item>
         <item name="tabIndicatorFullWidth">true</item>
         <item name="tabIndicatorHeight">3dp</item>
-        <item name="tabRippleColor">#40FFFFFF</item>
+        <item name="tabRippleColor">#400092CC</item>
+    </style>
+
+    <!-- And the dark ones -->
+    <style name="ThemeOverlay.Bramble.Bar.Dark" parent="">
+        <item name="colorControlNormal">@color/bramble_dark_bar_text</item>
+        <item name="android:colorControlNormal">@color/bramble_dark_bar_text</item>
+        <item name="actionMenuTextColor">@color/bramble_dark_bar_text</item>
+        <item name="colorOnSurface">@color/bramble_dark_bar_text</item>
+        <item name="colorOnSurfaceVariant">@color/bramble_dark_bar_text</item>
+        <item name="colorPrimary">@color/bramble_dark_bar_text</item>
+        <item name="colorSecondaryContainer">#26FFFFFF</item>
+        <item name="colorOnSecondaryContainer">@color/bramble_dark_bar_text</item>
+        <item name="android:textColorPrimary">@color/bramble_dark_bar_text</item>
+        <item name="android:textColorSecondary">@color/bramble_dark_bar_dim</item>
+        <item name="android:textColorHint">@color/bramble_dark_bar_dim</item>
+    </style>
+    <style name="TextAppearance.Bramble.Title.Dark" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">@color/bramble_dark_bar_text</item>
+    </style>
+    <style name="TextAppearance.Bramble.Subtitle.Dark" parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/bramble_dark_bar_dim</item>
+    </style>
+    <style name="Widget.Bramble.Toolbar.Dark" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Bramble.Title.Dark</item>
+        <item name="titleTextColor">@color/bramble_dark_bar_text</item>
+        <item name="subtitleTextColor">@color/bramble_dark_bar_dim</item>
+        <item name="navigationIconTint">@color/bramble_dark_bar_text</item>
+        <item name="titleCentered">false</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Bramble.Bar.Dark</item>
+        <item name="popupTheme">@style/ThemeOverlay.Bramble.Popup.Dark</item>
+        <item name="android:minHeight">@dimen/bramble_bar</item>
+        <item name="contentInsetStart">16dp</item>
+        <item name="contentInsetStartWithNavigation">56dp</item>
+    </style>
+    <style name="Widget.Bramble.Toolbar.Bar.Dark" parent="Widget.Bramble.Toolbar.Dark">
+        <item name="android:background">@drawable/bramble_title_bar_dark</item>
+        <item name="android:theme">@style/ThemeOverlay.Bramble.Bar.Dark</item>
+    </style>
+    <style name="Widget.Bramble.ActionBar.Dark" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@drawable/bramble_title_bar_dark</item>
+        <item name="titleTextStyle">@style/TextAppearance.Bramble.Title.Dark</item>
+        <item name="subtitleTextStyle">@style/TextAppearance.Bramble.Subtitle.Dark</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="Widget.Bramble.AppBar.Dark" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">@drawable/bramble_title_bar_dark</item>
+        <item name="liftOnScroll">false</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="Widget.Bramble.CollapsingToolbar.Dark" parent="Widget.Design.CollapsingToolbar">
+        <item name="contentScrim">@drawable/bramble_title_bar_dark</item>
+        <item name="expandedTitleTextAppearance">@style/TextAppearance.Bramble.Title.Dark</item>
+        <item name="collapsedTitleTextAppearance">@style/TextAppearance.Bramble.Title.Dark</item>
+        <item name="expandedTitleTextColor">@color/bramble_dark_bar_text</item>
+        <item name="collapsedTitleTextColor">@color/bramble_dark_bar_text</item>
+    </style>
+    <style name="Widget.Bramble.Tabs.Dark" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bramble_tab_bar_dark</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:minHeight">@dimen/bramble_tabs</item>
+        <item name="itemBackground">@drawable/bramble_tab_on</item>
+        <item name="itemActiveIndicatorStyle">@null</item>
+        <item name="itemIconTint">@color/bramble_tab_item_dark</item>
+        <item name="itemTextColor">@color/bramble_tab_item_dark</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Bramble.Tab</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Bramble.Tab</item>
+        <item name="itemTextAppearanceActiveBoldEnabled">false</item>
+        <item name="itemPaddingTop">6dp</item>
+        <item name="itemPaddingBottom">6dp</item>
+        <item name="activeIndicatorLabelPadding">2dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="elevation">0dp</item>
+        <item name="itemRippleColor">@null</item>
+    </style>
+    <style name="Widget.Bramble.TopTabs.Dark" parent="Widget.Material3.TabLayout">
+        <item name="android:background">@drawable/bramble_tab_bar_dark</item>
+        <item name="tabTextColor">@color/bramble_dark_bar_text</item>
+        <item name="tabSelectedTextColor">@color/bramble_blue</item>
+        <item name="tabIconTint">@color/bramble_tab_item_dark</item>
+        <item name="tabIndicator">@drawable/bramble_tab_line</item>
+        <item name="tabIndicatorColor">@color/bramble_blue</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorHeight">3dp</item>
+        <item name="tabRippleColor">#400092CC</item>
     </style>
 
     <!-- Buttons -->
     <style name="Widget.Bramble.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
-        <item name="shapeAppearance">@style/ShapeAppearance.Bramble.4</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Bramble.Round</item>
         <item name="elevation">2dp</item>
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="tint">?attr/colorOnPrimary</item>
     </style>
     <style name="Widget.Bramble.Fab.Wide" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
-        <item name="shapeAppearance">@style/ShapeAppearance.Bramble.4</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Bramble.Round</item>
         <item name="elevation">2dp</item>
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="android:textColor">?attr/colorOnPrimary</item>

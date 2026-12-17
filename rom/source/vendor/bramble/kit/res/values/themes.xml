@@ -71,7 +71,7 @@
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Bramble.Sheet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Bramble.Dark" parent="Theme.Material3.Dark.NoActionBar">
@@ -120,13 +120,13 @@
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
-        <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="collapsingToolbarLayoutMediumStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="toolbarStyle">@style/Widget.Bramble.Toolbar</item>
-        <item name="appBarLayoutStyle">@style/Widget.Bramble.AppBar</item>
-        <item name="collapsingToolbarLayoutStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="bottomNavigationStyle">@style/Widget.Bramble.Tabs</item>
-        <item name="tabStyle">@style/Widget.Bramble.TopTabs</item>
+        <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="collapsingToolbarLayoutMediumStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="toolbarStyle">@style/Widget.Bramble.Toolbar.Dark</item>
+        <item name="appBarLayoutStyle">@style/Widget.Bramble.AppBar.Dark</item>
+        <item name="collapsingToolbarLayoutStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="bottomNavigationStyle">@style/Widget.Bramble.Tabs.Dark</item>
+        <item name="tabStyle">@style/Widget.Bramble.TopTabs.Dark</item>
         <item name="floatingActionButtonStyle">@style/Widget.Bramble.Fab</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.Bramble.Fab.Wide</item>
         <item name="materialButtonStyle">@style/Widget.Bramble.Button</item>
@@ -143,7 +143,7 @@
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Bramble.Sheet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Bramble.ActionBar" parent="Theme.Material3.DayNight">
@@ -218,7 +218,7 @@
         <item name="actionBarPopupTheme">@style/ThemeOverlay.Bramble.Popup</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Bramble.Expressive.ActionBar" parent="Theme.Material3Expressive.DayNight">
@@ -293,7 +293,7 @@
         <item name="actionBarPopupTheme">@style/ThemeOverlay.Bramble.Popup</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Bramble.Expressive" parent="Theme.Material3Expressive.DayNight.NoActionBar">
@@ -365,7 +365,7 @@
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Bramble.Sheet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.Bramble.Expressive.Dark" parent="Theme.Material3Expressive.Dark.NoActionBar">
@@ -414,13 +414,13 @@
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
-        <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="collapsingToolbarLayoutMediumStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="toolbarStyle">@style/Widget.Bramble.Toolbar</item>
-        <item name="appBarLayoutStyle">@style/Widget.Bramble.AppBar</item>
-        <item name="collapsingToolbarLayoutStyle">@style/Widget.Bramble.CollapsingToolbar</item>
-        <item name="bottomNavigationStyle">@style/Widget.Bramble.Tabs</item>
-        <item name="tabStyle">@style/Widget.Bramble.TopTabs</item>
+        <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="collapsingToolbarLayoutMediumStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="toolbarStyle">@style/Widget.Bramble.Toolbar.Dark</item>
+        <item name="appBarLayoutStyle">@style/Widget.Bramble.AppBar.Dark</item>
+        <item name="collapsingToolbarLayoutStyle">@style/Widget.Bramble.CollapsingToolbar.Dark</item>
+        <item name="bottomNavigationStyle">@style/Widget.Bramble.Tabs.Dark</item>
+        <item name="tabStyle">@style/Widget.Bramble.TopTabs.Dark</item>
         <item name="floatingActionButtonStyle">@style/Widget.Bramble.Fab</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.Bramble.Fab.Wide</item>
         <item name="materialButtonStyle">@style/Widget.Bramble.Button</item>
@@ -437,7 +437,7 @@
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Bramble.Sheet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

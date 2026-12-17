@@ -75,7 +75,7 @@ index 5bfdf58..3aa9fd5 100644
      <solid android:color="?attr/colorSurfaceVariant" />
  </shape>
 diff --git a/packages/apps/DeskClock/res/layout/desk_clock.xml b/packages/apps/DeskClock/res/layout/desk_clock.xml
-index 9d45b56..5a2986c 100644
+index 9d45b56..ac72634 100644
 --- a/packages/apps/DeskClock/res/layout/desk_clock.xml
 +++ b/packages/apps/DeskClock/res/layout/desk_clock.xml
 @@ -23,19 +23,21 @@
@@ -96,7 +96,7 @@ index 9d45b56..5a2986c 100644
              android:id="@+id/toolbar"
              android:layout_width="match_parent"
              android:layout_height="wrap_content"
-+            android:theme="@style/ThemeOverlay.Bramble.Bar"
++            android:theme="@style/ThemeOverlay.Bramble.Bar.Dark"
              app:contentInsetStart="0dp"
 +            app:popupTheme="@style/ThemeOverlay.Bramble.Popup.Dark"
              tools:ignore="RtlSymmetry"
@@ -149,7 +149,7 @@ index 6c2669d..0a7e00f 100644
      <dimen name="fab_container_height">120dp</dimen>
      <dimen name="fab_container_width">0dp</dimen>
 diff --git a/packages/apps/DeskClock/res/values/styles.xml b/packages/apps/DeskClock/res/values/styles.xml
-index 33a71dd..3d674d5 100644
+index 33a71dd..447f4b1 100644
 --- a/packages/apps/DeskClock/res/values/styles.xml
 +++ b/packages/apps/DeskClock/res/values/styles.xml
 @@ -73,8 +73,7 @@
@@ -158,7 +158,7 @@ index 33a71dd..3d674d5 100644
  
 -    <style name="Widget.ActionBar" parent="Widget.AppCompat.ActionBar">
 -        <item name="android:background">@null</item>
-+    <style name="Widget.ActionBar" parent="Widget.Bramble.ActionBar">
++    <style name="Widget.ActionBar" parent="Widget.Bramble.ActionBar.Dark">
  
          <!-- Attributes from androidx.appcompat.appcompat -->
          <item name="displayOptions">showTitle|homeAsUp</item>
@@ -222,7 +222,7 @@ index 33a71dd..3d674d5 100644
  
 -    <style name="TextAppearance.Title" parent="@style/TextAppearance.AppCompat.Widget.ActionBar.Title">
 -        <item name="android:textSize">22.0sp</item>
-+    <style name="TextAppearance.Title" parent="@style/TextAppearance.Bramble.Title">
++    <style name="TextAppearance.Title" parent="@style/TextAppearance.Bramble.Title.Dark">
      </style>
  
      <style name="TimerSetupTime">
