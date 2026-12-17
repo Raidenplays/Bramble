@@ -78,12 +78,9 @@ class Edges(private val svc: Service) {
     private var quick: QuickPanel? = null
     private var peek: Peek? = null
 
-    private enum class Mode { NONE, TOP, BOTTOM, PULL, PEEK, IGNORE }
-    private var mode = Mode.NONE
     private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
-    private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
     private val store = { shade() }
-    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { volume.view?.close(); lock.screenOff() } } }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); menu?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { volume.view?.close(); lock.screenOff() } } }
     /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
     val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }) }
 
@@ -100,7 +97,7 @@ class Edges(private val svc: Service) {
     fun start() {
         Ui.init(ctx); shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        watch = Powers.watch(::touch); lock.start(); volume.start()
+        watch = Powers.watch { edge.touch(it) }; lock.start(); volume.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
@@ -112,7 +109,7 @@ class Edges(private val svc: Service) {
     fun stop() {
         volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
         runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
-        dropQuick(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
+        dropQuick(); dropMenu(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }
     private val ui = Handler(Looper.getMainLooper())
 
@@ -135,43 +132,41 @@ class Edges(private val svc: Service) {
     private fun dropBanner() { banner?.let { runCatching { wm.removeViewImmediate(it) } }; banner = null }
     private val look = Look(ctx)
 
-    private fun touch(e: MotionEvent) {
-        val b = wm.maximumWindowMetrics.bounds; val x = e.rawX; val y = e.rawY
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                sx = x; sy = y; vt?.recycle(); vt = VelocityTracker.obtain().also { it.addMovement(e) }
-                mode = when {
-                    quick != null || peek != null -> Mode.IGNORE
-                    y < 28 * d && blocked == true -> Mode.TOP
-                    keys.isKeyguardLocked || !unlockedOnce -> Mode.IGNORE
-                    y > b.height() - 22 * d && !LauncherActivity.inFront -> Mode.BOTTOM
-                    else -> Mode.IGNORE
-                }
-            }
-            MotionEvent.ACTION_POINTER_DOWN -> if (mode == Mode.TOP || mode == Mode.BOTTOM) mode = Mode.IGNORE
-            MotionEvent.ACTION_MOVE -> {
-                vt?.addMovement(e); val dx = x - sx; val dy = y - sy
-                if (mode == Mode.TOP && dy > slop && dy > Math.abs(dx)) { watch?.steal(); banner?.close(); openQuick(); mode = Mode.PULL }
-                if (mode == Mode.BOTTOM) { if (-dy > slop * 2) { watch?.steal(); openPeek(); mode = Mode.PEEK } else if (Math.abs(dx) > slop * 3) mode = Mode.IGNORE }
-                if (mode == Mode.PULL) quick?.drag(dy)
-                if (mode == Mode.PEEK) peek?.drag(dx - 24 * d)
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                vt?.computeCurrentVelocity(1000); val vx = vt?.xVelocity ?: 0f; val vy = vt?.yVelocity ?: 0f
-                if (mode == Mode.PULL) quick?.release(vy)
-                if (mode == Mode.PEEK) {
-                    val over = x - sx
-                    when {
-                        e.actionMasked == MotionEvent.ACTION_CANCEL -> peek?.close()
-                        over > b.width() * .3f || over > 40 * d && vx > 500 * d -> peek?.open()
-                        over < 40 * d && sy - y > b.height() * .16f -> { peek?.close(); LauncherActivity.showFrames(svc) }
-                        else -> peek?.close()
-                    }
-                }
-                mode = Mode.NONE
-            }
-        }
+    private val edge by lazy { EdgeTouch(d, slop, object : EdgeTouch.On {
+        override fun size() = wm.maximumWindowMetrics.bounds.let { android.graphics.Point(it.width(), it.height()) }
+        override fun busy() = quick != null || peek != null || menu != null
+        override fun top() = blocked == true
+        override fun bottom() = !keys.isKeyguardLocked && unlockedOnce && !LauncherActivity.inFront
+        override fun app(): Boolean { front = if (keys.isKeyguardLocked || !unlockedOnce || LauncherActivity.inFront) null else Powers.front(svc); return front != null }
+        override fun steal() { watch?.steal() }
+        override fun quick() { banner?.close(); openQuick() }
+        override fun quickDrag(dy: Float) { quick?.drag(dy) }
+        override fun quickEnd(v: Float) { quick?.release(v) }
+        override fun menu() { banner?.close(); front?.let(::openMenu) }
+        override fun menuDrag(dy: Float) { menu?.drag(dy) }
+        override fun menuEnd(v: Float) { menu?.release(v) }
+        override fun menuDrop() = dropMenu()
+        override fun peek() = openPeek()
+        override fun peekDrag(x: Float) { peek?.drag(x) }
+        override fun peekEnd(open: Boolean) { if (open) peek?.open() else peek?.close() }
+        override fun frames() = LauncherActivity.showFrames(svc)
+    }) }
+    private var front: Powers.Task? = null
+    private var menu: AppMenu? = null
+    private fun go(i: Intent) { runCatching { svc.startActivity(i) }.onFailure { Log.w("Edges", "menu", it) } }
+    private fun openMenu(t: Powers.Task) {
+        if (menu != null) return
+        val m = AppMenu(ctx, t.pkg, look.name(t.pkg), look.icon(t.pkg), object : AppMenu.Acts {
+            override fun own() = Powers.menuKey(svc)
+            override fun info() = go(Sys.appInfo(t.pkg))
+            override fun alerts() = go(Sys.notifSettings(t.pkg))
+            override fun end() { if (!Powers.end(t.id)) go(Sys.appInfo(t.pkg)) }
+            override fun gone() = dropMenu()
+        })
+        m.setOnApplyWindowInsetsListener { v, i -> (v as AppMenu).inset(i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top); i }
+        try { wm.addView(m, params(false)); menu = m } catch (e: RuntimeException) { Log.w("Edges", "menu", e) }
     }
+    private fun dropMenu() { menu?.let { runCatching { wm.removeViewImmediate(it) } }; menu = null }
 
     private fun params(focus: Boolean) = WindowManager.LayoutParams(MATCH, MATCH, LAYER,
         (if (focus) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,

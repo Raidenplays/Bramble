@@ -36,6 +36,14 @@ object Powers {
         }.take(max)
     }.orEmpty()
 
+    /** The app in front, if it's one a menu can be about. */
+    @Suppress("DEPRECATION")
+    fun front(c: Context): Task? = attempt("front app") {
+        c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.let { t -> t.topActivity?.packageName?.takeIf { it != c.packageName && it != "com.android.systemui" }?.let { Task(t.taskId, it) } }
+    }
+    /** Presses the menu key for the app in front. Only Android can do that, so it's asked to: see PocketKeyHooks in the ROM. */
+    fun menuKey(c: Context) { attempt("menu key") { c.sendBroadcast(android.content.Intent("ca.itsraiden.bramble.MENU_KEY").setPackage("android").addFlags(android.content.Intent.FLAG_RECEIVER_REGISTERED_ONLY or android.content.Intent.FLAG_RECEIVER_FOREGROUND)) } }
+
     fun resume(id: Int): Boolean = attempt("open task") {
         taskApi.getMethod("startActivityFromRecents", Int::class.java, Bundle::class.java).invoke(tasks, id, null) as Int >= 0
     } ?: false

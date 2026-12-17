@@ -50,7 +50,31 @@
      public static final class Chord {
 --- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -4400,6 +4400,8 @@
+@@ -487,6 +487,14 @@
+     AutofillManagerInternal mAutofillManagerInternal;
+     InputManager mInputManager;
+     private PocketKeyHooks mPocketKeys;
++
++    /** BrambleOS: the fingerprint reader, held. */
++    private void pocketHome() {
++        mHandler.post(() -> {
++            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, "Home - Held");
++            launchHomeFromHotKey(DEFAULT_DISPLAY);
++        });
++    }
+     InputManagerInternal mInputManagerInternal;
+     DreamManagerInternal mDreamManagerInternal;
+     PowerManagerInternal mPowerManagerInternal;
+@@ -3922,6 +3930,8 @@
+ 
+         switch (keyCode) {
+             case KeyEvent.KEYCODE_HOME:
++                // BrambleOS: the fingerprint reader is only that. Held, it still goes home.
++                if (mPocketKeys != null && mPocketKeys.homeKey(event, this::pocketHome)) return true;
+                 return handleHomeShortcuts(focusedToken, event);
+             case KeyEvent.KEYCODE_MENU:
+                 if (virtualKey || keyguardOn) {
+@@ -4400,6 +4410,8 @@
      @Override
      public boolean interceptUnhandledKey(KeyEvent event, IBinder focusedToken) {
          // Note: This method is only called if the initial down was unhandled.
@@ -69,10 +93,100 @@
  import android.content.ActivityNotFoundException;
  import android.content.BroadcastReceiver;
  import android.content.Context;
-@@ -316,6 +315,76 @@
+@@ -12,6 +11,8 @@
+ import android.content.IntentFilter;
+ import android.database.ContentObserver;
+ import android.database.Cursor;
++import android.hardware.biometrics.BiometricStateListener;
++import android.hardware.fingerprint.FingerprintManager;
+ import android.hardware.input.InputManager;
+ import android.net.Uri;
+ import android.os.Handler;
+@@ -28,6 +29,7 @@
+ import android.util.Slog;
+ import android.util.SparseArray;
+ import android.view.InputDevice;
++import android.view.KeyCharacterMap;
+ import android.view.KeyEvent;
+ 
+ import com.android.server.LocalServices;
+@@ -215,6 +217,13 @@
+             }, new IntentFilter(Intent.ACTION_USER_SWITCHED), null, mHandler);
+             loadSettings();
+             mTorch.systemBooted();
++            watchFingerprint();
++            mContext.registerReceiver(new BroadcastReceiver() {
++                @Override public void onReceive(Context context, Intent intent) {
++                    pressMenu();
++                }
++            }, new IntentFilter("ca.itsraiden.bramble.MENU_KEY"),
++                    "android.permission.STATUS_BAR_SERVICE", mHandler, Context.RECEIVER_EXPORTED);
+             seedBatteryLight();
+             seedSwipeDistance();
+         });
+@@ -316,6 +325,135 @@
          schedule();
      }
  
++    /** How long the fingerprint reader is held before it means home. */
++    private static final long HOME_HOLD_MILLIS = 600;
++    /** A finger is being read for something: adding a fingerprint, an app's question, the lock. */
++    private volatile boolean mReading;
++    /** Set when the finger went down. Both are used on the input dispatcher thread. */
++    private Runnable mGoHome;
++
++    /**
++     * BrambleOS: touching the fingerprint reader sends the home key. The Classic left its apps
++     * with a swipe, and so does Bramble, so a touch does nothing more than read a finger. Holding
++     * it goes home, for anyone whose launcher doesn't have the swipe.
++     */
++    boolean homeKey(KeyEvent event, Runnable goHome) {
++        InputDevice device = event.getDevice();
++        if (device == null || !("fingerprint_key".equals(device.getName())
++                || "mtk-kpd".equals(device.getName()))) {
++            return false;
++        }
++        if (mGoHome != null && (event.getAction() != KeyEvent.ACTION_DOWN
++                || event.getRepeatCount() == 0)) {
++            mHandler.removeCallbacks(mGoHome);
++            mGoHome = null;
++        }
++        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
++                && !mReading) {
++            mGoHome = () -> {
++                if (!mReading) goHome.run();
++            };
++            mHandler.postDelayed(mGoHome, HOME_HOLD_MILLIS);
++        }
++        return true;
++    }
++
++    private void watchFingerprint() {
++        try {
++            FingerprintManager finger = mContext.getSystemService(FingerprintManager.class);
++            if (finger == null) return;
++            finger.registerBiometricStateListener(new BiometricStateListener() {
++                @Override public void onStateChanged(int state) {
++                    mReading = state != STATE_IDLE;
++                }
++            });
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "Can't tell when a finger is being read", e);
++        }
++    }
++
++    /** The menu key, pressed for the app in front. Bramble's own app menu asks for it. */
++    private void pressMenu() {
++        InputManager input = mContext.getSystemService(InputManager.class);
++        if (input == null) return;
++        long now = SystemClock.uptimeMillis();
++        for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
++            input.injectInputEvent(new KeyEvent(now, now, action, KeyEvent.KEYCODE_MENU, 0, 0,
++                    KeyCharacterMap.VIRTUAL_KEYBOARD, 0, KeyEvent.FLAG_FROM_SYSTEM,
++                    InputDevice.SOURCE_KEYBOARD), InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++        }
++    }
++
 +    /** How long one press of Alt waits for its letter. */
 +    private static final long ALT_WAIT_MILLIS = 2000;
 +    /** Alt went down by itself. Both are set on the input dispatcher thread. */
@@ -146,7 +260,7 @@
      /** Registered action IDs, the same names the settings app saves. */
      private void run(String action) {
          if ("flashlight".equals(action)) {
-@@ -324,14 +393,40 @@
+@@ -324,14 +462,40 @@
          }
          KeyguardManager keyguard = mContext.getSystemService(KeyguardManager.class);
          if (keyguard == null || keyguard.isKeyguardLocked()) return;

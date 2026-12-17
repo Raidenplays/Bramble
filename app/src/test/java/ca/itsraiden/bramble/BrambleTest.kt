@@ -202,6 +202,16 @@ class BrambleTest {
         val q = QuickPanel(ContextThemeWrapper(app, R.style.Launcher), true); q.inset(52); q.drag(40f)
         a.setContentView(android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(q) }); idle(); q.drag(300f); idle(); shot("q4_half"); q.release(900f); idle(); shot("q5_over_app"); assertTrue(q.isOpen)
     }
+    /** One finger down from the top of an app. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun appMenuOverAnotherApp() {
+        val did = ArrayList<String>()
+        fun menu() = AppMenu(ContextThemeWrapper(app, R.style.Launcher), pkg("Messages"), "Messages", art("Messages"), object : AppMenu.Acts { override fun own() { did += "own" }; override fun info() { did += "info" }; override fun alerts() { did += "alerts" }; override fun end() { did += "end" }; override fun gone() { did += "gone" } })
+        fun put(m: AppMenu) { m.inset(52); a.setContentView(android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(m) }); idle() }
+        val m = menu(); m.drag(60f); put(m); m.drag(120f); idle(); shot("m1_half"); m.release(900f); idle(); shot("m2_menu")
+        find(m, "Menu")!!.performClick(); idle(); assertEquals(listOf("gone", "own"), did)
+        did.clear(); menu().let { put(it); it.open(); idle(); find(it, "Close app")!!.performClick(); idle() }; assertEquals(listOf("gone", "end"), did)
+        did.clear(); menu().let { put(it); it.drag(60f); it.release(0f); idle() }; assertEquals(listOf("gone"), did)
+    }
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun bannersShowCallsAndMessages() {
         fill(); var gone = 0; var replied: HubItem? = null
         val look = Look(app); val v = Banner(ContextThemeWrapper(app, R.style.Launcher), { look.icon(it.pkg) }, { look.name(it.pkg) }, { replied = it }, { gone++ })
