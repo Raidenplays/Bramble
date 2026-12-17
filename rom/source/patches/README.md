@@ -12,6 +12,7 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator.
 
 - `0129` is the status bar, laid out like BB10's: battery on the left, the clock in the middle with a small AM or PM, Wi-Fi and signal on the right, all white on a darker strip of the app behind. The Wi-Fi and signal drawings are in `vendor/bramble/look/systemui`.
+- `0130` teaches text layout, and the build's own font check, about Emoji 17 and 18. `0131` puts them in the keyboard's emoji picker. The emoji themselves are in `vendor/bramble/fonts/BrambleEmoji.ttf`, made from `art/emoji`.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

@@ -1,0 +1,182 @@
+BrambleOS: the Emoji 17 and 18 ones in the emoji picker, next to their neighbours in Unicode's order.
+
+--- a/packages/inputmethods/LatinIME/java/res/values-v19/emoji-categories.xml
++++ b/packages/inputmethods/LatinIME/java/res/values-v19/emoji-categories.xml
+@@ -1525,6 +1525,7 @@
+         <item>1F433</item>
+         <item>1F40B</item>
+         <item>1F42C</item>
++        <item>1FACD</item>
+         <item>1F9AD</item>
+         <item>1F41F</item>
+         <item>1F420</item>
+@@ -1542,6 +1543,7 @@
+         <!-- animal-bug -->
+         <item>1F40C</item>
+         <item>1F98B</item>
++        <item>1FACC</item>
+         <item>1F41B</item>
+         <item>1F41C</item>
+         <item>1F41D</item>
+@@ -1604,6 +1606,7 @@
+         <item>1F642</item>
+         <item>1F643</item>
+         <item>1FAE0</item>
++        <item>1FAEB</item>
+         <item>1F609</item>
+         <item>1F60A</item>
+         <item>1F607</item>
+@@ -1687,6 +1690,7 @@
+         <item>1F62F</item>
+         <item>1F632</item>
+         <item>1F633</item>
++        <item>1FAEA</item>
+         <item>1F97A</item>
+         <item>1F979</item>
+         <item>1F626</item>
+@@ -1766,6 +1770,7 @@
+         <item>1F48B</item>
+         <item>1F4AF</item>
+         <item>1F4A2</item>
++        <item>1FAEF</item>
+         <item>1F4A5</item>
+         <item>1F4AB</item>
+         <item>1F4A6</item>
+@@ -1810,6 +1815,8 @@
+         <!-- hand-fingers-closed -->
+         <item>1F44D</item>
+         <item>1F44E</item>
++        <item>1FAF9</item>
++        <item>1FAFA</item>
+         <item>270A</item>
+         <item>1F44A</item>
+         <item>1F91B</item>
+@@ -2021,6 +2028,7 @@
+         <item>1F9DF,200D,2642,FE0F</item>
+         <item>1F9DF,200D,2640,FE0F</item>
+         <item>1F9CC</item>
++        <item>1FAC8</item>
+         <!-- person-activity -->
+         <item>1F486</item>
+         <item>1F486,200D,2642,FE0F</item>
+@@ -2068,6 +2076,7 @@
+         <item>1F3C3,200D,2640,FE0F,200D,27A1,FE0F</item>
+         <item>1F3C3,200D,2642,FE0F,200D,27A1,FE0F</item>
+         <item>1F483</item>
++        <item>1F9D1,200D,1FA70</item>
+         <item>1F57A</item>
+         <item>1F574,FE0F</item>
+         <item>1F46F</item>
+@@ -2202,6 +2211,7 @@
+         <item>1F642</item>
+         <item>1F643</item>
+         <item>1FAE0</item>
++        <item>1FAEB</item>
+         <item>1F609</item>
+         <item>1F60A</item>
+         <item>1F607</item>
+@@ -2285,6 +2295,7 @@
+         <item>1F62F</item>
+         <item>1F632</item>
+         <item>1F633</item>
++        <item>1FAEA</item>
+         <item>1F97A</item>
+         <item>1F979</item>
+         <item>1F626</item>
+@@ -2364,6 +2375,7 @@
+         <item>1F48B</item>
+         <item>1F4AF</item>
+         <item>1F4A2</item>
++        <item>1FAEF</item>
+         <item>1F4A5</item>
+         <item>1F4AB</item>
+         <item>1F4A6</item>
+@@ -2408,6 +2420,8 @@
+         <!-- hand-fingers-closed -->
+         <item>1F44D</item>
+         <item>1F44E</item>
++        <item>1FAF9</item>
++        <item>1FAFA</item>
+         <item>270A</item>
+         <item>1F44A</item>
+         <item>1F91B</item>
+@@ -2619,6 +2633,7 @@
+         <item>1F9DF,200D,2642,FE0F</item>
+         <item>1F9DF,200D,2640,FE0F</item>
+         <item>1F9CC</item>
++        <item>1FAC8</item>
+         <!-- person-activity -->
+         <item>1F486</item>
+         <item>1F486,200D,2642,FE0F</item>
+@@ -2666,6 +2681,7 @@
+         <item>1F3C3,200D,2640,FE0F,200D,27A1,FE0F</item>
+         <item>1F3C3,200D,2642,FE0F,200D,27A1,FE0F</item>
+         <item>1F483</item>
++        <item>1F9D1,200D,1FA70</item>
+         <item>1F57A</item>
+         <item>1F574,FE0F</item>
+         <item>1F46F</item>
+@@ -2819,6 +2835,7 @@
+         <item>1F336,FE0F</item>
+         <item>1FAD1</item>
+         <item>1F952</item>
++        <item>1FADD</item>
+         <item>1F96C</item>
+         <item>1F966</item>
+         <item>1F9C4</item>
+@@ -3012,6 +3029,7 @@
+         <item>1F3B8</item>
+         <item>1F3B9</item>
+         <item>1F3BA</item>
++        <item>1FA8A</item>
+         <item>1F3BB</item>
+         <item>1FA95</item>
+         <item>1F941</item>
+@@ -3078,6 +3096,7 @@
+         <item>1F3F7,FE0F</item>
+         <!-- money -->
+         <item>1F4B0</item>
++        <item>1FA8E</item>
+         <item>1FA99</item>
+         <item>1F4B4</item>
+         <item>1F4B5</item>
+@@ -3109,6 +3128,7 @@
+         <item>1F58C,FE0F</item>
+         <item>1F58D,FE0F</item>
+         <item>1F4DD</item>
++        <item>1FA8C</item>
+         <!-- office -->
+         <item>1F4BC</item>
+         <item>1F4C1</item>
+@@ -3140,6 +3160,7 @@
+         <item>1F510</item>
+         <item>1F511</item>
+         <item>1F5DD,FE0F</item>
++        <item>1FA8D</item>
+         <!-- tool -->
+         <item>1F528</item>
+         <item>1FA93</item>
+@@ -3331,6 +3352,7 @@
+         <!-- place-geographic -->
+         <item>1F3D4,FE0F</item>
+         <item>26F0,FE0F</item>
++        <item>1F6D8</item>
+         <item>1F30B</item>
+         <item>1F5FB</item>
+         <item>1F3D5,FE0F</item>
+@@ -3442,6 +3464,7 @@
+         <item>1F6A6</item>
+         <item>1F6D1</item>
+         <item>1F6A7</item>
++        <item>1F6D9</item>
+         <!-- transport-water -->
+         <item>2693</item>
+         <item>1F6DF</item>
+@@ -3546,6 +3569,7 @@
+         <item>2603,FE0F</item>
+         <item>26C4</item>
+         <item>2604,FE0F</item>
++        <item>1FA8B</item>
+         <item>1F525</item>
+         <item>1F4A7</item>
+         <item>1F30A</item>

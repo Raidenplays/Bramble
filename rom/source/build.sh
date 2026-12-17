@@ -79,7 +79,7 @@ inputs() {
     cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
 }
 
-patched=(frameworks/base frameworks/av system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault vendor/lineage device/unihertz/titan_pocket)
+patched=(frameworks/base frameworks/av frameworks/minikin external/unicode system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
     cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"
@@ -107,6 +107,13 @@ patch() {
     local f="$SRC/external/roboto-fonts/Roboto-Regular.ttf"
     [ -f "$f" ] || { echo "Android's font is not where it was: $f" >&2; return 1; }
     cmp -s vendor/bramble/fonts/BrambleSans.ttf "$f" || cp vendor/bramble/fonts/BrambleSans.ttf "$f"
+    # The emoji, the same way. Android keeps a few versions side by side and picks one, so all of them become ours.
+    local n=0
+    for f in "$SRC"/external/noto-fonts/emoji-compat/font/*/Noto-COLRv1-noflags.ttf; do
+        [ -f "$f" ] || continue; n=$((n + 1))
+        cmp -s vendor/bramble/fonts/BrambleEmoji.ttf "$f" || cp vendor/bramble/fonts/BrambleEmoji.ttf "$f"
+    done
+    [ $n -gt 0 ] || { echo "Android's emoji font is not where it was" >&2; return 1; }
 }
 
 build() {

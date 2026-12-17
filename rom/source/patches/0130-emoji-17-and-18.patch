@@ -1,0 +1,96 @@
+BrambleOS: Emoji 17 and 18. Tells text layout, and the build's own font check, about them.
+
+--- a/external/unicode/additions/emoji-data.txt
++++ b/external/unicode/additions/emoji-data.txt
+@@ -18,3 +18,24 @@
+ 2744          ; Emoji_Presentation   # (❄) SNOWFLAKE
+ 2764          ; Emoji_Presentation   # (❤) HEAVY BLACK HEART
+ 
++# BrambleOS: Emoji 18
++1F6D9         ; Emoji                # LIGHTHOUSE
++1FA8B         ; Emoji                # METEOR
++1FA8C         ; Emoji                # ERASER
++1FA8D         ; Emoji                # NET WITH HANDLE
++1FACC         ; Emoji                # MONARCH BUTTERFLY
++1FADD         ; Emoji                # PICKLE
++1FAEB         ; Emoji                # CRACKING FACE
++1FAF9         ; Emoji                # LEFTWARDS THUMB SIGN
++1FAFA         ; Emoji                # RIGHTWARDS THUMB SIGN
++1F6D9         ; Emoji_Presentation   # LIGHTHOUSE
++1FA8B         ; Emoji_Presentation   # METEOR
++1FA8C         ; Emoji_Presentation   # ERASER
++1FA8D         ; Emoji_Presentation   # NET WITH HANDLE
++1FACC         ; Emoji_Presentation   # MONARCH BUTTERFLY
++1FADD         ; Emoji_Presentation   # PICKLE
++1FAEB         ; Emoji_Presentation   # CRACKING FACE
++1FAF9         ; Emoji_Presentation   # LEFTWARDS THUMB SIGN
++1FAFA         ; Emoji_Presentation   # RIGHTWARDS THUMB SIGN
++1FAF9         ; Emoji_Modifier_Base  # LEFTWARDS THUMB SIGN
++1FAFA         ; Emoji_Modifier_Base  # RIGHTWARDS THUMB SIGN
+--- a/external/unicode/additions/emoji-sequences.txt
++++ b/external/unicode/additions/emoji-sequences.txt
+@@ -16,3 +16,15 @@
+ 1F91D 1F3FD                                       ; Emoji_Modifier_Sequence   ; handshake: medium skin tone
+ 1F91D 1F3FC                                       ; Emoji_Modifier_Sequence   ; handshake: medium-dark skin tone
+ 1F91D 1F3FB                                       ; Emoji_Modifier_Sequence   ; handshake: dark skin tone
++
++# BrambleOS: Emoji 18
++1FAF9 1F3FB                                       ; Emoji_Modifier_Sequence   ; leftwards thumb sign: light skin tone
++1FAF9 1F3FC                                       ; Emoji_Modifier_Sequence   ; leftwards thumb sign: medium-light skin tone
++1FAF9 1F3FD                                       ; Emoji_Modifier_Sequence   ; leftwards thumb sign: medium skin tone
++1FAF9 1F3FE                                       ; Emoji_Modifier_Sequence   ; leftwards thumb sign: medium-dark skin tone
++1FAF9 1F3FF                                       ; Emoji_Modifier_Sequence   ; leftwards thumb sign: dark skin tone
++1FAFA 1F3FB                                       ; Emoji_Modifier_Sequence   ; rightwards thumb sign: light skin tone
++1FAFA 1F3FC                                       ; Emoji_Modifier_Sequence   ; rightwards thumb sign: medium-light skin tone
++1FAFA 1F3FD                                       ; Emoji_Modifier_Sequence   ; rightwards thumb sign: medium skin tone
++1FAFA 1F3FE                                       ; Emoji_Modifier_Sequence   ; rightwards thumb sign: medium-dark skin tone
++1FAFA 1F3FF                                       ; Emoji_Modifier_Sequence   ; rightwards thumb sign: dark skin tone
+--- a/frameworks/base/tools/fonts/fontchain_linter.py
++++ b/frameworks/base/tools/fonts/fontchain_linter.py
+@@ -16,6 +16,7 @@
+     '2.034': 15.0,
+     '2.042': 15.1,
+     '2.047': 16.0,
++    '2.057': 18.0,
+ }
+ 
+ EMOJI_FLAG_FONT_TO_UNICODE_MAP = {
+--- a/frameworks/minikin/libs/minikin/Emoji.cpp
++++ b/frameworks/minikin/libs/minikin/Emoji.cpp
+@@ -18,8 +18,23 @@
+ 
+ namespace minikin {
+ 
++// BrambleOS: the emoji font is newer than the Unicode tables in ICU, which don't know these yet.
++static bool isNewEmoji(uint32_t c) {
++    switch (c) {
++        // Emoji 17
++        case 0x1F6D8: case 0x1FA8A: case 0x1FA8E: case 0x1FAC8: case 0x1FACD: case 0x1FAEA:
++        case 0x1FAEF:
++        // Emoji 18
++        case 0x1F6D9: case 0x1FA8B: case 0x1FA8C: case 0x1FA8D: case 0x1FACC: case 0x1FADD:
++        case 0x1FAEB: case 0x1FAF9: case 0x1FAFA:
++            return true;
++        default:
++            return false;
++    }
++}
++
+ bool isEmoji(uint32_t c) {
+-    return u_hasBinaryProperty(c, UCHAR_EMOJI);
++    return isNewEmoji(c) || u_hasBinaryProperty(c, UCHAR_EMOJI);
+ }
+ 
+ bool isEmojiModifier(uint32_t c) {
+@@ -36,6 +51,11 @@
+         return true;
+     }
+ 
++    // BrambleOS: the sideways thumbs of Emoji 18 come in skin tones too.
++    if (c == 0x1FAF9 || c == 0x1FAFA) {
++        return true;
++    }
++
+     return u_hasBinaryProperty(c, UCHAR_EMOJI_MODIFIER_BASE);
+ }
+ 
