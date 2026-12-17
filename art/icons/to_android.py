@@ -48,6 +48,8 @@ APPS = {'Phone': ('phone', 'com.android.dialer', 'mipmap/ic_launcher'), 'Message
   'LineageSettings': ('settings', 'org.lineageos.lineagesettings', 'mipmap/ic_launcher'),
   'SettingsSearch': ('settings', 'com.android.settings.intelligence', 'mipmap/ic_launcher'),
   'LineageParts': ('settings', 'org.lineageos.lineageparts', 'mipmap/ic_launcher'),
+  'MicroG': ('services', 'com.google.android.gms', 'mipmap/ic_app mipmap/ic_app_settings'),
+  'MicroGCompanion': ('installer', 'com.android.vending', 'mipmap/ic_app'),
   'Diagnostics': ('settings', 'com.android.devicediagnostics', 'mipmap/ic_launcher')}
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n'
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"'

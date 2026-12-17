@@ -52,4 +52,6 @@ PRODUCT_PACKAGES += \
     BrambleIconLineageSettings \
     BrambleIconSettingsSearch \
     BrambleIconLineageParts \
+    BrambleIconMicroG \
+    BrambleIconMicroGCompanion \
     BrambleIconDiagnostics

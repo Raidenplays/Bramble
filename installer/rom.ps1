@@ -42,7 +42,19 @@ function Open-Rom($zip) {
         $want = $Matches[1]
         if ((Get-FileHash -LiteralPath (Join-Path $to $n) -Algorithm SHA256).Hash -ne $want) { Say "$n is damaged. Download the ROM again." 'Red'; return $null }
     }
+    # BrambleOS 1.1 and later have their own recovery. If the phone already has the one this ROM comes with, that's fine too.
+    $script:ourRecovery = if ($sums -match '(?m)^([0-9a-fA-F]{64})\s+\*?recovery\.img\s*$') { $Matches[1] } else { $null }
     return $to
+}
+
+# LineageOS's recovery or ours: both can write the images. Anything else gets LineageOS's put back first.
+function Good-Recovery {
+    $now = Shell 'sha256sum /dev/block/by-name/recovery'
+    if ($ourRecovery -and $now -match $ourRecovery) { Say 'Recovery: Bramble. Good.' 'Green'; return $true }
+    # Bramble would see LineageOS's as a swap and undo it at the next start, so ask it to wait until the new system is on.
+    $null = Shell 'setprop persist.bramble.keep_recovery 0'
+    Repair-Recovery
+    return [bool]((Shell 'sha256sum /dev/block/by-name/recovery') -match $recoveryHash)
 }
 
 # The release's own system and product, from the LineageOS installer folder.
@@ -120,8 +132,7 @@ function Write-Rom($dir, $title, $ours) {
 
     if ($s -eq 'device') {
         if (-not (Get-Root)) { Stop-Here 'Rooted debugging is still off. Nothing was changed.'; return }
-        Repair-Recovery
-        if ((Shell 'sha256sum /dev/block/by-name/recovery') -notmatch $recoveryHash) { Stop-Here 'I will not go on without a good recovery. Nothing was changed.'; return }
+        if (-not (Good-Recovery)) { Stop-Here 'I will not go on without a good recovery. Nothing was changed.'; return }
         Head "Writing $title"
         Say 'PRESS POWER each time the phone shows its warning screen.' 'Yellow'
         & $adb reboot fastboot 2>&1 | Out-Null

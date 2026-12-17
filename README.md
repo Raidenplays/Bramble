@@ -50,4 +50,6 @@ Still to come: a BlackBerry look for Settings with music controls.
 
 ## Credits
 
-Icons are from [Lucide](https://lucide.dev) (ISC). The font is [Open Sans](https://github.com/googlefonts/opensans) (SIL Open Font License 1.1). Both licences are in `licenses/`.
+Icons are from [Lucide](https://lucide.dev) (ISC). The font is [Open Sans](https://github.com/googlefonts/opensans) (SIL Open Font License 1.1). The app icons and emoji are drawn for Bramble. Small menu icons are from [Material Design Icons](https://pictogrammers.com) (Apache 2.0).
+
+BRM runs on Mozilla's [GeckoView](https://mozilla.github.io/geckoview/) (MPL 2.0). The ROM includes [microG](https://microg.org) (Apache 2.0) and a menu on top of LineageOS's recovery (Apache 2.0). Licences are in `licenses/`.

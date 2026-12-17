@@ -1,0 +1,2 @@
+microG (microg.org), LineageOS and the Android recovery are under the Apache License 2.0.
+The full text is in Material-Design-Icons-Apache-2.0.txt.
