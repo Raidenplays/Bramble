@@ -15,3 +15,10 @@ VNDK_SHA=6b11afc6fe900e839e23a65581a516d57729a3a9efabf75ec4ed611ee6c85177
 ENGINE_VERSION=162.0.20261214154921
 ENGINE_URL="https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/$ENGINE_VERSION/geckoview-arm64-v8a-$ENGINE_VERSION.aar"
 ENGINE_SHA=7a020fc4f1a169a89663b1343d4ccc7d7c377f0e1ae504b48417b67926bbdbab
+
+# microG, which answers for Google's services. From microG's own server, signed by them: LineageOS only lets it stand in with that signature.
+MICROG_REPO=https://microg.org/fdroid/repo
+MICROG_VERSION=252432036
+MICROG_SHA=1094fa60ace2367ac52bd08d1bd4f33fa8144ba930e355121b28234b8ebbf382
+COMPANION_VERSION=84022636
+COMPANION_SHA=3f1bde2f72bca746fbb53b61a32c2a85fcb026f886ee96d6fe9a05de9a6c6d5b

@@ -2,4 +2,5 @@ PRODUCT_PACKAGES += Bramble
 PRODUCT_PACKAGES += BrambleLook BrambleLookSystemUI
 PRODUCT_PACKAGES += BrambleWorld
 PRODUCT_PACKAGES += BrambleMessenger
+PRODUCT_PACKAGES += BrambleMicroG BrambleMicroGCompanion
 $(call inherit-product, vendor/bramble/icons/icons.mk)

@@ -10,6 +10,7 @@ WORK="${WORK:-/work}"; SRC="$WORK/android"; KEYS="${KEYS:-$WORK/keys}"; IN="$WOR
 PROP="$SRC/vendor/unihertz/titan_pocket/proprietary"
 say() { printf '\n== %s  %s\n' "$(date +%H:%M)" "$*"; }
 check() { echo "$2  $1" | sha256sum -c --quiet - || { echo "Wrong file: $1" >&2; exit 1; }; }
+fetch() { mkdir -p "$(dirname "$3")"; [ -f "$3" ] || { curl -fL --retry 5 -o "$3.part" "$1"; mv "$3.part" "$3"; }; check "$3" "$2"; }
 
 deps() {
     say 'Installing build tools'
@@ -100,8 +101,9 @@ patch() {
     grep -q TARGET_BOOTANIMATION device/unihertz/titan_pocket/BoardConfig.mk || printf '%s\n' 'TARGET_SCREEN_WIDTH := 720' 'TARGET_SCREEN_HEIGHT := 720' 'TARGET_BOOTANIMATION := vendor/bramble/bootanimation.zip' >> device/unihertz/titan_pocket/BoardConfig.mk
     rm -rf vendor/bramble; cp -Rp "$HERE/vendor/bramble" vendor/bramble
     cp -Rp "$HERE/../overlay" vendor/bramble/switcher
-    mkdir -p "$IN"; [ -f "$IN/engine-$ENGINE_VERSION.aar" ] || { curl -fL --retry 5 -o "$IN/engine.part" "$ENGINE_URL"; mv "$IN/engine.part" "$IN/engine-$ENGINE_VERSION.aar"; }
-    check "$IN/engine-$ENGINE_VERSION.aar" "$ENGINE_SHA"; bash "$HERE/messenger.sh" "$IN/engine-$ENGINE_VERSION.aar" vendor/bramble/Messenger.apk
+    fetch "$ENGINE_URL" "$ENGINE_SHA" "$IN/engine-$ENGINE_VERSION.aar"; bash "$HERE/messenger.sh" "$IN/engine-$ENGINE_VERSION.aar" vendor/bramble/Messenger.apk
+    fetch "$MICROG_REPO/com.google.android.gms-$MICROG_VERSION.apk" "$MICROG_SHA" "$IN/microg-$MICROG_VERSION.apk"; cp "$IN/microg-$MICROG_VERSION.apk" vendor/bramble/microg/MicroG.apk
+    fetch "$MICROG_REPO/com.android.vending-$COMPANION_VERSION.apk" "$COMPANION_SHA" "$IN/companion-$COMPANION_VERSION.apk"; cp "$IN/companion-$COMPANION_VERSION.apk" vendor/bramble/microg/MicroGCompanion.apk
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
     if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
     cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/

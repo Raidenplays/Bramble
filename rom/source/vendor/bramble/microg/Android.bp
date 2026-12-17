@@ -1,0 +1,57 @@
+// microG (Apache 2.0, microg.org). build.sh puts the two apps here, with microG's own signature left as it is.
+android_app_import {
+    name: "BrambleMicroG",
+    apk: "MicroG.apk",
+    presigned: true,
+    privileged: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "privapp-microg.xml",
+        "default-permissions-microg.xml",
+        "sysconfig-microg.xml",
+        "microg.xml",
+    ],
+}
+
+android_app_import {
+    name: "BrambleMicroGCompanion",
+    apk: "MicroGCompanion.apk",
+    presigned: true,
+    privileged: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+prebuilt_etc {
+    name: "privapp-microg.xml",
+    src: "privapp-microg.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-microg.xml",
+    src: "default-permissions-microg.xml",
+    sub_dir: "default-permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "sysconfig-microg.xml",
+    src: "sysconfig-microg.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "microg.xml",
+    src: "microg.xml",
+    product_specific: true,
+}
