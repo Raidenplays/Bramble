@@ -57,7 +57,9 @@ class BrambleTest {
         javaClass.getResourceAsStream("/icons/$own.png")?.use { return AdaptiveIconDrawable(ColorDrawable(0), InsetDrawable(BitmapDrawable(app.resources, BitmapFactory.decodeStream(it)), 1 / 6f)) }
         val i = names.indexOf(n).coerceAtLeast(0)
         val g = app.getDrawable(glyphs[i % glyphs.size])!!.mutate().apply { setTint(-1) }
-        return AdaptiveIconDrawable(ColorDrawable(shades[(i * 7) % shades.size]), InsetDrawable(g, 0.31f)) }
+        val mono = InsetDrawable(app.getDrawable(glyphs[i % glyphs.size])!!.mutate(), 0.31f)
+        if (android.os.Build.VERSION.SDK_INT < 33) return AdaptiveIconDrawable(ColorDrawable(shades[(i * 7) % shades.size]), InsetDrawable(g, 0.31f))
+        return BitmapDrawable(app.resources, Tiles.make(AdaptiveIconDrawable(ColorDrawable(shades[(i * 7) % shades.size]), InsetDrawable(g, 0.31f), mono), 160)) }
     private fun idle(ms: Long = 900) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     private fun shot(n: String) {
         idle(); val v = a.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
@@ -121,6 +123,7 @@ class BrambleTest {
     /** What the Titan Pocket really reports: 720 x 720 at 220 dpi, which reads as a much bigger screen. */
     @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun titanAtItsRealDensity() {
         assertTrue(a.square); assertEquals(360, a.resources.configuration.screenWidthDp); shot("r1_apps"); assertEquals(15, (a.pager.getChildAt(2) as ViewGroup).childCount); fill()
+a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (a.search.findFocus() as android.widget.EditText).setText("s"); shot("r5_search"); a.search.close(); idle()
         a.quick.open(); shot("r2_quick"); a.quick.close(); idle(); a.pager.go(0); shot("r3_hub")
         val c = ContextThemeWrapper(app, R.style.Launcher).apply { applyOverrideConfiguration(app.roomier()) }
         val v = LockView(c); v.paper(picture()); a.setContentView(v); shot("r4_lock")

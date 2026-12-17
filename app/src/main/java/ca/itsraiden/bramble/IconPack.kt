@@ -26,7 +26,14 @@ object IconPack {
     var opener: (Context, String) -> Open? = ::read
 
     private fun prefs(c: Context) = c.getSharedPreferences("icons", Context.MODE_PRIVATE)
-    fun chosen(c: Context): String = prefs(c).getString("pack", "")!!
+    /** Bramble's own tiles, which are what apps wear until something else is picked. Empty means each app's own icon. */
+    const val TILES = "*tiles"
+    fun chosen(c: Context): String = prefs(c).getString("pack", TILES)!!
+    /** Apps set to keep their own icon whatever the rest wear. */
+    fun plain(c: Context, pkg: String) = pkg in prefs(c).getStringSet("plain", null).orEmpty()
+    fun setPlain(c: Context, pkg: String, on: Boolean) { val l = prefs(c).getStringSet("plain", null).orEmpty(); prefs(c).edit().putStringSet("plain", if (on) l + pkg else l - pkg).apply(); forget() }
+    /** Drawn for BrambleOS already. On another phone nothing is. */
+    fun ours(c: Context, app: ApplicationInfo) = app.flags and ApplicationInfo.FLAG_SYSTEM != 0 && Powers.builtIn(c)
     /** Whether it may also replace the icons drawn for BrambleOS's own apps. */
     fun everywhere(c: Context) = prefs(c).getBoolean("everywhere", false)
     fun choose(c: Context, pkg: String) { prefs(c).edit().putString("pack", pkg).apply(); forget() }
@@ -37,13 +44,15 @@ object IconPack {
         .distinctBy { it.activityInfo.packageName }.map { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(c.packageManager).toString() }.sortedBy { it.second.lowercase() }
 
     @Synchronized private fun current(c: Context): Open? {
-        val want = chosen(c); if (want.isEmpty()) return null
+        val want = chosen(c); if (want.isEmpty() || want == TILES) return null
         if (want != name) { name = want; pack = runCatching { opener(c, want) }.getOrNull() }
         return pack
     }
 
     /** The pack's picture for an app, or null to leave the app's own alone. */
     fun icon(c: Context, who: ComponentName, app: ApplicationInfo, px: Int, own: () -> Drawable): Drawable? {
+        if (plain(c, who.packageName)) return null
+        if (chosen(c) == TILES) return if (ours(c, app)) null else runCatching { BitmapDrawable(c.resources, Tiles.make(own(), px)) }.getOrNull()
         val p = current(c) ?: return null
         if (!everywhere(c) && app.flags and ApplicationInfo.FLAG_SYSTEM != 0) return null
         p.filter.icons[who.flattenToString()]?.let { n -> runCatching { p.find(n) }.getOrNull()?.let { return it } }

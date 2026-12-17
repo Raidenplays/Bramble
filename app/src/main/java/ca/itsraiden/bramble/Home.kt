@@ -329,7 +329,7 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         }
         if (again != null) { head("Actions"); deed(again, null) } else if (Verb.number(q)) { head("Actions"); deed(Deed(Verb.CALL, q, q), null); deed(Deed(Verb.TEXT, q, q), null) }
         if (q.replace(" ", "").equals("bramblebreaker", true)) line("Bramble Breaker", "You found it", plain(R.drawable.i_leaf)) { host.start(android.content.Intent(context, EggActivity::class.java)) }
-        if (q.length > 2 && ("icon pack".startsWith(q, true) || "icons".equals(q, true))) line("Icon pack", "Change how downloaded apps look", plain(R.drawable.i_star)) { host.root.post { host.iconMenu() } }
+        if (q.length > 2 && ("icon pack".startsWith(q, true) || "icons".equals(q, true))) line("Icons", "Change how downloaded apps look", plain(R.drawable.i_star)) { host.root.post { host.iconMenu() } }
         val found = match(q); val a = found.take(if (q.isEmpty()) 8 else if (more) found.size else 4)
         if (a.isNotEmpty()) head(if (q.isEmpty()) "Recent" else "Applications", if (q.isEmpty()) 0 else found.size)
         grid(a)

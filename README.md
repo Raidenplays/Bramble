@@ -30,6 +30,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
 - **The tour** at the end of setup has you try each swipe, like BB10 did. It's in the Hub's menu too.
 - **Bedside clock:** pull down on the lock screen. Red on black, with your next alarm. It only keeps the screen on while charging.
+- **Matching icons:** other apps' own one-colour symbols on a Bramble tile in the app's colour. Hold an app to give it back its own icon, or pick an icon pack.
 - **The home button only reads your finger**, since a swipe leaves an app. Hold it to go home.
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
 - **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.
