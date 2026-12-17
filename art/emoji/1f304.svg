@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<!-- The shape is from Google's Noto Emoji (Apache License 2.0, github.com/googlefonts/noto-emoji), changed: outlined, recoloured and shaded in Bramble's style. -->
+<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" y1="3.9" x2="0" y2="64.1"><stop offset="0" stop-color="#fff" stop-opacity="0.29"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="zs" gradientUnits="userSpaceOnUse" x1="0" y1="70.1" x2="0" y2="124.3"><stop offset="0" stop-color="#352D28" stop-opacity="0"/><stop offset="1" stop-color="#352D28" stop-opacity=".38"/></linearGradient><clipPath id="zc"><path d="M124.15,11.44 L124.14,11.44 L124.14,14.66 L124.16,14.63 C124.16,14.84 124.16,15.28 124.16,15.92 C124.15,18.72 124.14,25.26 124.16,32.64 L124.14,32.66 L124.14,44.66 C124.14,45.54 124.15,46.43 124.15,47.34 C124.16,50.69 124.17,54.20 124.14,57.50 L124.14,67.58 C124.16,78.03 124.14,85.73 124.14,85.73 L124.14,116.74 C124.14,120.89 120.77,124.26 116.62,124.26 L11.32,124.26 C11.01,124.26 10.70,124.24 10.40,124.20 C10.40,124.21 10.40,124.21 10.40,124.21 C6.80,123.77 3.98,120.79 3.81,117.10 C3.80,116.98 3.80,116.86 3.80,116.74 L3.80,82.03 C3.80,82.03 3.78,74.52 3.80,64.78 L3.80,27.41 L3.79,27.40 C3.78,25.91 3.79,24.54 3.79,23.54 C3.79,23.15 3.79,22.81 3.79,22.55 C3.79,21.79 3.79,21.01 3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 C3.78,18.77 3.77,17.30 3.80,15.95 L3.80,11.44 C3.80,7.29 7.17,3.92 11.32,3.92 L20.90,3.92 C23.34,3.92 25.85,3.91 28.26,3.92 L39.19,3.92 L39.19,3.91 C40.74,3.91 42.48,3.91 44.35,3.91 L44.35,3.91 C46.32,3.91 48.44,3.92 50.67,3.91 L50.67,3.92 L61.31,3.92 L61.31,3.91 L72.31,3.91 L72.31,3.92 L82.67,3.92 C86.58,3.92 90.27,3.91 93.57,3.91 L93.57,3.92 L104.20,3.92 L104.20,3.91 C105.42,3.90 113.16,3.87 116.34,3.91 L116.33,3.92 L116.63,3.92 C120.78,3.92 124.15,7.29 124.15,11.44 Z "/></clipPath></defs>
+<g transform="translate(63.97 64.07) scale(0.9650) translate(-63.97 -64.07)">
+<path d="M124.15,11.44 L124.14,11.44 L124.14,14.66 L124.16,14.63 C124.16,14.84 124.16,15.28 124.16,15.92 C124.15,18.72 124.14,25.26 124.16,32.64 L124.14,32.66 L124.14,44.66 C124.14,45.54 124.15,46.43 124.15,47.34 C124.16,50.69 124.17,54.20 124.14,57.50 L124.14,67.58 C124.16,78.03 124.14,85.73 124.14,85.73 L124.14,116.74 C124.14,120.89 120.77,124.26 116.62,124.26 L11.32,124.26 C11.01,124.26 10.70,124.24 10.40,124.20 C10.40,124.21 10.40,124.21 10.40,124.21 C6.80,123.77 3.98,120.79 3.81,117.10 C3.80,116.98 3.80,116.86 3.80,116.74 L3.80,82.03 C3.80,82.03 3.78,74.52 3.80,64.78 L3.80,27.41 L3.79,27.40 C3.78,25.91 3.79,24.54 3.79,23.54 C3.79,23.15 3.79,22.81 3.79,22.55 C3.79,21.79 3.79,21.01 3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 L3.78,20.24 C3.78,18.77 3.77,17.30 3.80,15.95 L3.80,11.44 C3.80,7.29 7.17,3.92 11.32,3.92 L20.90,3.92 C23.34,3.92 25.85,3.91 28.26,3.92 L39.19,3.92 L39.19,3.91 C40.74,3.91 42.48,3.91 44.35,3.91 L44.35,3.91 C46.32,3.91 48.44,3.92 50.67,3.91 L50.67,3.92 L61.31,3.92 L61.31,3.91 L72.31,3.91 L72.31,3.92 L82.67,3.92 C86.58,3.92 90.27,3.91 93.57,3.91 L93.57,3.92 L104.20,3.92 L104.20,3.91 C105.42,3.90 113.16,3.87 116.34,3.91 L116.33,3.92 L116.63,3.92 C120.78,3.92 124.15,7.29 124.15,11.44 Z " fill="#352D28" stroke="#352D28" stroke-width="4.4" stroke-linejoin="round"/>
+<defs><radialGradient id="SVGID_1_" cx="64.9257" cy="83.2919" r="90.9904" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2404" stop-color="#ffa72a"/>
+	<stop offset="0.3556" stop-color="#ffa32d"/>
+	<stop offset="0.4769" stop-color="#ff9635"/>
+	<stop offset="0.6008" stop-color="#fc7e47"/>
+	<stop offset="0.6014" stop-color="#fc7e47"/>
+	<stop offset="0.6756" stop-color="#e57959"/>
+	<stop offset="0.8286" stop-color="#ab6d86"/>
+	<stop offset="0.9643" stop-color="#715fb0"/>
+</radialGradient>
+<radialGradient id="SVGID_2_" cx="42.1626" cy="79.1872" r="51.9286" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.7908" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_3_" cx="42.4344" cy="73.7503" r="49.5868" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_4_" cx="48.1431" cy="67.226" r="59.2751" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_5_" cx="52.7645" cy="63.6921" r="61.0312" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_6_" cx="58.745" cy="60.7018" r="60.0683" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_7_" cx="65.813" cy="59.6144" r="59.2776" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_8_" cx="72.9917" cy="59.7939" r="58.1035" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_9_" cx="78.5897" cy="63.1484" r="61.8975" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3771" stop-color="#ffbe1c"/>
+	<stop offset="0.5371" stop-color="#ffaa26"/>
+	<stop offset="0.6954" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_10_" cx="84.5702" cy="67.7697" r="57.7417" gradientUnits="userSpaceOnUse">
+	<stop offset="0.2728" stop-color="#ffc618"/>
+	<stop offset="0.3631" stop-color="#ffbe1c"/>
+	<stop offset="0.5018" stop-color="#ffaa26"/>
+	<stop offset="0.6389" stop-color="#ff8c33"/>
+	<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="SVGID_13_" cx="65.984979" cy="-60.434316" r="64.015" gradientTransform="matrix(-0.0102 0.9999 -1.1205 -0.0114 0 0)" gradientUnits="userSpaceOnUse">
+	<stop offset="0.4921" stop-color="#d25d54"/>
+	<stop offset="0.532" stop-color="#bf5556"/>
+	<stop offset="0.6779" stop-color="#7c3b5c"/>
+	<stop offset="1" stop-color="#4f222b"/>
+</radialGradient>
+<radialGradient id="SVGID_14_" cx="66.0908" cy="85.5095" r="39.0182" gradientUnits="userSpaceOnUse">
+	<stop offset="0.4242" stop-color="#853134"/>
+	<stop offset="0.4837" stop-color="#742d33"/>
+	<stop offset="0.5891" stop-color="#5d2832"/>
+	<stop offset="0.7031" stop-color="#4d2330"/>
+	<stop offset="0.8307" stop-color="#422230"/>
+	<stop offset="1" stop-color="#3f2130"/>
+</radialGradient>
+<radialGradient id="SVGID_15_" cx="62.6512" cy="73.8688" r="41.8659" fx="62.5989" fy="73.8609" gradientUnits="userSpaceOnUse">
+	<stop offset="0.5803" stop-color="#853134"/>
+	<stop offset="0.6603" stop-color="#803033"/>
+	<stop offset="0.7572" stop-color="#712c33"/>
+	<stop offset="0.8626" stop-color="#582631"/>
+	<stop offset="0.9428" stop-color="#3f2130"/>
+</radialGradient>
+<radialGradient id="SVGID_16_" cx="106.18407" cy="-8.988003" r="41.4837" gradientTransform="matrix(0.5397 0.8418 -1.275 0.8175 0 0)" gradientUnits="userSpaceOnUse">
+	<stop offset="0.0982" stop-color="#853134"/>
+	<stop offset="0.263" stop-color="#803034"/>
+	<stop offset="0.4532" stop-color="#722c33"/>
+	<stop offset="0.6551" stop-color="#5a2732"/>
+	<stop offset="0.8305" stop-color="#3f2130"/>
+</radialGradient>
+<radialGradient id="SVGID_11_" cx="90.0071" cy="74.5658" r="39.3132" gradientUnits="userSpaceOnUse">
+		<stop offset="0.2728" stop-color="#ffc618"/>
+		<stop offset="0.3835" stop-color="#ffbe1c"/>
+		<stop offset="0.5534" stop-color="#ffaa26"/>
+		<stop offset="0.7213" stop-color="#ff8c33"/>
+		<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+	</radialGradient>
+	<radialGradient id="SVGID_12_" cx="93.2692" cy="79.1872" r="39.252" gradientUnits="userSpaceOnUse">
+		<stop offset="0.4831" stop-color="#ffc618"/>
+		<stop offset="0.5562" stop-color="#ffbe1c"/>
+		<stop offset="0.6685" stop-color="#ffaa26"/>
+		<stop offset="0.7795" stop-color="#ff8c33"/>
+		<stop offset="0.9404" stop-color="#ff8c33" stop-opacity="0"/>
+	</radialGradient>
+	</defs><path fill="url(#SVGID_1_)" d="M124.15,11.44 C124.15,7.29 120.78,3.92 116.63,3.92 L11.32,3.92 C7.17,3.92 3.8,7.29 3.8,11.44 L3.8,116.74 C3.8,120.89 7.17,124.26 11.32,124.26 L116.62,124.26 C120.77,124.26 124.14,120.89 124.14,116.74 L124.14,11.44 Z"/><path fill="#fff7b3" d="M66.3,60.78 C81.01,60.9 90.09,72.06 90.46,85.92 C90.83,99.78 80.28,110.32 65.08,110.32 C52.08,110.32 41.16,99.3 41.54,83.1 C41.77,72.55 50.69,60.65 66.3,60.78 Z"/><path fill="#fffffc" d="M49.94,72.28 C47.68,75.59 45.39,79.86 48.5,81.77 C51.18,83.42 53.38,79.36 55.24,76.82 C57.1,74.27 60.95,70.7 58.34,68.43 C56.56,66.88 52.9,67.94 49.94,72.28 Z"/><path fill="url(#SVGID_2_)" d="M3.8,64.78 C3.78,74.52 3.8,82.03 3.8,82.03 L39.69,78.2 C39.69,78.2 39.69,78.18 39.7,78.13 L3.8,64.78 Z"/><path fill="url(#SVGID_3_)" d="M3.8,41.71 C3.8,46.07 3.81,50.76 3.8,55.34 L40.51,75.56 C40.94,74.45 41.56,73.07 42.44,71.58 L3.8,41.71 Z"/><path fill="url(#SVGID_4_)" d="M4.53,10.57 C3.59,12.56 3.8,17.82 3.79,22.55 C3.79,23.5 3.78,25.34 3.79,27.4 L43.64,69.74 C44.25,68.88 44.93,68.01 45.73,67.15 C46.28,66.56 46.88,65.96 47.53,65.37 L4.53,10.57 Z"/><path fill="url(#SVGID_5_)" d="M28.26,3.92 C23.44,3.91 18.22,3.93 13.96,3.92 L49.59,63.7 C50.91,62.73 52.42,61.83 54.11,61.06 L28.26,3.92 Z"/><path fill="url(#SVGID_6_)" d="M50.67,3.91 C46.32,3.92 42.38,3.9 39.19,3.91 L56.14,60.24 C57.72,59.68 59.44,59.23 61.31,58.95 L50.67,3.91 Z"/><path fill="url(#SVGID_7_)" d="M72.31,3.91 C68.64,3.91 64.92,3.91 61.31,3.91 L63.4,58.7 C64.26,58.63 65.15,58.59 66.08,58.6 C67.07,58.6 68,58.66 68.9,58.74 L72.31,3.91 Z"/><path fill="url(#SVGID_8_)" d="M93.57,3.91 C90.27,3.91 86.58,3.92 82.67,3.92 L70.79,58.98 C72.74,59.29 74.49,59.79 76.08,60.42 L93.57,3.91 Z"/><path fill="url(#SVGID_9_)" d="M116.34,3.91 C113.16,3.87 105.42,3.9 104.2,3.91 L78.02,61.3 C79.74,62.17 81.22,63.2 82.54,64.3 L116.34,3.91 Z"/><path fill="url(#SVGID_10_)" d="M124.16,32.64 C124.14,23.58 124.16,15.77 124.16,14.63 L84.28,65.87 C84.61,66.2 84.94,66.53 85.25,66.86 C86.22,67.9 87.05,68.96 87.76,70.01 L124.16,32.64 Z"/><path fill="url(#SVGID_11_)" d="M124.14,57.5 C124.18,53.31 124.15,48.78 124.14,44.66 L89.16,72.34 C90.3,74.47 90.96,76.36 91.31,77.58 L124.14,57.5 Z"/><path fill="url(#SVGID_12_)" d="M94.89,79.67 L124.14,85.73 C124.14,85.73 124.16,78.03 124.14,67.58 L94.89,79.67 Z"/><path fill="url(#SVGID_13_)" d="M3.8,80.55 L3.8,116.74 C3.8,120.89 7.17,124.26 11.32,124.26 L116.62,124.26 C120.77,124.26 124.14,120.89 124.14,116.74 L124.14,79.02 C124.14,79.02 120.19,76.15 118.84,74.22 C117.49,72.29 113.04,68.42 108.2,68.61 C103.37,68.8 98.53,71.32 96.21,73.06 C93.89,74.8 91.96,76.73 89.05,78.28 C86.15,79.83 78.22,86.79 74.16,91.04 C70.1,95.29 65.84,99.55 65.84,99.55 C65.84,99.55 57.33,87.75 51.92,82.53 C46.5,77.31 43.6,75.18 40.9,74.99 C38.19,74.8 37.55,75.77 37.55,75.77 C37.55,75.77 31.88,65.82 28.1,63.68 C24.32,61.54 19.16,62.67 18.15,63.05 C17.14,63.43 11.64,68.08 9.71,70.61 C6.45,74.89 3.8,80.55 3.8,80.55 Z"/><path fill="#3f2130" d="M92.79,104.09 C92.79,104.09 89.23,105.81 87.16,107.53 C85.09,109.25 81.99,113.61 80.04,116.6 C78.09,119.59 76.94,123.03 76.94,123.03 L76.44,124.25 L101.07,124.25 C101.07,124.25 103.23,113.04 103.46,107.64 C103.69,102.24 104.84,90.19 105.07,88.01 C105.3,85.83 106.45,82.15 104.84,82.15 C103.23,82.15 102.31,85.94 100.94,87.32 C99.56,88.7 96.81,89.85 95.89,91.57 C94.97,93.3 92.79,104.09 92.79,104.09 Z"/><path fill="url(#SVGID_14_)" d="M29.51,124.26 C29.51,124.26 28.73,117.64 28.62,115.92 C28.51,114.2 28.28,110.64 27.7,106.85 C27.13,103.06 26.09,97.67 26.55,95.83 C27.01,93.99 29.08,92.96 30.34,93.07 C31.6,93.18 35.51,96.17 36.88,99.15 C38.26,102.14 40.67,110.75 42.51,112.35 C44.35,113.96 48.25,115.91 49.74,116.6 C51.23,117.29 53.18,117.4 54.1,118.55 C55.02,119.7 55.13,120.73 55.94,121.54 C56.75,122.35 58.18,124.26 58.18,124.26 L29.51,124.26 Z"/><path fill="url(#SVGID_15_)" d="M40.67,94.1 C38.39,91.25 36.31,87.33 34.13,84.69 C31.95,82.05 31.49,80.56 31.72,78.95 C31.95,77.34 34.02,78.61 35.16,79.29 C36.31,79.98 40.08,82.17 43.07,87.34 C46.06,92.51 46.87,95.36 47.45,95.94 C48.03,96.52 49.52,97.55 51.01,99.96 C52.5,102.37 57.55,111.9 57.09,112.59 C56.63,113.28 49.63,110.29 46.64,107.88 C43.65,105.47 42.51,102.48 42.05,100.42 C41.59,98.35 42.05,95.83 40.67,94.1 Z"/><path fill="url(#SVGID_16_)" d="M59.15,105.93 C58.42,107.17 59.84,109.03 61.1,110.64 C62.36,112.25 64.2,116.15 64.2,116.15 C64.2,116.15 63.28,120.4 64.89,121.09 C66.5,121.78 69.71,118.22 71.66,116.15 C73.61,114.08 76.25,111.1 77.29,108.34 C78.32,105.58 80.05,101.57 82,99.27 C83.95,96.97 86.25,95.83 87.51,93.76 C88.77,91.69 89.81,87.79 89.81,87.79 C89.81,87.79 93.71,86.07 93.48,82.97 C93.25,79.87 87.28,87.22 85.33,89.63 C83.38,92.04 82.46,92.84 80.74,93.99 C79.02,95.14 77.98,95.6 77.98,95.6 C77.98,95.6 74.42,98.13 73.96,98.93 C73.5,99.73 69.37,110.53 69.37,110.53 C69.37,110.53 60.65,103.4 59.15,105.93 Z"/><path fill="#3f2130" d="M10.4,124.21 C6.68,123.76 3.8,120.59 3.8,116.74 L3.8,93.44 C3.8,93.44 5.88,91.99 8.17,88.58 C10.46,85.17 13.09,80.64 14.03,79.65 C15.2,78.43 17.76,78.35 18.21,78.88 C18.88,79.65 18.36,81.46 18.06,82.54 C17.82,83.38 16.89,87.34 16.46,89.51 C16.03,91.68 15.92,98.26 15.12,103.03 C14.31,107.8 13.36,115.25 12.49,117.79 C11.62,120.33 10.65,123.81 10.4,124.21 Z"/>
+<g clip-path="url(#zc)"><rect x="1.8" y="64.1" width="124.4" height="66.2" fill="url(#zs)"/><ellipse cx="54.3" cy="20.7" rx="74.6" ry="43.3" fill="url(#zg)"/></g>
+</g>
+</svg>

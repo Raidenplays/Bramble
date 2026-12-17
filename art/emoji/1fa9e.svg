@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<!-- The shape is from Google's Noto Emoji (Apache License 2.0, github.com/googlefonts/noto-emoji), changed: outlined, recoloured and shaded in Bramble's style. -->
+<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" y1="4.0" x2="0" y2="64.0"><stop offset="0" stop-color="#fff" stop-opacity="0.33"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="zs" gradientUnits="userSpaceOnUse" x1="0" y1="70.0" x2="0" y2="124.0"><stop offset="0" stop-color="#964C0E" stop-opacity="0"/><stop offset="1" stop-color="#964C0E" stop-opacity=".38"/></linearGradient><clipPath id="zc"><path d="M108.66,65.17 C108.66,97.66 88.67,124.00 64.00,124.00 C39.33,124.00 19.34,97.66 19.34,65.17 C19.34,64.62 19.35,64.07 19.36,63.52 C19.35,62.98 19.34,62.43 19.34,61.89 C19.34,29.92 39.33,4.00 64.00,4.00 C88.67,4.00 108.66,29.92 108.66,61.89 C108.66,62.43 108.65,62.98 108.64,63.52 C108.65,64.07 108.66,64.62 108.66,65.17 Z "/></clipPath></defs>
+<g transform="translate(64.00 64.00) scale(0.9650) translate(-64.00 -64.00)">
+<path d="M108.66,65.17 C108.66,97.66 88.67,124.00 64.00,124.00 C39.33,124.00 19.34,97.66 19.34,65.17 C19.34,64.62 19.35,64.07 19.36,63.52 C19.35,62.98 19.34,62.43 19.34,61.89 C19.34,29.92 39.33,4.00 64.00,4.00 C88.67,4.00 108.66,29.92 108.66,61.89 C108.66,62.43 108.65,62.98 108.64,63.52 C108.65,64.07 108.66,64.62 108.66,65.17 Z " fill="#964C0E" stroke="#964C0E" stroke-width="4.4" stroke-linejoin="round"/>
+<defs><radialGradient id="SVGID_1_" cx="66.476677" cy="-60.29784" r="76.6651535" gradientTransform="matrix(1 0 0 -0.9086 0 0)" gradientUnits="userSpaceOnUse">
+				<stop offset="0.3678" stop-color="#e0f5ff"/>
+				<stop offset="0.5186" stop-color="#cdf0ff"/>
+				<stop offset="0.8199" stop-color="#9ce0ff"/>
+				<stop offset="1" stop-color="#7cd6ff"/>
+			</radialGradient>
+			<linearGradient id="SVGID_00000058557655132028715250000006619108437652020663_" x1="82.717781" y1="-18.740135" x2="45.848049" y2="-107.868677" gradientTransform="matrix(1 0 0 -1 0 0)" gradientUnits="userSpaceOnUse">
+				<stop offset="0" stop-color="#b0e6ff"/>
+				<stop offset="0.5282" stop-color="#c9efff"/>
+				<stop offset="0.9284" stop-color="#e0f5ff"/>
+			</linearGradient>
+			
+				<radialGradient id="SVGID_00000160172117935893632210000010236965641786307481_" cx="60.670948" cy="-119.255543" r="100.4448547" gradientTransform="matrix(0.407658 0.913135 -0.724042 0.32324 0 0)" gradientUnits="userSpaceOnUse">
+				<stop offset="0" stop-color="#269efc" stop-opacity="0.8"/>
+				<stop offset="1" stop-color="#269efc" stop-opacity="0"/>
+			</radialGradient>
+			
+				<radialGradient id="SVGID_00000064341523325112596770000010212694302934012316_" cx="84.53528" cy="-6.529698" r="45.3054504" gradientTransform="matrix(0.75259 0.65849 -0.288973 0.330268 0 0)" gradientUnits="userSpaceOnUse">
+					<stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+					<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+				</radialGradient>
+				<radialGradient id="SVGID_00000114794578380979517190000014986745500761388963_" cx="94.86654" cy="89.413473" r="35.3554459" gradientTransform="matrix(0.752124 0.659021 -0.223503 0.255078 0 0)" gradientUnits="userSpaceOnUse">
+					<stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
+					<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+				</radialGradient>
+				<radialGradient id="SVGID_00000106143607710877803820000009350367199509928634_" cx="89.458516" cy="59.770898" r="34.2472954" gradientTransform="matrix(0.75686 0.653577 -0.212355 0.245912 0 0)" gradientUnits="userSpaceOnUse">
+					<stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
+					<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+				</radialGradient>
+				</defs><path fill="#a26738" d="M108.66,65.17 A44.66 58.83 0 1 1 19.34,65.17 A44.66 58.83 0 1 1 108.66,65.17 Z"/><path fill="#faad6c" d="M108.66,61.891 A44.66 57.891 0 1 1 19.34,61.891 A44.66 57.891 0 1 1 108.66,61.891 Z"/><path fill="url(#SVGID_1_)" d="M103.431,61.944 A39.431 51.949 0 1 1 24.569,61.944 A39.431 51.949 0 1 1 103.431,61.944 Z"/><path fill="#bf7939" d="M103.455,61.944 A39.455 51.985 0 1 1 24.545,61.944 A39.455 51.985 0 1 1 103.455,61.944 Z"/><path fill="url(#SVGID_00000058557655132028715250000006619108437652020663_)" d="M101.981,63.988 A37.981 50.047 0 1 1 26.019,63.988 A37.981 50.047 0 1 1 101.981,63.988 Z"/><path fill="url(#SVGID_00000160172117935893632210000010236965641786307481_)" d="M101.981,63.988 A37.981 50.047 0 1 1 26.019,63.988 A37.981 50.047 0 1 1 101.981,63.988 Z"/><path fill="url(#SVGID_00000064341523325112596770000010212694302934012316_)" d="M48.983,18.013 C45.057,20.243 41.473,23.316 38.365,27.065 L99.611,81.415 C101.055,76.295 101.872,70.779 101.961,65.025 L48.983,18.013 Z"/><path fill="url(#SVGID_00000114794578380979517190000014986745500761388963_)" d="M26.13,60.338 C26.064,61.545 26.019,62.759 26.019,63.988 C26.019,68.626 26.508,73.111 27.404,77.374 L68.341,113.7 C72.776,113.035 76.978,111.366 80.815,108.865 L26.13,60.338 Z"/><path fill="url(#SVGID_00000106143607710877803820000009350367199509928634_)" d="M87.857,102.92 L27.644,49.488 C27.269,51.125 26.958,52.797 26.709,54.5 L84.689,105.95 C85.785,105.01 86.843,104 87.857,102.92 Z"/>
+<g clip-path="url(#zc)"><rect x="17.3" y="64.0" width="93.3" height="66.0" fill="url(#zs)"/><ellipse cx="56.9" cy="20.8" rx="55.4" ry="43.2" fill="url(#zg)"/></g>
+</g>
+</svg>
