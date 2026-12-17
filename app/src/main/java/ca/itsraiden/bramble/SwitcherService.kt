@@ -43,7 +43,8 @@ class SwitcherService : Service() {
             return true
         }
     }
-    private fun locked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    /** Or not set up yet: nothing may open over the setup screens. */
+    private fun locked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked || !Powers.setUp(this)
     private fun answer(b: IBinder?) {
         b ?: return; val p = Parcel.obtain()
         try { p.writeInterfaceToken("android.os.IRemoteCallback"); p.writeInt(0); b.transact(1, p, null, IBinder.FLAG_ONEWAY) } catch (e: RemoteException) { Log.w("Switcher", "unbind", e) } finally { p.recycle() }
@@ -134,7 +135,7 @@ class Edges(private val svc: Service) {
 
     private val edge by lazy { EdgeTouch(d, slop, object : EdgeTouch.On {
         override fun size() = wm.maximumWindowMetrics.bounds.let { android.graphics.Point(it.width(), it.height()) }
-        override fun busy() = quick != null || peek != null || menu != null
+        override fun busy() = !Powers.setUp(svc) || TourActivity.inFront || quick != null || peek != null || menu != null
         override fun top() = blocked == true
         override fun bottom() = !keys.isKeyguardLocked && unlockedOnce && !LauncherActivity.inFront
         override fun app(): Boolean { front = if (keys.isKeyguardLocked || !unlockedOnce || LauncherActivity.inFront) null else Powers.front(svc); return front != null }

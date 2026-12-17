@@ -154,6 +154,7 @@ class BrambleTest {
 
     /** What SystemUI sends: the app switch key, then a disconnect that must be answered. */
     @Test fun switcherAnswersSystemUi() {
+        android.provider.Settings.Secure.putInt(RuntimeEnvironment.getApplication().contentResolver, "user_setup_complete", 1)
         val b = Robolectric.buildService(SwitcherService::class.java).create().get().onBind(Intent())
         val face = "com.android.systemui.shared.recents.ILauncherProxy"
         fun send(code: Int, fill: (Parcel) -> Unit = {}) { val p = Parcel.obtain(); p.writeInterfaceToken(face); fill(p); p.setDataPosition(0); assertTrue(b.transact(code, p, null, 1)); p.recycle(); idle() }

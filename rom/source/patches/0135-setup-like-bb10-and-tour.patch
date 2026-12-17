@@ -1,0 +1,925 @@
+diff --git a/packages/apps/SetupWizard/AndroidManifest.xml b/packages/apps/SetupWizard/AndroidManifest.xml
+index 1808b7b..5826076 100644
+--- a/packages/apps/SetupWizard/AndroidManifest.xml
++++ b/packages/apps/SetupWizard/AndroidManifest.xml
+@@ -217,6 +217,19 @@
+             </intent-filter>
+         </activity>
+ 
++        <activity
++            android:name=".BrambleTourActivity"
++            android:label="@string/activity_label_empty"
++            android:configChanges="mcc|mnc"
++            android:immersive="true"
++            android:exported="true"
++            android:windowSoftInputMode="stateAlwaysHidden">
++            <intent-filter>
++                <action android:name="org.lineageos.setupwizard.BRAMBLE_TOUR" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++        </activity>
++
+         <activity
+             android:name=".NavigationSettingsActivity"
+             android:label="@string/activity_label_empty"
+diff --git a/packages/apps/SetupWizard/res/drawable/bramble_done.xml b/packages/apps/SetupWizard/res/drawable/bramble_done.xml
+new file mode 100644
+index 0000000..fa1ab98
+--- /dev/null
++++ b/packages/apps/SetupWizard/res/drawable/bramble_done.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
++    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="square" android:pathData="M4,13 L9.2,18 L20,6"/>
++</vector>
+diff --git a/packages/apps/SetupWizard/res/drawable/bramble_done_steps.xml b/packages/apps/SetupWizard/res/drawable/bramble_done_steps.xml
+new file mode 100644
+index 0000000..08de5b5
+--- /dev/null
++++ b/packages/apps/SetupWizard/res/drawable/bramble_done_steps.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="324dp" android:height="136dp" android:viewportWidth="162" android:viewportHeight="68">
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="2" android:pathData="M3,3 h44 v62 h-44 z"/>
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="4" android:pathData="M14,36 l8,8 l16,-18"/>
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="2" android:pathData="M59,3 h44 v62 h-44 z"/>
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="4" android:pathData="M70,36 l8,8 l16,-18"/>
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="2" android:pathData="M115,3 h44 v62 h-44 z"/>
++    <path android:strokeColor="@color/bramble_setup_dim" android:strokeWidth="4" android:pathData="M126,36 l8,8 l16,-18"/>
++</vector>
+diff --git a/packages/apps/SetupWizard/res/drawable/logo.xml b/packages/apps/SetupWizard/res/drawable/logo.xml
+index 127dd0c..750aa59 100644
+--- a/packages/apps/SetupWizard/res/drawable/logo.xml
++++ b/packages/apps/SetupWizard/res/drawable/logo.xml
+@@ -1,17 +1,7 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="512dp"
+-    android:height="260dp"
+-    android:viewportWidth="512"
+-    android:viewportHeight="260">
+-
+-    <path
+-        android:fillColor="@color/lineage_accent"
+-        android:pathData="M416,128a39.92,39.92,0,0,0-31.11,14.87l-1.5-.6A294.79,294.79,0,0,0,336,128.14s0-.09,0-.14a80,80,0,1,0-160,0s0,.09,0,.13l-1.72
+-.38 a293.48,293.48,0,0,0-45.67,13.76l-1.5 .6
+-a40,40,0,1,0,7.39,14.28h0a277.33,277.33,0,0,1,43.1-13,80,80,0,0,0,156.73,0,277.3,277.3,0,0,1,43.11,13h0A40,40,0,1,0,416,128ZM96,192a24,24,0,1,1,24-24A24,24,0,0,1,96,192Zm160,0a64,64,0,1,1,64-64A64.07,64.07,0,0,1,256,192Zm160,0a24,24,0,1,1,24-24A24,24,0,0,1,416,192ZM288,128a32,32,0,1,1-32-32A32,32,0,0,1,288,128Z" />
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++    <group android:translateX="-30" android:translateY="-26">
++    <path android:fillColor="#4FC07A" android:pathData="M54,44 C54,32 62,26 74,27 C74,38 66,44 54,44z" />
++    <path android:fillColor="#7C5CE0" android:pathData="M37,52a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z M55,52a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
++    <path android:fillColor="#9A7DF0" android:pathData="M46,65a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
++    </group>
+ </vector>
+diff --git a/packages/apps/SetupWizard/res/layout-sw600dp/welcome_activity.xml b/packages/apps/SetupWizard/res/layout-sw600dp/welcome_activity.xml
+deleted file mode 100644
+index 7b150a7..0000000
+--- a/packages/apps/SetupWizard/res/layout-sw600dp/welcome_activity.xml
++++ /dev/null
+@@ -1,93 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: 2016 The CyanogenMod Project
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:orientation="vertical"
+-    android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    style="@style/SudContentFrame">
+-
+-    <LinearLayout
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        android:gravity="center_vertical"
+-        android:weightSum="100"
+-        android:orientation="vertical">
+-
+-        <ImageView
+-            android:id="@+id/brand_logo"
+-            android:layout_width="wrap_content"
+-            android:layout_height="0dp"
+-            android:layout_weight="65"
+-            android:layout_gravity="center"
+-            android:src="@drawable/logo"
+-            android:adjustViewBounds="true"
+-            android:scaleType="fitCenter"
+-            android:gravity="center"
+-            android:paddingTop="@dimen/content_margin_top"
+-            android:paddingRight="@dimen/content_margin_left"
+-            android:paddingLeft="@dimen/content_margin_left"
+-            android:paddingBottom="0dp" />
+-
+-        <LinearLayout
+-            android:layout_width="match_parent"
+-            android:layout_height="0dp"
+-            android:layout_weight="35"
+-            android:gravity="center_vertical"
+-            android:orientation="vertical">
+-
+-            <TextView
+-                style="@style/WelcomeTitle"
+-                android:id="@+id/welcome_title"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:hyphenationFrequency="none"
+-                android:gravity="center" />
+-
+-            <Button
+-                android:id="@+id/start"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:layout_gravity="center"
+-                android:text="@string/start"
+-                style="@style/SudGlifButton.Primary" />
+-        </LinearLayout>
+-
+-    </LinearLayout>
+-
+-    <LinearLayout
+-        android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="horizontal"
+-        android:gravity="center"
+-        android:visibility="gone">
+-
+-        <Button
+-            android:id="@+id/emerg_dialer"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableTop="@drawable/ic_dialer"
+-            android:text="@string/emergency_call"
+-            style="@style/SudGlifButton.Secondary" />
+-
+-        <Button
+-            android:id="@+id/launch_accessibility"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableTop="@drawable/ic_eye"
+-            android:text="@string/accessibility_settings"
+-            style="@style/SudGlifButton.Secondary" />
+-
+-        <Button
+-            android:id="@+id/skip"
+-            style="@style/SudGlifButton.Secondary"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:text="@string/skip"
+-            android:visibility="gone" />
+-    </LinearLayout>
+-</LinearLayout>
+diff --git a/packages/apps/SetupWizard/res/layout-television/welcome_activity.xml b/packages/apps/SetupWizard/res/layout-television/welcome_activity.xml
+deleted file mode 100644
+index 7b150a7..0000000
+--- a/packages/apps/SetupWizard/res/layout-television/welcome_activity.xml
++++ /dev/null
+@@ -1,93 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: 2016 The CyanogenMod Project
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:orientation="vertical"
+-    android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    style="@style/SudContentFrame">
+-
+-    <LinearLayout
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        android:gravity="center_vertical"
+-        android:weightSum="100"
+-        android:orientation="vertical">
+-
+-        <ImageView
+-            android:id="@+id/brand_logo"
+-            android:layout_width="wrap_content"
+-            android:layout_height="0dp"
+-            android:layout_weight="65"
+-            android:layout_gravity="center"
+-            android:src="@drawable/logo"
+-            android:adjustViewBounds="true"
+-            android:scaleType="fitCenter"
+-            android:gravity="center"
+-            android:paddingTop="@dimen/content_margin_top"
+-            android:paddingRight="@dimen/content_margin_left"
+-            android:paddingLeft="@dimen/content_margin_left"
+-            android:paddingBottom="0dp" />
+-
+-        <LinearLayout
+-            android:layout_width="match_parent"
+-            android:layout_height="0dp"
+-            android:layout_weight="35"
+-            android:gravity="center_vertical"
+-            android:orientation="vertical">
+-
+-            <TextView
+-                style="@style/WelcomeTitle"
+-                android:id="@+id/welcome_title"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:hyphenationFrequency="none"
+-                android:gravity="center" />
+-
+-            <Button
+-                android:id="@+id/start"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:layout_gravity="center"
+-                android:text="@string/start"
+-                style="@style/SudGlifButton.Primary" />
+-        </LinearLayout>
+-
+-    </LinearLayout>
+-
+-    <LinearLayout
+-        android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="horizontal"
+-        android:gravity="center"
+-        android:visibility="gone">
+-
+-        <Button
+-            android:id="@+id/emerg_dialer"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableTop="@drawable/ic_dialer"
+-            android:text="@string/emergency_call"
+-            style="@style/SudGlifButton.Secondary" />
+-
+-        <Button
+-            android:id="@+id/launch_accessibility"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableTop="@drawable/ic_eye"
+-            android:text="@string/accessibility_settings"
+-            style="@style/SudGlifButton.Secondary" />
+-
+-        <Button
+-            android:id="@+id/skip"
+-            style="@style/SudGlifButton.Secondary"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:text="@string/skip"
+-            android:visibility="gone" />
+-    </LinearLayout>
+-</LinearLayout>
+diff --git a/packages/apps/SetupWizard/res/layout/finish_activity.xml b/packages/apps/SetupWizard/res/layout/finish_activity.xml
+index d6444c8..132b738 100644
+--- a/packages/apps/SetupWizard/res/layout/finish_activity.xml
++++ b/packages/apps/SetupWizard/res/layout/finish_activity.xml
+@@ -1,48 +1,67 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: 2016 The CyanogenMod Project
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<android.widget.FrameLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<android.widget.FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/root"
+-    android:orientation="vertical"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
++    android:background="@color/bramble_setup_page"
+     android:fitsSystemWindows="true"
+     app:insetForeground="@android:color/transparent">
+ 
+-    <ImageView
+-        android:id="@+id/background"
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        android:background="@drawable/background"
+-        android:visibility="visible"/>
+-
+     <LinearLayout
+         android:id="@+id/linear_layout"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        android:orientation="vertical"
+-        style="@style/SudContentFrame">
++        android:orientation="vertical">
++
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:background="@color/bramble_setup_bar"
++            android:gravity="bottom"
++            android:minHeight="78dp"
++            android:paddingHorizontal="?attr/sudMarginStart">
++
++            <TextView
++                style="@style/BrambleSetupTitle"
++                android:layout_width="0dp"
++                android:layout_height="wrap_content"
++                android:layout_weight="1"
++                android:paddingTop="8dp"
++                android:paddingBottom="9dp"
++                android:text="@string/bramble_done_title" />
++
++            <ImageView
++                android:layout_width="44dp"
++                android:layout_height="44dp"
++                android:layout_gravity="center_vertical"
++                android:contentDescription="@null"
++                android:src="@drawable/bramble_done" />
++        </LinearLayout>
+ 
+         <ImageView
+-            android:id="@+id/brand_logo"
+             android:layout_width="match_parent"
+-            android:layout_height="0px"
++            android:layout_height="0dp"
+             android:layout_weight="1"
+-            android:src="@drawable/logo"
+-            android:adjustViewBounds="true"
+-            android:scaleType="fitCenter"
+-            android:gravity="center"
+-            android:padding="@dimen/content_margin_left"/>
++            android:contentDescription="@null"
++            android:paddingTop="18dp"
++            android:paddingBottom="12dp"
++            android:scaleType="centerInside"
++            android:src="@drawable/bramble_done_steps" />
++
++        <TextView
++            style="@style/BrambleSetupText"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginBottom="18dp"
++            android:text="@string/bramble_done" />
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
+             android:layout_width="match_parent"
+-            android:layout_height="wrap_content" />
++            android:layout_height="wrap_content"
++            android:paddingHorizontal="8dp" />
+ 
+     </LinearLayout>
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/intro_restore_activity.xml b/packages/apps/SetupWizard/res/layout/intro_restore_activity.xml
+index c087340..b167d10 100644
+--- a/packages/apps/SetupWizard/res/layout/intro_restore_activity.xml
++++ b/packages/apps/SetupWizard/res/layout/intro_restore_activity.xml
+@@ -25,6 +25,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             app:showSkipButton="true" />
+diff --git a/packages/apps/SetupWizard/res/layout/location_settings.xml b/packages/apps/SetupWizard/res/layout/location_settings.xml
+index 21260d1..d453908 100644
+--- a/packages/apps/SetupWizard/res/layout/location_settings.xml
++++ b/packages/apps/SetupWizard/res/layout/location_settings.xml
+@@ -93,6 +93,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/navigation_layout.xml b/packages/apps/SetupWizard/res/layout/navigation_layout.xml
+index 83baca8..fd6362e 100644
+--- a/packages/apps/SetupWizard/res/layout/navigation_layout.xml
++++ b/packages/apps/SetupWizard/res/layout/navigation_layout.xml
+@@ -1,28 +1,27 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<RelativeLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content">
++    android:layout_height="wrap_content"
++    android:orientation="horizontal"
++    android:paddingVertical="8dp">
+ 
+     <Button
+         android:id="@+id/navbar_skip"
+-        android:layout_width="wrap_content"
++        style="@style/SudGlifButton.Secondary"
++        android:layout_width="0dp"
+         android:layout_height="wrap_content"
+-        android:layout_alignParentStart="true"
++        android:layout_marginEnd="8dp"
++        android:layout_weight="1"
+         android:text="@string/skip"
+-        android:visibility="gone"
+-        style="@style/SudGlifButton.Secondary" />
++        android:visibility="gone" />
+ 
+     <Button
+         android:id="@+id/navbar_next"
+-        android:layout_width="wrap_content"
++        style="@style/SudGlifButton.Primary"
++        android:layout_width="0dp"
+         android:layout_height="wrap_content"
+-        android:layout_alignParentEnd="true"
+-        android:text="@string/next"
+-        style="@style/SudGlifButton.Primary" />
++        android:layout_weight="1"
++        android:text="@string/next" />
+ 
+-</RelativeLayout>
++</LinearLayout>
+diff --git a/packages/apps/SetupWizard/res/layout/setup_datetime_page.xml b/packages/apps/SetupWizard/res/layout/setup_datetime_page.xml
+index 7fc0175..be14ff9 100644
+--- a/packages/apps/SetupWizard/res/layout/setup_datetime_page.xml
++++ b/packages/apps/SetupWizard/res/layout/setup_datetime_page.xml
+@@ -99,6 +99,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/setup_lineage_settings.xml b/packages/apps/SetupWizard/res/layout/setup_lineage_settings.xml
+index 29873a1..f4ce043 100644
+--- a/packages/apps/SetupWizard/res/layout/setup_lineage_settings.xml
++++ b/packages/apps/SetupWizard/res/layout/setup_lineage_settings.xml
+@@ -96,6 +96,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/setup_locale.xml b/packages/apps/SetupWizard/res/layout/setup_locale.xml
+index 0f6958d..a937664 100644
+--- a/packages/apps/SetupWizard/res/layout/setup_locale.xml
++++ b/packages/apps/SetupWizard/res/layout/setup_locale.xml
+@@ -36,6 +36,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/setup_navigation.xml b/packages/apps/SetupWizard/res/layout/setup_navigation.xml
+index 459122f..757ec58 100644
+--- a/packages/apps/SetupWizard/res/layout/setup_navigation.xml
++++ b/packages/apps/SetupWizard/res/layout/setup_navigation.xml
+@@ -75,6 +75,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/setup_theme.xml b/packages/apps/SetupWizard/res/layout/setup_theme.xml
+index 77fab2f..87eea46 100644
+--- a/packages/apps/SetupWizard/res/layout/setup_theme.xml
++++ b/packages/apps/SetupWizard/res/layout/setup_theme.xml
+@@ -48,6 +48,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/sim_missing_page.xml b/packages/apps/SetupWizard/res/layout/sim_missing_page.xml
+index 7e57ee6..03aadcf 100644
+--- a/packages/apps/SetupWizard/res/layout/sim_missing_page.xml
++++ b/packages/apps/SetupWizard/res/layout/sim_missing_page.xml
+@@ -32,6 +32,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/update_recovery_page.xml b/packages/apps/SetupWizard/res/layout/update_recovery_page.xml
+index 79543d5..95bf3ad 100644
+--- a/packages/apps/SetupWizard/res/layout/update_recovery_page.xml
++++ b/packages/apps/SetupWizard/res/layout/update_recovery_page.xml
+@@ -64,6 +64,9 @@
+ 
+         <org.lineageos.setupwizard.NavigationLayout
+             android:id="@+id/navigation_bar"
++            android:layout_marginStart="-8dp"
++            android:layout_marginEnd="-8dp"
++            android:layout_marginBottom="-16dp"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+ 
+diff --git a/packages/apps/SetupWizard/res/layout/welcome_activity.xml b/packages/apps/SetupWizard/res/layout/welcome_activity.xml
+index b5b3ef0..d01f62a 100644
+--- a/packages/apps/SetupWizard/res/layout/welcome_activity.xml
++++ b/packages/apps/SetupWizard/res/layout/welcome_activity.xml
+@@ -1,9 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: 2016 The CyanogenMod Project
+-     SPDX-FileCopyrightText: The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
+ <com.google.android.setupdesign.GlifLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/setup_wizard_layout"
+@@ -15,118 +11,69 @@
+         android:layout_height="match_parent"
+         android:orientation="vertical">
+ 
+-        <LinearLayout
++        <Button
++            android:id="@+id/launch_accessibility"
+             android:layout_width="match_parent"
+-            android:layout_height="0dp"
+-            android:layout_weight="1"
+-            android:orientation="vertical"
+-            android:gravity="center_vertical">
+-
+-            <Space
+-                android:layout_width="match_parent"
+-                android:layout_height="0dp"
+-                android:layout_weight="2" />
+-
+-            <ImageView
+-                android:id="@+id/brand_logo"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:adjustViewBounds="true"
+-                android:scaleType="centerCrop"
+-                android:src="@drawable/logo" />
+-
+-            <Space
+-                android:layout_width="match_parent"
+-                android:layout_height="0dp"
+-                android:layout_weight="0.5" />
+-        </LinearLayout>
+-
+-        <LinearLayout
+-            android:layout_width="fill_parent"
+             android:layout_height="wrap_content"
+-            android:layout_gravity="bottom"
+-            android:orientation="vertical">
+-
+-            <LinearLayout
+-                style="@style/SudContentFrame"
+-                android:layout_width="fill_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_gravity="bottom"
+-                android:orientation="vertical"
+-                android:paddingStart="@dimen/welcome_content_container_padding_start"
+-                android:paddingEnd="@dimen/welcome_content_container_padding_end"
+-                android:paddingBottom="@dimen/welcome_content_container_padding_bottom">
+-
+-                <TextView
+-                    style="@style/WelcomeTitle"
+-                    android:id="@+id/welcome_title"
+-                    android:layout_width="fill_parent"
+-                    android:layout_height="wrap_content"
+-                    android:hyphenationFrequency="none"
+-                    android:paddingBottom="@dimen/welcome_content_container_padding_bottom" />
+-
+-                <LinearLayout
+-                    android:layout_width="fill_parent"
+-                    android:layout_height="wrap_content"
+-                    android:animateLayoutChanges="true"
+-                    android:focusableInTouchMode="true"
+-                    android:importantForAccessibility="no"
+-                    android:orientation="vertical">
+-
+-                    <Button
+-                        android:id="@+id/launch_accessibility"
+-                        style="@style/SudGlifButton.Secondary"
+-                        android:layout_width="fill_parent"
+-                        android:layout_height="fill_parent"
+-                        android:layout_gravity="center_vertical"
+-                        android:drawableStart="@drawable/ic_eye"
+-                        android:gravity="start|center"
+-                        android:drawablePadding="@dimen/welcome_content_container_padding_end"
+-                        android:textSize="@dimen/welcome_accessibility_text_size"
+-                        android:textColor="?android:textColorPrimary"
+-                        android:text="@string/accessibility_settings" />
+-                </LinearLayout>
+-            </LinearLayout>
++            android:layout_marginTop="10dp"
++            android:background="?android:attr/selectableItemBackground"
++            android:drawablePadding="16dp"
++            android:drawableStart="@drawable/ic_eye"
++            android:drawableTint="?android:attr/textColorPrimary"
++            android:fontFamily="sans-serif"
++            android:gravity="start|center_vertical"
++            android:minHeight="56dp"
++            android:paddingHorizontal="?attr/sudMarginStart"
++            android:text="@string/accessibility_settings"
++            android:textAllCaps="false"
++            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="18sp" />
++
++        <View
++            android:layout_width="match_parent"
++            android:layout_height="1px"
++            android:background="@color/divider" />
+ 
+-        </LinearLayout>
++        <Space
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1" />
+ 
+         <LinearLayout
+-            style="@style/SudGlifButtonBar.Stackable"
+-            android:layout_width="fill_parent"
++            android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+-            android:layout_gravity="bottom">
++            android:orientation="horizontal"
++            android:padding="8dp">
+ 
+             <Button
+                 android:id="@+id/emerg_dialer"
+                 style="@style/SudGlifButton.Secondary"
+-                android:layout_width="wrap_content"
++                android:layout_width="0dp"
+                 android:layout_height="wrap_content"
++                android:layout_marginEnd="8dp"
++                android:layout_weight="1"
+                 android:text="@string/emergency_call" />
+ 
+-            <Space
+-                android:layout_width="0.0dip"
+-                android:layout_height="0.0dip"
+-                android:layout_weight="1.0" />
+-
+             <Button
+                 android:id="@+id/skip"
+                 style="@style/SudGlifButton.Secondary"
+-                android:layout_width="wrap_content"
++                android:layout_width="0dp"
+                 android:layout_height="wrap_content"
++                android:layout_marginEnd="8dp"
++                android:layout_weight="1"
+                 android:text="@string/skip"
+                 android:visibility="gone" />
+ 
+-            <Space
+-                android:layout_width="0.0dip"
+-                android:layout_height="0.0dip"
+-                android:layout_weight="1.0" />
+-
+             <Button
+                 android:id="@id/start"
+                 style="@style/SudGlifButton.Primary"
+-                android:layout_width="wrap_content"
++                android:layout_width="0dp"
+                 android:layout_height="wrap_content"
++                android:layout_weight="1"
+                 android:text="@string/start" />
++
+         </LinearLayout>
++
+     </LinearLayout>
++
+ </com.google.android.setupdesign.GlifLayout>
+diff --git a/packages/apps/SetupWizard/res/raw/lineage_wizard_script.xml b/packages/apps/SetupWizard/res/raw/lineage_wizard_script.xml
+index 0ecce5a..6eb8e4b 100644
+--- a/packages/apps/SetupWizard/res/raw/lineage_wizard_script.xml
++++ b/packages/apps/SetupWizard/res/raw/lineage_wizard_script.xml
+@@ -65,12 +65,6 @@
+     <WizardAction
+         wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.LINEAGE_RECOVERY_UPDATE;end"
+         id="recovery_update">
+-        <result wizard:action="lineage_settings" />
+-    </WizardAction>
+-
+-    <WizardAction
+-        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.LINEAGE_SETTINGS;end"
+-        id="lineage_settings">
+         <result wizard:action="biometric_settings" />
+     </WizardAction>
+ 
+@@ -95,6 +89,12 @@
+     <WizardAction
+         wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.NAVIGATION_SETTINGS;end"
+         id="navigation_settings">
++        <result wizard:action="bramble_tour" />
++    </WizardAction>
++
++    <WizardAction
++        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.BRAMBLE_TOUR;end"
++        id="bramble_tour">
+         <result wizard:action="finish" />
+     </WizardAction>
+ 
+diff --git a/packages/apps/SetupWizard/res/raw/lineage_wizard_script_user.xml b/packages/apps/SetupWizard/res/raw/lineage_wizard_script_user.xml
+index 0c46f98..eefcf07 100644
+--- a/packages/apps/SetupWizard/res/raw/lineage_wizard_script_user.xml
++++ b/packages/apps/SetupWizard/res/raw/lineage_wizard_script_user.xml
+@@ -47,6 +47,12 @@
+     <WizardAction
+         wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.NAVIGATION_SETTINGS;end"
+         id="navigation_settings">
++        <result wizard:action="bramble_tour" />
++    </WizardAction>
++
++    <WizardAction
++        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.BRAMBLE_TOUR;end"
++        id="bramble_tour">
+         <result wizard:action="finish" />
+     </WizardAction>
+ 
+diff --git a/packages/apps/SetupWizard/res/values/strings.xml b/packages/apps/SetupWizard/res/values/strings.xml
+index 9603f48..5bfec26 100644
+--- a/packages/apps/SetupWizard/res/values/strings.xml
++++ b/packages/apps/SetupWizard/res/values/strings.xml
+@@ -6,7 +6,7 @@
+ -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+     <string name="app_name">Setup Wizard</string>
+-    <string name="os_name" translatable="false">LineageOS</string>
++    <string name="os_name" translatable="false">BrambleOS</string>
+ 
+     <string name="lineage_wizard_script_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script</string>
+     <string name="lineage_wizard_script_user_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script_user</string>
+@@ -53,10 +53,10 @@
+     <string name="location_agps_access_summary">When location is on, <b>download satellite assistance data from the internet</b>, which can greatly improve the GPS startup performance.</string>
+ 
+     <!-- Recovery update page -->
+-    <string name="update_recovery_title">Update Lineage Recovery</string>
+-    <string name="update_recovery_description">Updates Lineage Recovery on first boot subsequent to every update.</string>
++    <string name="update_recovery_title">Update the recovery</string>
++    <string name="update_recovery_description">Updates BrambleOS\'s recovery on first boot subsequent to every update.</string>
+     <string name="update_recovery_warning">Recovery will be updated as soon as you finish the setup. If you wish to keep it intact, disable this feature.</string>
+-    <string name="update_recovery_setting">Update Lineage Recovery alongside the OS</string>
++    <string name="update_recovery_setting">Update the recovery alongside the OS</string>
+     <string name="update_recovery_full_description"><xliff:g id="recovery_update_description">%1$s</xliff:g>\n<xliff:g id="recovery_update_warning">%2$s</xliff:g></string>
+ 
+     <!-- LineageOS features page -->
+@@ -81,4 +81,10 @@
+     <string name="theme_summary">Dark theme uses a black background to help keep battery alive longer on some screens</string>
+     <string name="dark">Dark</string>
+     <string name="light">Light</string>
++
++    <!-- BrambleOS -->
++    <string name="bramble_welcome">Let\'s get your phone ready. It takes a few minutes, and you can change any of it later in Settings.</string>
++    <string name="bramble_done_title">Setup is Complete</string>
++    <string name="bramble_done">Your phone is ready to use. Swipe up from the bottom edge whenever you want to go home.</string>
++    <string name="bramble_finish">Finish</string>
+ </resources>
+diff --git a/packages/apps/SetupWizard/res/values/styles.xml b/packages/apps/SetupWizard/res/values/styles.xml
+index e3bcf1e..ba5472c 100644
+--- a/packages/apps/SetupWizard/res/values/styles.xml
++++ b/packages/apps/SetupWizard/res/values/styles.xml
+@@ -7,12 +7,13 @@
+ <resources>
+     <style name="Theme.Setup" parent="@style/SudFullDynamicColorThemeGlifV3.DayNight">
+         <item name="sucUsePartnerResource">true</item>
+-        <item name="sudUsePartnerHeavyTheme">true</item>
++        <item name="sudUsePartnerHeavyTheme">false</item>
+     </style>
+ 
+     <style name="SpinnerItem">
+-        <item name="android:textSize">15sp</item>
+-        <item name="android:paddingLeft">@dimen/content_margin_left</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textColor">?android:attr/textColorPrimary</item>
++        <item name="android:paddingLeft">0dp</item>
+     </style>
+ 
+     <style name="LocaleWidget">
+diff --git a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/BrambleTourActivity.java b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/BrambleTourActivity.java
+new file mode 100644
+index 0000000..7f3bd19
+--- /dev/null
++++ b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/BrambleTourActivity.java
+@@ -0,0 +1,18 @@
++/*
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.setupwizard;
++
++import android.content.Intent;
++
++/** The last thing before the home screen: BrambleOS's swipes, to try. The launcher has the pages themselves. */
++public class BrambleTourActivity extends SubBaseActivity {
++
++    private static final String LAUNCHER = "ca.itsraiden.bramble";
++
++    @Override
++    protected void onStartSubactivity() {
++        startSubactivity(new Intent(LAUNCHER + ".TOUR").setPackage(LAUNCHER));
++    }
++}
+diff --git a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/FinishActivity.java b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/FinishActivity.java
+index 0e1b0db..4699539 100644
+--- a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/FinishActivity.java
++++ b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/FinishActivity.java
+@@ -61,7 +61,7 @@ public class FinishActivity extends BaseSetupWizardActivity {
+         if (LOGV) {
+             logActivityState("onCreate savedInstanceState=" + savedInstanceState);
+         }
+-        setNextText(R.string.start);
++        setNextText(R.string.bramble_finish);
+ 
+         // Edge-to-edge. Needed for the background view to fill the full screen.
+         final Window window = getWindow();
+diff --git a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/WelcomeActivity.java b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/WelcomeActivity.java
+index 0e2fa92..90c2a9b 100644
+--- a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/WelcomeActivity.java
++++ b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/WelcomeActivity.java
+@@ -13,7 +13,6 @@ import android.os.Bundle;
+ import android.os.Build;
+ import android.view.View;
+ import android.widget.Button;
+-import android.widget.TextView;
+ 
+ import com.google.android.setupcompat.template.FooterButtonStyleUtils;
+ import com.google.android.setupcompat.util.SystemBarHelper;
+@@ -55,14 +54,16 @@ public class WelcomeActivity extends SubBaseActivity {
+             emergButton.setVisibility(View.GONE);
+         }
+ 
+-        TextView welcomeTitle = findViewById(R.id.welcome_title);
+         if (SetupWizardUtils.isManagedProfile(this)) {
+-            welcomeTitle.setText(getString(R.string.setup_managed_profile_welcome_message));
++            getGlifLayout().setHeaderText(getString(R.string.setup_managed_profile_welcome_message));
+         } else {
+-            welcomeTitle.setText(getString(R.string.setup_welcome_message,
++            getGlifLayout().setHeaderText(getString(R.string.setup_welcome_message,
+                     getString(R.string.os_name)));
+         }
+ 
++        getGlifLayout().setDescriptionText(getString(R.string.bramble_welcome));
++        getGlifLayout().setIcon(getDrawable(R.drawable.logo));
++
+         if (Build.TYPE.equals("eng")) {
+             skipButton.setVisibility(View.VISIBLE);
+             skipButton.setOnClickListener(v -> {
+diff --git a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/util/SetupWizardUtils.java b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+index 3dd35a5..399f86a 100644
+--- a/packages/apps/SetupWizard/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
++++ b/packages/apps/SetupWizard/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+@@ -17,7 +17,6 @@ import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
+ 
+ import static org.lineageos.setupwizard.SetupWizardApp.DISABLE_NAV_KEYS;
+ import static org.lineageos.setupwizard.SetupWizardApp.ENABLE_RECOVERY_UPDATE;
+-import static org.lineageos.setupwizard.SetupWizardApp.KEY_SEND_METRICS;
+ import static org.lineageos.setupwizard.SetupWizardApp.LOGV;
+ import static org.lineageos.setupwizard.SetupWizardApp.NAVIGATION_OPTION_KEY;
+ import static org.lineageos.setupwizard.SetupWizardApp.UPDATE_RECOVERY_PROP;
+@@ -268,14 +267,9 @@ public class SetupWizardUtils {
+     }
+ 
+     private static void handleEnableMetrics(Context context) {
+-        Bundle privacyData = SetupWizardApp.getSettingsBundle();
+-        if (privacyData != null
+-                && privacyData.containsKey(KEY_SEND_METRICS)) {
+-            LineageSettings.Secure.putInt(context.getContentResolver(),
+-                    LineageSettings.Secure.STATS_COLLECTION,
+-                    privacyData.getBoolean(KEY_SEND_METRICS)
+-                            ? 1 : 0);
+-        }
++        // LineageOS's usage numbers are about LineageOS, and this isn't it.
++        LineageSettings.Secure.putInt(context.getContentResolver(),
++                LineageSettings.Secure.STATS_COLLECTION, 0);
+     }
+ 
+     private static void handleNavKeys(Context context) {

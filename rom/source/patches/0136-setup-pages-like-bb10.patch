@@ -1,0 +1,414 @@
+diff --git a/external/setupdesign/main/res/layout/sud_glif_header.xml b/external/setupdesign/main/res/layout/sud_glif_header.xml
+index 490c070..4c22887 100644
+--- a/external/setupdesign/main/res/layout/sud_glif_header.xml
++++ b/external/setupdesign/main/res/layout/sud_glif_header.xml
+@@ -44,26 +44,47 @@
+         android:inflatedId="@+id/sud_layout_progress_indicator"
+         android:layout="@layout/sud_progress_indicator" />
+ 
+-    <FrameLayout
+-        android:id="@+id/sud_layout_icon_container"
+-        style="@style/SudGlifIconContainer"
++    <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:visibility="gone" >
+-        <ImageView
+-            android:id="@+id/sud_layout_icon"
+-            style="?attr/sudGlifIconStyle"
++        android:background="@color/bramble_setup_bar"
++        android:baselineAligned="false"
++        android:gravity="bottom"
++        android:minHeight="78dp"
++        android:orientation="horizontal"
++        android:paddingStart="?attr/sudMarginStart"
++        android:paddingEnd="?attr/sudMarginEnd">
++
++        <TextView
++            android:id="@+id/suc_layout_title"
++            style="@style/BrambleSetupTitle"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:paddingTop="8dp"
++            android:paddingBottom="9dp" />
++
++        <FrameLayout
++            android:id="@+id/sud_layout_icon_container"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+-            android:contentDescription="@null"
+-            android:visibility="gone" />
+-    </FrameLayout>
++            android:layout_gravity="center_vertical"
++            android:layout_marginStart="12dp"
++            android:visibility="gone">
+ 
+-    <TextView
+-        android:id="@+id/suc_layout_title"
+-        style="?attr/sudGlifHeaderTitleStyle"
+-        android:layout_width="match_parent"
+-        android:layout_height="wrap_content" />
++            <ImageView
++                android:id="@+id/sud_layout_icon"
++                android:layout_width="wrap_content"
++                android:layout_height="44dp"
++                android:adjustViewBounds="true"
++                android:contentDescription="@null"
++                android:maxWidth="64dp"
++                android:scaleType="fitCenter"
++                android:visibility="gone" />
++
++        </FrameLayout>
++
++    </LinearLayout>
+ 
+     <include layout="@layout/sud_glif_profile" />
+ 
+@@ -80,7 +101,7 @@
+ 
+     <com.google.android.setupdesign.view.RichTextView
+         android:id="@+id/sud_layout_subtitle"
+-        style="?attr/sudGlifDescriptionStyle"
++        style="@style/BrambleSetupText"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:visibility="gone" />
+diff --git a/external/setupdesign/main/res/values-night-v31/colors.xml b/external/setupdesign/main/res/values-night-v31/colors.xml
+index 2c4c46b..5d30414 100644
+--- a/external/setupdesign/main/res/values-night-v31/colors.xml
++++ b/external/setupdesign/main/res/values-night-v31/colors.xml
+@@ -24,12 +24,12 @@
+   <color name="sud_system_secondary_text">@color/sud_system_neutral2_200</color>
+   <color name="sud_system_tertiary_text_inactive">@color/sud_system_neutral2_400</color>
+   <color name="sud_system_error_warning">@color/sud_error_warning_default_dark</color>
+-  <color name="sud_system_background_surface">@color/sud_system_neutral1_900</color>
++  <color name="sud_system_background_surface">@color/bramble_setup_page</color>
+   <color name="sud_system_accent_icon_text_button">@color/sud_system_accent1_100</color>
+   <color name="sud_system_button_surface">@color/sud_system_accent1_100</color>
+   <color name="sud_system_button_text">@color/sud_system_neutral1_900</color>
+   <color name="sud_system_dividing_line">@color/sud_system_neutral2_300</color>
+-  <color name="sud_system_hyperlink_text">@color/sud_system_accent1_300</color>
++  <color name="sud_system_hyperlink_text">@color/bramble_setup_bar</color>
+   <color name="sud_system_surface">@color/sud_system_neutral1_800</color>
+ 
+ 
+diff --git a/external/setupdesign/main/res/values-night/bramble.xml b/external/setupdesign/main/res/values-night/bramble.xml
+new file mode 100644
+index 0000000..74ee065
+--- /dev/null
++++ b/external/setupdesign/main/res/values-night/bramble.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <color name="bramble_setup_page">#000000</color>
++    <color name="bramble_setup_dim">#9A9A9A</color>
++</resources>
+diff --git a/external/setupdesign/main/res/values-v31/colors.xml b/external/setupdesign/main/res/values-v31/colors.xml
+index 46dcd5e..99ffbd8 100644
+--- a/external/setupdesign/main/res/values-v31/colors.xml
++++ b/external/setupdesign/main/res/values-v31/colors.xml
+@@ -19,14 +19,14 @@
+     tools:keep="@color/sud_system_*">
+   <!-- Default color for BC -->
+ 
+-  <color name="sud_color_accent_glif_v3_dark">#ff669df6</color>
++  <color name="sud_color_accent_glif_v3_dark">@color/bramble_setup_bar</color>
+ 
+-  <color name="sud_color_accent_glif_v3_light">#ff1a73e8</color>
++  <color name="sud_color_accent_glif_v3_light">@color/bramble_setup_bar</color>
+ 
+   <!-- Accent color -->
+   <color name="sud_dynamic_color_accent_glif_v3">@color/sud_dynamic_color_accent_glif_v3_light</color>
+-  <color name="sud_dynamic_color_accent_glif_v3_dark">@color/sud_system_accent1_100</color>
+-  <color name="sud_dynamic_color_accent_glif_v3_light">@color/sud_system_accent1_600</color>
++  <color name="sud_dynamic_color_accent_glif_v3_dark">@color/bramble_setup_bar</color>
++  <color name="sud_dynamic_color_accent_glif_v3_light">@color/bramble_setup_bar</color>
+ 
+ 
+   <color name="sud_error_warning_default_dark">#F28B82</color>
+@@ -113,12 +113,12 @@
+   <color name="sud_system_secondary_text">@color/sud_system_neutral2_700</color>
+   <color name="sud_system_tertiary_text_inactive">@color/sud_system_neutral2_500</color>
+   <color name="sud_system_error_warning">@color/sud_error_warning_default_light</color>
+-  <color name="sud_system_background_surface">@color/sud_system_neutral1_50</color>
++  <color name="sud_system_background_surface">@color/bramble_setup_page</color>
+   <color name="sud_system_accent_icon_text_button">@color/sud_system_accent1_600</color>
+   <color name="sud_system_button_surface">@color/sud_system_accent1_100</color>
+   <color name="sud_system_button_text">@color/sud_system_neutral1_900</color>
+   <color name="sud_system_dividing_line">@color/sud_system_neutral2_300</color>
+-  <color name="sud_system_hyperlink_text">@color/sud_system_accent1_600</color>
++  <color name="sud_system_hyperlink_text">@color/bramble_setup_bar</color>
+   <color name="sud_system_surface">@color/sud_system_neutral1_50</color>
+ 
+ 
+diff --git a/external/setupdesign/main/res/values-v34/colors.xml b/external/setupdesign/main/res/values-v34/colors.xml
+index df7cd49..1151350 100644
+--- a/external/setupdesign/main/res/values-v34/colors.xml
++++ b/external/setupdesign/main/res/values-v34/colors.xml
+@@ -18,7 +18,7 @@
+ <resources xmlns:tools="http://schemas.android.com/tools"
+     tools:keep="@color/sud_system_*">
+   <!-- Accent color -->
+-  <color name="sud_dynamic_color_accent_glif_v3_dark">@color/sud_system_accent1_300</color>
++  <color name="sud_dynamic_color_accent_glif_v3_dark">@color/bramble_setup_bar</color>
+   <!-- Surface container color -->
+   <color name="sud_system_sc_highest_dark">@android:color/system_surface_container_highest_dark</color>
+ 
+diff --git a/external/setupdesign/main/res/values-v34/dimens.xml b/external/setupdesign/main/res/values-v34/dimens.xml
+index 84b245c..a05bc60 100644
+--- a/external/setupdesign/main/res/values-v34/dimens.xml
++++ b/external/setupdesign/main/res/values-v34/dimens.xml
+@@ -16,7 +16,7 @@
+ -->
+ 
+ <resources>
+-  <dimen name="sud_glif_margin_start_material_you">24dp</dimen>
++  <dimen name="sud_glif_margin_start_material_you">16dp</dimen>
+   <dimen name="sud_glif_description_text_size_material_you">14sp</dimen>
+   <dimen name="sud_description_text_size">14sp</dimen>
+ </resources>
+\ No newline at end of file
+diff --git a/external/setupdesign/main/res/values/bramble.xml b/external/setupdesign/main/res/values/bramble.xml
+new file mode 100644
+index 0000000..09db90c
+--- /dev/null
++++ b/external/setupdesign/main/res/values/bramble.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <color name="bramble_setup_bar">#0092CC</color>
++    <color name="bramble_setup_page">#FFFFFF</color>
++    <color name="bramble_setup_dim">#6A6A6A</color>
++
++    <!-- BB10 10.3's setup pages: a tall blue bar with the title at the bottom of it and a picture at the end. -->
++    <style name="BrambleSetupTitle">
++        <item name="android:gravity">start|bottom</item>
++        <item name="android:textAlignment">gravity</item>
++        <item name="android:textDirection">locale</item>
++        <item name="android:textColor">@android:color/white</item>
++        <item name="android:textSize">26sp</item>
++        <item name="android:lineSpacingMultiplier">0.92</item>
++        <item name="android:maxLines">3</item>
++        <item name="android:ellipsize">end</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:accessibilityHeading">true</item>
++    </style>
++    <style name="BrambleSetupText">
++        <item name="android:textSize">17sp</item>
++        <item name="android:textColor">?android:attr/textColorPrimary</item>
++        <item name="android:fontFamily">sans-serif</item>
++        <item name="android:gravity">start</item>
++        <item name="android:textAlignment">gravity</item>
++        <item name="android:layout_marginTop">10dp</item>
++        <item name="android:layout_marginStart">?attr/sudMarginStart</item>
++        <item name="android:layout_marginEnd">?attr/sudMarginEnd</item>
++        <item name="android:layout_marginBottom">4dp</item>
++    </style>
++</resources>
+diff --git a/external/setupdesign/main/res/values/colors.xml b/external/setupdesign/main/res/values/colors.xml
+index b599ae7..4743bf7 100644
+--- a/external/setupdesign/main/res/values/colors.xml
++++ b/external/setupdesign/main/res/values/colors.xml
+@@ -41,8 +41,8 @@
+     <!-- GLIF colors -->
+     <color name="sud_color_accent_glif_dark">#ff4285f4</color>
+     <color name="sud_color_accent_glif_light">#ff4285f4</color>
+-    <color name="sud_color_accent_glif_v3_dark">#ff8ab4f8</color>
+-    <color name="sud_color_accent_glif_v3_light">#ff1a73e8</color>
++    <color name="sud_color_accent_glif_v3_dark">@color/bramble_setup_bar</color>
++    <color name="sud_color_accent_glif_v3_light">@color/bramble_setup_bar</color>
+     <color name="sud_glif_background_color_dark">#ff000000</color>
+     <color name="sud_glif_background_color_light">#ffffffff</color>
+     <color name="sud_glif_edit_text_bg_dark_color">#ff202124</color>
+@@ -65,8 +65,8 @@
+     <color name="sud_color_error_text_light">#ffd93025</color>
+ 
+ 
+-    <color name="sud_dynamic_color_accent_glif_v3_dark">@color/sud_color_accent_glif_v3_dark</color>
+-    <color name="sud_dynamic_color_accent_glif_v3_light">@color/sud_color_accent_glif_v3_light</color>
++    <color name="sud_dynamic_color_accent_glif_v3_dark">@color/bramble_setup_bar</color>
++    <color name="sud_dynamic_color_accent_glif_v3_light">@color/bramble_setup_bar</color>
+ 
+ 
+ 
+diff --git a/external/setupdesign/main/res/values/dimens.xml b/external/setupdesign/main/res/values/dimens.xml
+index 1becdde..622721c 100644
+--- a/external/setupdesign/main/res/values/dimens.xml
++++ b/external/setupdesign/main/res/values/dimens.xml
+@@ -37,9 +37,9 @@
+ 
+     <dimen name="sud_glif_button_corner_radius">2dp</dimen>
+     <!-- Calculated by (sud_glif_margin_start - 4dp internal padding of button) -->
+-    <dimen name="sud_glif_button_margin_end">20dp</dimen>
++    <dimen name="sud_glif_button_margin_end">16dp</dimen>
+     <!-- Calculated by (sud_glif_margin_start - sud_glif_button_padding) -->
+-    <dimen name="sud_glif_button_margin_start">8dp</dimen>
++    <dimen name="sud_glif_button_margin_start">16dp</dimen>
+     <dimen name="sud_glif_button_padding">16dp</dimen>
+     <dimen name="sud_glif_button_min_height">48dp</dimen>
+     <!-- Negative of sud_glif_button_padding -->
+@@ -47,11 +47,11 @@
+     <dimen name="sud_glif_footer_padding_vertical">8dp</dimen>
+     <dimen name="sud_glif_footer_padding_start">8dp</dimen>
+     <!-- Calculated by (sud_glif_margin_end - 4dp internal padding of button) -->
+-    <dimen name="sud_glif_footer_padding_end">20dp</dimen>
++    <dimen name="sud_glif_footer_padding_end">8dp</dimen>
+     <dimen name="sud_glif_footer_bar_min_height">72dp</dimen>
+     <dimen name="sud_glif_footer_button_middle_spacing">0dp</dimen>
+-    <dimen name="sud_glif_margin_start">24dp</dimen>
+-    <dimen name="sud_glif_margin_end">24dp</dimen>
++    <dimen name="sud_glif_margin_start">16dp</dimen>
++    <dimen name="sud_glif_margin_end">16dp</dimen>
+     <dimen name="sud_glif_icon_margin_top">56dp</dimen>
+     <dimen name="sud_glif_content_padding_top">0dp</dimen>
+     <dimen name="sud_horizontal_icon_height">32dp</dimen>
+@@ -210,8 +210,8 @@
+     <dimen name="sud_header_title_line_spacing_extra_material_you">8sp</dimen>
+ 
+     <!-- Page Margins Material You -->
+-    <dimen name="sud_glif_margin_start_material_you">40dp</dimen>
+-    <dimen name="sud_glif_margin_end_material_you">24dp</dimen>
++    <dimen name="sud_glif_margin_start_material_you">16dp</dimen>
++    <dimen name="sud_glif_margin_end_material_you">16dp</dimen>
+ 
+     <!-- Footer Button Material You-->
+     <dimen name="sud_footer_bar_button_radius_material_you">20dp</dimen>
+@@ -220,10 +220,10 @@
+     <dimen name="sud_glif_primary_button_button_margin_start_material_you">0dp</dimen>
+ 
+     <!-- Footer Bar Material You -->
+-    <dimen name="sud_glif_footer_bar_padding_vertical_material_you">6dp</dimen>
++    <dimen name="sud_glif_footer_bar_padding_vertical_material_you">8dp</dimen>
+     <dimen name="sud_glif_footer_bar_padding_start_material_you">8dp</dimen>
+     <!-- Calculated by (sud_glif_margin_end - 4dp internal padding of button) -->
+-    <dimen name="sud_glif_footer_bar_padding_end_material_you">20dp</dimen>
++    <dimen name="sud_glif_footer_bar_padding_end_material_you">8dp</dimen>
+     <dimen name="sud_glif_footer_bar_min_height_material_you">72dp</dimen>
+ 
+     <!-- Header Area Material You -->
+diff --git a/external/setupdesign/main/res/values/styles.xml b/external/setupdesign/main/res/values/styles.xml
+index bcbf487..9fad472 100644
+--- a/external/setupdesign/main/res/values/styles.xml
++++ b/external/setupdesign/main/res/values/styles.xml
+@@ -1266,6 +1266,8 @@
+         <item name="android:paddingLeft">@dimen/sud_radio_button_padding_start</item>
+         <item name="android:paddingStart" tools:ignore="NewApi">@dimen/sud_radio_button_padding_start</item>
+         <item name="android:textAppearance">@style/TextAppearance.SudDescription</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textColor">?android:attr/textColorPrimary</item>
+     </style>
+ 
+     <!-- Ignore UnusedResources: used by clients -->
+@@ -1278,6 +1280,8 @@
+         <item name="android:paddingLeft">@dimen/sud_check_box_padding_start</item>
+         <item name="android:paddingStart" tools:ignore="NewApi">@dimen/sud_check_box_padding_start</item>
+         <item name="android:textAppearance">@style/TextAppearance.SudDescription</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textColor">?android:attr/textColorPrimary</item>
+     </style>
+ 
+     <!-- Ignore UnusedResources: used by clients -->
+@@ -1406,15 +1410,23 @@
+         <item name="buttonStyle">@style/SudGlifButton.Primary</item>
+ 
+         <!-- Values used in styles -->
+-        <item name="android:fontFamily">?attr/sudButtonFontFamily</item>
+         <item name="android:paddingLeft">@dimen/sud_glif_button_padding</item>
+         <item name="android:paddingRight">@dimen/sud_glif_button_padding</item>
+-        <item name="android:textAllCaps">?attr/sudButtonAllCaps</item>
+         <item name="textAllCaps">?attr/sudButtonAllCaps</item>
+-        <item name="android:stateListAnimator">@null</item>
+ 
+         <!-- Values used in themes -->
+         <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sudButtonCornerRadius</item>
++        <item name="android:background">@drawable/bramble_setup_main_button</item>
++        <item name="android:textColor">@color/bramble_setup_main_text</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textAllCaps">false</item>
++        <item name="android:minHeight">46dp</item>
++        <item name="android:paddingTop">0dp</item>
++        <item name="android:paddingBottom">0dp</item>
++        <item name="android:gravity">center</item>
++        <item name="android:maxLines">2</item>
++        <item name="android:stateListAnimator">@null</item>
+     </style>
+ 
+     <style name="SudGlifButton.Secondary" parent="Widget.AppCompat.Button.Borderless.Colored">
+@@ -1426,17 +1438,26 @@
+         <item name="buttonStyle">@style/SudGlifButton.Secondary</item>
+ 
+         <!-- Values used in styles -->
+-        <item name="android:fontFamily">?attr/sudButtonFontFamily</item>
+         <item name="android:minWidth">0dp</item>
+         <item name="android:paddingLeft">@dimen/sud_glif_button_padding</item>
+         <item name="android:paddingRight">@dimen/sud_glif_button_padding</item>
+-        <item name="android:textAllCaps">?attr/sudButtonAllCaps</item>
+         <item name="textAllCaps">?attr/sudButtonAllCaps</item>
+ 
+         <!-- Values used in themes -->
+         <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sudButtonCornerRadius</item>
+         <item name="android:colorControlHighlight" tools:targetApi="lollipop">@color/sud_flat_button_highlight</item>
+         <item name="colorControlHighlight">@color/sud_flat_button_highlight</item>
++        <item name="android:background">@drawable/bramble_setup_side_button</item>
++        <item name="android:textColor">@color/bramble_setup_side_text</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textAllCaps">false</item>
++        <item name="android:minHeight">46dp</item>
++        <item name="android:paddingTop">0dp</item>
++        <item name="android:paddingBottom">0dp</item>
++        <item name="android:gravity">center</item>
++        <item name="android:maxLines">2</item>
++        <item name="android:stateListAnimator">@null</item>
+     </style>
+ 
+     <!-- The start and end paddings are asymmetric because start buttons are borderless buttons
+diff --git a/external/setupdesign/main/src/com/google/android/setupdesign/template/IconMixin.java b/external/setupdesign/main/src/com/google/android/setupdesign/template/IconMixin.java
+index e4c0f9b..3381ec2 100644
+--- a/external/setupdesign/main/src/com/google/android/setupdesign/template/IconMixin.java
++++ b/external/setupdesign/main/src/com/google/android/setupdesign/template/IconMixin.java
+@@ -120,6 +120,7 @@ public class IconMixin implements Mixin {
+         }
+       }
+       iconView.setImageDrawable(icon);
++      whiten();
+       if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+         iconView.setVisibility(icon != null ? View.VISIBLE : View.INVISIBLE);
+       } else {
+@@ -142,6 +143,7 @@ public class IconMixin implements Mixin {
+       // Note: setImageResource on the ImageView is overridden in AppCompatImageView for
+       // support lib users, which enables vector drawable compat to work on versions pre-L.
+       iconView.setImageResource(icon);
++      whiten();
+       if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+         iconView.setVisibility(icon != 0 ? View.VISIBLE : View.INVISIBLE);
+       } else {
+@@ -184,9 +186,21 @@ public class IconMixin implements Mixin {
+    * @param tint The color to tint the icon
+    */
+   public void setIconTint(@ColorInt int tint) {
+-    final ImageView iconView = getView();
+-    if (iconView != null) {
+-      iconView.setColorFilter(tint);
++    whiten();
++  }
++
++  /** The bar is blue, so a one-colour picture is white on it. A photo or an app's icon stays as it is. */
++  private void whiten() {
++    ImageView iconView = getView();
++    if (iconView == null) {
++      return;
++    }
++    Drawable icon = iconView.getDrawable();
++    if (icon instanceof android.graphics.drawable.BitmapDrawable
++        || icon instanceof android.graphics.drawable.AdaptiveIconDrawable) {
++      iconView.clearColorFilter();
++    } else {
++      iconView.setColorFilter(Color.WHITE);
+     }
+   }
+ 

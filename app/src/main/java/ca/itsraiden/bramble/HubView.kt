@@ -169,6 +169,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
         if (SystemFeed.now != null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
         if (!Powers.switcher(context)) null else MusicKeys.on(context).let { on -> MenuItem(R.drawable.i_volume, if (on) "Music shortcuts: on" else "Music shortcuts: off", on) { MusicKeys.set(context, !on) } },
+        MenuItem(R.drawable.i_open, "Take the tour") { host.start(Intent(context, TourActivity::class.java)) },
         MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(filter) }))
 
     private fun itemMenu(i: HubItem) {

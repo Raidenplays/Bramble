@@ -260,13 +260,15 @@
      /** Registered action IDs, the same names the settings app saves. */
      private void run(String action) {
          if ("flashlight".equals(action)) {
-@@ -324,14 +462,40 @@
+@@ -324,14 +462,42 @@
          }
          KeyguardManager keyguard = mContext.getSystemService(KeyguardManager.class);
          if (keyguard == null || keyguard.isKeyguardLocked()) return;
 -        if ("notifications".equals(action)) {
 -            StatusBarManager bar = mContext.getSystemService(StatusBarManager.class);
 -            if (bar != null) bar.expandNotificationsPanel();
++        if (Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                Settings.Secure.USER_SETUP_COMPLETE, 0, UserHandle.USER_CURRENT) == 0) return;
 +        if ("lock".equals(action)) {
 +            PowerManager power = mContext.getSystemService(PowerManager.class);
 +            if (power != null) power.goToSleep(SystemClock.uptimeMillis());

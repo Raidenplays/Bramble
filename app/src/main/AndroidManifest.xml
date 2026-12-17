@@ -62,6 +62,11 @@
         <!-- Opened by three taps on the BrambleOS version in About phone. -->
         <activity android:name=".EggActivity" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait" android:excludeFromRecents="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" />
+        <!-- The last step of setup. Also in the Hub's menu. -->
+        <activity android:name=".TourActivity" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait" android:excludeFromRecents="true"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
+            <intent-filter><action android:name="ca.itsraiden.bramble.TOUR" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
         <service android:name=".NotifService" android:exported="true" android:label="Bramble Hub"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>

@@ -28,6 +28,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **Hub keys**: C compose, S search, U next unread, T top, B bottom. In a message: R reply, N and P next and previous, W file.
 - **Lock screen** with a big clock, new messages down the left, music and the camera. Swipe up to unlock. Android's own lock stays underneath and handles the PIN and fingerprint.
 - **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
+- **The tour** at the end of setup has you try each swipe, like BB10 did. It's in the Hub's menu too.
 - **The home button only reads your finger**, since a swipe leaves an app. Hold it to go home.
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
 - **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.

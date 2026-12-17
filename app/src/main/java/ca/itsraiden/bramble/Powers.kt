@@ -27,6 +27,10 @@ object Powers {
     private val taskApi by lazy { Class.forName("android.app.IActivityTaskManager") }
     private val tasks by lazy { Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!! }
 
+    private var ready = false
+    /** Whether the phone has been through setup. Until then a swipe would be a way out of it. */
+    fun setUp(c: Context): Boolean { if (!ready) ready = runCatching { android.provider.Settings.Secure.getInt(c.contentResolver, "user_setup_complete", 0) == 1 }.getOrDefault(true); return ready }
+
     class Task(val id: Int, val pkg: String)
     @Suppress("DEPRECATION")
     fun recent(c: Context, max: Int): List<Task> = attempt("recent tasks") {

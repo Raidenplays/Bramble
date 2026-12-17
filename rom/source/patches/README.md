@@ -9,13 +9,14 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0112` to `0126` give every other built-in app the same look, after BB10 10.3 (the Classic's): light title bars with a blue rule, light tabs, round main buttons, switches, menus and dialogs. The look itself isn't in them. They point each app at `vendor/bramble/kit`, so change it there (`make.py`) and every app follows.
 
 - `0127` gives the phone's own keys a word bar: suggestions, autocorrect, an emoji button, and the keyboard's dark theme in BB10's colours. `PhysicalTyping.java` is the heart of it.
-- `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator. It also makes the fingerprint reader only that: a touch no longer goes home, holding it does, and neither happens while a finger is being read. And it presses the menu key when Bramble's app menu asks.
+- `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator. It also makes the fingerprint reader only that: a touch no longer goes home, holding it does, and neither happens while a finger is being read. And it presses the menu key when Bramble's app menu asks. Until the phone is set up, only the flashlight works.
 
 - `0129` is the status bar, laid out like BB10's: battery on the left, the clock in the middle with a small AM or PM, Wi-Fi and signal on the right, all white. The strip is black over a light app and lets a dark one show through a little. The Wi-Fi and signal drawings are in `vendor/bramble/look/systemui`.
 - `0130` teaches text layout, and the build's own font check, about Emoji 17 and 18. `0131` puts them in the keyboard's emoji picker. The emoji themselves are in `vendor/bramble/fonts/BrambleEmoji.ttf`, made from `art/emoji`.
 - `0132` stops the keyboard's swipe guard from throwing away letters in the middle of typing.
 - `0133` adds skin tones to the keyboard's emoji picker: hold an emoji to choose. `EmojiTones.java` is made from Unicode 18's list.
 - `0134` switches the phone's recovery to Bramble's menu (`vendor/bramble/recovery`), stops it restarting by itself after 4 minutes, and lets the guard in `vendor/bramble/recovery/keep` put it back if something replaces it.
+- `0135` is setup: BrambleOS's own welcome and finish pages, and the tour as the last step (`Tour.kt` in the launcher). The page asking to send usage numbers to LineageOS is gone, and they stay off. `0136` gives every setup page BB10's tall blue bar, the ones that belong to Settings too, and `0137` the two buttons along the bottom.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

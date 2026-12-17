@@ -1,0 +1,329 @@
+diff --git a/external/setupcompat/main/java/com/google/android/setupcompat/template/FooterBarMixin.java b/external/setupcompat/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
+index be2bfd8..51604ac 100644
+--- a/external/setupcompat/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
++++ b/external/setupcompat/main/java/com/google/android/setupcompat/template/FooterBarMixin.java
+@@ -913,10 +913,6 @@ public class FooterBarMixin implements Mixin {
+       }
+       buttonContainer.addView(tempSecondaryButton);
+     }
+-    if (!isFooterButtonAlignedEnd() && !PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+-      addSpace();
+-    }
+-
+     if (PartnerConfigHelper.isGlifExpressiveEnabled(context) && tempTertiaryButton != null) {
+       if (isBothButtons(tempPrimaryButton, tempSecondaryButton)) {
+         buttonContainer.addView(tempTertiaryButton);
+@@ -932,12 +928,27 @@ public class FooterBarMixin implements Mixin {
+     setEvenlyWeightedButtons(tempPrimaryButton, tempSecondaryButton, isEvenlyWeightedButtons);
+     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+       setButtonWidthForExpressiveStyle();
++    } else {
++      shareRow(tempSecondaryButton, tempPrimaryButton != null);
++      shareRow(tempPrimaryButton, false);
+     }
+     if (VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
+       buttonContainer.requestApplyInsets();
+     }
+   }
+ 
++  /** Half of the row each, or all of it for a button on its own. */
++  private void shareRow(Button button, boolean more) {
++    if (button == null) {
++      return;
++    }
++    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
++    if (more) {
++      params.setMarginEnd(Math.round(8 * context.getResources().getDisplayMetrics().density));
++    }
++    button.setLayoutParams(params);
++  }
++
+   private void setEvenlyWeightedButtons(
+       Button primaryButton, Button secondaryButton, boolean isEvenlyWeighted) {
+     if (primaryButton != null && secondaryButton != null && isEvenlyWeighted) {
+@@ -1393,10 +1404,8 @@ public class FooterBarMixin implements Mixin {
+     // If sets background color to full transparent, the button changes to colored borderless ink
+     // button style.
+     if (applyPartnerResources) {
+-      int color = PartnerConfigHelper.get(context).getColor(context, buttonBackgroundColorConfig);
+-      // If the color is transparent or dynamic color is applied for secondary button, use the
+-      // secondary button style.
+-      if (color == Color.TRANSPARENT || (!usePrimaryStyle && applyDynamicColor)) {
++      // The main button is always the blue one.
++      if (!usePrimaryStyle) {
+         overrideTheme =
+             PartnerConfigHelper.isGlifExpressiveEnabled(context)
+                 ? R.style.SucGlifMaterialButton_Secondary
+diff --git a/external/setupcompat/main/java/com/google/android/setupcompat/view/ButtonBarLayout.java b/external/setupcompat/main/java/com/google/android/setupcompat/view/ButtonBarLayout.java
+index 4b37bf8..612bc14 100644
+--- a/external/setupcompat/main/java/com/google/android/setupcompat/view/ButtonBarLayout.java
++++ b/external/setupcompat/main/java/com/google/android/setupcompat/view/ButtonBarLayout.java
+@@ -74,7 +74,10 @@ public class ButtonBarLayout extends LinearLayout {
+ 
+     final boolean childrenLargerThanContainer =
+         ((widthSize > 0) && (getMeasuredWidth() > widthSize)) || stackedButtonForExpressiveStyle;
+-    if (!isFooterButtonsEvenlyWeighted(getContext()) && childrenLargerThanContainer) {
++    // Ours always share the row, half each.
++    if (stackedButtonForExpressiveStyle
++        && !isFooterButtonsEvenlyWeighted(getContext())
++        && childrenLargerThanContainer) {
+       setStacked(true);
+ 
+       // Measure again in the new orientation.
+diff --git a/external/setupcompat/main/res/color/bramble_setup_main_text.xml b/external/setupcompat/main/res/color/bramble_setup_main_text.xml
+new file mode 100644
+index 0000000..2d2a729
+--- /dev/null
++++ b/external/setupcompat/main/res/color/bramble_setup_main_text.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_enabled="false" android:color="@color/bramble_setup_ink_off"/>
++    <item android:color="@android:color/white"/>
++</selector>
+diff --git a/external/setupcompat/main/res/color/bramble_setup_side_text.xml b/external/setupcompat/main/res/color/bramble_setup_side_text.xml
+new file mode 100644
+index 0000000..5b40e07
+--- /dev/null
++++ b/external/setupcompat/main/res/color/bramble_setup_side_text.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_enabled="false" android:color="@color/bramble_setup_ink_off"/>
++    <item android:color="@color/bramble_setup_ink"/>
++</selector>
+diff --git a/external/setupcompat/main/res/drawable/bramble_setup_main_button.xml b/external/setupcompat/main/res/drawable/bramble_setup_main_button.xml
+new file mode 100644
+index 0000000..d2664f7
+--- /dev/null
++++ b/external/setupcompat/main/res/drawable/bramble_setup_main_button.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_enabled="false" android:drawable="@color/bramble_setup_side"/>
++    <item android:state_pressed="true" android:drawable="@color/bramble_setup_main_pressed"/>
++    <item android:state_focused="true" android:drawable="@color/bramble_setup_main_pressed"/>
++    <item android:drawable="@color/bramble_setup_main"/>
++</selector>
+diff --git a/external/setupcompat/main/res/drawable/bramble_setup_side_button.xml b/external/setupcompat/main/res/drawable/bramble_setup_side_button.xml
+new file mode 100644
+index 0000000..f907791
+--- /dev/null
++++ b/external/setupcompat/main/res/drawable/bramble_setup_side_button.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_pressed="true" android:drawable="@color/bramble_setup_side_pressed"/>
++    <item android:state_focused="true" android:drawable="@color/bramble_setup_side_pressed"/>
++    <item android:drawable="@color/bramble_setup_side"/>
++</selector>
+diff --git a/external/setupcompat/main/res/values-land/dimens.xml b/external/setupcompat/main/res/values-land/dimens.xml
+index 57c9372..c5d0285 100644
+--- a/external/setupcompat/main/res/values-land/dimens.xml
++++ b/external/setupcompat/main/res/values-land/dimens.xml
+@@ -1,9 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <dimen name="setup_compat_footer_button_min_height">36.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_padding_bottom">0.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_padding_top">0.0dip</dimen>
+-    <dimen name="setup_design_content_padding_top">32.0dip</dimen>
+-    <dimen name="setup_design_layout_margin_end">32.0dip</dimen>
+-    <dimen name="setup_design_layout_margin_start">32.0dip</dimen>
++    <dimen name="setup_compat_footer_button_min_height">46dp</dimen>
++    <dimen name="setup_compat_footer_button_padding_bottom">8dp</dimen>
++    <dimen name="setup_compat_footer_button_padding_top">8dp</dimen>
++    <dimen name="setup_design_content_padding_top">8dp</dimen>
++    <dimen name="setup_design_layout_margin_end">16dp</dimen>
++    <dimen name="setup_design_layout_margin_start">16dp</dimen>
+ </resources>
+diff --git a/external/setupcompat/main/res/values-night/bramble.xml b/external/setupcompat/main/res/values-night/bramble.xml
+new file mode 100644
+index 0000000..9cbf54e
+--- /dev/null
++++ b/external/setupcompat/main/res/values-night/bramble.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <color name="bramble_setup_side">#323232</color>
++    <color name="bramble_setup_side_pressed">#4A4A4A</color>
++    <color name="bramble_setup_ink">#F2F2F2</color>
++    <color name="bramble_setup_ink_off">#7A7A7A</color>
++</resources>
+diff --git a/external/setupcompat/main/res/values/bramble.xml b/external/setupcompat/main/res/values/bramble.xml
+new file mode 100644
+index 0000000..51a40fc
+--- /dev/null
++++ b/external/setupcompat/main/res/values/bramble.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS. SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <color name="bramble_setup_main">#0092CC</color>
++    <color name="bramble_setup_main_pressed">#087099</color>
++    <color name="bramble_setup_side">#ECECEC</color>
++    <color name="bramble_setup_side_pressed">#D0D0D0</color>
++    <color name="bramble_setup_ink">#262626</color>
++    <color name="bramble_setup_ink_off">#9A9A9A</color>
++</resources>
+diff --git a/external/setupcompat/main/res/values/config.xml b/external/setupcompat/main/res/values/config.xml
+index 218b669..26b7a86 100644
+--- a/external/setupcompat/main/res/values/config.xml
++++ b/external/setupcompat/main/res/values/config.xml
+@@ -26,41 +26,41 @@
+     <!-- Pixel theme -->
+     <string name="setup_design_layout_gravity">start</string>
+     <integer name="setup_design_header_auto_size_max_line_of_max_size">2</integer>
+-    <dimen name="setup_compat_footer_button_min_height">56.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_padding_bottom">6.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_padding_top">6.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_radius">26.0dip</dimen>
+-    <dimen name="setup_compat_footer_button_text_size">14.0sp</dimen>
++    <dimen name="setup_compat_footer_button_min_height">46dp</dimen>
++    <dimen name="setup_compat_footer_button_padding_bottom">8dp</dimen>
++    <dimen name="setup_compat_footer_button_padding_top">8dp</dimen>
++    <dimen name="setup_compat_footer_button_radius">0dp</dimen>
++    <dimen name="setup_compat_footer_button_text_size">17sp</dimen>
+     <dimen name="setup_design_content_info_icon_margin_end">16.0dip</dimen>
+     <dimen name="setup_design_content_info_icon_size">18.0dip</dimen>
+-    <dimen name="setup_design_content_info_line_spacing_extra">8.0sp</dimen>
++    <dimen name="setup_design_content_info_line_spacing_extra">2sp</dimen>
+     <dimen name="setup_design_content_info_padding_bottom">16.0dip</dimen>
+     <dimen name="setup_design_content_info_padding_top">16.0dip</dimen>
+-    <dimen name="setup_design_content_info_text_size">16.0sp</dimen>
+-    <dimen name="setup_design_content_padding_top">8.0dip</dimen>
+-    <dimen name="setup_design_content_text_size">18.0sp</dimen>
+-    <dimen name="setup_design_description_text_margin_bottom">0.0dip</dimen>
+-    <dimen name="setup_design_description_text_margin_top">24.0dip</dimen>
+-    <dimen name="setup_design_description_text_size">18.0sp</dimen>
++    <dimen name="setup_design_content_info_text_size">15sp</dimen>
++    <dimen name="setup_design_content_padding_top">8dp</dimen>
++    <dimen name="setup_design_content_text_size">17sp</dimen>
++    <dimen name="setup_design_description_text_margin_bottom">4dp</dimen>
++    <dimen name="setup_design_description_text_margin_top">10dp</dimen>
++    <dimen name="setup_design_description_text_size">17sp</dimen>
+     <dimen name="setup_design_header_auto_size_line_spacing_extra">8.0sp</dimen>
+     <dimen name="setup_design_header_auto_size_max_text_size">36.0sp</dimen>
+     <dimen name="setup_design_header_auto_size_min_text_size">28.0sp</dimen>
+-    <dimen name="setup_design_header_container_margin_bottom">24.0dip</dimen>
++    <dimen name="setup_design_header_container_margin_bottom">0dp</dimen>
+     <dimen name="setup_design_header_text_margin_bottom">0.0dip</dimen>
+-    <dimen name="setup_design_header_text_margin_top">24.0dip</dimen>
+-    <dimen name="setup_design_header_text_size">36.0sp</dimen>
+-    <dimen name="setup_design_icon_margin_top">32.0dip</dimen>
+-    <dimen name="setup_design_icon_size">48.0dip</dimen>
+-    <dimen name="setup_design_items_min_height">72.0dip</dimen>
+-    <dimen name="setup_design_items_padding_bottom">16.0dip</dimen>
+-    <dimen name="setup_design_items_padding_top">16.0dip</dimen>
+-    <dimen name="setup_design_items_summary_margin_top">4.0dip</dimen>
++    <dimen name="setup_design_header_text_margin_top">0dp</dimen>
++    <dimen name="setup_design_header_text_size">26sp</dimen>
++    <dimen name="setup_design_icon_margin_top">0dp</dimen>
++    <dimen name="setup_design_icon_size">44dp</dimen>
++    <dimen name="setup_design_items_min_height">58dp</dimen>
++    <dimen name="setup_design_items_padding_bottom">9dp</dimen>
++    <dimen name="setup_design_items_padding_top">9dp</dimen>
++    <dimen name="setup_design_items_summary_margin_top">2dp</dimen>
+     <dimen name="setup_design_items_summary_text_size">14.0sp</dimen>
+-    <dimen name="setup_design_items_title_text_size">20.0sp</dimen>
+-    <dimen name="setup_design_layout_margin_end">24.0dip</dimen>
+-    <dimen name="setup_design_layout_margin_start">40.0dip</dimen>
+-    <bool name="setup_design_header_auto_size_enabled">true</bool>
+-    <bool name="setup_design_items_divider_shown">false</bool>
++    <dimen name="setup_design_items_title_text_size">18sp</dimen>
++    <dimen name="setup_design_layout_margin_end">16dp</dimen>
++    <dimen name="setup_design_layout_margin_start">16dp</dimen>
++    <bool name="setup_design_header_auto_size_enabled">false</bool>
++    <bool name="setup_design_items_divider_shown">true</bool>
+     <bool name="setup_compat_light_navigation_bar">true</bool>
+     <bool name="setup_compat_light_status_bar">true</bool>
+ </resources>
+diff --git a/external/setupcompat/main/res/values/styles.xml b/external/setupcompat/main/res/values/styles.xml
+index c4a2ed4..52cca44 100644
+--- a/external/setupcompat/main/res/values/styles.xml
++++ b/external/setupcompat/main/res/values/styles.xml
+@@ -27,14 +27,14 @@
+         <item name="android:clipChildren">false</item>
+         <item name="android:clipToPadding">false</item>
+         <item name="android:gravity">center_vertical</item>
+-        <item name="android:minHeight">?attr/sucFooterBarMinHeight</item>
++        <item name="android:minHeight">0dp</item>
+         <item name="android:orientation">horizontal</item>
+-        <item name="android:paddingTop">?attr/sucFooterBarPaddingVertical</item>
+-        <item name="android:paddingBottom">?attr/sucFooterBarPaddingVertical</item>
+-        <item name="android:paddingEnd" tools:ignore="NewApi">?attr/sucFooterBarPaddingEnd</item>
+-        <item name="android:paddingLeft">?attr/sucFooterBarPaddingStart</item>
+-        <item name="android:paddingRight">?attr/sucFooterBarPaddingEnd</item>
+-        <item name="android:paddingStart" tools:ignore="NewApi">?attr/sucFooterBarPaddingStart</item>
++        <item name="android:paddingTop">8dp</item>
++        <item name="android:paddingBottom">8dp</item>
++        <item name="android:paddingEnd" tools:ignore="NewApi">8dp</item>
++        <item name="android:paddingLeft">8dp</item>
++        <item name="android:paddingRight">8dp</item>
++        <item name="android:paddingStart" tools:ignore="NewApi">8dp</item>
+     </style>
+ 
+     <style name="SucPartnerCustomizationButton.Primary" parent="android:Widget.Material.Button.Colored">
+@@ -45,16 +45,24 @@
+         <item name="android:theme">@style/SucPartnerCustomizationButton.Primary</item>
+ 
+         <!-- Values used in styles -->
+-        <item name="android:fontFamily">?attr/sucFooterBarButtonFontFamily</item>
+         <item name="android:paddingLeft">?attr/sucFooterButtonPaddingStart</item>
+         <item name="android:paddingStart" tools:ignore="NewApi">?attr/sucFooterButtonPaddingStart</item>
+         <item name="android:paddingRight">?attr/sucFooterButtonPaddingEnd</item>
+         <item name="android:paddingEnd" tools:ignore="NewApi">?attr/sucFooterButtonPaddingEnd</item>
+-        <item name="android:textAllCaps">?attr/sucFooterBarButtonAllCaps</item>
+-        <item name="android:stateListAnimator" tools:ignore="NewApi">@null</item>
+ 
+         <!-- Values used in themes -->
+         <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sucFooterBarButtonCornerRadius</item>
++        <item name="android:background">@drawable/bramble_setup_main_button</item>
++        <item name="android:textColor">@color/bramble_setup_main_text</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textAllCaps">false</item>
++        <item name="android:minHeight">46dp</item>
++        <item name="android:paddingTop">0dp</item>
++        <item name="android:paddingBottom">0dp</item>
++        <item name="android:gravity">center</item>
++        <item name="android:maxLines">2</item>
++        <item name="android:stateListAnimator">@null</item>
+     </style>
+ 
+     <style name="SucPartnerCustomizationButton.Secondary" parent="android:Widget.Material.Button.Borderless.Colored">
+@@ -65,18 +73,27 @@
+         <item name="android:theme">@style/SucPartnerCustomizationButton.Secondary</item>
+ 
+         <!-- Values used in styles -->
+-        <item name="android:fontFamily">?attr/sucFooterBarButtonFontFamily</item>
+         <item name="android:minWidth">0dp</item>
+         <item name="android:paddingLeft">?attr/sucFooterButtonPaddingStart</item>
+         <item name="android:paddingStart" tools:ignore="NewApi">?attr/sucFooterButtonPaddingStart</item>
+         <item name="android:paddingRight">?attr/sucFooterButtonPaddingEnd</item>
+         <item name="android:paddingEnd" tools:ignore="NewApi">?attr/sucFooterButtonPaddingEnd</item>
+-        <item name="android:textAllCaps">?attr/sucFooterBarButtonAllCaps</item>
+ 
+         <!-- Values used in themes -->
+         <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sucFooterBarButtonCornerRadius</item>
+         <item name="android:colorControlHighlight" tools:targetApi="lollipop">@color/suc_customization_button_highlight_ripple</item>
+         <item name="sucFooterBarButtonColorControlHighlight">@color/suc_customization_button_highlight_ripple</item>
++        <item name="android:background">@drawable/bramble_setup_side_button</item>
++        <item name="android:textColor">@color/bramble_setup_side_text</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:textSize">17sp</item>
++        <item name="android:textAllCaps">false</item>
++        <item name="android:minHeight">46dp</item>
++        <item name="android:paddingTop">0dp</item>
++        <item name="android:paddingBottom">0dp</item>
++        <item name="android:gravity">center</item>
++        <item name="android:maxLines">2</item>
++        <item name="android:stateListAnimator">@null</item>
+     </style>
+ 
+     <style name="SucGlifMaterialButton.Primary" parent="Widget.Material3.Button">
