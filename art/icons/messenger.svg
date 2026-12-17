@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="720" height="720">
+<defs>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="54" y1="18" x2="54" y2="90"><stop offset="0" stop-color="#4C5561"/><stop offset="1" stop-color="#12151A"/></linearGradient>
+<linearGradient id="k" gradientUnits="userSpaceOnUse" x1="68" y1="42" x2="68" y2="76"><stop offset="0" stop-color="#35B4E6"/><stop offset="1" stop-color="#06699A"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="46" y1="27" x2="50" y2="76"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5DCE4"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" fill="url(#bg)"/>
+<!-- the other phone's bubble, with a leaf for a tail -->
+<path d="M50,44 L78.4,44 C81.8,44 83.6,46 83.6,49.2 L83.6,70 C83.6,73.2 81.8,75.2 78.4,75.2 L50,75.2 C46.6,75.2 44.8,73.2 44.8,70 L44.8,49.2 C44.8,46 46.6,44 50,44Z" fill="#000000" fill-opacity=".3"/>
+<path d="M66.6,71 C75.6,70.6 81.4,76 80.6,86 C71.8,85.8 66.2,80.4 66.6,71Z" fill="#8ADBA9"/>
+<path d="M66.6,71 C71.4,75 76,80 80.6,86 C71.8,85.8 66.2,80.4 66.6,71Z" fill="#57B17E"/>
+<path d="M50,42 L78.4,42 C81.8,42 83.6,44 83.6,47.2 L83.6,68 C83.6,71.2 81.8,73.2 78.4,73.2 L50,73.2 C46.6,73.2 44.8,71.2 44.8,68 L44.8,47.2 C44.8,44 46.6,42 50,42Z" fill="url(#k)"/>
+<!-- ours -->
+<path d="M30.4,27.6 L67,27.6 C70.6,27.6 72.6,29.8 72.6,33.2 L72.6,60.4 C72.6,63.8 70.6,66 67,66 L46,66 C43.6,71.4 38.6,76 30.4,79 C33.6,74.6 34.4,70.2 33.8,66 L30.4,66 C26.8,66 24.8,63.8 24.8,60.4 L24.8,33.2 C24.8,29.8 26.8,27.6 30.4,27.6Z" fill="#000000" fill-opacity=".32"/>
+<path d="M30.4,25.6 L67,25.6 C70.6,25.6 72.6,27.8 72.6,31.2 L72.6,58.4 C72.6,61.8 70.6,64 67,64 L46,64 C43.6,69.4 38.6,74 30.4,77 C33.6,72.6 34.4,68.2 33.8,64 L30.4,64 C26.8,64 24.8,61.8 24.8,58.4 L24.8,31.2 C24.8,27.8 26.8,25.6 30.4,25.6Z" fill="url(#b)"/>
+<!-- a bramble berry -->
+<path d="M48.7,35.8 C43.4,36.2 39.8,34.2 38.4,30.2 C43.2,29.4 46.8,31 48.7,35.8Z" fill="#57B17E"/>
+<path d="M48.7,35.8 C54,36.2 57.6,34.2 59,30.2 C54.2,29.4 50.6,31 48.7,35.8Z" fill="#3F9467"/>
+<path d="M48.7,36.2 C47.8,33.2 48,30.8 49.4,28.8" fill="none" stroke="#2F7A53" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M43.8,34.8 a4.4,4.4 0 1,0 .01,0Z" fill="#7C5ED0"/>
+<path d="M53.6,34.8 a4.4,4.4 0 1,0 .01,0Z" fill="#6A4BC0"/>
+<path d="M40,41.4 a4.2,4.2 0 1,0 .01,0Z" fill="#6A4BC0"/>
+<path d="M57.4,41.4 a4.2,4.2 0 1,0 .01,0Z" fill="#4C3296"/>
+<path d="M48.7,39.2 a4.7,4.7 0 1,0 .01,0Z" fill="#8F73DE"/>
+<path d="M44.2,45.8 a4.2,4.2 0 1,0 .01,0Z" fill="#5B3FAE"/>
+<path d="M53.2,45.8 a4.2,4.2 0 1,0 .01,0Z" fill="#B7467E"/>
+<path d="M48.7,50.4 a3.8,3.8 0 1,0 .01,0Z" fill="#6246B2"/>
+<path d="M46.2,42.8 a1.5,1.1 0 1,0 3,-1 a1.5,1.1 0 1,0 -3,1Z M41.6,37.8 a1.2,.9 0 1,0 2.4,-.8 a1.2,.9 0 1,0 -2.4,.8Z" fill="#CFC2F5"/>
+</svg>

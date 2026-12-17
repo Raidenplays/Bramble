@@ -35,6 +35,6 @@ class LookTest {
         assertEquals("no bar over Google's sign-in", View.GONE, bar("bar-google", Screen("google")).visibility)
     }
     @Test fun steps() { var went = false; val s = Steps(c) { went = true }; shot("steps", s, 672); find(s, "Sign in")!!.performClick(); assertTrue(went) }
-    @Test fun icon() { shot("icon", View(c).apply { background = c.getDrawable(R.drawable.icon_front) }, 720) }
+    @Test fun icon() { shot("icon", View(c).apply { background = android.graphics.drawable.LayerDrawable(arrayOf(c.getDrawable(R.drawable.icon_back), c.getDrawable(R.drawable.icon_front))) }, 720) }
     private fun find(v: View, t: String): View? = if (v is android.widget.TextView && v.text.toString() == t) v else (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it), t) } }
 }
