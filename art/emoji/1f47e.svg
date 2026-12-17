@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<!-- The shape is from Google's Noto Emoji (Apache License 2.0, github.com/googlefonts/noto-emoji), changed: outlined, recoloured and shaded in Bramble's style. -->
+<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" y1="10.5" x2="0" y2="64.1"><stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="zs" gradientUnits="userSpaceOnUse" x1="0" y1="69.4" x2="0" y2="117.6"><stop offset="0" stop-color="#502C58" stop-opacity="0"/><stop offset="1" stop-color="#502C58" stop-opacity=".38"/></linearGradient><clipPath id="zc"><path d="M30.48,10.51 L43.87,10.51 L43.87,23.90 L57.26,23.90 L57.26,37.30 L70.65,37.30 L70.65,23.90 L84.04,23.90 L84.04,10.51 L97.43,10.51 L97.43,23.90 L84.04,23.90 L84.04,37.30 L97.46,37.30 L97.46,64.08 L110.82,64.08 L110.82,37.29 L124.22,37.29 L124.22,64.09 L110.83,64.09 L110.83,77.47 L97.46,77.47 L97.46,90.87 L84.04,90.87 L84.04,104.24 L97.43,104.24 L97.43,117.63 L84.04,117.63 L84.04,104.25 L70.65,104.25 L70.65,90.87 L57.26,90.87 L57.26,104.25 L43.87,104.25 L43.87,90.87 L30.48,90.87 L30.48,77.47 L17.09,77.47 L17.09,64.08 L3.70,64.08 L3.70,37.28 L17.10,37.28 L17.10,64.08 L30.48,64.08 L30.48,37.30 L43.87,37.30 L43.87,23.90 L30.48,23.90 Z M57.25,64.08 L57.25,50.69 L43.86,50.69 L43.86,64.08 Z M84.03,64.08 L84.03,50.69 L70.64,50.69 L70.64,64.08 Z M30.47,104.24 L43.86,104.24 L43.86,117.63 L30.47,117.63 Z "/></clipPath></defs>
+<g transform="translate(63.96 64.07) scale(0.9650) translate(-63.96 -64.07)">
+<path d="M30.48,10.51 L43.87,10.51 L43.87,23.90 L57.26,23.90 L57.26,37.30 L70.65,37.30 L70.65,23.90 L84.04,23.90 L84.04,10.51 L97.43,10.51 L97.43,23.90 L84.04,23.90 L84.04,37.30 L97.46,37.30 L97.46,64.08 L110.82,64.08 L110.82,37.29 L124.22,37.29 L124.22,64.09 L110.83,64.09 L110.83,77.47 L97.46,77.47 L97.46,90.87 L84.04,90.87 L84.04,104.24 L97.43,104.24 L97.43,117.63 L84.04,117.63 L84.04,104.25 L70.65,104.25 L70.65,90.87 L57.26,90.87 L57.26,104.25 L43.87,104.25 L43.87,90.87 L30.48,90.87 L30.48,77.47 L17.09,77.47 L17.09,64.08 L3.70,64.08 L3.70,37.28 L17.10,37.28 L17.10,64.08 L30.48,64.08 L30.48,37.30 L43.87,37.30 L43.87,23.90 L30.48,23.90 Z M57.25,64.08 L57.25,50.69 L43.86,50.69 L43.86,64.08 Z M84.03,64.08 L84.03,50.69 L70.64,50.69 L70.64,64.08 Z M30.47,104.24 L43.86,104.24 L43.86,117.63 L30.47,117.63 Z " fill="#502C58" stroke="#502C58" stroke-width="4.4" stroke-linejoin="round"/>
+<defs><radialGradient id="SVGID_1_" cx="64.3435" cy="9.4034" r="83.0562" gradientUnits="userSpaceOnUse">
+	<stop offset="0.5082" stop-color="#b771c6"/>
+	<stop offset="0.684" stop-color="#b26dc2"/>
+	<stop offset="0.878" stop-color="#a560b5"/>
+	<stop offset="0.9813" stop-color="#9b57ab"/>
+</radialGradient>
+<radialGradient id="SVGID_2_" cx="63.1176" cy="24.1144" r="65.2806" gradientUnits="userSpaceOnUse">
+	<stop offset="0.5082" stop-color="#b771c6"/>
+	<stop offset="0.684" stop-color="#b26dc2"/>
+	<stop offset="0.878" stop-color="#a560b5"/>
+	<stop offset="0.9813" stop-color="#9b57ab"/>
+</radialGradient>
+<radialGradient id="SVGID_3_" cx="62.8111" cy="13.0811" r="75.0897" gradientUnits="userSpaceOnUse">
+	<stop offset="0.5082" stop-color="#b771c6"/>
+	<stop offset="0.684" stop-color="#b26dc2"/>
+	<stop offset="0.878" stop-color="#a560b5"/>
+	<stop offset="0.9813" stop-color="#9b57ab"/>
+</radialGradient>
+</defs><path fill="#9b57ab" d="M30.47,104.24 L43.86,104.24 L43.86,117.63 L30.47,117.63 L30.47,104.24 Z"/><path fill="#9b57ab" d="M84.04,104.24 L97.43,104.24 L97.43,117.63 L84.04,117.63 L84.04,104.24 Z"/><path fill="#b771c6" d="M30.48,10.51 L43.87,10.51 L43.87,23.9 L30.48,23.9 L30.48,10.51 Z"/><path fill="#b771c6" d="M84.04,10.51 L97.43,10.51 L97.43,23.9 L84.04,23.9 L84.04,10.51 Z"/><path fill="url(#SVGID_1_)" d="M97.46,64.08 L97.46,37.3 L84.04,37.3 L84.04,23.9 L70.65,23.9 L70.65,37.3 L57.26,37.3 L57.26,23.9 L43.87,23.9 L43.87,37.3 L30.48,37.3 L30.48,64.08 L17.09,64.08 L17.09,77.47 L30.48,77.47 L30.48,90.87 L43.87,90.87 L43.87,104.25 L57.26,104.25 L57.26,90.87 L70.65,90.87 L70.65,104.25 L84.04,104.25 L84.04,90.87 L97.46,90.87 L97.46,77.47 L110.83,77.47 L110.83,64.08 L97.46,64.08 Z M57.25,64.08 L43.86,64.08 L43.86,50.69 L57.25,50.69 L57.25,64.08 Z M84.03,64.08 L70.64,64.08 L70.64,50.69 L84.03,50.69 L84.03,64.08 Z"/><path fill="url(#SVGID_2_)" d="M110.82,37.29 L124.22,37.29 L124.22,64.09 L110.82,64.09 L110.82,37.29 Z"/><path fill="url(#SVGID_3_)" d="M3.7,37.28 L17.1,37.28 L17.1,64.08 L3.7,64.08 L3.7,37.28 Z"/>
+<g clip-path="url(#zc)"><rect x="1.7" y="64.1" width="124.5" height="58.9" fill="url(#zs)"/><ellipse cx="54.3" cy="25.5" rx="74.7" ry="38.6" fill="url(#zg)"/></g>
+</g>
+</svg>
