@@ -10,3 +10,8 @@ BASE_URL=https://github.com/roge-rm/titan-pocket-lineage/releases/download/linea
 BASE_SHA=9968f1dcef24a90bd5b83d3428105c8f546a75ffacb556d46868ef2ac3eaf951
 IMS_JAR_SHA=4f64f719da0426cc24e0ed3840520b81378c36ab3f6aa5bc7e5af5d70318fb51
 VNDK_SHA=6b11afc6fe900e839e23a65581a516d57729a3a9efabf75ec4ed611ee6c85177
+
+# Firefox's engine, which Messenger runs on. The version has to be the one in messenger/build.gradle.kts.
+ENGINE_VERSION=162.0.20261214154921
+ENGINE_URL="https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/$ENGINE_VERSION/geckoview-arm64-v8a-$ENGINE_VERSION.aar"
+ENGINE_SHA=7a020fc4f1a169a89663b1343d4ccc7d7c377f0e1ae504b48417b67926bbdbab

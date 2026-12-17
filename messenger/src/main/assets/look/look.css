@@ -1,0 +1,81 @@
+/* The old BlackBerry messenger's layout in BlackBerry 10.3's flat colours.
+   Colours go through the page's own theme variables wherever it has one, so a change on Google's side does the least harm. */
+:root, body {
+  --mat-sys-primary: #0092cc !important; --mat-sys-on-primary: #fff !important;
+  --mat-sys-primary-container: #cce0e5 !important; --mat-sys-on-primary-container: #262626 !important;
+  --mat-sys-surface: #fff !important; --mat-sys-background: #fff !important; --mat-sys-on-surface: #262626 !important; --mat-sys-on-surface-variant: #5c5c5c !important;
+  --mat-sys-surface-container-lowest: #fff !important; --mat-sys-surface-container-low: #f2f2f2 !important; --mat-sys-surface-container: #efefef !important;
+  --mat-sys-surface-container-high: #e6e6e6 !important; --mat-sys-surface-container-highest: #dcdcdc !important; --mat-app-background-color: #fff !important;
+}
+body, button, input, textarea { font-family: "Noto Sans", "Open Sans", Roboto, sans-serif !important; }
+
+/* Title bars: light grey, dark bold writing, a thin blue rule underneath */
+mw-conversation-header, mw-main-nav-toolbar, mws-toolbar, mw-branded-header { --toolbar-bg-color: #efefef !important; }
+mws-header, mw-conversation-header > *, mw-main-nav-toolbar > * { background: #efefef !important; }
+mw-conversation-header, mw-main-nav-toolbar { display: block; border-bottom: 2px solid #0092cc !important; box-shadow: none !important; }
+[data-e2e-header-title], [data-e2e-header-title] * { color: #262626 !important; font-weight: 600 !important; font-size: 17px !important; }
+
+/* Lists: flat rows split by hairlines, solid blue for the one that's picked */
+mws-conversation-list-item {
+  display: block; border-bottom: 1px solid #dcdcdc;
+  --conv-name-color: #262626 !important; --conv-snippet-color: #6a6a6a !important; --list-grey-hover-bg-color: #e3f0f5 !important; --list-grey-selected-bg-color: #cce0e5 !important;
+  --conv-list-selected-indicator-bg-color: #0092cc !important; --conv-list-item-checked-avatar-bg-color: #0092cc !important;
+}
+mws-conversation-list-item * { border-radius: 0 !important; }
+mws-conversation-list-item a:active { background: #087099 !important; }
+mws-conversation-list-item a:active * { color: #fff !important; }
+mws-avatar, mws-avatar *, mws-conversation-avatar *, mws-group-avatar * { border-radius: 2px !important; }
+
+/* Starting a chat is the blue circle in the bar underneath */
+mw-fab-link { display: none !important; }
+
+/* A conversation. White cards nearly the width of the screen: yours on the left with a grey rule, theirs on the right with
+   a blue one. look.js puts the name each card starts with into --who. */
+[data-e2e-conversation-container], mws-messages-list, [data-e2e-messages-list-scroller] { background: #c8dde3 !important; }
+mws-message-wrapper {
+  display: flex !important; flex-direction: row !important; align-items: flex-start !important; position: relative !important; box-sizing: border-box !important;
+  max-width: none !important; width: auto !important; min-height: 0 !important; background: #fff !important;
+  margin: 4px 8px 4px 34px !important; padding: 24px 8px 6px 10px !important; border-radius: 0 !important; border-bottom: 2px solid #0a78ab !important;
+}
+mws-message-wrapper.outgoing { margin: 4px 34px 4px 8px !important; border-bottom-color: #8f9496 !important; }
+mws-message-wrapper::before {
+  content: var(--who, ""); position: absolute; top: 5px; left: 10px; right: 74px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-weight: 600; font-size: 14px; line-height: 18px; color: #262626;
+}
+mws-message-wrapper [data-e2e-message-wrapper-core] { margin: 0 !important; width: 100% !important; align-items: flex-start !important; display: block !important; }
+mws-message-wrapper .msg-part { margin: 0 !important; width: 100%; } mws-message-wrapper .msg-part-with-menu { justify-content: flex-start !important; }
+mws-message-wrapper .empty-avatar-space { display: none !important; }
+mws-message-wrapper .msg-parts-container { max-width: none !important; width: 100% !important; margin: 0 !important; align-items: stretch !important; }
+mws-message-wrapper mws-avatar { order: 2; flex: none; position: absolute !important; top: 5px; right: 8px; width: 26px !important; height: 26px !important; margin: 0 !important; }
+mws-message-wrapper mws-message-part-content, mws-message-wrapper mws-text-message-part {
+  background: transparent !important; color: #262626 !important; border-radius: 0 !important; max-width: none !important; width: 100%; margin: 0 !important;
+  --message-border-tl-radius: 0 !important; --message-border-tr-radius: 0 !important; --message-border-br-radius: 0 !important; --message-border-bl-radius: 0 !important;
+}
+mws-message-wrapper .text-msg-content { padding: 0 !important; }
+mws-message-wrapper .text-msg { font-size: 15px !important; line-height: 1.35 !important; padding: 0 0 0 18px !important; min-height: 0 !important; color: inherit !important; }
+mws-message-wrapper .text-msg { position: relative !important; margin: 0 !important; }
+mws-message-wrapper .text-msg a { color: #0092cc !important; }
+mws-message-wrapper .participant-display-name { display: none !important; }
+mws-message-wrapper mws-avatar * { width: 26px !important; height: 26px !important; min-width: 0 !important; }
+/* The grey dot by what you receive */
+mws-message-wrapper:not(.outgoing) .text-msg::before { content: ""; position: absolute; left: 4px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #b4b4b4; }
+/* The time, top right, and R or D where the dot would be */
+mws-message-wrapper .msg-status { position: static !important; opacity: 1 !important; margin: 0 !important; width: 0; height: 0; overflow: visible !important; order: 3; font-size: 11px !important; color: #5c5c5c !important; }
+mws-message-wrapper .msg-status mws-absolute-timestamp { position: absolute; top: 6px; right: 44px; white-space: nowrap; line-height: 16px; }
+mws-message-wrapper.outgoing .msg-status mws-absolute-timestamp { right: 8px; }
+mws-message-wrapper .status-icon { position: absolute !important; top: 26px; left: 8px; width: 14px !important; height: 14px !important; border-radius: 50%; background: #b4b4b4; transform: scale(.55); }
+mws-message-wrapper .status-icon > * { display: none !important; }
+mws-message-wrapper .status-icon::after { position: absolute; inset: 0; text-align: center; font: italic 700 10px/14px "Noto Sans", sans-serif; color: #fff; }
+mws-message-wrapper .delivered-icon, mws-message-wrapper .read-icon { transform: none; }
+mws-message-wrapper .delivered-icon { background: #0092cc; } mws-message-wrapper .delivered-icon::after { content: "D"; }
+mws-message-wrapper .read-icon { background: #779933; } mws-message-wrapper .read-icon::after { content: "R"; }
+
+/* Writing: a plain light strip. Sending is in the bar underneath. */
+mws-message-compose { display: block; background: #f5f5f5 !important; border-top: 1px solid #d2d2d2; border-bottom: 3px solid #bfc6c8; }
+mws-message-compose .compose-container, .compose-container { width: 100% !important; max-width: none !important; padding-bottom: 0 !important; align-items: center !important; }
+mws-message-compose .input-box, mws-message-compose mws-autosize-textarea { background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+[data-e2e-message-input-box] { color: #262626 !important; font-size: 16px !important; caret-color: #0092cc; }
+[data-e2e-send-text-button] { opacity: 0 !important; width: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden; }
+
+/* Little things */
+mws-dialog, .mat-mdc-dialog-container, .mat-mdc-menu-panel, .mdc-button, .mat-mdc-unelevated-button { border-radius: 3px !important; --mws-dialog-border-radius: 3px !important; }

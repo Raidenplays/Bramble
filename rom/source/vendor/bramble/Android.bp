@@ -77,3 +77,23 @@ prebuilt_etc {
     sub_dir: "permissions",
     product_specific: true,
 }
+
+// Messenger. An ordinary app with no special rights, as it shows a web page.
+android_app_import {
+    name: "BrambleMessenger",
+    apk: "Messenger.apk",
+    default_dev_cert: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["sysconfig-ca.itsraiden.bramble.messenger.xml"],
+}
+
+prebuilt_etc {
+    name: "sysconfig-ca.itsraiden.bramble.messenger.xml",
+    src: "ca.itsraiden.bramble.messenger.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

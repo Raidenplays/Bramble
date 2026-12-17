@@ -1,0 +1,18 @@
+<resources>
+    <string name="app">Messenger</string>
+    <string name="link_title">Link your phone</string>
+    <string name="link_1">On the phone with your number, open Google Messages. Tap your picture, then Device pairing, and turn on Google Account pairing.</string>
+    <string name="link_2">Sign in here with the same Google account.</string>
+    <string name="link_3">Tap the matching emoji on that phone.</string>
+    <string name="link_go">Sign in</string>
+    <string name="link_note">You sign in on Google\'s own page. Messenger never sees your password. That phone has to stay on and online.</string>
+    <string name="no_network">No connection</string>
+    <string name="retry">Try again</string>
+    <string name="status_on">Linked to your phone</string>
+    <string name="status_off">Not linked</string>
+    <string name="status_wait">Connecting</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_link">Phone link</string>
+    <string name="saved">Saved to Downloads</string>
+    <string name="not_saved">That file could not be saved</string>
+</resources>

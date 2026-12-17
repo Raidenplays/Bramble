@@ -1,0 +1,6 @@
+<!-- Two overlapping speech bubbles with the bramble's berries. Drawn for BrambleOS. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0092CC" android:pathData="M44,40h36a4,4 0 0 1 4,4v24a4,4 0 0 1 -4,4h-2v9l-10,-9h-24a4,4 0 0 1 -4,-4v-24a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#262626" android:strokeColor="#FFFFFF" android:strokeWidth="2" android:pathData="M30,30h38a4,4 0 0 1 4,4v25a4,4 0 0 1 -4,4h-26l-10,9v-9h-2a4,4 0 0 1 -4,-4v-25a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,46.5m-3.4,0a3.4,3.4 0 1 0 6.8,0a3.4,3.4 0 1 0 -6.8,0M49,46.5m-3.4,0a3.4,3.4 0 1 0 6.8,0a3.4,3.4 0 1 0 -6.8,0M58,46.5m-3.4,0a3.4,3.4 0 1 0 6.8,0a3.4,3.4 0 1 0 -6.8,0" />
+</vector>
