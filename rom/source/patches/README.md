@@ -14,6 +14,7 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0129` is the status bar, laid out like BB10's: battery on the left, the clock in the middle with a small AM or PM, Wi-Fi and signal on the right, all white on a darker strip of the app behind. The Wi-Fi and signal drawings are in `vendor/bramble/look/systemui`.
 - `0130` teaches text layout, and the build's own font check, about Emoji 17 and 18. `0131` puts them in the keyboard's emoji picker. The emoji themselves are in `vendor/bramble/fonts/BrambleEmoji.ttf`, made from `art/emoji`.
 - `0132` stops the keyboard's swipe guard from throwing away letters in the middle of typing.
+- `0133` adds skin tones to the keyboard's emoji picker: hold an emoji to choose. `EmojiTones.java` is made from Unicode 18's list.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

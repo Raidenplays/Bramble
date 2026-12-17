@@ -1,0 +1,729 @@
+BrambleOS: hold an emoji to choose a skin tone. Pairs get a tone for each person, and every emoji remembers its own.
+
+--- a/packages/inputmethods/LatinIME/java/res/values/strings.xml
++++ b/packages/inputmethods/LatinIME/java/res/values/strings.xml
+@@ -580,4 +580,14 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
+          This resource is copied from packages/apps/Settings/res/values/strings.xml -->
+     <!-- This resource is corresponding to msgid="5433275485499039199" -->
+     <string name="user_dict_fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
++    <!-- BrambleOS: choosing a skin tone for an emoji -->
++    <string name="bramble_tone_0" translatable="false">Yellow</string>
++    <string name="bramble_tone_1" translatable="false">Light skin tone</string>
++    <string name="bramble_tone_2" translatable="false">Medium-light skin tone</string>
++    <string name="bramble_tone_3" translatable="false">Medium skin tone</string>
++    <string name="bramble_tone_4" translatable="false">Medium-dark skin tone</string>
++    <string name="bramble_tone_5" translatable="false">Dark skin tone</string>
++    <string name="bramble_tone_left" translatable="false">Person on the left: %s</string>
++    <string name="bramble_tone_right" translatable="false">Person on the right: %s</string>
++    <string name="bramble_tone_use" translatable="false">Use this one</string>
+ </resources>
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/Key.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/Key.java
+@@ -803,7 +803,7 @@ public class Key implements Comparable<Key> {
+     }
+ 
+     @Nullable
+-    public final String getOutputText() {
++    public String getOutputText() {
+         final OptionalAttributes attrs = mOptionalAttributes;
+         return (attrs != null) ? attrs.mOutputText : null;
+     }
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/DynamicGridKeyboard.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/DynamicGridKeyboard.java
+@@ -22,6 +22,7 @@ import android.util.Log;
+ 
+ import com.android.inputmethod.keyboard.Key;
+ import com.android.inputmethod.keyboard.Keyboard;
++import com.android.inputmethod.latin.common.Constants;
+ import com.android.inputmethod.latin.settings.Settings;
+ import com.android.inputmethod.latin.utils.JsonUtils;
+ 
+@@ -62,6 +63,7 @@ final class DynamicGridKeyboard extends Keyboard {
+         mMaxKeyCount = maxKeyCount;
+         mIsRecents = categoryId == EmojiCategory.ID_RECENTS;
+         mPrefs = prefs;
++        EmojiTones.load(prefs);
+     }
+ 
+     private Key getTemplateKey(final int code) {
+@@ -105,7 +107,7 @@ final class DynamicGridKeyboard extends Keyboard {
+         }
+         synchronized (mLock) {
+             mCachedGridKeys = null;
+-            final GridKey key = new GridKey(usedKey);
++            final GridKey key = new GridKey(usedKey, mIsRecents);
+             while (mGridKeys.remove(key)) {
+                 // Remove duplicate keys.
+             }
+@@ -146,7 +148,8 @@ final class DynamicGridKeyboard extends Keyboard {
+             final int code) {
+         for (final DynamicGridKeyboard keyboard : keyboards) {
+             for (final Key key : keyboard.getSortedKeys()) {
+-                if (key.getCode() == code) {
++                if (GridKey.plain(key) == null ? key.getCode() == code
++                        : ((GridKey) key).hasPlainCode(code)) {
+                     return key;
+                 }
+             }
+@@ -158,7 +161,8 @@ final class DynamicGridKeyboard extends Keyboard {
+             final String outputText) {
+         for (final DynamicGridKeyboard keyboard : keyboards) {
+             for (final Key key : keyboard.getSortedKeys()) {
+-                if (outputText.equals(key.getOutputText())) {
++                if (outputText.equals(GridKey.plain(key) == null ? key.getOutputText()
++                        : GridKey.plain(key))) {
+                     return key;
+                 }
+             }
+@@ -176,7 +180,14 @@ final class DynamicGridKeyboard extends Keyboard {
+                 key = getKeyByCode(keyboards, code);
+             } else if (o instanceof String) {
+                 final String outputText = (String)o;
+-                key = getKeyByOutputText(keyboards, outputText);
++                final String plain = EmojiTones.plain(outputText);
++                if (plain != null) {
++                    // One with a skin tone: find the plain emoji, then give it the tone back.
++                    final Key found = getKeyByOutputText(keyboards, plain);
++                    key = found == null ? null : GridKey.with(found, outputText);
++                } else {
++                    key = getKeyByOutputText(keyboards, outputText);
++                }
+             } else {
+                 Log.w(TAG, "Invalid object: " + o);
+                 continue;
+@@ -227,8 +238,64 @@ final class DynamicGridKeyboard extends Keyboard {
+         private int mCurrentX;
+         private int mCurrentY;
+ 
+-        public GridKey(final Key originalKey) {
++        /** The emoji without a skin tone, or null if it has none to choose from. */
++        private final String mPlain;
++        /** What this key always shows. Null follows the last tone picked for the emoji. */
++        private final String mFixed;
++
++        public GridKey(final Key originalKey, final boolean fixed) {
++            this(originalKey, fixed ? shown(originalKey) : null);
++        }
++
++        private GridKey(final Key originalKey, final String fixed) {
+             super(originalKey);
++            mPlain = plain(originalKey);
++            mFixed = fixed;
++        }
++
++        /** The same key, but for one version of its emoji. */
++        static Key with(final Key key, final String version) {
++            return new GridKey(key, version);
++        }
++
++        static String plain(final Key key) {
++            if (key instanceof GridKey) return ((GridKey) key).mPlain;
++            final String text = key.getOutputText() != null ? key.getOutputText()
++                    : key.getCode() > 0 ? new String(Character.toChars(key.getCode())) : null;
++            return EmojiTones.has(text) ? text : null;
++        }
++
++        private static String shown(final Key key) {
++            final String tone = key instanceof GridKey ? ((GridKey) key).tone() : null;
++            return tone != null ? tone : plain(key);
++        }
++
++        boolean hasPlainCode(final int code) {
++            return super.getCode() == code;
++        }
++
++        /** The version with a skin tone to show and type, or null for the plain emoji. */
++        private String tone() {
++            if (mPlain == null) return null;
++            final String version = mFixed != null ? mFixed : EmojiTones.picked(mPlain);
++            return EmojiTones.of(version)[0] == EmojiTones.NONE ? null : version;
++        }
++
++        @Override
++        public int getCode() {
++            return tone() != null ? Constants.CODE_OUTPUT_TEXT : super.getCode();
++        }
++
++        @Override
++        public String getLabel() {
++            final String tone = tone();
++            return tone != null ? tone : super.getLabel();
++        }
++
++        @Override
++        public String getOutputText() {
++            final String tone = tone();
++            return tone != null ? tone : super.getOutputText();
+         }
+ 
+         public void updateCoordinates(final int x0, final int y0, final int x1, final int y1) {
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/EmojiPageKeyboardView.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/EmojiPageKeyboardView.java
+@@ -17,10 +17,16 @@
+ package com.android.inputmethod.keyboard.emoji;
+ 
+ import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.Rect;
+ import android.os.Handler;
+ import android.util.AttributeSet;
+ import android.view.GestureDetector;
++import android.view.HapticFeedbackConstants;
+ import android.view.MotionEvent;
++import android.view.ViewConfiguration;
+ import android.view.accessibility.AccessibilityEvent;
+ 
+ import com.android.inputmethod.accessibility.AccessibilityUtils;
+@@ -29,6 +35,7 @@ import com.android.inputmethod.keyboard.Key;
+ import com.android.inputmethod.keyboard.KeyDetector;
+ import com.android.inputmethod.keyboard.Keyboard;
+ import com.android.inputmethod.keyboard.KeyboardView;
++import com.android.inputmethod.keyboard.internal.KeyDrawParams;
+ import com.android.inputmethod.latin.R;
+ 
+ /**
+@@ -116,6 +123,14 @@ final class EmojiPageKeyboardView extends KeyboardView implements
+      */
+     @Override
+     public boolean onTouchEvent(final MotionEvent e) {
++        if (mTones != null && mTonesFinger) {
++            final int action = e.getActionMasked();
++            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
++                mTonesFinger = false;
++            }
++            mTones.track(e);
++            return true;
++        }
+         if (mGestureDetector.onTouchEvent(e)) {
+             return true;
+         }
+@@ -126,6 +141,66 @@ final class EmojiPageKeyboardView extends KeyboardView implements
+         return true;
+     }
+ 
++    // BrambleOS: holding an emoji that comes in skin tones brings them up.
++    private TonePicker mTones;
++    /** The finger that opened the tones hasn't let go yet. */
++    private boolean mTonesFinger;
++    private Runnable mPendingTones;
++    private final Paint mCornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++
++    private void showTones(final Key key) {
++        mPendingTones = null;
++        final String plain = DynamicGridKeyboard.GridKey.plain(key);
++        if (plain == null || !isAttachedToWindow() || getWindowToken() == null) return;
++        // The emoji itself isn't typed, only what's picked.
++        releaseCurrentKey(false /* withKeyRegistering */);
++        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
++        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
++        closeTones();
++        final Rect at = new Rect(key.getX(), key.getY(), key.getX() + key.getWidth(),
++                key.getY() + key.getHeight());
++        mTonesFinger = true;
++        mTones = new TonePicker(this, plain, key.getLabel(), at, version -> {
++            EmojiTones.pick(plain, version);
++            invalidateAllKeys();
++            final Key typed = DynamicGridKeyboard.GridKey.with(key, version);
++            mListener.onPressKey(typed);
++            mListener.onReleaseKey(typed);
++        }, () -> {
++            mTones = null;
++            mTonesFinger = false;
++        });
++    }
++
++    void closeTones() {
++        mHandler.removeCallbacks(mPendingTones);
++        mPendingTones = null;
++        if (mTones != null) mTones.close();
++    }
++
++    @Override
++    protected void onDetachedFromWindow() {
++        closeTones();
++        super.onDetachedFromWindow();
++    }
++
++    /** A small corner on the emoji that have tones to choose from. */
++    @Override
++    protected void onDrawKeyTopVisuals(final Key key, final Canvas canvas, final Paint paint,
++            final KeyDrawParams params) {
++        super.onDrawKeyTopVisuals(key, canvas, paint, params);
++        if (DynamicGridKeyboard.GridKey.plain(key) == null) return;
++        final float d = getResources().getDisplayMetrics().density;
++        final float x = key.getDrawWidth() - 3 * d, y = key.getHeight() - 3 * d;
++        final Path corner = new Path();
++        corner.moveTo(x, y - 5 * d);
++        corner.lineTo(x, y);
++        corner.lineTo(x - 5 * d, y);
++        corner.close();
++        mCornerPaint.setColor(0xFF8C8C8C);
++        canvas.drawPath(corner, mCornerPaint);
++    }
++
+     // {@link GestureEnabler#OnGestureListener} methods.
+     private Key mCurrentKey;
+     private Runnable mPendingKeyDown;
+@@ -156,6 +231,8 @@ final class EmojiPageKeyboardView extends KeyboardView implements
+     public void releaseCurrentKey(final boolean withKeyRegistering) {
+         mHandler.removeCallbacks(mPendingKeyDown);
+         mPendingKeyDown = null;
++        mHandler.removeCallbacks(mPendingTones);
++        mPendingTones = null;
+         final Key currentKey = mCurrentKey;
+         if (currentKey == null) {
+             return;
+@@ -180,6 +257,10 @@ final class EmojiPageKeyboardView extends KeyboardView implements
+             }
+         };
+         mHandler.postDelayed(mPendingKeyDown, KEY_PRESS_DELAY_TIME);
++        if (DynamicGridKeyboard.GridKey.plain(key) != null) {
++            mPendingTones = () -> showTones(key);
++            mHandler.postDelayed(mPendingTones, ViewConfiguration.getLongPressTimeout());
++        }
+         return false;
+     }
+ 
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/EmojiTones.java
+@@ -0,0 +1,238 @@
++package com.android.inputmethod.keyboard.emoji;
++
++import android.content.SharedPreferences;
++
++import java.util.HashMap;
++import java.util.Map;
++
++/**
++ * BrambleOS: which emoji come in skin tones, how each version is spelled, and which one was
++ * picked last. Made from Unicode 18's list. Emoji are compared without the "show as emoji" mark.
++ */
++public final class EmojiTones {
++    public static final int TONES = 5;
++    /** No tone: the yellow one. */
++    public static final int NONE = -1;
++    private static final String PREF = "bramble_emoji_tones";
++    private static final String MARK = "\uFE0F";
++
++    /** One person or hand. The tone goes after the first character. */
++    private static final String SINGLE = "1F44B 1F91A 1F590 270B 1F596 1FAF1 1FAF2 1FAF3 1FAF4 1FAF7 1FAF8 1F44C 1F90C "
++            + "1F90F 270C 1F91E 1FAF0 1F91F 1F918 1F919 1F448 1F449 1F446 1F595 1F447 261D "
++            + "1FAF5 1F44D 1F44E 1FAF9 1FAFA 270A 1F44A 1F91B 1F91C 1F44F 1F64C 1FAF6 1F450 "
++            + "1F932 1F64F 270D 1F485 1F933 1F4AA 1F9B5 1F9B6 1F442 1F9BB 1F443 1F476 1F9D2 "
++            + "1F466 1F467 1F9D1 1F471 1F468 1F9D4 1F9D4-200D-2642-FE0F 1F9D4-200D-2640-FE0F "
++            + "1F468-200D-1F9B0 1F468-200D-1F9B1 1F468-200D-1F9B3 1F468-200D-1F9B2 1F469 "
++            + "1F469-200D-1F9B0 1F9D1-200D-1F9B0 1F469-200D-1F9B1 1F9D1-200D-1F9B1 "
++            + "1F469-200D-1F9B3 1F9D1-200D-1F9B3 1F469-200D-1F9B2 1F9D1-200D-1F9B2 "
++            + "1F471-200D-2640-FE0F 1F471-200D-2642-FE0F 1F9D3 1F474 1F475 1F64D "
++            + "1F64D-200D-2642-FE0F 1F64D-200D-2640-FE0F 1F64E 1F64E-200D-2642-FE0F "
++            + "1F64E-200D-2640-FE0F 1F645 1F645-200D-2642-FE0F 1F645-200D-2640-FE0F 1F646 "
++            + "1F646-200D-2642-FE0F 1F646-200D-2640-FE0F 1F481 1F481-200D-2642-FE0F "
++            + "1F481-200D-2640-FE0F 1F64B 1F64B-200D-2642-FE0F 1F64B-200D-2640-FE0F 1F9CF "
++            + "1F9CF-200D-2642-FE0F 1F9CF-200D-2640-FE0F 1F647 1F647-200D-2642-FE0F "
++            + "1F647-200D-2640-FE0F 1F926 1F926-200D-2642-FE0F 1F926-200D-2640-FE0F 1F937 "
++            + "1F937-200D-2642-FE0F 1F937-200D-2640-FE0F 1F9D1-200D-2695-FE0F "
++            + "1F468-200D-2695-FE0F 1F469-200D-2695-FE0F 1F9D1-200D-1F393 1F468-200D-1F393 "
++            + "1F469-200D-1F393 1F9D1-200D-1F3EB 1F468-200D-1F3EB 1F469-200D-1F3EB "
++            + "1F9D1-200D-2696-FE0F 1F468-200D-2696-FE0F 1F469-200D-2696-FE0F 1F9D1-200D-1F33E "
++            + "1F468-200D-1F33E 1F469-200D-1F33E 1F9D1-200D-1F373 1F468-200D-1F373 "
++            + "1F469-200D-1F373 1F9D1-200D-1F527 1F468-200D-1F527 1F469-200D-1F527 "
++            + "1F9D1-200D-1F3ED 1F468-200D-1F3ED 1F469-200D-1F3ED 1F9D1-200D-1F4BC "
++            + "1F468-200D-1F4BC 1F469-200D-1F4BC 1F9D1-200D-1F52C 1F468-200D-1F52C "
++            + "1F469-200D-1F52C 1F9D1-200D-1F4BB 1F468-200D-1F4BB 1F469-200D-1F4BB "
++            + "1F9D1-200D-1F3A4 1F468-200D-1F3A4 1F469-200D-1F3A4 1F9D1-200D-1F3A8 "
++            + "1F468-200D-1F3A8 1F469-200D-1F3A8 1F9D1-200D-2708-FE0F 1F468-200D-2708-FE0F "
++            + "1F469-200D-2708-FE0F 1F9D1-200D-1F680 1F468-200D-1F680 1F469-200D-1F680 "
++            + "1F9D1-200D-1F692 1F468-200D-1F692 1F469-200D-1F692 1F46E 1F46E-200D-2642-FE0F "
++            + "1F46E-200D-2640-FE0F 1F575 1F575-FE0F-200D-2642-FE0F 1F575-FE0F-200D-2640-FE0F "
++            + "1F482 1F482-200D-2642-FE0F 1F482-200D-2640-FE0F 1F977 1F477 1F477-200D-2642-FE0F "
++            + "1F477-200D-2640-FE0F 1FAC5 1F934 1F478 1F473 1F473-200D-2642-FE0F "
++            + "1F473-200D-2640-FE0F 1F472 1F9D5 1F935 1F935-200D-2642-FE0F 1F935-200D-2640-FE0F "
++            + "1F470 1F470-200D-2642-FE0F 1F470-200D-2640-FE0F 1F930 1FAC3 1FAC4 1F931 "
++            + "1F469-200D-1F37C 1F468-200D-1F37C 1F9D1-200D-1F37C 1F47C 1F385 1F936 "
++            + "1F9D1-200D-1F384 1F9B8 1F9B8-200D-2642-FE0F 1F9B8-200D-2640-FE0F 1F9B9 "
++            + "1F9B9-200D-2642-FE0F 1F9B9-200D-2640-FE0F 1F9D9 1F9D9-200D-2642-FE0F "
++            + "1F9D9-200D-2640-FE0F 1F9DA 1F9DA-200D-2642-FE0F 1F9DA-200D-2640-FE0F 1F9DB "
++            + "1F9DB-200D-2642-FE0F 1F9DB-200D-2640-FE0F 1F9DC 1F9DC-200D-2642-FE0F "
++            + "1F9DC-200D-2640-FE0F 1F9DD 1F9DD-200D-2642-FE0F 1F9DD-200D-2640-FE0F 1F486 "
++            + "1F486-200D-2642-FE0F 1F486-200D-2640-FE0F 1F487 1F487-200D-2642-FE0F "
++            + "1F487-200D-2640-FE0F 1F6B6 1F6B6-200D-2642-FE0F 1F6B6-200D-2640-FE0F "
++            + "1F6B6-200D-27A1-FE0F 1F6B6-200D-2640-FE0F-200D-27A1-FE0F "
++            + "1F6B6-200D-2642-FE0F-200D-27A1-FE0F 1F9CD 1F9CD-200D-2642-FE0F "
++            + "1F9CD-200D-2640-FE0F 1F9CE 1F9CE-200D-2642-FE0F 1F9CE-200D-2640-FE0F "
++            + "1F9CE-200D-27A1-FE0F 1F9CE-200D-2640-FE0F-200D-27A1-FE0F "
++            + "1F9CE-200D-2642-FE0F-200D-27A1-FE0F 1F9D1-200D-1F9AF "
++            + "1F9D1-200D-1F9AF-200D-27A1-FE0F 1F468-200D-1F9AF 1F468-200D-1F9AF-200D-27A1-FE0F "
++            + "1F469-200D-1F9AF 1F469-200D-1F9AF-200D-27A1-FE0F 1F9D1-200D-1F9BC "
++            + "1F9D1-200D-1F9BC-200D-27A1-FE0F 1F468-200D-1F9BC 1F468-200D-1F9BC-200D-27A1-FE0F "
++            + "1F469-200D-1F9BC 1F469-200D-1F9BC-200D-27A1-FE0F 1F9D1-200D-1F9BD "
++            + "1F9D1-200D-1F9BD-200D-27A1-FE0F 1F468-200D-1F9BD 1F468-200D-1F9BD-200D-27A1-FE0F "
++            + "1F469-200D-1F9BD 1F469-200D-1F9BD-200D-27A1-FE0F 1F3C3 1F3C3-200D-2642-FE0F "
++            + "1F3C3-200D-2640-FE0F 1F3C3-200D-27A1-FE0F 1F3C3-200D-2640-FE0F-200D-27A1-FE0F "
++            + "1F3C3-200D-2642-FE0F-200D-27A1-FE0F 1F9D1-200D-1FA70 1F483 1F57A 1F574 1F9D6 "
++            + "1F9D6-200D-2642-FE0F 1F9D6-200D-2640-FE0F 1F9D7 1F9D7-200D-2642-FE0F "
++            + "1F9D7-200D-2640-FE0F 1F3C7 1F3C2 1F3CC 1F3CC-FE0F-200D-2642-FE0F "
++            + "1F3CC-FE0F-200D-2640-FE0F 1F3C4 1F3C4-200D-2642-FE0F 1F3C4-200D-2640-FE0F 1F6A3 "
++            + "1F6A3-200D-2642-FE0F 1F6A3-200D-2640-FE0F 1F3CA 1F3CA-200D-2642-FE0F "
++            + "1F3CA-200D-2640-FE0F 26F9 26F9-FE0F-200D-2642-FE0F 26F9-FE0F-200D-2640-FE0F "
++            + "1F3CB 1F3CB-FE0F-200D-2642-FE0F 1F3CB-FE0F-200D-2640-FE0F 1F6B4 "
++            + "1F6B4-200D-2642-FE0F 1F6B4-200D-2640-FE0F 1F6B5 1F6B5-200D-2642-FE0F "
++            + "1F6B5-200D-2640-FE0F 1F938 1F938-200D-2642-FE0F 1F938-200D-2640-FE0F 1F93D "
++            + "1F93D-200D-2642-FE0F 1F93D-200D-2640-FE0F 1F93E 1F93E-200D-2642-FE0F "
++            + "1F93E-200D-2640-FE0F 1F939 1F939-200D-2642-FE0F 1F939-200D-2640-FE0F 1F9D8 "
++            + "1F9D8-200D-2642-FE0F 1F9D8-200D-2640-FE0F 1F6C0 1F6CC ";
++
++    /** Two people: the plain emoji, both in tone A, and one in each. */
++    private static final String[] PAIR = {
++            "1F91D", "1F91D-A",
++            "1FAF1-A-200D-1FAF2-B",
++            "1F46F", "1F46F-A",
++            "1F9D1-A-200D-1F430-200D-1F9D1-B",
++            "1F46F-200D-2642-FE0F", "1F46F-A-200D-2642-FE0F",
++            "1F468-A-200D-1F430-200D-1F468-B",
++            "1F46F-200D-2640-FE0F", "1F46F-A-200D-2640-FE0F",
++            "1F469-A-200D-1F430-200D-1F469-B",
++            "1F93C", "1F93C-A",
++            "1F9D1-A-200D-1FAEF-200D-1F9D1-B",
++            "1F93C-200D-2642-FE0F", "1F93C-A-200D-2642-FE0F",
++            "1F468-A-200D-1FAEF-200D-1F468-B",
++            "1F93C-200D-2640-FE0F", "1F93C-A-200D-2640-FE0F",
++            "1F469-A-200D-1FAEF-200D-1F469-B",
++            "1F9D1-200D-1F91D-200D-1F9D1", "1F9D1-A-200D-1F91D-200D-1F9D1-A",
++            "1F9D1-A-200D-1F91D-200D-1F9D1-B",
++            "1F46D", "1F46D-A",
++            "1F469-A-200D-1F91D-200D-1F469-B",
++            "1F46B", "1F46B-A",
++            "1F469-A-200D-1F91D-200D-1F468-B",
++            "1F46C", "1F46C-A",
++            "1F468-A-200D-1F91D-200D-1F468-B",
++            "1F48F", "1F48F-A",
++            "1F9D1-A-200D-2764-FE0F-200D-1F48B-200D-1F9D1-B",
++            "1F469-200D-2764-FE0F-200D-1F48B-200D-1F468", "1F469-A-200D-2764-FE0F-200D-1F48B-200D-1F468-A",
++            "1F469-A-200D-2764-FE0F-200D-1F48B-200D-1F468-B",
++            "1F468-200D-2764-FE0F-200D-1F48B-200D-1F468", "1F468-A-200D-2764-FE0F-200D-1F48B-200D-1F468-A",
++            "1F468-A-200D-2764-FE0F-200D-1F48B-200D-1F468-B",
++            "1F469-200D-2764-FE0F-200D-1F48B-200D-1F469", "1F469-A-200D-2764-FE0F-200D-1F48B-200D-1F469-A",
++            "1F469-A-200D-2764-FE0F-200D-1F48B-200D-1F469-B",
++            "1F491", "1F491-A",
++            "1F9D1-A-200D-2764-FE0F-200D-1F9D1-B",
++            "1F469-200D-2764-FE0F-200D-1F468", "1F469-A-200D-2764-FE0F-200D-1F468-A",
++            "1F469-A-200D-2764-FE0F-200D-1F468-B",
++            "1F468-200D-2764-FE0F-200D-1F468", "1F468-A-200D-2764-FE0F-200D-1F468-A",
++            "1F468-A-200D-2764-FE0F-200D-1F468-B",
++            "1F469-200D-2764-FE0F-200D-1F469", "1F469-A-200D-2764-FE0F-200D-1F469-A",
++            "1F469-A-200D-2764-FE0F-200D-1F469-B",
++    };
++
++    private static final Map<String, String[]> sRules = new HashMap<>();
++    /** Every version with a tone, back to the plain emoji. Only filled when a recent one is read. */
++    private static Map<String, String> sPlain;
++    private static final Map<String, String> sPicked = new HashMap<>();
++    private static SharedPreferences sPrefs;
++
++    static {
++        for (final String hex : SINGLE.trim().split(" +")) {
++            final int cut = hex.indexOf('-');
++            String rest = cut < 0 ? "" : hex.substring(cut);
++            if (rest.startsWith("-FE0F")) rest = rest.substring(5);
++            final String form = (cut < 0 ? hex : hex.substring(0, cut)) + "-A" + rest;
++            sRules.put(key(text(hex, 0, 0)), new String[] { text(hex, 0, 0), form });
++        }
++        for (int i = 0; i < PAIR.length; i += 3) {
++            sRules.put(key(text(PAIR[i], 0, 0)),
++                    new String[] { text(PAIR[i], 0, 0), PAIR[i + 1], PAIR[i + 2] });
++        }
++    }
++
++    private EmojiTones() {}
++
++    private static String key(final String emoji) {
++        return emoji.replace(MARK, "");
++    }
++
++    private static String text(final String form, final int a, final int b) {
++        final StringBuilder out = new StringBuilder();
++        for (final String part : form.split("-")) {
++            out.appendCodePoint("A".equals(part) ? 0x1F3FB + a : "B".equals(part) ? 0x1F3FB + b
++                    : Integer.parseInt(part, 16));
++        }
++        return out.toString();
++    }
++
++    /** A patch of each tone, for choosing. */
++    public static String patch(final int tone) {
++        return text("A", tone, 0);
++    }
++
++    public static boolean has(final String emoji) {
++        return emoji != null && sRules.containsKey(key(emoji));
++    }
++
++    public static boolean isPair(final String emoji) {
++        final String[] rule = emoji == null ? null : sRules.get(key(emoji));
++        return rule != null && rule.length == 3;
++    }
++
++    /** The emoji with a tone for each person. Pairs need two, the rest only use the first. */
++    public static String with(final String emoji, final int a, final int b) {
++        final String[] rule = sRules.get(key(emoji));
++        if (rule == null || a == NONE) return emoji;
++        return text(rule.length == 2 || a == b || b == NONE ? rule[1] : rule[2], a, b);
++    }
++
++    /** The tones in an emoji, first person first. */
++    public static int[] of(final String emoji) {
++        final int[] found = { NONE, NONE };
++        int at = 0;
++        for (int i = 0; emoji != null && i < emoji.length(); ) {
++            final int c = emoji.codePointAt(i);
++            if (c >= 0x1F3FB && c <= 0x1F3FF && at < 2) found[at++] = c - 0x1F3FB;
++            i += Character.charCount(c);
++        }
++        if (at == 1) found[1] = found[0];
++        return found;
++    }
++
++    /** The plain emoji a version with a tone came from, or null if it isn't one. */
++    public static synchronized String plain(final String emoji) {
++        if (of(emoji)[0] == NONE) return null;
++        if (sPlain == null) {
++            sPlain = new HashMap<>();
++            for (final String[] rule : sRules.values()) {
++                for (int a = 0; a < TONES; a++) {
++                    for (int b = 0; b < (rule.length == 3 ? TONES : 1); b++) {
++                        sPlain.put(key(with(rule[0], a, rule.length == 3 ? b : a)), rule[0]);
++                    }
++                }
++            }
++        }
++        return sPlain.get(key(emoji));
++    }
++
++    /** Reads what was picked before. */
++    public static synchronized void load(final SharedPreferences prefs) {
++        if (prefs == null || prefs == sPrefs) return;
++        sPrefs = prefs;
++        sPicked.clear();
++        for (final String one : prefs.getString(PREF, "").split(" ")) {
++            final String plain = one.isEmpty() ? null : plain(one);
++            if (plain != null) sPicked.put(key(plain), one);
++        }
++    }
++
++    /** What this emoji should look like on its page, or null for plain. */
++    public static synchronized String picked(final String emoji) {
++        return emoji == null ? null : sPicked.get(key(emoji));
++    }
++
++    /** Remembers a choice. Choosing the plain one forgets it again. */
++    public static synchronized void pick(final String emoji, final String version) {
++        if (of(version)[0] == NONE) sPicked.remove(key(emoji)); else sPicked.put(key(emoji), version);
++        if (sPrefs != null) {
++            final StringBuilder all = new StringBuilder();
++            for (final String one : sPicked.values()) all.append(one).append(' ');
++            sPrefs.edit().putString(PREF, all.toString().trim()).apply();
++        }
++    }
++}
+--- /dev/null
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/emoji/TonePicker.java
+@@ -0,0 +1,197 @@
++package com.android.inputmethod.keyboard.emoji;
++
++import android.content.Context;
++import android.graphics.Rect;
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.GradientDrawable;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.View;
++import android.widget.LinearLayout;
++import android.widget.PopupWindow;
++import android.widget.TextView;
++
++import com.android.inputmethod.latin.R;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * BrambleOS: the skin tones that come up when an emoji is held. One person: a row of finished
++ * emoji. Two people: a row of tones for each of them, and the result to tap when it's right.
++ */
++final class TonePicker {
++    interface OnPick {
++        void onPick(String version);
++    }
++
++    private static final int ACCENT = 0xFF0092CC;
++    private static final int[] NAMES = { R.string.bramble_tone_1, R.string.bramble_tone_2,
++            R.string.bramble_tone_3, R.string.bramble_tone_4, R.string.bramble_tone_5 };
++
++    private final Context mContext;
++    private final String mPlain;
++    private final OnPick mOnPick;
++    private final PopupWindow mWindow;
++    private final LinearLayout mBox;
++    private final List<TextView> mCells = new ArrayList<>();
++    private final int mSize;
++    private TextView mLit;
++    /** Pairs: each person's tone, and what it looks like so far. */
++    private final int[] mTones;
++    private TextView mResult;
++
++    TonePicker(final View page, final String plain, final String current, final Rect key,
++            final OnPick onPick, final Runnable onClosed) {
++        mContext = page.getContext();
++        mPlain = plain;
++        mOnPick = onPick;
++        mTones = EmojiTones.of(current);
++        final boolean pair = EmojiTones.isPair(plain);
++        final int pad = dp(4);
++        // Seven cells fit across for a pair, six for one person.
++        mSize = Math.min(dp(46), (page.getWidth() - 4 * pad) / (pair ? 7 : 6));
++        mBox = new LinearLayout(mContext);
++        mBox.setPadding(pad, pad, pad, pad);
++        final GradientDrawable back = new GradientDrawable();
++        back.setColor(0xFF262626);
++        back.setCornerRadius(dp(3));
++        back.setStroke(Math.max(1, dp(1)), ACCENT);
++        mBox.setBackground(back);
++        if (pair) fillPair(); else fillOne();
++        mBox.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
++        final int width = mBox.getMeasuredWidth(), height = mBox.getMeasuredHeight();
++        mWindow = new PopupWindow(mBox, width, height);
++        mWindow.setBackgroundDrawable(new ColorDrawable(0));
++        mWindow.setOutsideTouchable(true);
++        mWindow.setClippingEnabled(false);
++        mWindow.setElevation(dp(8));
++        mWindow.setOnDismissListener(onClosed::run);
++        final int[] at = new int[2];
++        page.getLocationInWindow(at);
++        final int x = at[0] + Math.max(0, Math.min(key.centerX() - width / 2,
++                page.getWidth() - width));
++        // Above the emoji, or below it when there is no room above.
++        int y = at[1] + key.top - height - dp(2);
++        if (y < 0) y = at[1] + key.bottom + dp(2);
++        mWindow.showAtLocation(page, Gravity.NO_GRAVITY, x, y);
++    }
++
++    private int dp(final int v) {
++        return Math.round(v * mContext.getResources().getDisplayMetrics().density);
++    }
++
++    private TextView cell(final LinearLayout row, final String text, final String name,
++            final int height, final Runnable tap) {
++        final TextView v = new TextView(mContext);
++        v.setText(text);
++        v.setTextColor(0xFFFFFFFF);
++        v.setGravity(Gravity.CENTER);
++        v.setIncludeFontPadding(false);
++        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, mSize * .62f);
++        v.setContentDescription(name);
++        v.setOnClickListener(w -> tap.run());
++        v.setTag(tap);
++        row.addView(v, new LinearLayout.LayoutParams(mSize, height));
++        mCells.add(v);
++        return v;
++    }
++
++    private String name(final int tone) {
++        return mContext.getString(tone == EmojiTones.NONE ? R.string.bramble_tone_0 : NAMES[tone]);
++    }
++
++    private void fillOne() {
++        for (int tone = EmojiTones.NONE; tone < EmojiTones.TONES; tone++) {
++            final String version = EmojiTones.with(mPlain, tone, tone);
++            final TextView v = cell(mBox, version, name(tone), mSize, () -> done(version));
++            v.setSelected(tone == mTones[0]);
++            paint(v);
++        }
++    }
++
++    private void fillPair() {
++        mResult = cell(mBox, "", "", 2 * mSize, () -> done(version()));
++        final LinearLayout rows = new LinearLayout(mContext);
++        rows.setOrientation(LinearLayout.VERTICAL);
++        mBox.addView(rows);
++        for (int person = 0; person < 2; person++) {
++            final LinearLayout row = new LinearLayout(mContext);
++            rows.addView(row);
++            for (int tone = 0; tone < EmojiTones.TONES; tone++) {
++                final int who = person, which = tone;
++                final TextView v = cell(row, EmojiTones.patch(tone), mContext.getString(
++                        person == 0 ? R.string.bramble_tone_left : R.string.bramble_tone_right,
++                        name(tone)), mSize, () -> {
++                    mTones[who] = which;
++                    if (mTones[1 - who] == EmojiTones.NONE) mTones[1 - who] = which;
++                    show();
++                });
++                v.setId(100 + 10 * person + tone);
++            }
++        }
++        final TextView plain = cell(mBox, mPlain, name(EmojiTones.NONE), 2 * mSize,
++                () -> done(mPlain));
++        plain.setId(99);
++        show();
++    }
++
++    private String version() {
++        return EmojiTones.with(mPlain, mTones[0], mTones[1]);
++    }
++
++    private void show() {
++        mResult.setText(version());
++        mResult.setContentDescription(mContext.getString(R.string.bramble_tone_use));
++        for (final TextView v : mCells) {
++            final int id = v.getId();
++            v.setSelected(id >= 100 && mTones[(id - 100) / 10] == (id - 100) % 10
++                    || id == 99 && mTones[0] == EmojiTones.NONE);
++            paint(v);
++        }
++    }
++
++    private void paint(final TextView v) {
++        final GradientDrawable g = new GradientDrawable();
++        g.setCornerRadius(dp(3));
++        g.setColor(v == mLit ? ACCENT : v == mResult ? 0xFF3C3C3C : 0);
++        if (v.isSelected()) g.setStroke(dp(2), ACCENT);
++        v.setBackground(g);
++    }
++
++    private void done(final String version) {
++        close();
++        mOnPick.onPick(version);
++    }
++
++    /** The finger that opened this is still down: light up what it's over, and take it on release. */
++    void track(final MotionEvent e) {
++        final int[] at = new int[2];
++        mBox.getLocationOnScreen(at);
++        final int x = (int) e.getRawX() - at[0], y = (int) e.getRawY() - at[1];
++        TextView over = null;
++        for (final TextView v : mCells) {
++            final Rect r = new Rect(0, 0, v.getWidth(), v.getHeight());
++            mBox.offsetDescendantRectToMyCoords(v, r);
++            if (r.contains(x, y)) over = v;
++        }
++        final boolean up = e.getActionMasked() == MotionEvent.ACTION_UP;
++        if (over != mLit || up) {
++            final TextView was = mLit;
++            mLit = up || e.getActionMasked() == MotionEvent.ACTION_CANCEL ? null : over;
++            if (was != null) paint(was);
++            if (mLit != null) paint(mLit);
++        }
++        // Let go without sliding onto one, and it stays open for tapping.
++        if (up && over != null) ((Runnable) over.getTag()).run();
++    }
++
++    boolean isOpen() {
++        return mWindow.isShowing();
++    }
++
++    void close() {
++        if (mWindow.isShowing()) mWindow.dismiss();
++    }
++}
