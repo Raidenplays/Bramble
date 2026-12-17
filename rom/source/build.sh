@@ -103,20 +103,16 @@ patch() {
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
     if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
     cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/
-    # The system font. Android's own file is replaced, so every app gets it and nothing has to be told a new name.
-    local f="$SRC/external/roboto-fonts/Roboto-Regular.ttf"
-    [ -f "$f" ] || { echo "Android's font is not where it was: $f" >&2; return 1; }
-    cmp -s vendor/bramble/fonts/BrambleSans.ttf "$f" || cp vendor/bramble/fonts/BrambleSans.ttf "$f"
-    # The emoji, the same way. Android keeps a few versions side by side and picks one, so all of them become ours.
-    # The country flags are in a font of their own.
-    local name ours n
-    for name in Noto-COLRv1-noflags:BrambleEmoji NotoColorEmoji-flagsonly:BrambleFlags; do
-        ours=vendor/bramble/fonts/${name#*:}.ttf; n=0
-        for f in "$SRC"/external/noto-fonts/emoji-compat/font/*/"${name%:*}.ttf"; do
+    # Our system font, emoji and flags. Android's own files are replaced, so every app gets them and nothing has to be told
+    # a new name. Android keeps a few versions of each side by side and picks one, so all of them become ours.
+    local name ours f n
+    for name in roboto-fonts/font/:Roboto-Regular:BrambleSans noto-fonts/emoji-compat/font/:Noto-COLRv1-noflags:BrambleEmoji noto-fonts/emoji-compat/font/:NotoColorEmoji-flagsonly:BrambleFlags; do
+        ours="vendor/bramble/fonts/${name##*:}.ttf"; n=0; f="${name#*:}"; f="${f%:*}.ttf"
+        for f in "$SRC/external/${name%%:*}"*/"$f"; do
             [ -f "$f" ] || continue; n=$((n + 1))
             cmp -s "$ours" "$f" || cp "$ours" "$f"
         done
-        [ $n -gt 0 ] || { echo "Android's ${name%:*}.ttf is not where it was" >&2; return 1; }
+        [ $n -gt 0 ] || { echo "Android's font is not where it was: $name" >&2; return 1; }
     done
 }
 
