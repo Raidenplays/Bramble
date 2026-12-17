@@ -1,7 +1,7 @@
 """Writes each drawing as ../x_NAME.svg, and the list Bramble uses to find them. Then run ../to_android.py."""
 import importlib, pathlib, sys
 here = pathlib.Path(__file__).parent; sys.path.insert(0, str(here)); import pen
-for m in ('a_talk', 'b_play', 'c_life', 'd_work'): importlib.import_module(m)
+for m in ('a_talk', 'b_play', 'c_life', 'd_work', 'e_shift'): importlib.import_module(m)
 FIRST = {'discord': ['com.discord'], 'instagram': ['com.instagram.android', 'com.instagram.lite'], 'fdroid': ['org.fdroid.fdroid', 'org.fdroid.basic'], 'antennapod': ['de.danoeh.antennapod']}
 every = dict(FIRST); every.update({n: list(p) for n, (_, _, p) in pen.ICONS.items()})
 for n in pen.ICONS: assert n not in FIRST; (here.parent / f'x_{n}.svg').write_text(pen.draw(n))
