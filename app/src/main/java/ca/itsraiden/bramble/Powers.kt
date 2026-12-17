@@ -62,6 +62,19 @@ object Powers {
     }
 
     /** Turns the screen off as quickly as Android's lock screen does, rather than after the usual wait. */
+    /**
+     * Asks for the PIN screen, or straight through if there's no PIN. Nothing of Bramble's goes in front of the lock screen for it.
+     * The answer comes back as a message from SystemUI. False if it couldn't be asked.
+     */
+    fun dismissKeyguard(c: Context, then: (Boolean) -> Unit): Boolean {
+        if (c.checkSelfPermission("android.permission.CONTROL_KEYGUARD") != PackageManager.PERMISSION_GRANTED) return false
+        return attempt("unlock") {
+            val face = Class.forName(UnlockAnswer.FACE); val answer = UnlockAnswer(then)
+            val callback = java.lang.reflect.Proxy.newProxyInstance(face.classLoader, arrayOf(face)) { _, m, _ -> if (m.name == "asBinder") answer else null }
+            val wm = Class.forName("android.view.WindowManagerGlobal").getMethod("getWindowManagerService").invoke(null)!!
+            Class.forName("android.view.IWindowManager").getMethod("dismissKeyguard", face, CharSequence::class.java).invoke(wm, callback, null); true
+        } ?: false
+    }
     fun lockTimeout(p: android.view.WindowManager.LayoutParams) { attempt("lock timeout") { p.javaClass.getField("userActivityTimeout").setLong(p, 10_000) } }
 
     private const val EXPAND = 0x10000 // DISABLE_EXPAND
@@ -118,5 +131,19 @@ object Powers {
             }
         }
         Watch(m, r)
+    }
+}
+
+/** SystemUI's answer to an unlock request. Its interface is hidden from apps, so the three messages are read by number. */
+internal class UnlockAnswer(private val then: (Boolean) -> Unit) : android.os.Binder() {
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper()); private var told = false
+    override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
+        if (code !in ERROR..CANCELLED) return super.onTransact(code, data, reply, flags)
+        data.enforceInterface(FACE); ui.post { if (!told) { told = true; then(code == SUCCEEDED) } }; return true
+    }
+    companion object {
+        // Checked against LineageOS 23.2.
+        const val FACE = "com.android.internal.policy.IKeyguardDismissCallback"
+        const val ERROR = 1; const val SUCCEEDED = 2; const val CANCELLED = 3
     }
 }

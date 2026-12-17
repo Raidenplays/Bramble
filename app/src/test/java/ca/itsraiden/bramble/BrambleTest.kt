@@ -288,6 +288,27 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         l.state(S); idle(); up(); assertEquals(1, on.size); idle(3000); assertEquals(0, on.size); l.state(S); assertEquals(0, on.size); l.screenOff(); assertEquals(1, on.size)
         l.stop(); assertEquals(0, on.size)
     }
+    /** In the system, an unlock is asked for without putting anything in front of the lock screen. */
+    @Test fun unlockWithoutCoveringTheLock() {
+        val km = shadowOf(app.getSystemService(KeyguardManager::class.java)); km.setKeyguardLocked(true); while (shadowOf(app).nextStartedActivity != null) Unit
+        val was = Unlock.direct; var answer: ((Boolean) -> Unit)? = null; var ran = 0
+        try {
+            Unlock.direct = { _, t -> answer = t; true }
+            Unlock.run(app) { ran++ }; assertNull("nothing may cover the PIN screen", shadowOf(app).nextStartedActivity); answer!!(false); assertEquals(0, ran); answer!!(true); assertEquals("called off is called off", 0, ran)
+            Unlock.run(app) { ran++ }; answer!!(true); assertEquals(1, ran)
+            Unlock.direct = { _, _ -> false }; Unlock.run(app) { ran++ }; assertEquals(UnlockActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
+        } finally { Unlock.direct = was; Unlock.done(false) }
+        // SystemUI's three answers, as they arrive.
+        for ((code, want) in listOf(UnlockAnswer.ERROR to false, UnlockAnswer.SUCCEEDED to true, UnlockAnswer.CANCELLED to false)) {
+            var got: Boolean? = null; val b = UnlockAnswer { got = it }; val d = android.os.Parcel.obtain(); d.writeInterfaceToken(UnlockAnswer.FACE); d.setDataPosition(0); assertTrue(b.transact(code, d, null, android.os.IBinder.FLAG_ONEWAY)); idle(); assertEquals(want, got); d.recycle()
+        }
+        // The names it reaches for are really in Android, in this order.
+        val face = Class.forName(UnlockAnswer.FACE); Class.forName("android.view.IWindowManager").getMethod("dismissKeyguard", face, CharSequence::class.java)
+        val stub = Class.forName(UnlockAnswer.FACE + "\$Stub"); fun n(m: String) = stub.getDeclaredField("TRANSACTION_$m").apply { isAccessible = true }.getInt(null)
+        assertEquals(listOf(UnlockAnswer.ERROR, UnlockAnswer.SUCCEEDED, UnlockAnswer.CANCELLED), listOf(n("onDismissError"), n("onDismissSucceeded"), n("onDismissCancelled")))
+        // And the request itself goes out with our answer attached.
+        assertFalse(Powers.dismissKeyguard(app) {}); shadowOf(app as android.app.Application).grantPermissions("android.permission.CONTROL_KEYGUARD"); assertTrue(Powers.dismissKeyguard(app) {})
+    }
     private fun words(v: View, t: String): View? { val o = ArrayList<View>(); v.findViewsWithText(o, t, View.FIND_VIEWS_WITH_TEXT); return o.firstOrNull() }
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun volumePopupLikeTheQ10() {
         val cover = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).also { GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFFE0448A.toInt(), 0xFF5B2A86.toInt(), 0xFF16213E.toInt())).apply { setBounds(0, 0, 200, 200); draw(Canvas(it)) } }

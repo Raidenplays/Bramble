@@ -25,26 +25,34 @@ object Unlock {
     private var next: (() -> Unit)? = null
     /** Tells the lock screen that an unlock is on its way. */
     var asked: () -> Unit = {}
+    /** The direct way. False if Android won't take it from Bramble, as when it's a normal app. */
+    var direct: (Context, (Boolean) -> Unit) -> Boolean = Powers::dismissKeyguard
     fun run(c: Context, then: () -> Unit = {}) {
         if (!c.getSystemService(KeyguardManager::class.java).isKeyguardLocked) { then(); return }
         next = then; asked()
+        if (direct(c, ::done)) return
         runCatching { c.startActivity(Intent(c, UnlockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }.onFailure { next = null }
     }
     fun done(ok: Boolean) { val n = next; next = null; if (ok) n?.invoke() }
 }
 
-/** Invisible. Android only takes an unlock request from an activity. */
+/**
+ * Invisible, and only for when the direct way isn't open: a normal app can only ask for an unlock from an activity.
+ * Coming up in front of the lock screen makes Android put its PIN screen away, so it waits for that to be over first.
+ */
 class UnlockActivity : Activity() {
     private var sent = false
     override fun onResume() {
         super.onResume(); if (sent) return; sent = true
         val k = getSystemService(KeyguardManager::class.java)
         if (!k.isKeyguardLocked) { end(true); return }
-        k.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-            override fun onDismissSucceeded() = end(true)
-            override fun onDismissCancelled() = end(false)
-            override fun onDismissError() = end(false)
-        })
+        window.decorView.postDelayed({
+            if (!isFinishing) k.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() = end(true)
+                override fun onDismissCancelled() = end(false)
+                override fun onDismissError() = end(false)
+            })
+        }, 700)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); sent = false }
     private fun end(ok: Boolean) { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, 0); Unlock.done(ok) }
