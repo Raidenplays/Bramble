@@ -184,6 +184,8 @@ open class LauncherActivity : Activity(), HubHost {
             MenuItem(R.drawable.i_bell, "Notification settings") { go(Sys.notifSettings(a.pkg)) },
             runCatching { packageManager.getApplicationInfo(a.pkg, 0) }.getOrNull()?.takeIf { IconPack.chosen(this).isNotEmpty() && !IconPack.ours(this, it) }?.let { IconPack.plain(this, a.pkg) }?.let { own ->
                 MenuItem(R.drawable.i_frames, if (own) "Match the other icons" else "Use its own icon") { IconPack.setPlain(this, a.pkg, !own); apps.load() } },
+            if (Drawn.has(a.pkg) && IconPack.chosen(this) == IconPack.TILES && !IconPack.plain(this, a.pkg)) { val now = IconPack.symbol(this, a.pkg)
+                MenuItem(R.drawable.i_edit, if (now) "Use Bramble's drawing" else "Use its symbol") { IconPack.setSymbol(this, a.pkg, !now); apps.load() } } else null,
             MenuItem(R.drawable.i_star, "Icons") { root.post { iconMenu() } },
             MenuItem(R.drawable.i_trash, "Uninstall") { go(Sys.uninstall(a.pkg)) }))
     }

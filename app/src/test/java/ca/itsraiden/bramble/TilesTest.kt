@@ -45,4 +45,15 @@ class TilesTest {
         val own = app(0xFF1DB954.toInt(), -1, shape(.3f)); fun look(p: String) = IconPack.icon(c, ComponentName(p, "$p.Main"), ApplicationInfo(), N) { own }
         assertNotNull(look("x.one")); IconPack.setPlain(c, "x.one", true); assertNull(look("x.one")); assertNotNull(look("x.two")); IconPack.setPlain(c, "x.one", false); assertNotNull(look("x.one")); IconPack.choose(c, ""); assertNull(look("x.one"))
     }
+    @Test fun drawnForPopularApps() {
+        c.getSharedPreferences("icons", 0).edit().clear().commit(); IconPack.forget(); assertEquals(4, Drawn.packages.size)
+        fun look(p: String) = IconPack.icon(c, ComponentName(p, "$p.Main"), ApplicationInfo(), N) { app(Color.BLUE, -1, shape(.3f)) }
+        val out = java.io.File("build/shots").apply { mkdirs() }
+        for (p in Drawn.packages) {
+            assertTrue(look(p) is AdaptiveIconDrawable); val b = Apps.tile(look(p)!!, 288); assertEquals(0, Color.alpha(b.getPixel(0, 0))); java.io.File(out, "x_$p.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            IconPack.setSymbol(c, p, true); assertTrue(look(p) is BitmapDrawable); IconPack.setSymbol(c, p, false); assertTrue(look(p) is AdaptiveIconDrawable)
+            IconPack.setPlain(c, p, true); assertNull(look(p)); IconPack.setPlain(c, p, false)
+        }
+        assertTrue(look("x.two") is BitmapDrawable)
+    }
 }

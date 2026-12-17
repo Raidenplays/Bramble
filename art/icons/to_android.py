@@ -70,6 +70,10 @@ def layers(name):
         return f'<group android:translateX="{m[1]}" android:translateY="{m[2]}">{s}</group>' if m else s
     wrap = lambda x: f'{HEAD}<vector {NS} android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n    ' + '\n    '.join(x) + '\n</vector>\n'
     return wrap([path(root.find(S + 'rect'), 'M0,0H108V108H0Z')]), wrap([path(p) for p in root.findall(S + 'path')])
+def downloaded(res):
+    """Our drawings for popular downloaded apps (x_*.svg), which Bramble shows itself. None of them copy the app's logo."""
+    for f in sorted(here.glob('x_*.svg')):
+        for side, xml in zip(('back', 'front'), layers(f.stem)): (res / f'{f.stem}_{side}.xml').write_text(xml)
 ICON = HEAD + f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/bramble_icon_back" />\n    <foreground android:drawable="@drawable/bramble_icon_front" />\n</adaptive-icon>\n'
 def main():
     bp = ['// Made by art/icons/to_android.py. One overlay per app, so its icon is ours everywhere Android shows it.']
@@ -95,4 +99,4 @@ runtime_resource_overlay {{
 }}''')
     (out / 'Android.bp').write_text('\n'.join(bp) + '\n')
     (out / 'icons.mk').write_text('PRODUCT_PACKAGES += \\\n' + ' \\\n'.join(f'    BrambleIcon{n}' for n in APPS) + '\n'); print(len(APPS), 'icons')
-if __name__ == '__main__': main()
+if __name__ == '__main__': main(); downloaded(here.parents[1] / 'app/src/main/res/drawable')

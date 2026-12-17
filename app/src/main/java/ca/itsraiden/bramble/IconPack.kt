@@ -32,6 +32,9 @@ object IconPack {
     /** Apps set to keep their own icon whatever the rest wear. */
     fun plain(c: Context, pkg: String) = pkg in prefs(c).getStringSet("plain", null).orEmpty()
     fun setPlain(c: Context, pkg: String, on: Boolean) { val l = prefs(c).getStringSet("plain", null).orEmpty(); prefs(c).edit().putStringSet("plain", if (on) l + pkg else l - pkg).apply(); forget() }
+    /** Apps we have drawn an icon for, but set to show their own symbol on a tile. */
+    fun symbol(c: Context, pkg: String) = pkg in prefs(c).getStringSet("symbol", null).orEmpty()
+    fun setSymbol(c: Context, pkg: String, on: Boolean) { val l = prefs(c).getStringSet("symbol", null).orEmpty(); prefs(c).edit().putStringSet("symbol", if (on) l + pkg else l - pkg).apply(); forget() }
     /** Drawn for BrambleOS already. On another phone nothing is. */
     fun ours(c: Context, app: ApplicationInfo) = app.flags and ApplicationInfo.FLAG_SYSTEM != 0 && Powers.builtIn(c)
     /** Whether it may also replace the icons drawn for BrambleOS's own apps. */
@@ -52,7 +55,7 @@ object IconPack {
     /** The pack's picture for an app, or null to leave the app's own alone. */
     fun icon(c: Context, who: ComponentName, app: ApplicationInfo, px: Int, own: () -> Drawable): Drawable? {
         if (plain(c, who.packageName)) return null
-        if (chosen(c) == TILES) return if (ours(c, app)) null else runCatching { BitmapDrawable(c.resources, Tiles.make(own(), px)) }.getOrNull()
+        if (chosen(c) == TILES) return if (ours(c, app)) null else (if (symbol(c, who.packageName)) null else runCatching { Drawn.icon(c, who.packageName) }.getOrNull()) ?: runCatching { BitmapDrawable(c.resources, Tiles.make(own(), px)) }.getOrNull()
         val p = current(c) ?: return null
         if (!everywhere(c) && app.flags and ApplicationInfo.FLAG_SYSTEM != 0) return null
         p.filter.icons[who.flattenToString()]?.let { n -> runCatching { p.find(n) }.getOrNull()?.let { return it } }
