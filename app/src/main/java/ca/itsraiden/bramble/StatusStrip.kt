@@ -19,6 +19,7 @@ class StatusStrip(ctx: Context) : View(ctx) {
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; style = Paint.Style.STROKE; strokeWidth = dp(1.2).toFloat() }
     /** The lock screen has a bigger clock of its own. */
     var clock = true
+    private val sq = ctx.square
     private var level = 100; private var charging = false
     /** Horizontal span of a camera cutout, so the clock can step aside. */
     var cutout: Rect? = null; set(v) { if (field != v) { field = v; invalidate() } }
@@ -31,7 +32,7 @@ class StatusStrip(ctx: Context) : View(ctx) {
         override fun onReceive(c: Context, i: Intent) {
             if (i.action == Intent.ACTION_BATTERY_CHANGED) {
                 val max = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-                level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / max; charging = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / max; charging = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0; onLevel(level)
             }
             invalidate()
         }
@@ -47,10 +48,12 @@ class StatusStrip(ctx: Context) : View(ctx) {
         val cm = context.getSystemService(ConnectivityManager::class.java); cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
     }.getOrDefault(false)
 
+    /** Battery level, for the lock screen to spell out. */
+    var onLevel: (Int) -> Unit = {}
     override fun onDraw(c: Canvas) {
-        val cy = height / 2f; val u = dp(1).toFloat(); val pad = dp(12).toFloat(); val s = dp(14).toFloat()
+        val cy = height / 2f; val u = dp(1).toFloat(); val pad = dp(if (sq) 5.5f else 12f).toFloat(); val s = dp(if (sq) 13 else 14).toFloat(); val wide = if (sq) 22 else 20
         // battery
-        val b = RectF(pad, cy - 5 * u, pad + 20 * u, cy + 5 * u)
+        val b = RectF(pad, cy - 5 * u, pad + wide * u, cy + 5 * u)
         c.drawRoundRect(b, u, u, edge); c.drawRect(b.right + u, cy - 2 * u, b.right + 2.6f * u, cy + 2 * u, fill)
         fill.color = if (level <= 15 && !charging) Ui.SPARK else -1
         c.drawRect(b.left + 2 * u, b.top + 2 * u, b.left + 2 * u + (b.width() - 4 * u) * level / 100f, b.bottom - 2 * u, fill); fill.color = -1
@@ -69,16 +72,19 @@ class StatusStrip(ctx: Context) : View(ctx) {
         if (Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1) { icon(c, R.drawable.i_airplane, r - s, cy, s); r -= s + 6 * u }
         else {
             val lv = signal()
-            for (i in 0 until 4) { val bx = r - (4 - i) * 4.4f * u; fill.alpha = if (i < lv) 255 else 80; c.drawRect(bx, cy + 5 * u - (3 + i * 2.4f) * u, bx + 3 * u, cy + 5 * u, fill) }
-            fill.alpha = 255; r -= 24 * u
+            for (i in 0 until 5) { val bx = r - (5 - i) * 3.4f * u; fill.alpha = if (i < lv * 5 / 4f) 255 else 80; c.drawRect(bx, cy + 5 * u - (2.5f + i * 1.9f) * u, bx + 2.2f * u, cy + 5 * u, fill) }
+            fill.alpha = 255; r -= 22 * u
         }
         if (onWifi()) icon(c, R.drawable.i_wifi, r - s, cy, s)
         if (!clock) return
         // clock
-        text.textSize = 15f * resources.displayMetrics.scaledDensity
-        val t = DateFormat.getTimeFormat(context).format(System.currentTimeMillis()); val w = text.measureText(t)
+        // Thin figures with a small AM or PM after them.
+        val sd = resources.displayMetrics.scaledDensity; val day = DateFormat.is24HourFormat(context); val now = System.currentTimeMillis()
+        val t = DateFormat.format(if (day) "H:mm" else "h:mm", now).toString(); val m = if (day) "" else DateFormat.format("a", now).toString().uppercase()
+        text.typeface = Ui.light; text.textSize = 17.5f * sd; val tw = text.measureText(t); text.typeface = Ui.regular; text.textSize = 8.5f * sd; val mw = if (day) 0f else text.measureText(m) + 2 * u; val w = tw + mw
         val cut = cutout; var tx = width / 2f
         if (cut != null && cut.left < tx + w / 2 + 6 * u && cut.right > tx - w / 2 - 6 * u) tx = cut.left - w / 2 - 10 * u
-        c.drawText(t, tx, cy - (text.ascent() + text.descent()) / 2, text)
+        text.textAlign = Paint.Align.LEFT; text.typeface = Ui.light; text.textSize = 17.5f * sd; val base = cy + text.textSize * .357f
+        c.drawText(t, tx - w / 2, base, text); text.typeface = Ui.regular; text.textSize = 8.5f * sd; if (!day) c.drawText(m, tx - w / 2 + tw + 2 * u, base, text)
     }
 }

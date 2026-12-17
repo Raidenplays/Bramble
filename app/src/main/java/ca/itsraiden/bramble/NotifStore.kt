@@ -27,6 +27,7 @@ class HubItem(
     val visibility: Int = Notification.VISIBILITY_PRIVATE, val sensitive: Boolean = false,
     /** The plain one-color icon apps give for the status bar. */
     val mark: Icon? = null,
+    val category: String? = null, val color: Int = 0,
 ) {
     val stamp get() = "$key|$time|${text.hashCode()}"
 
@@ -69,7 +70,7 @@ class HubItem(
                 x.getInt(Notification.EXTRA_PROGRESS), max, spin,
                 if (x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) && n.`when` > 0) n.`when` else null, quiet,
                 loud, n.fullScreenIntent, n.fullScreenIntent != null && (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_ALARM || calls.isNotEmpty()),
-                visibility ?: n.visibility, sensitive, n.smallIcon,
+                visibility ?: n.visibility, sensitive, n.smallIcon, n.category, n.color,
             )
         }
     }
@@ -145,7 +146,7 @@ object NotifStore {
 
     fun dismiss(i: HubItem) { if (i.clearable) { backend?.dismiss(i.key); drop(i.key) } }
     fun snooze(i: HubItem, ms: Long) { backend?.snooze(i.key, ms); drop(i.key) }
-    fun clear(pkg: String?) = visible().filter { it.clearable && !it.ongoing && (pkg == null || it.pkg == pkg) }.forEach { i ->
+    fun clear(these: List<HubItem>) = these.filter { it.clearable && !it.ongoing }.forEach { i ->
         items.values.filter { it.groupKey == i.groupKey && it.clearable }.forEach { dismiss(it) }
     }
 

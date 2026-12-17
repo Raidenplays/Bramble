@@ -75,15 +75,16 @@ class BrambleTest {
     private fun pi(n: String, mutable: Boolean = false) = PendingIntent.getBroadcast(app, n.hashCode(), Intent(n), if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
     private fun fill() {
         val alex = android.app.Person.Builder().setName("Alex").build(); val me = android.app.Person.Builder().setName("Me").build(); val now = System.currentTimeMillis()
+        org.robolectric.shadows.ShadowTelephony.ShadowSms.setDefaultSmsPackage(pkg("Messages"))
         post("Messages", 1, 3) {
             setStyle(Notification.MessagingStyle(me).addMessage("You around tonight?", now - 400000, alex).addMessage("Off at 9", now - 300000, null as android.app.Person?).addMessage("Nice, want to hop on the server after?", now - 180000, alex))
             setContentTitle("Alex")
             addAction(Notification.Action.Builder(null as Icon?, "Reply", pi("REPLY", true)).addRemoteInput(RemoteInput.Builder("r").build()).build())
             addAction(Notification.Action.Builder(null as Icon?, "Mark as read", pi("READ")).build())
         }
-        post("Gmail", 2, 25) { setContentTitle("GitHub"); setContentText("Your build finished"); setContentIntent(pi("OPEN")); setAutoCancel(true) }
+        post("Gmail", 2, 25) { setCategory(Notification.CATEGORY_EMAIL); setContentTitle("GitHub"); setContentText("Your build finished"); setContentIntent(pi("OPEN")); setAutoCancel(true) }
         post("YouTube", 3, 60) { setContentTitle("New comment"); setContentText("This one actually got me") }
-        post("Discord", 4, 60 * 26) { setContentTitle("#builds"); setContentText("New screenshots are up") }
+        post("Discord", 4, 60 * 26) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_hub); setColor(0xFF5865F2.toInt()); setContentTitle("#builds"); setContentText("New screenshots are up") }
         post("Drive", 5, 1, true) { setContentTitle("Uploading 3 files"); setContentText("42%"); setProgress(100, 42, false) }
         post("Phone", 6, 4, true) { setContentTitle("Call with Sam"); setUsesChronometer(true); addAction(Notification.Action.Builder(null as Icon?, "Hang up", pi("HANG")).build()) }
         idle()
@@ -188,15 +189,30 @@ class BrambleTest {
 
     private fun find(v: View, d: String): View? { if (v.contentDescription?.startsWith(d) == true) return v; if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i), d)?.let { return it }; return null }
 
-    /** Two columns that scroll on the Titan, closing only once there's nothing more to scroll to. */
-    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickTilesSwitchAndScroll() {
+    /** Two pages of tiles on the Titan, as on a Classic: across turns the page, up puts it away. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickTilesSwitchAndTurnPages() {
         android.provider.Settings.System.putInt(app.contentResolver, "screen_brightness_mode", 1); android.provider.Settings.Global.putInt(app.contentResolver, "bluetooth_on", 1)
         a.pager.go(2, false); a.quick.open(); shot("q1_titan"); val am = app.getSystemService(android.media.AudioManager::class.java)
         find(a.quick, "Notifications, Normal, switch")!!.performClick(); assertEquals(1, am.ringerMode); find(a.quick, "Notifications, Vibrate")!!.performClick(); assertEquals(0, am.ringerMode)
-        val l = IntArray(2); find(a.quick, "Wi-Fi")!!.getLocationOnScreen(l); val x = l[0] + 20f; val y = l[1].toFloat()
-        swipe(x, y + 200, x, y + 20); shot("q2_scrolled"); assertTrue(a.quick.isOpen)
-        find(a.quick, "Brightness, Auto, on")!!.let { b -> (b.parent as ViewGroup).getChildAt(1).performClick() }; idle(); assertNotNull(find(a.quick, "Brightness")); shot("q3_brightness")
-        swipe(x, y + 250, x, y - 350); swipe(x, y + 250, x, y - 350); swipe(x, y + 250, x, y - 350); assertFalse(a.quick.isOpen)
+        fun at(d: String) = IntArray(2).also { find(a.quick, d)!!.getLocationOnScreen(it) }
+        idle(); val y = at("Wi-Fi")[1] + 20f; val b0 = at("Brightness, Auto, on")[0]; assertTrue(b0 > 716)
+        swipe(600f, y, 100f, y); assertTrue(a.quick.isOpen); assertTrue(at("Brightness, Auto, on")[0] in 0..716); assertEquals(2, a.pager.page); shot("q2_second")
+        find(a.quick, "Brightness, Auto, on")!!.let { b -> (b.parent as ViewGroup).getChildAt(1).performClick() }; idle(); shot("q3_brightness"); assertTrue(at("Brightness, Auto, on")[0] in 0..716)
+        swipe(100f, y, 600f, y); assertTrue(at("Brightness, Auto, on")[0] > 716); swipe(300f, 420f, 300f, 60f); assertFalse(a.quick.isOpen)
+    }
+    /** Down over the lock screen, as on a Classic. Up puts it away, and the top edge is left to quick settings. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun bedsideClock() {
+        val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); v.paper(picture()); a.setContentView(v); idle(50); var t = SystemClock.uptimeMillis()
+        fun drag(y0: Float, y1: Float) { for (i in 0..11) { val y = y0 + (y1 - y0) * minOf(i, 10) / 10; val e = MotionEvent.obtain(t, t + i * 20, if (i == 0) 0 else if (i == 11) 1 else 2, 300f, y, 0); v.dispatchTouchEvent(e); e.recycle() }; t += 1000; shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400)) }
+        val b = find(v, "Bedside")!! as Bedside; drag(10f, 500f); assertFalse(b.isOpen); drag(200f, 260f); assertFalse(b.isOpen)
+        drag(150f, 600f); assertTrue(b.isOpen); assertEquals(0f, b.translationY); snap(v, "n1_bedside"); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(8)); snap(v, "n2_calm")
+        drag(600f, 560f); assertTrue(b.isOpen); drag(600f, 200f); assertFalse(b.isOpen); assertNull(shadowOf(app as android.app.Application).nextStartedActivity)
+    }
+    private fun snap(v: View, n: String) { val m = Bitmap.createBitmap(716, 720, Bitmap.Config.ARGB_8888); v.draw(Canvas(m)); java.io.File("build/shots/$n.png").outputStream().use { m.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    /** Bells are counted together, messages by app. */
+    @Test fun kindsLikeBlackBerrys() {
+        fill(); val g = Kinds.groups(a, NotifStore.visible().filter { !it.ongoing }); assertEquals(listOf(Kind.TEXT, Kind.MAIL, Kind.BELL, Kind.CHAT), g.map { it.kind }); assertEquals(Kinds.BELLS, g[2].key)
+        a.pager.go(0, false); idle(); find(a.hub, "Accounts")!!.performClick(); idle(); find(a.hub, "Notifications, 1 unread")!!.performClick(); idle(); assertEquals(listOf(pkg("YouTube")), rows().map { it.item.pkg })
     }
     /** As it looks over another app, with its own status bar. */
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickPanelOverAnotherApp() {
@@ -229,7 +245,7 @@ class BrambleTest {
     }
     private fun picture(): Bitmap { val b = Bitmap.createBitmap(716, 720, Bitmap.Config.ARGB_8888); GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B1E2D.toInt(), 0xFF2B6A7C.toInt(), 0xFFB9785A.toInt(), 0xFF2A1420.toInt())).apply { setBounds(0, 0, 716, 720); draw(Canvas(b)) }; return b }
     private fun lockShots(n: String) {
-        fill(); post("Signal", 8, 2) { setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
+        fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }
         val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); v.paper(picture()); a.setContentView(v); shot("${n}_lock")
         assertNull(find(v, "Steam")); find(v, "Messages")!!.performClick(); idle(); shot("${n}_preview")
@@ -365,7 +381,7 @@ class BrambleTest {
         assertEquals("sure", RemoteInput.getResultsFromIntent(i)!!.getCharSequence("r").toString()); assertEquals(3, NotifStore.unreadCount())
         NotifStore.toggleMute(pkg("YouTube")); assertEquals(2, NotifStore.unreadCount()); NotifStore.toggleMute(pkg("YouTube"))
         val g = NotifStore.visible().first { it.pkg == pkg("Gmail") }; NotifStore.open(a, g); assertNull(NotifStore.find(g.key))
-        NotifStore.clear(null); assertTrue(NotifStore.visible().all { it.ongoing })
+        NotifStore.clear(NotifStore.visible()); assertTrue(NotifStore.visible().all { it.ongoing })
         post("Signal", 1, 0) { setContentTitle("2 chats"); setGroup("g"); setGroupSummary(true) }; assertEquals(1, NotifStore.visible().count { it.pkg == pkg("Signal") })
         post("Signal", 2, 0) { setContentTitle("Kim"); setContentText("hey"); setGroup("g") }; assertEquals("Kim", NotifStore.visible().single { it.pkg == pkg("Signal") }.title)
     }

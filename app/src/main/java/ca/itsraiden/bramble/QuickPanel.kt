@@ -34,19 +34,18 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
     var onMove: (Float) -> Unit = {}
     private fun shade(f: Float) { scrim.alpha = f; bar?.alpha = (f * 3).coerceAtMost(1f); onMove(f) }
     private val scrim = View(ctx).apply { setBackgroundColor(0xA6000000.toInt()); setOnClickListener { close() } }
-    private val grid = col(ctx).apply { setPadding(dp(10), dp(8), dp(10), 0) }
-    private val date = ctx.label("", 13.5f, lines = 1).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), 0, dp(12), 0) }
-    /** Scrolls when there are more tiles than fit, and always leaves some of the app showing below. */
-    private val scroll = object : ScrollView(ctx) {
-        init { isVerticalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; addView(grid, fl(MATCH, WRAP)) }
-        override fun onMeasure(w: Int, h: Int) {
-            val p = this@QuickPanel; val all = if (p.height > 0) p.height - p.paddingTop else resources.displayMetrics.heightPixels - dp(26)
-            super.onMeasure(w, MeasureSpec.makeMeasureSpec((all - dp(DATE + GRIP + 34)).coerceAtLeast(dp(100)), MeasureSpec.AT_MOST))
-        }
+    private val sq = ctx.square
+    private val date = ctx.label("", if (sq) 13f else 14f, lines = 1).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (sq) 4 else 12), 0, dp(12), 0) }
+    /** Two pages of tiles on a Classic's screen. A tall one has room for all of them at once. */
+    private val pages = Pager(ctx).apply { onScroll = { spots.invalidate() } }
+    private val spots: View = object : View(ctx) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(c: android.graphics.Canvas) { val n = pages.childCount; if (n > 1) for (k in 0 until n) { p.color = if (k == Math.round(pages.position)) -1 else 0xFF6E6E6E.toInt(); c.drawCircle(width / 2f + (k - (n - 1) / 2f) * dp(9), height / 2f, dp(1.5f).toFloat(), p) } }
     }
     private val sheet = col(ctx).apply {
         setBackgroundColor(0xFF000000.toInt()); isClickable = true
-        addView(date, lp(MATCH, dp(DATE))); addView(line(ctx), lp(MATCH, 1)); addView(scroll, lp(MATCH, WRAP)); addView(Grip(ctx).apply { contentDescription = "Close"; setOnClickListener { close() } }, lp(MATCH, dp(GRIP)))
+        addView(date, lp(MATCH, dp(if (sq) 20 else 30))); addView(line(ctx, 0xFF5A5A5A.toInt()), lp(MATCH, 1)); addView(spots, lp(MATCH, dp(10))); addView(pages, lp(MATCH, dp(100)))
+        addView(line(ctx, 0xFF1A1A1A.toInt()), lp(MATCH, 1)); addView(Grip(ctx).apply { contentDescription = "Close"; setOnClickListener { close() } }, lp(MATCH, dp(22)))
     }
     private val slider = SeekBar(ctx).apply { max = 100; contentDescription = "Brightness" }
     private var dimming = false; private var sliding = false
@@ -122,20 +121,20 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
 
     private val tiles = listOf(
         Tile({ R.drawable.i_settings }, "Settings", { false }, { "" }, tap = page(Settings.ACTION_SETTINGS)),
-        Tile({ R.drawable.i_lock }, "Rotation Lock", ::locked, { "" }) { if (canWrite()) { put(Settings.System.ACCELEROMETER_ROTATION, if (locked()) 1 else 0); refresh() } },
-        Tile({ when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> R.drawable.i_bell; AudioManager.RINGER_MODE_VIBRATE -> R.drawable.i_vibrate; else -> R.drawable.i_mute } }, "Notifications", { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL },
-            { when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> "Normal"; AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"; else -> "Silent" } }, page(Settings.ACTION_SOUND_SETTINGS), ::cycleSound),
+        Tile({ R.drawable.i_antenna }, "Mobile network", { data() && !global(Settings.Global.AIRPLANE_MODE_ON) }, ::carrier, page(Settings.ACTION_NETWORK_OPERATOR_SETTINGS), guarded(Settings.ACTION_WIRELESS_SETTINGS) { Powers.mobileData(tel, !data()) }),
         Tile({ R.drawable.i_wifi }, "Wi-Fi", ::wifi, ::wifiName, page(Settings.ACTION_WIFI_SETTINGS), @Suppress("DEPRECATION") guarded(Settings.Panel.ACTION_WIFI) { wm.setWifiEnabled(!wifi()) }),
         Tile({ R.drawable.i_bulb }, "Flashlight", ::light, { "" }) { flipLight() },
         Tile({ R.drawable.i_alarm }, "Alarm", { next() != null }, { next().orEmpty() }, tap = page(AlarmClock.ACTION_SHOW_ALARMS)),
+        Tile({ when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> R.drawable.i_bell; AudioManager.RINGER_MODE_VIBRATE -> R.drawable.i_vibrate; else -> R.drawable.i_mute } }, "Notifications", { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL },
+            { when (audio.ringerMode) { AudioManager.RINGER_MODE_NORMAL -> "Normal"; AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"; else -> "Silent" } }, page(Settings.ACTION_SOUND_SETTINGS), ::cycleSound),
         Tile({ R.drawable.i_bluetooth }, "Bluetooth", ::bt, { onOff(bt()) }, page(Settings.ACTION_BLUETOOTH_SETTINGS), guarded(Settings.ACTION_BLUETOOTH_SETTINGS, ::flipBt)),
-        Tile({ R.drawable.i_antenna }, "Mobile network", { data() && !global(Settings.Global.AIRPLANE_MODE_ON) }, ::carrier, page(Settings.ACTION_NETWORK_OPERATOR_SETTINGS), guarded(Settings.ACTION_WIRELESS_SETTINGS) { Powers.mobileData(tel, !data()) }),
-        Tile({ R.drawable.i_bright }, "Brightness", ::auto, { if (auto()) "Auto" else "${level()}%" }, { dimming = !dimming; refresh() }) { if (canWrite()) { put(Settings.System.SCREEN_BRIGHTNESS_MODE, if (auto()) 0 else 1); refresh() } },
-        Tile({ R.drawable.i_pin }, "Location", { loc.isLocationEnabled }, { onOff(loc.isLocationEnabled) }, page(Settings.ACTION_LOCATION_SOURCE_SETTINGS), guarded(Settings.ACTION_LOCATION_SOURCE_SETTINGS) { Powers.location(loc, !loc.isLocationEnabled) }),
-        Tile({ R.drawable.i_chart }, "Device monitor", { false }, ::battery, tap = page(Intent.ACTION_POWER_USAGE_SUMMARY)),
+        Tile({ R.drawable.i_lock }, "Rotation Lock", ::locked, { "" }) { if (canWrite()) { put(Settings.System.ACCELEROMETER_ROTATION, if (locked()) 1 else 0); refresh() } },
         Tile({ R.drawable.i_leaf }, "Battery saving", { power.isPowerSaveMode }, { onOff(power.isPowerSaveMode) }, page(Settings.ACTION_BATTERY_SAVER_SETTINGS)) { if (Powers.builtIn(context) && Powers.saver(power, !power.isPowerSaveMode)) soon() else start(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
-        Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }) { start(Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))) },
+        Tile({ R.drawable.i_chart }, "Device monitor", { false }, ::battery, tap = page(Intent.ACTION_POWER_USAGE_SUMMARY)),
+        Tile({ R.drawable.i_bright }, "Brightness", ::auto, { if (auto()) "Auto" else "${level()}%" }, { dimming = !dimming; refresh() }) { if (canWrite()) { put(Settings.System.SCREEN_BRIGHTNESS_MODE, if (auto()) 0 else 1); refresh() } },
         Tile({ R.drawable.i_airplane }, "Airplane mode", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, tap = page(Settings.ACTION_AIRPLANE_MODE_SETTINGS)),
+        Tile({ R.drawable.i_pin }, "Location", { loc.isLocationEnabled }, { onOff(loc.isLocationEnabled) }, page(Settings.ACTION_LOCATION_SOURCE_SETTINGS), guarded(Settings.ACTION_LOCATION_SOURCE_SETTINGS) { Powers.location(loc, !loc.isLocationEnabled) }),
+        Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }) { start(Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))) },
     )
 
     init {
@@ -155,41 +154,44 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         // Rebuilding would pull the slider out from under a finger.
         if (sliding) return
         date.text = DateFormat.format(DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEMMMMd"), System.currentTimeMillis())
-        (slider.parent as? ViewGroup)?.removeView(slider); grid.removeAllViews()
-        val high = dp(if (context.square) 44 else 52); val gap = dp(8)
-        tiles.chunked(2).forEach { two ->
-            grid.addView(row(context).apply { two.forEachIndexed { n, t -> addView(tile(t, high), lp(0, MATCH, 1f).apply { if (n > 0) marginStart = dp(10) }) } }, lp(MATCH, high).apply { bottomMargin = gap })
-            if (dimming && two.any { it.name == "Brightness" }) { slider.progress = level(); grid.addView(slider, lp(MATCH, high).apply { bottomMargin = gap }) }
+        (slider.parent as? ViewGroup)?.removeView(slider); pages.removeAllViews()
+        val high = dp(if (sq) 45 else 52); val gap = dp(10); var most = 0
+        tiles.chunked(if (sq) 8 else tiles.size).forEach { some ->
+            val g = col(context).apply { setPadding(dp(13), 0, dp(14.5f), 0) }; var n = 0
+            some.chunked(2).forEach { two ->
+                g.addView(row(context).apply { two.forEachIndexed { k, t -> addView(tile(t, high), lp(0, MATCH, 1f).apply { if (k > 0) marginStart = dp(14.5f) }) }; if (two.size == 1) addView(View(context), lp(0, MATCH, 1f).apply { marginStart = dp(14.5f) }) }, lp(MATCH, high).apply { bottomMargin = gap }); n++
+                if (dimming && two.any { it.name == "Brightness" }) { slider.progress = level(); g.addView(slider, lp(MATCH, high).apply { bottomMargin = gap }); n++ }
+            }
+            pages.addView(g); most = maxOf(most, n)
         }
+        pages.layoutParams.let { it.height = most * (high + gap); pages.layoutParams = it }; spots.invalidate()
     }
+    /** An icon that switches, and a name that opens the details. Where there's only one thing to do, they're joined. */
     private fun tile(t: Tile, high: Int): View {
-        val on = t.on(); val sub = t.state(); val split = t.open != null; val rule = dp(3)
+        val on = t.on(); val sub = t.state(); val split = t.open != null
         val words = "${t.name}${if (sub.isEmpty()) "" else ", $sub"}${if (on) ", on" else ""}"
         val box = FrameLayout(context).apply {
-            setBackgroundColor(FACE)
-            addView(context.icon(t.icon(), "", if (on) Ui.ACCENT else Ui.TEXT, 0), fl(high * 56 / 100, high * 56 / 100, Gravity.CENTER))
-            if (split && on) addView(line(context, Ui.ACCENT), fl(MATCH, rule, Gravity.BOTTOM))
+            setBackgroundColor(if (on) LIT else FACE)
+            addView(context.icon(t.icon(), "", if (on) Ui.ACCENT else -1, 0), fl(high * 66 / 100, high * 66 / 100, Gravity.CENTER))
+            if (on) addView(line(context, Ui.ACCENT), fl(MATCH, dp(2), Gravity.BOTTOM))
             if (split) { foreground = Ui.pressable(); contentDescription = "$words, switch"; setOnClickListener { t.tap() } }
         }
         val text = col(context).apply {
-            gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(FACE); setPadding(dp(8), 0, dp(4), 0)
-            addView(context.label(t.name, 14f, face = Ui.medium, lines = 1))
-            if (sub.isNotEmpty()) addView(context.label(sub, 12.5f, Ui.DIM, lines = 1).apply { setPadding(0, dp(2), 0, 0) })
+            gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(FACE); setPadding(dp(if (split) 7 else 12), 0, dp(2), 0)
+            addView(context.label(t.name, if (sq) 13f else 14.5f, -1, Ui.medium, 1))
+            if (sub.isNotEmpty()) addView(context.label(sub, if (sq) 12f else 13f, 0xFF8C8C8C.toInt(), lines = 1).apply { setPadding(0, dp(2), 0, 0) })
             if (split) { foreground = Ui.pressable(); contentDescription = words; setOnClickListener { t.open!!() } }
         }
-        val whole = row(context).apply { addView(box, lp(high, MATCH)); addView(text, lp(0, MATCH, 1f).apply { marginStart = dp(1) }) }
+        val whole = row(context).apply { addView(box, lp(high, MATCH)); addView(text, lp(0, MATCH, 1f).apply { marginStart = if (split) dp(4.5f) else 0 }) }
         if (split) return whole
-        return FrameLayout(context).apply {
-            addView(whole, fl(MATCH, MATCH)); if (on) addView(line(context, Ui.ACCENT), fl(MATCH, rule, Gravity.BOTTOM))
-            foreground = Ui.pressable(); contentDescription = words; setOnClickListener { t.tap() }
-        }
+        return FrameLayout(context).apply { addView(whole, fl(MATCH, MATCH)); foreground = Ui.pressable(); contentDescription = words; setOnClickListener { t.tap() } }
     }
 
     fun inset(top: Int) { setPadding(0, top, 0, 0); bar?.let { it.layoutParams = fl(MATCH, top, Gravity.TOP).apply { topMargin = -top } } }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); runCatching { cam.registerTorchCallback(torchCb, handler) } }
     override fun onDetachedFromWindow() { runCatching { cam.unregisterTorchCallback(torchCb) }; super.onDetachedFromWindow() }
 
-    private fun show() { dimming = false; refresh(); scroll.scrollTo(0, 0); visibility = VISIBLE }
+    private fun show() { dimming = false; refresh(); pages.go(0, false); visibility = VISIBLE }
     /** Follows the finger: [dy] is how far it has been pulled. */
     fun drag(dy: Float) {
         if (!isOpen) show()
@@ -205,16 +207,15 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         scrim.animate().alpha(0f).setDuration(150).setUpdateListener { shade(scrim.alpha) }.start(); sheet.animate().translationY(-h).setDuration(150).withEndAction { visibility = INVISIBLE; onClosed() }.start()
     }
 
-    private var sy = 0f; private var sx = 0f; private var pulling = false; private var vt: VelocityTracker? = null; private var tiled = false
+    private var sy = 0f; private var sx = 0f; private var pulling = false; private var vt: VelocityTracker? = null
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             sy = e.y; sx = e.x; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain()
-            tiled = e.y - paddingTop > scroll.top && e.y - paddingTop < scroll.bottom
         }
         vt?.addMovement(e)
-        // Up scrolls the tiles while there are more of them, and puts the panel away once there aren't.
-        if (e.actionMasked == MotionEvent.ACTION_MOVE && !(tiled && scroll.canScrollVertically(1)) && sy - e.y > slop && sy - e.y > Math.abs(e.x - sx)) pulling = true
+        // Up puts it away. Across is the other page of tiles.
+        if (e.actionMasked == MotionEvent.ACTION_MOVE && sy - e.y > slop && sy - e.y > Math.abs(e.x - sx)) pulling = true
         return pulling
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -225,7 +226,7 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         }
         return true
     }
-    private companion object { const val DATE = 30; const val GRIP = 26; const val FACE = 0xFF1C1C1C.toInt() }
+    private companion object { const val FACE = 0xFF1C1C1C.toInt(); const val LIT = 0xFF303030.toInt() }
 }
 
 /** The three short lines under the tiles. */

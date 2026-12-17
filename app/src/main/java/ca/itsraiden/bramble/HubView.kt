@@ -15,20 +15,20 @@ import android.view.*
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
-import java.util.Calendar
 import kotlin.math.abs
 
 /** The Hub: every notification in one list. It only depends on [HubHost], so it isn't tied to the launcher. */
-private const val PEEK = 52
+/** How much of the list still shows beside the side menu. */
+private val Context.peek get() = if (square) 116 else 52
 
 class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
-    private val title = ctx.label("Hub", 18f, Ui.INK, Ui.medium, lines = 1)
-    private val count = ctx.label("", 14f, Ui.ACCENT, Ui.medium)
+    private val title = ctx.label(NAME, 17f, Ui.INK, Ui.medium, lines = 1)
     private val list = col(ctx)
     private val scroll = ScrollView(ctx).apply { addView(list, fl(MATCH, WRAP)); isFillViewport = true }
     private val detail = DetailPane(ctx, host) { closeDetail() }
     private val main = col(ctx); private val accounts = col(ctx); private val cover = View(ctx)
     val drawerOpen get() = cover.visibility == VISIBLE
+    /** An app, or one of [Kinds]' own names. */
     private var filter: String? = null
     /** 0 everything, 1 unread, 2 priority */
     private var only = 0
@@ -40,10 +40,10 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         setBackgroundColor(Ui.BG); isClickable = true
         main.addView(row(ctx).apply {
             background = Ui.titleBar(ctx); setPadding(dp(8), 0, 0, dp(2))
-            addView(title, lp(0, WRAP, 1f)); addView(count)
+            addView(title, lp(0, WRAP, 1f))
             addView(ctx.icon(R.drawable.i_down, "Show", Ui.INK, 11) { pickView() }, lp(dp(46), MATCH))
             addView(line(ctx, 0xFFD2D2D2.toInt()), lp(1, MATCH).apply { topMargin = dp(7); bottomMargin = dp(5) })
-            addView(ctx.icon(R.drawable.i_readall, "Mark all read", Ui.INK, 11) { NotifStore.markAllRead() }, lp(dp(54), MATCH))
+            addView(ctx.icon(R.drawable.i_readall, "Mark all read", Ui.INK, 9) { NotifStore.markAllRead() }, lp(dp(57), MATCH))
         }, lp(MATCH, dp(if (ctx.square) 40 else 50)))
         main.addView(FrameLayout(ctx).apply {
             addView(scroll, fl(MATCH, MATCH))
@@ -52,7 +52,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
                 ctx.action(R.drawable.i_search, "Search") { host.search() }, ctx.icon(R.drawable.i_more, "More", Ui.INK, 12) { more() }) { compose() },
                 fl(MATCH, dp(ActionBar.HEIGHT + ActionBar.RISE), Gravity.BOTTOM))
         }, lp(MATCH, 0, 1f))
-        addView(ScrollView(ctx).apply { setBackgroundColor(Ui.BG); addView(accounts, fl(MATCH, WRAP)) }, fl(MATCH, MATCH).apply { marginEnd = dp(PEEK) })
+        addView(ScrollView(ctx).apply { setBackgroundColor(Ui.BG); addView(accounts, fl(MATCH, WRAP)) }, fl(MATCH, MATCH).apply { marginEnd = dp(context.peek) })
         main.setBackgroundColor(Ui.PAPER); addView(main, fl(MATCH, MATCH))
         cover.setBackgroundColor(0x73000000); cover.setOnClickListener { closeDrawer() }; cover.visibility = GONE; addView(cover, fl(MATCH, MATCH))
         detail.visibility = GONE
@@ -62,16 +62,17 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     override fun onAttachedToWindow() { super.onAttachedToWindow(); NotifStore.listen(onChange); refresh() }
     override fun onDetachedFromWindow() { NotifStore.unlisten(onChange); super.onDetachedFromWindow() }
 
+    private companion object { const val NAME = "Bramble Hub" }
+
     /** Batches bursts of updates into one rebuild per frame. */
     private fun refresh() { dirty = true; post { if (dirty) { dirty = false; rebuild() } } }
 
     fun rebuild() {
         val all = NotifStore.visible()
-        if (filter != null && all.none { it.pkg == filter }) filter = null
-        val shown = all.filter { (filter == null || it.pkg == filter) && (only == 0 || only == 1 && NotifStore.unread(it) || only == 2 && it.pkg in NotifStore.priority) }
-        title.text = filter?.let(host::appName) ?: arrayOf("Hub", "Unread", "Priority")[only]
-        val n = shown.count(NotifStore::unread)
-        count.text = if (n > 0) "$n" else ""; count.contentDescription = "$n unread"
+        fun here(i: HubItem) = when (val f = filter) { null -> true; Kinds.PRIORITY -> i.pkg in NotifStore.priority; Kinds.BELLS -> Kinds.of(context, i) == Kind.BELL && !i.ongoing; else -> i.pkg == f }
+        if (filter != null && filter != Kinds.PRIORITY && all.none(::here)) filter = null
+        val shown = all.filter { here(it) && (only == 0 || only == 1 && NotifStore.unread(it) || only == 2 && it.pkg in NotifStore.priority) }
+        title.text = when (val f = filter) { null -> arrayOf(NAME, "Unread", "Priority Hub")[only]; Kinds.PRIORITY -> "Priority Hub"; Kinds.BELLS -> "Notifications"; else -> host.appName(f) }
         list.removeAllViews(); order.clear()
         if (!NotifService.allowed(context) && NotifStore.backend == null) { list.addView(setupCard()); return }
         if (shown.isEmpty()) {
@@ -107,18 +108,13 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     private fun section(name: String, items: List<HubItem>) {
         if (items.isEmpty()) return
         order += items.filter { !it.ongoing }
-        list.addView(context.label(name, 12f, 0xFF5C5C5C.toInt(), Ui.medium).apply { setPadding(dp(8), 0, dp(8), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(19)))
+        list.addView(context.label(name, 11.5f, 0xFF606060.toInt(), Ui.medium).apply { setPadding(dp(8), 0, dp(8), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(19)))
         list.addView(line(context, 0xFFC4C4C4.toInt()), lp(MATCH, dp(1)))
         items.forEach { list.addView(if (it.ongoing) ongoingRow(it) else HubRow(it), lp(MATCH, WRAP)) }
     }
 
-    private fun day(t: Long): String {
-        val a = Calendar.getInstance(); val b = Calendar.getInstance().apply { timeInMillis = t }
-        fun same() = a[Calendar.YEAR] == b[Calendar.YEAR] && a[Calendar.DAY_OF_YEAR] == b[Calendar.DAY_OF_YEAR]
-        if (same()) return "Today"
-        a.add(Calendar.DAY_OF_YEAR, -1)
-        return if (same()) "Yesterday" else DateUtils.formatDateTime(context, t, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE)
-    }
+    /** The whole date, as BB10 heads them. */
+    private fun day(t: Long) = DateUtils.formatDateTime(context, t, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
 
     private fun setupCard() = col(context).apply {
         setPadding(dp(24), dp(40), dp(24), dp(24))
@@ -133,24 +129,29 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         gravity = Gravity.CENTER; background = Ui.pressable(if (primary) Ui.BLUE else 0xFFE2E2E2.toInt(), dp(2).toFloat()); setOnClickListener { run() }
     }
 
-    /** The list slides aside to show which apps are in here. */
+    /** The list slides aside to show what's in here: everything, priority, the bells together, then each app that brings messages. */
     private fun openDrawer() {
-        accounts.removeAllViews(); val all = NotifStore.visible()
-        fun entry(name: String, icon: (ImageView) -> Unit, n: Int, on: Boolean, p: String?) {
+        accounts.removeAllViews(); accounts.setPadding(0, dp(if (context.square) 10 else 0), 0, 0); val all = NotifStore.visible(); val high = dp(if (context.square) 44 else 56)
+        fun entry(name: String, n: Int, key: String?, icon: (ImageView) -> Unit) {
             accounts.addView(row(context).apply {
-                background = Ui.pressable(if (on) Ui.DEEP else 0); setPadding(0, 0, dp(12), 0)
+                background = Ui.pressable(if (filter == key) Ui.DEEP else 0); setPadding(0, 0, dp(12), 0); contentDescription = if (n > 0) "$name, $n unread" else name
                 addView(col(context).apply {
-                    gravity = Gravity.CENTER; addView(ImageView(context).also(icon), lp(dp(26), dp(26)))
-                    if (n > 0) addView(context.label("$n", 11f, -1, Ui.medium).apply { setPadding(0, dp(3), 0, 0) }, lp(WRAP, WRAP))
-                }, lp(dp(58), MATCH))
-                addView(context.label(name, 18f, lines = 1), lp(0, WRAP, 1f))
-                setOnClickListener { filter = p; only = 0; rebuild(); closeDrawer() }
-            }, lp(MATCH, dp(56)))
+                    gravity = Gravity.CENTER; addView(ImageView(context).also(icon), lp(dp(24), dp(24)))
+                    if (n > 0) addView(context.label("$n", 9.5f, -1), lp(WRAP, WRAP))
+                }, lp(dp(48), MATCH))
+                addView(context.label(name, if (context.square) 15.5f else 18f, lines = 1), lp(0, WRAP, 1f))
+                setOnClickListener { filter = key; only = 0; rebuild(); closeDrawer() }
+            }, lp(MATCH, high))
             accounts.addView(line(context, 0xFF242424.toInt()), lp(MATCH, 1))
         }
-        entry("Hub", { it.setImageResource(R.drawable.i_hub); it.setColorFilter(-1) }, all.count(NotifStore::unread), filter == null, null)
-        all.groupBy { it.pkg }.toList().sortedBy { host.appName(it.first).lowercase() }.forEach { (p, l) -> entry(host.appName(p), { it.setImageDrawable(host.appIcon(p)) }, l.count(NotifStore::unread), filter == p, p) }
-        cover.visibility = VISIBLE; val x = (width - dp(PEEK)).toFloat()
+        fun flat(res: Int): (ImageView) -> Unit = { it.setImageResource(res); it.setColorFilter(-1) }
+        fun count(l: List<HubItem>) = l.count(NotifStore::unread)
+        entry("Hub", count(all), null, flat(R.drawable.i_hub))
+        all.filter { it.pkg in NotifStore.priority }.let { if (NotifStore.priority.isNotEmpty()) entry("Priority Hub", count(it), Kinds.PRIORITY, flat(R.drawable.i_up)) }
+        val groups = Kinds.groups(context, all.filter { !it.ongoing })
+        groups.find { it.key == Kinds.BELLS }?.let { entry("Notifications", count(it.items), it.key, flat(R.drawable.i_bell)) }
+        groups.filter { it.key != Kinds.BELLS }.sortedWith(compareBy({ it.kind != Kind.TEXT }, { host.appName(it.key).lowercase() })).forEach { g -> entry(host.appName(g.key), count(g.items), g.key) { v -> Kinds.draw(v, g.items.first(), flat = -1) } }
+        cover.visibility = VISIBLE; val x = (width - dp(context.peek)).toFloat()
         main.animate().translationX(x).setDuration(180).setListener(null).start(); cover.translationX = x
     }
     fun closeDrawer() { cover.visibility = GONE; main.animate().translationX(0f).setDuration(160).start() }
@@ -170,7 +171,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         if (SystemFeed.now != null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
         if (!Powers.switcher(context)) null else MusicKeys.on(context).let { on -> MenuItem(R.drawable.i_volume, if (on) "Music shortcuts: on" else "Music shortcuts: off", on) { MusicKeys.set(context, !on) } },
         MenuItem(R.drawable.i_open, "Take the tour") { host.start(Intent(context, TourActivity::class.java)) },
-        MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(filter) }))
+        MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(order.toList()) }))
 
     private fun itemMenu(i: HubItem) {
         buzz()
@@ -221,25 +222,25 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
 
     /** Music, calls, navigation, downloads, timers. */
     private fun ongoingRow(i: HubItem): View = col(context).apply {
-        background = Ui.pressable(); setPadding(dp(10), dp(7), dp(6), dp(7))
+        val sq = context.square; background = Ui.pressable(); setPadding(dp(12), dp(if (sq) 5 else 7), dp(6), dp(if (sq) 5 else 7))
         setOnClickListener { openInApp(i) }; setOnLongClickListener { itemMenu(i); true }
         val mc = i.media?.let { runCatching { MediaController(context, it) }.getOrNull() }
         addView(row(context).apply {
             val art = mc?.metadata?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) }
-            addView(avatar(i, if (mc != null) 48 else 34).apply { if (art != null) setImageBitmap(art) })
+            addView(avatar(i, if (mc != null) (if (sq) 40 else 48) else if (sq) 25 else 34).apply { if (art != null) setImageBitmap(art) })
             addView(col(context).apply {
-                setPadding(dp(14), 0, dp(8), 0)
-                addView(context.label(i.title.ifEmpty { host.appName(i.pkg) }, 16f, Ui.INK, Ui.medium, 1))
+                setPadding(dp(10), 0, dp(8), 0)
+                addView(context.label(i.title.ifEmpty { host.appName(i.pkg) }, if (sq) 15.5f else 16f, Ui.INK, Ui.medium, 1))
                 if (i.chronoSince != null) addView(Chronometer(context).apply {
-                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince); textSize = 14f; typeface = Ui.regular; setTextColor(Ui.BLUE); start()
-                }) else if (i.text.isNotEmpty()) addView(context.label(i.text, 14f, Ui.INK2, lines = 1))
+                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince); textSize = if (sq) 12.8f else 14f; typeface = Ui.regular; setTextColor(Ui.BLUE); start()
+                }) else if (i.text.isNotEmpty()) addView(context.label(i.text, if (sq) 12.8f else 14f, Ui.INK2, lines = 1))
             }, lp(0, WRAP, 1f))
             if (mc != null) mediaButtons(this, mc)
         })
         if (i.progressMax > 0 || i.spinning) addView(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = i.spinning; max = i.progressMax; progress = i.progress
-        }, lp(MATCH, dp(16)).apply { topMargin = dp(4); marginEnd = dp(8) })
-        if (mc == null && i.actions.isNotEmpty()) addView(actionStrip(context, i), lp(MATCH, WRAP).apply { topMargin = dp(8) })
+        }, lp(MATCH, dp(if (sq) 10 else 16)).apply { topMargin = dp(if (sq) 2 else 4); marginEnd = dp(8) })
+        if (mc == null && i.actions.isNotEmpty()) addView(actionStrip(context, i), lp(MATCH, WRAP).apply { topMargin = dp(if (sq) 4 else 8); marginStart = dp(if (sq) 35 else 0) })
     }
 
     private fun mediaButtons(r: LinearLayout, mc: MediaController) {
@@ -261,7 +262,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     /** A notification. Swipe right to dismiss; left is left alone so it still takes you home. */
     inner class HubRow(val item: HubItem) : FrameLayout(context) {
         private val unread = NotifStore.unread(item)
-        private val card = row(context).apply { background = Ui.pressable(Ui.PAPER); setPadding(dp(10), dp(5), dp(10), dp(6)) }
+        private val card = row(context).apply { background = Ui.pressable(Ui.PAPER); setPadding(0, 0, dp(10), 0); minimumHeight = dp(if (context.square) 44 else 56) }
         private var sx = 0f; private var sy = 0f; private var swiping = false
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var vt: VelocityTracker? = null
@@ -269,20 +270,17 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         init {
             setBackgroundColor(0xFF7A1F19.toInt())
             addView(context.icon(R.drawable.i_trash, "", pad = 0), fl(dp(24), dp(24), Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(20) })
-            // Coloured while it's new, grey once it's been read.
-            card.addView(ImageView(context).apply {
-                setImageDrawable(host.appIcon(item.pkg)); contentDescription = host.appName(item.pkg)
-                if (!unread) { colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) }); imageAlpha = 150 }
-            }, lp(dp(28), dp(28)))
+            val kind = Kinds.of(context, item); val app = host.appName(item.pkg); val big = !context.square
+            // A bell says nothing about who rang it, so the app's name leads, as it did on BB10.
+            val lead = if (kind == Kind.BELL) app else item.title.ifEmpty { app }
+            val rest = if (kind == Kind.BELL && item.title.isNotEmpty() && item.title != app) listOf(item.title, item.text).filter { it.isNotEmpty() }.joinToString(": ") else item.text
+            card.addView(ImageView(context).apply { Kinds.draw(this, item, read = !unread); contentDescription = app; val p = dp(if (kind == Kind.BELL) 2 else 0); setPadding(p, p, p, p) }, lp(dp(if (big) 28 else 25), dp(if (big) 28 else 25)).apply { marginStart = dp(12); marginEnd = dp(10) })
             card.addView(col(context).apply {
-                setPadding(dp(9), 0, 0, 0)
                 addView(row(context).apply {
-                    addView(context.label(item.title.ifEmpty { host.appName(item.pkg) }, 17f, Ui.INK, if (unread) Ui.medium else Ui.regular, 1), lp(0, WRAP, 1f))
-                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), 12f, Ui.INK2).apply { setPadding(dp(8), 0, 0, 0) })
+                    addView(context.label(lead, if (big) 17f else 15.5f, Ui.INK, if (unread) Ui.medium else Ui.regular, 1), lp(0, WRAP, 1f))
+                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), if (big) 12f else 11f, 0xFF7A7A7A.toInt()).apply { setPadding(dp(8), 0, 0, 0) })
                 })
-                addView(row(context).apply {
-                    addView(context.label(item.text, 14f, Ui.INK2, lines = 1), lp(0, WRAP, 1f))
-                }, lp(MATCH, WRAP).apply { topMargin = dp(2) })
+                addView(context.label(rest, if (big) 14f else 12.8f, 0xFF7A7A7A.toInt(), lines = 1), lp(MATCH, WRAP).apply { topMargin = dp(2) })
             }, lp(0, WRAP, 1f))
             addView(card, fl(MATCH, WRAP))
             addView(View(context).apply { setBackgroundColor(Ui.PLINE) }, fl(MATCH, 1, Gravity.BOTTOM))
@@ -326,7 +324,7 @@ fun actionStrip(c: Context, i: HubItem) = HorizontalScrollView(c).apply {
             addView(c.label(a.title ?: "", 14f, Ui.BLUE, Ui.medium, 1).apply {
                 gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); background = Ui.pressable(0xFFE8E8E8.toInt(), dp(2).toFloat())
                 setOnClickListener { a.actionIntent?.let { p -> NotifStore.markRead(i); NotifStore.fire(c, p) } }
-            }, lp(WRAP, dp(40)).apply { marginEnd = dp(8) })
+            }, lp(WRAP, dp(if (c.square) 32 else 40)).apply { marginEnd = dp(8) })
         }
     })
 }

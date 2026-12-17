@@ -103,9 +103,11 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     private val look = Look(ctx); private val sq = ctx.square
     private val body = FrameLayout(ctx).apply { clipToPadding = false }
     private val strip = StatusStrip(ctx).apply { clock = false }
-    private val time = ctx.label("", if (sq) 84f else 92f, face = Ui.light, lines = 1).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt()) }
-    private val date = ctx.label("", 19f, lines = 1).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt()) }
-    private val clock = col(ctx).apply { addView(time, lp(MATCH, WRAP)); addView(date, lp(MATCH, WRAP).apply { marginStart = dp(3) }) }
+    private val time = ctx.label("", if (sq) 78f else 92f, face = Ui.light, lines = 1).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt()) }
+    private val half = ctx.label("", if (sq) 24f else 28f, lines = 1).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt()) }
+    private val charge = ctx.label("", 13.5f, lines = 1)
+    private val date = ctx.label("", if (sq) 17f else 19f, lines = 1).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt()) }
+    private val clock = col(ctx).apply { addView(LinearLayout(ctx).apply { isBaselineAligned = true; addView(time, lp(WRAP, WRAP)); addView(half, lp(WRAP, WRAP).apply { marginStart = dp(7) }) }, lp(MATCH, WRAP)); addView(date, lp(MATCH, WRAP).apply { marginStart = dp(3); topMargin = dp(if (sq) -14 else 0) }) }
     private val side = col(ctx)
     private val list = col(ctx)
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; addView(list, fl(MATCH, WRAP)); visibility = GONE }
@@ -114,8 +116,9 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
         gravity = Gravity.CENTER_HORIZONTAL; alpha = 0f
         addView(ctx.icon(R.drawable.i_up, "", 0xCCFFFFFF.toInt(), 0), lp(dp(20), dp(20))); addView(ctx.label("Swipe up to unlock", 12.5f, 0xE6FFFFFF.toInt()), lp(WRAP, WRAP))
     }
-    private val camera = ctx.icon(R.drawable.i_camera, "Camera", -1, 8) { openCamera() }.apply { background = LayerDrawable(arrayOf(GradientDrawable().apply { setColor(0x99000000.toInt()); setStroke(1, 0x40FFFFFF); cornerRadius = dp(3).toFloat() }, Ui.pressable())) }
+    private val camera = ctx.icon(R.drawable.i_camera, "Camera", -1, 8) { openCamera() }
     private val carrier = ctx.label("", 13f, lines = 1)
+    private val bedside = Bedside(ctx)
     private val shade = Paint()
     private var paper: Bitmap? = kept
     /** The app whose messages are open beside the column. */
@@ -126,16 +129,18 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
 
     init {
         setBackgroundColor(0xFF10181E.toInt()); setWillNotDraw(false); isClickable = true
-        val top = dp(26); addView(body, fl(MATCH, MATCH))
+        val top = dp(ctx.stripDp); addView(body, fl(MATCH, MATCH))
         val left = if (sq) top + dp(8) else dp(190)
         body.addView(strip, fl(MATCH, top))
-        body.addView(clock, fl(MATCH, WRAP).apply { topMargin = if (sq) top + dp(18) else dp(64); leftMargin = dp(90) })
+        body.addView(clock, fl(MATCH, WRAP).apply { topMargin = if (sq) dp(29) else dp(64); leftMargin = dp(if (sq) 74 else 90) })
         body.addView(carrier, fl(WRAP, WRAP, Gravity.END).apply { topMargin = top; rightMargin = dp(12) })
         body.addView(side, fl(dp(SIDE), WRAP).apply { topMargin = left })
         body.addView(scroll, fl(MATCH, MATCH).apply { topMargin = left; leftMargin = dp(SIDE + 12); rightMargin = dp(10); bottomMargin = dp(FOOT + 4) })
         body.addView(music, fl(MATCH, dp(56), Gravity.BOTTOM).apply { bottomMargin = dp(FOOT); leftMargin = dp(10); rightMargin = dp(10) })
         body.addView(hint, fl(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) })
-        body.addView(camera, fl(dp(44), dp(42), Gravity.BOTTOM or Gravity.END).apply { rightMargin = dp(7); bottomMargin = dp(7) })
+        body.addView(camera, fl(dp(46), dp(44), Gravity.BOTTOM or Gravity.END).apply { rightMargin = dp(12); bottomMargin = dp(6) })
+        body.addView(charge, fl(WRAP, WRAP).apply { topMargin = top; leftMargin = dp(if (sq) 5 else 12) }); strip.onLevel = { charge.text = "$it%" }
+        addView(bedside, fl(MATCH, MATCH))
         clock(); fill()
     }
 
@@ -149,7 +154,8 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     private fun clock() {
         val now = System.currentTimeMillis()
         time.text = DateFormat.format(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", now)
-        date.text = DateFormat.format("EEE d MMM", now); strip.invalidate()
+        half.text = if (DateFormat.is24HourFormat(context)) "" else DateFormat.format("a", now).toString().uppercase()
+        date.text = DateFormat.format(DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEMMMd"), now); strip.invalidate()
         carrier.text = runCatching { context.getSystemService(android.telephony.TelephonyManager::class.java).networkOperatorName }.getOrNull().orEmpty()
     }
 
@@ -183,23 +189,23 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
         val all = NotifStore.visible().filter { NotifStore.unread(it) && rules.shown(it) }
         val song = NotifStore.visible().firstOrNull { it.media != null }
         play(song)
-        val by = all.groupBy { it.pkg }.toList()
-        if (by.none { it.first == open }) open = null
-        val o0 = open; side.removeAllViews()
-        (side.layoutParams as LayoutParams).let { it.topMargin = if (!sq) dp(190) else if (by.size > 3 || o0 != null) dp(34) else dp(96); side.layoutParams = it }
-        by.take(if (!sq) 6 else if (song != null) 3 else 4).forEach { (p, l) ->
+        val by = Kinds.groups(context, all)
+        if (by.none { it.key == open }) open = null
+        val o0 = open; side.removeAllViews(); val fit = if (!sq) 6 else if (song != null) 3 else 4; val high = dp(if (by.size > 3 || song != null) 60 else 72)
+        (side.layoutParams as LayoutParams).let { it.topMargin = if (!sq) dp(190) else if (by.size > 3 || o0 != null || song != null) dp(42) else dp(117); side.layoutParams = it }
+        by.take(fit).forEach { g ->
             side.addView(col(context).apply {
-                gravity = Gravity.CENTER; background = Ui.pressable(if (p == open) 0x80000000.toInt() else 0); contentDescription = "${look.name(p)}, ${l.size} new"
-                addView(ImageView(context).apply { val m = l.first().mark?.let { runCatching { it.loadDrawable(context) }.getOrNull() }; if (m != null) { setImageDrawable(m); setColorFilter(-1) } else setImageDrawable(look.icon(p)) }, lp(dp(27), dp(27)))
-                addView(context.label("${l.size}", 15f, -1, Ui.medium).apply { setPadding(0, dp(4), 0, 0); setShadowLayer(dp(3).toFloat(), 0f, 0f, 0xB3000000.toInt()) }, lp(WRAP, WRAP))
-                setOnClickListener { open = if (open == p) null else p; fill(); scroll.scrollTo(0, 0) }
-            }, lp(MATCH, dp(61)))
+                gravity = Gravity.CENTER; background = Ui.pressable(if (g.key == open) 0x80000000.toInt() else 0); contentDescription = "${Kinds.name(g, look::name)}, ${g.items.size} new"
+                addView(ImageView(context).apply { Kinds.draw(this, g.items.first(), flat = 0xFFF0F0F0.toInt()) }, lp(dp(31), dp(31)))
+                addView(context.label("${g.items.size}", 16f, -1, Ui.medium).apply { setPadding(0, dp(3), 0, 0); setShadowLayer(dp(3).toFloat(), 0f, 0f, 0xB3000000.toInt()) }, lp(WRAP, WRAP))
+                setOnClickListener { open = if (open == g.key) null else g.key; fill(); scroll.scrollTo(0, 0) }
+            }, lp(MATCH, high))
         }
         val o = open; scroll.visibility = if (o == null) GONE else VISIBLE
         clock.visibility = if (o != null && sq) INVISIBLE else VISIBLE
         (scroll.layoutParams as LayoutParams).let { it.bottomMargin = dp(FOOT + if (song != null) 60 else 4); scroll.layoutParams = it }
         list.removeAllViews(); if (o == null) return
-        by.first { it.first == o }.second.forEach { i ->
+        by.first { it.key == o }.items.forEach { i ->
             val read = rules.readable(i)
             list.addView(col(context).apply {
                 background = Ui.pressable(0xB3000000.toInt()); setPadding(dp(12), dp(8), dp(12), dp(9))
@@ -250,26 +256,35 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     }
 
     /** Back to how it looks when the screen first comes on. */
-    fun reset() { open = null; fill(); clock(); body.animate().cancel(); lift(0f) }
+    fun reset() { bedside.shut(true); open = null; fill(); clock(); body.animate().cancel(); lift(0f) }
     /** Drops back into place if an unlock was called off. */
     fun settle() { if (!pulling && body.translationY != 0f) back() }
     private fun lift(y: Float) { body.translationY = y; body.alpha = (1 + y / (height.coerceAtLeast(1) * .6f)).coerceIn(0f, 1f) }
     private fun back() { body.animate().translationY(0f).alpha(1f).setDuration(180).withEndAction(null).start() }
     private fun hop() { hint.animate().alpha(1f).setDuration(120).withEndAction { hint.animate().alpha(0f).setStartDelay(1600).setDuration(300).withEndAction { hint.animate().startDelay = 0 }.start() }.start(); body.animate().translationY(-dp(22).toFloat()).setDuration(130).withEndAction { body.animate().translationY(0f).setDuration(190).start() }.start() }
 
-    private var sx = 0f; private var sy = 0f; private var pulling = false; private var inList = false; private var vt: VelocityTracker? = null
+    private var sx = 0f; private var sy = 0f; private var pulling = false; private var lowering = false; private var inList = false; private var vt: VelocityTracker? = null
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        if (bedside.isOpen) return false
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
-            sx = e.x; sy = e.y; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain(); body.animate().cancel()
+            sx = e.x; sy = e.y; pulling = false; lowering = false; vt?.recycle(); vt = VelocityTracker.obtain(); body.animate().cancel()
             inList = scroll.visibility == VISIBLE && e.x > scroll.left && e.y > scroll.top && e.y < scroll.bottom && (scroll.canScrollVertically(1) || scroll.canScrollVertically(-1))
         }
         vt?.addMovement(e)
         if (e.actionMasked == MotionEvent.ACTION_MOVE && !inList && sy - e.y > slop && sy - e.y > abs(e.x - sx)) { pulling = true; sy = e.y }
-        return pulling
+        if (e.actionMasked == MotionEvent.ACTION_MOVE && !inList && !bedside.isOpen && sy > dp(context.stripDp) && e.y - sy > slop && e.y - sy > abs(e.x - sx)) lowering = true
+        return pulling || lowering
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
         vt?.addMovement(e)
+        if (!pulling && !lowering && e.actionMasked == MotionEvent.ACTION_MOVE && sy > dp(context.stripDp) && e.y - sy > slop && e.y - sy > abs(e.x - sx)) lowering = true
+        // Down from anywhere below the top edge brings the bedside clock. From the edge itself it's quick settings.
+        if (lowering) {
+            if (e.actionMasked == MotionEvent.ACTION_MOVE) bedside.drag(e.y - sy)
+            else if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { vt?.computeCurrentVelocity(1000); lowering = false; bedside.release(e.actionMasked == MotionEvent.ACTION_UP && (e.y - sy > height * .3f || (vt?.yVelocity ?: 0f) > dp(700))) }
+            return true
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_MOVE -> if (pulling) lift((e.y - sy).coerceAtMost(0f)) else if (sy - e.y > slop && sy - e.y > abs(e.x - sx)) { pulling = true; sy = e.y }
             MotionEvent.ACTION_UP -> {
@@ -285,7 +300,7 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
         body.animate().translationY(-height * .6f).alpha(0f).setDuration(140).withEndAction(null).start(); Unlock.run(context)
     }
     private companion object {
-        const val SIDE = 72; const val FOOT = 56
+        const val SIDE = 64; const val FOOT = 56
         /** Last picture used, so the screen never comes on blank. It's still checked for a new one each time. */
         var kept: Bitmap? = null
     }

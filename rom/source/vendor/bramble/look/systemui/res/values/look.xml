@@ -4,4 +4,14 @@
     <bool name="flag_monet">false</bool>
     <dimen name="notification_corner_radius">4dp</dimen>
     <dimen name="notification_corner_radius_small">2dp</dimen>
+    <!-- And what's in it, at the size a Classic has it. -->
+    <dimen name="status_bar_clock_size">25sp</dimen>
+    <dimen name="status_bar_wifi_signal_size">21sp</dimen>
+    <dimen name="status_bar_wifi_signal_height_updated">17sp</dimen>
+    <dimen name="status_bar_wifi_inout_container_size">22sp</dimen>
+    <dimen name="status_bar_mobile_signal_size">20sp</dimen>
+    <dimen name="status_bar_mobile_signal_size_updated">16sp</dimen>
+    <dimen name="status_bar_mobile_inout_container_size">22sp</dimen>
+    <dimen name="status_bar_padding_start">6dp</dimen>
+    <dimen name="status_bar_padding_end">6dp</dimen>
 </resources>

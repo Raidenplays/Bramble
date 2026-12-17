@@ -15,4 +15,7 @@
     <dimen name="config_shapeCornerRadiusMedium">4dp</dimen>
     <dimen name="config_shapeCornerRadiusLarge">4dp</dimen>
     <dimen name="config_shapeCornerRadiusXlarge">6dp</dimen>
+    <!-- A Classic's status bar: 40 pixels on the same 720 pixel screen. -->
+    <dimen name="status_bar_height_default">29dp</dimen>
+    <dimen name="status_bar_height_portrait">29dp</dimen>
 </resources>

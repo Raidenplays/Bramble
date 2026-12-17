@@ -35,9 +35,9 @@ open class LauncherActivity : Activity(), HubHost {
         bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
         pager.addView(hub); pager.addView(frames)
         root = Root().apply {
-            addView(pager, fl(MATCH, MATCH)); addView(counts, fl(dp(52), WRAP, Gravity.TOP).apply { topMargin = dp(if (square) 14 else 70) }); addView(bar, fl(MATCH, dp(Ui.BAR), Gravity.BOTTOM))
+            addView(pager, fl(MATCH, MATCH)); addView(counts, fl(dp(52), WRAP, Gravity.TOP).apply { topMargin = dp(if (square) 14 else 70) }); addView(bar, fl(MATCH, dp(Ui.bar(this@LauncherActivity)), Gravity.BOTTOM))
             listOf(folder, search, quick, side).forEach { addView(it, fl(MATCH, MATCH)) }
-            clipToPadding = false; clipChildren = false; addView(strip, fl(MATCH, dp(26), Gravity.TOP).apply { topMargin = -dp(26) })
+            clipToPadding = false; clipChildren = false; addView(strip, fl(MATCH, dp(stripDp), Gravity.TOP).apply { topMargin = -dp(this@LauncherActivity.stripDp) })
         }
         setContentView(root); ownStatusBar()
         quick.onMove = { root.strip.setBackgroundColor(android.graphics.Color.argb((it * 3).coerceAtMost(1f), 0f, 0f, 0f)) }
@@ -73,8 +73,8 @@ open class LauncherActivity : Activity(), HubHost {
         if (hub <= .02f || hub >= .98f) { c.visibility = View.INVISIBLE; frames.translationX = 0f; return }
         if (c.visibility != View.VISIBLE) {
             c.removeAllViews()
-            NotifStore.visible().filter(NotifStore::unread).groupBy { it.pkg }.toList().sortedByDescending { it.second.size }.take(if (square) 4 else 6).forEach { (p, l) ->
-                c.addView(ImageView(this).apply { setImageDrawable(appIcon(p)) }, lp(c.dp(28), c.dp(28)))
+            Kinds.groups(this, NotifStore.visible().filter(NotifStore::unread)).sortedByDescending { it.items.size }.take(if (square) 4 else 6).forEach { g ->
+                val l = g.items; c.addView(ImageView(this).apply { Kinds.draw(this, l.first(), flat = -1) }, lp(c.dp(28), c.dp(28)))
                 c.addView(label("${l.size}", 13f, -1, Ui.medium).apply { gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(12)) }, lp(WRAP, WRAP))
             }
             c.visibility = View.VISIBLE
@@ -238,7 +238,7 @@ open class LauncherActivity : Activity(), HubHost {
         init { setWillNotDraw(false) }
         override fun onApplyWindowInsets(i: WindowInsets): WindowInsets {
             val b = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()); val k = i.getInsets(WindowInsets.Type.ime())
-            val top = maxOf(b.top, dp(26))
+            val top = maxOf(b.top, dp(context.stripDp))
             setPadding(b.left, top, b.right, maxOf(b.bottom, k.bottom)); keys = k.bottom > 0
             strip.cutout = i.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty }
             (strip.layoutParams as? LayoutParams)?.let { it.height = top; it.topMargin = -top; strip.layoutParams = it }
@@ -249,7 +249,7 @@ open class LauncherActivity : Activity(), HubHost {
             super.onLayout(ch, l, t, r, b)
             // Don't reflow icons just because the keyboard opened.
             // Square keyboard phones get tighter rows so a page holds fifteen apps.
-            val room = pager.height - dp(Ui.BAR) - dp(16)
+            val room = pager.height - dp(Ui.bar(this@LauncherActivity)) - dp(16)
             val n = if (square) 3 else (room / dp(112)).coerceIn(4, 6)
             if (!keys && pager.height > 0 && n != rows) { rows = n; post { rebuild() } }
         }

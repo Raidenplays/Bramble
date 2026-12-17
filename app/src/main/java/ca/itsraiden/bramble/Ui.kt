@@ -22,6 +22,8 @@ object Ui {
     const val DIM = 0xFF9C9C9C.toInt()
     const val SPARK = 0xFFD9261C.toInt()
     const val BAR = 56
+    /** Taller on a square phone, where it stands alone under three rows of icons. */
+    fun bar(c: Context) = if (c.square) 65 else BAR
     // The Hub and other reading screens are black on white.
     const val PAPER = 0xFFFFFFFF.toInt()
     const val BAND = 0xFFEFEFEF.toInt()
@@ -75,6 +77,8 @@ object Ui {
 fun View.dp(v: Number) = (v.toFloat() * resources.displayMetrics.density + .5f).toInt()
 fun View.buzz() = performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
 /** Square keyboard phones, as opposed to tall ones. */
+/** The status bar, in dp. A Classic's is thinner than a tall phone's needs to be. */
+val Context.stripDp get() = if (square) 20 else 26
 val Context.square get() = resources.configuration.run { screenHeightDp < screenWidthDp * 1.25f }
 /**
  * The Titan Pocket counts its small square screen as 524 dp across, which leaves everything tiny and spread out.

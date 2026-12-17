@@ -12,7 +12,7 @@ import android.widget.*
 /** One icon or folder, drawn by hand so a page full of them stays cheap. */
 class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int) : View(ctx) {
     private val text = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = -1; typeface = Ui.regular; textSize = (if (ctx.square) 11.5f else 13f) * resources.displayMetrics.scaledDensity
+        color = -1; typeface = Ui.regular; textSize = (if (ctx.square) 10.8f else 13f) * resources.displayMetrics.scaledDensity
         setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), 0xE6000000.toInt())
     }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -33,9 +33,9 @@ class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int)
     }
 
     override fun onDraw(c: Canvas) {
-        val s = dp(if (context.square) 46 else 58).toFloat(); val cx = width / 2f
+        val s = dp(if (context.square) 42 else 58).toFloat(); val cx = width / 2f
         val one = text.fontSpacing
-        val top = ((height - s - one * 1.6f) / 2f).coerceAtLeast(dp(4).toFloat())
+        val top = if (context.square) minOf(dp(13).toFloat(), (height - s - one * 2.4f).coerceAtLeast(0f)) else ((height - s - one * 1.6f) / 2f).coerceAtLeast(dp(4).toFloat())
         r.set(cx - s / 2, top, cx + s / 2, top + s)
         if (mark == 3) { paint.color = Ui.ACCENT; val g = dp(4).toFloat(); c.drawRect(r.left - g, r.top - g, r.right + g, r.bottom + g, paint); paint.color = -1 }
         if (slot.folder == null) apps.all[slot.apps.first()]?.let { c.drawBitmap(it.icon, null, r, paint) }
@@ -47,14 +47,14 @@ class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int)
                 apps.all[k]?.let { c.drawBitmap(it.icon, null, RectF(x, y, x + m, y + m), paint) }
             }
         }
-        lines?.let { c.save(); c.translate((width - it.width) / 2f, r.bottom + dp(4)); it.draw(c); c.restore() }
+        lines?.let { c.save(); c.translate((width - it.width) / 2f, r.bottom + dp(if (context.square) 8 else 4)); it.draw(c); c.restore() }
         if (slot.apps.any { k -> apps.all[k]?.let { NotifStore.spark(it.pkg) } == true }) Ui.spark(c, r.right - dp(1), r.top + dp(1), dp(if (context.square) 9 else 10).toFloat())
         if (mark == 1 || mark == 2) { paint.color = Ui.ACCENT; val x = if (mark == 1) dp(2).toFloat() else width - dp(2).toFloat(); c.drawRect(x - dp(1.5), r.top, x + dp(1.5), r.bottom, paint); paint.color = -1 }
     }
 }
 
 class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : ViewGroup(ctx) {
-    init { setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR)); clipToPadding = false }
+    init { if (ctx.square) setPadding(dp(11), dp(7), dp(11), dp(Ui.bar(ctx))) else setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR)); clipToPadding = false }
     override fun onMeasure(w: Int, h: Int) {
         val ww = MeasureSpec.getSize(w); val hh = MeasureSpec.getSize(h); setMeasuredDimension(ww, hh)
         val cw = (ww - paddingLeft - paddingRight) / cols; val ch = (hh - paddingTop - paddingBottom) / rows
@@ -80,7 +80,7 @@ class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : Vie
 
 /** Active Frames: the last apps you used, as live tiles. */
 class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps.Frame) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
-    private val box = col(ctx).apply { setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR) + dp(4)) }
+    private val box = col(ctx).apply { if (ctx.square) setPadding(dp(16), dp(0), dp(16), dp(Ui.bar(ctx))) else setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR) + dp(4)) }
     init { addView(box, fl(MATCH, WRAP)); isFillViewport = true; isVerticalScrollBarEnabled = false }
 
     private val short get() = context.square
@@ -90,15 +90,16 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
         val recents = apps.frames()
         shots.keys.retainAll(recents.mapNotNull { it.task }.toSet())
         if (recents.isEmpty()) {
-            box.gravity = Gravity.CENTER
-            box.addView(context.label("Apps you open show up here", 18f, Ui.TEXT, Ui.light).apply { gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 2f, 0xAA000000.toInt()) }); ask(); return
+            // With nothing open there's just the day, big and faint.
+            box.gravity = Gravity.CENTER_HORIZONTAL
+            box.addView(context.label(android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEMMMd"), System.currentTimeMillis()), 42f, 0x8CFFFFFF.toInt(), Ui.light, 1).apply { gravity = Gravity.CENTER; setPadding(0, dp(24), 0, 0) }); ask(); return
         }
         box.gravity = Gravity.TOP
-        val h = ((resources.displayMetrics.widthPixels - dp(28)) / 2 * if (short) .78f else 1.24f).toInt()
+        val h = if (short) dp(127) else ((resources.displayMetrics.widthPixels - dp(28)) / 2 * 1.24f).toInt(); val m = if (short) 4.5f else 4f
         recents.chunked(2).forEach { pair ->
             box.addView(row(context).apply {
-                pair.forEach { f -> run { addView(frame(f), lp(0, h, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) } }
-                if (pair.size == 1) addView(View(context), lp(0, h, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
+                pair.forEach { f -> run { addView(frame(f), lp(0, h, 1f).apply { setMargins(dp(m), dp(m), dp(m), dp(m)) }) } }
+                if (pair.size == 1) addView(View(context), lp(0, h, 1f).apply { setMargins(dp(m), 0, dp(m), 0) })
             }, lp(MATCH, WRAP))
         }
         ask()
@@ -134,7 +135,7 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
             val hsv = FloatArray(3).also { Color.colorToHSV(a.tint, it) }
             background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(a.tint, Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], hsv[2] * .55f)))); contentDescription = a.label
-            val bar = dp(if (short) 28 else 34)
+            val bar = dp(if (short) 22 else 34)
             if (art != null) addView(ImageView(context).apply { setImageBitmap(art); scaleType = ImageView.ScaleType.CENTER_CROP }, fl(MATCH, MATCH).apply { bottomMargin = bar })
             if (shot != null && art == null) addView(Shot(shot), fl(MATCH, MATCH).apply { bottomMargin = bar })
             if (shot != null && (n == null || !NotifStore.unread(n)) && art == null) Unit
@@ -146,11 +147,11 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
                 addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || shot != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
             }, fl(MATCH, WRAP, if (art != null || shot != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
             addView(row(context).apply {
-                setBackgroundColor(0xF5FFFFFF.toInt()); setPadding(dp(4), 0, 0, 0)
-                addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(20), dp(20)))
-                addView(context.label(a.label, 14f, Ui.INK, lines = 1).apply { setPadding(dp(5), 0, 0, 0) }, lp(0, WRAP, 1f))
+                setBackgroundColor(0xF5FFFFFF.toInt()); setPadding(dp(if (short) 3 else 4), 0, 0, 0)
+                addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(if (short) 17 else 20), dp(if (short) 17 else 20)))
+                addView(context.label(a.label, if (short) 12f else 14f, Ui.INK, lines = 1).apply { setPadding(dp(5), 0, 0, 0) }, lp(0, WRAP, 1f))
                 if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
-                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.INK, if (short) 7 else 9) { apps.close(f) }, lp(bar, bar))
+                addView(context.icon(R.drawable.i_close, "Close ${a.label}", 0xFF555555.toInt(), if (short) 5 else 9) { apps.close(f) }, lp(if (short) dp(27) else bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
             foreground = Ui.pressable(); setOnClickListener { launch(f) }
         }
@@ -164,27 +165,27 @@ class BottomBar(ctx: Context, private val go: (Int) -> Unit, phone: () -> Unit, 
         background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xB3000000.toInt(), 0x59000000, 0)); isClickable = true
         addView(marks, fl(MATCH, MATCH).apply { marginStart = dp(64); marginEnd = dp(64) })
         // A keyboard phone puts its messages in the corner; a tall one puts the dialler there.
-        if (ctx.square) addView(ctx.icon(R.drawable.i_hub, "Hub", pad = 14) { go(0) }, fl(dp(60), dp(56), Gravity.START or Gravity.BOTTOM))
+        if (ctx.square) addView(ctx.icon(R.drawable.i_hub, "Hub", pad = 19) { go(0) }, fl(dp(69), dp(65), Gravity.START or Gravity.BOTTOM))
         else addView(ctx.icon(R.drawable.i_phone, "Phone", pad = 14) { phone() }, fl(dp(60), dp(56), Gravity.START or Gravity.BOTTOM))
-        addView(ctx.icon(R.drawable.i_camera, "Camera", pad = 14) { camera() }, fl(dp(60), dp(56), Gravity.END or Gravity.BOTTOM))
+        addView(ctx.icon(R.drawable.i_camera, "Camera", pad = if (ctx.square) 18 else 14) { camera() }, fl(dp(if (ctx.square) 69 else 60), dp(if (ctx.square) 65 else 56), Gravity.END or Gravity.BOTTOM))
     }
     fun update(count: Int, pos: Float) { marks.count = count; marks.pos = pos; marks.invalidate() }
 
     inner class Marks(ctx: Context) : View(ctx) {
         var count = 0; var pos = 0f
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF111111.toInt(); textAlign = Paint.Align.CENTER; typeface = Ui.medium; textSize = 12f * resources.displayMetrics.density }
+        private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF111111.toInt(); textAlign = Paint.Align.CENTER; typeface = Ui.medium; textSize = 9.5f * resources.displayMetrics.density }
         private val hub = ctx.getDrawable(R.drawable.i_hub)!!.mutate(); private val frames = ctx.getDrawable(R.drawable.i_home)!!.mutate()
-        private val step get() = (width.toFloat() / (count + 1)).coerceAtMost(dp(27).toFloat())
+        private val step get() = (width.toFloat() / (count + 1)).coerceAtMost(dp(30).toFloat())
         private fun x(i: Int) = width / 2f + (i - (count - 1) / 2f) * step
         init { contentDescription = "Pages" }
         override fun onDraw(c: Canvas) {
             val cy = height / 2f
             for (i in 0 until count) {
                 val near = (1 - Math.abs(pos - i)).coerceIn(0f, 1f); val cx = x(i)
-                if (i < 2) { val s = dp(7) + dp(3) * near; (if (i == 0) hub else frames).apply { setTint(-1); alpha = (150 + 105 * near).toInt(); setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); draw(c) } }
+                if (i < 2) { val s = dp(5) + dp(2) * near; (if (i == 0) hub else frames).apply { setTint(-1); alpha = (150 + 105 * near).toInt(); setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); draw(c) } }
                 else {
-                    p.color = -1; p.alpha = (150 + 105 * near).toInt(); c.drawCircle(cx, cy, dp(3) + dp(6) * near, p)
+                    p.color = -1; p.alpha = (150 + 105 * near).toInt(); c.drawCircle(cx, cy, dp(3) + dp(3.4f) * near, p)
                     if (near > .5f) { t.alpha = ((near - .5f) * 510).toInt(); c.drawText("${i - 1}", cx, cy - (t.ascent() + t.descent()) / 2, t) }
                 }
             }
@@ -247,12 +248,13 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
     init {
         orientation = VERTICAL; visibility = GONE; setBackgroundColor(Ui.BG); isClickable = true
         addView(row(ctx).apply {
-            setBackgroundColor(Ui.SURFACE); addView(ctx.icon(R.drawable.i_back, "Back") { close() }, lp(dp(56), dp(60)))
-            addView(input, lp(0, dp(60), 1f)); addView(ctx.icon(R.drawable.i_close, "Clear text", Ui.DIM) { input.setText("") }, lp(dp(56), dp(60)))
-        }, lp(MATCH, dp(60)))
+            val high = dp(if (ctx.square) 34 else 52)
+            setBackgroundColor(0xFF1F1F1F.toInt()); addView(ctx.icon(R.drawable.i_back, "Back", pad = if (ctx.square) 8 else 15) { close() }, lp(dp(if (ctx.square) 34 else 52), high))
+            input.setPadding(dp(4), 0, 0, 0); addView(input, lp(0, high, 1f)); addView(ctx.icon(R.drawable.i_cancel, "Clear text", -1, if (ctx.square) 8 else 15) { input.setText("") }, lp(dp(if (ctx.square) 40 else 52), high))
+        }, lp(MATCH, WRAP).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         addView(ScrollView(ctx).apply { addView(out, fl(MATCH, WRAP)) }, lp(MATCH, 0, 1f))
         input.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable) { waiting = false; find(s.toString()) }
+            override fun afterTextChanged(s: android.text.Editable) { waiting = false; more = false; find(s.toString()) }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
@@ -278,16 +280,36 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
     private val learned = Learned(ctx)
     /** Enter was pressed before Contacts had been read. */
     private var waiting = false
+    /** Show every app that matched, not only the first row. */
+    private var more = false
     private fun find(raw: String) {
         val q = raw.trim(); out.removeAllViews(); first = null
-        fun head(t: String) = out.addView(context.label(t, 13f, Ui.DIM, Ui.medium).apply { setPadding(dp(16), dp(14), 0, dp(6)) })
+        /** A section, and how many there are in it. */
+        fun head(t: String, n: Int = 0) {
+            out.addView(row(context).apply { setBackgroundColor(0xFF000000.toInt()); setPadding(dp(12), 0, dp(12), 0); addView(context.label(t, 12.5f, 0xFF9A9A9A.toInt(), Ui.medium), lp(0, WRAP, 1f)); if (n > 1) addView(context.label("$n Results", 11f, 0xFF8A8A8A.toInt())) }, lp(MATCH, dp(24)))
+            out.addView(line(context, 0xFF4A4A4A.toInt()), lp(MATCH, dp(1)))
+        }
+        /** The letters that matched, in blue. */
+        fun lit(t: String): CharSequence {
+            val at = if (q.isEmpty()) -1 else t.split(' ').runningFold(0) { a, w -> a + w.length + 1 }.dropLast(1).firstOrNull { t.startsWith(q, it, true) } ?: t.indexOf(q, 0, true)
+            return if (at < 0) t else android.text.SpannableString(t).apply { setSpan(android.text.style.ForegroundColorSpan(Ui.ACCENT), at, at + q.length, 0) }
+        }
+        fun grid(l: List<App>) = l.chunked(4).forEach { four ->
+            out.addView(row(context).apply {
+                setPadding(dp(6), dp(8), dp(6), dp(4))
+                four.forEach { x -> val act = { close(); host.open(x.key) }; if (first == null && q.isNotEmpty()) first = act
+                    addView(col(context).apply { gravity = Gravity.CENTER_HORIZONTAL; background = Ui.pressable(); contentDescription = x.label; setOnClickListener { act() }
+                        addView(ImageView(context).apply { setImageBitmap(x.icon) }, lp(dp(50), dp(50))); addView(context.label(lit(x.label), 11.5f, lines = 1).apply { gravity = Gravity.CENTER; setPadding(dp(2), dp(6), dp(2), dp(4)) }, lp(MATCH, WRAP)) }, lp(0, WRAP, 1f)) }
+                repeat(4 - four.size) { addView(View(context), lp(0, 1, 1f)) }
+            }, lp(MATCH, WRAP))
+        }
         fun line(title: String, sub: String?, img: (ImageView) -> Unit, run: () -> Unit) {
             val act = { close(); run() }; if (first == null && q.isNotEmpty()) first = act
             out.addView(row(context).apply {
-                background = Ui.pressable(); setPadding(dp(16), dp(8), dp(16), dp(8)); setOnClickListener { act() }
-                addView(ImageView(context).also(img), lp(dp(40), dp(40)))
-                addView(col(context).apply { setPadding(dp(16), 0, 0, 0); addView(context.label(title, 16f, lines = 1)); if (sub != null) addView(context.label(sub, 13f, Ui.DIM, lines = 1)) }, lp(0, WRAP, 1f))
-            }, lp(MATCH, WRAP))
+                background = Ui.pressable(); setPadding(0, 0, dp(12), 0); minimumHeight = dp(40); setOnClickListener { act() }
+                addView(ImageView(context).also(img), lp(dp(38), dp(38)).apply { marginStart = dp(4); marginEnd = dp(8) })
+                addView(col(context).apply { addView(context.label(lit(title), 16f, lines = 1)); if (sub != null) addView(context.label(sub, 12.5f, Ui.DIM, lines = 1)) }, lp(0, WRAP, 1f))
+            }, lp(MATCH, WRAP)); out.addView(line(context, 0xFF262626.toInt()), lp(MATCH, 1))
         }
         fun plain(res: Int): (ImageView) -> Unit = { it.setImageResource(res); it.setColorFilter(Ui.ACCENT); it.setPadding(dp(8), dp(8), dp(8), dp(8)) }
         val shown = HashSet<String>()
@@ -308,9 +330,10 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         if (again != null) { head("Actions"); deed(again, null) } else if (Verb.number(q)) { head("Actions"); deed(Deed(Verb.CALL, q, q), null); deed(Deed(Verb.TEXT, q, q), null) }
         if (q.replace(" ", "").equals("bramblebreaker", true)) line("Bramble Breaker", "You found it", plain(R.drawable.i_leaf)) { host.start(android.content.Intent(context, EggActivity::class.java)) }
         if (q.length > 2 && ("icon pack".startsWith(q, true) || "icons".equals(q, true))) line("Icon pack", "Change how downloaded apps look", plain(R.drawable.i_star)) { host.root.post { host.iconMenu() } }
-        val a = match(q).take(if (q.isEmpty()) 8 else 5)
-        if (a.isNotEmpty()) head(if (q.isEmpty()) "Recent" else "Apps")
-        a.forEach { x -> line(x.label, null, { it.setImageBitmap(x.icon) }) { host.open(x.key) } }
+        val found = match(q); val a = found.take(if (q.isEmpty()) 8 else if (more) found.size else 4)
+        if (a.isNotEmpty()) head(if (q.isEmpty()) "Recent" else "Applications", if (q.isEmpty()) 0 else found.size)
+        grid(a)
+        if (q.isNotEmpty() && found.size > a.size) out.addView(context.label("More", 14f, Ui.ACCENT).apply { gravity = Gravity.CENTER; setBackgroundColor(0xFF121212.toInt()); setOnClickListener { more = true; find(input.text.toString()) } }, lp(MATCH, dp(28)))
         if (q.isEmpty()) return
         // "ca" could well be the start of "call", so offer the usual people.
         Verb.startingWith(q)?.let { v -> learned.top(v).take(3).takeIf { it.isNotEmpty() }?.let { l -> if (again == null) head("Actions"); l.forEach { deed(it, null) } } }
@@ -321,7 +344,7 @@ class SearchView(ctx: Context, private val apps: Apps, private val host: Launche
         s.forEach { (t, i) -> line(t, null, plain(R.drawable.i_settings)) { host.start(android.content.Intent(i)) } }
         val h = NotifStore.visible().filter { it.title.contains(q, true) || it.messages.any { m -> m.text.contains(q, true) } }.take(6)
         if (h.isNotEmpty()) head("Hub")
-        h.forEach { i -> line(i.title, i.text, { it.setImageDrawable(host.appIcon(i.pkg)) }) { host.showInHub(i) } }
+        h.forEach { i -> line(i.title, i.text, { Kinds.draw(it, i, flat = -1); it.setPadding(it.dp(7), it.dp(7), it.dp(7), it.dp(7)) }) { host.showInHub(i) } }
         head("Extend search")
         line("Search the web for \"$q\"", null, plain(R.drawable.i_web)) { host.web(q) }
     }
