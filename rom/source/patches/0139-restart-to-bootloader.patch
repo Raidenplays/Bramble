@@ -1,0 +1,30 @@
+diff --git a/lineage-sdk/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java b/lineage-sdk/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+index 2057bee..9a46a72 100644
+--- a/lineage-sdk/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
++++ b/lineage-sdk/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
+@@ -427,6 +427,25 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+         }
+     }
+ 
++    /**
++     * BrambleOS: the power menu's restart button offers recovery, bootloader and fastboot too.
++     * Done here and not as an upgrade, so it also reaches phones that already have this database.
++     * Whoever turns it off keeps it off, since their choice is already in the table.
++     */
++    @Override
++    public void onOpen(SQLiteDatabase db) {
++        super.onOpen(db);
++        if (db.isReadOnly()) return;
++        SQLiteStatement stmt = null;
++        try {
++            stmt = db.compileStatement("INSERT OR IGNORE INTO secure(name,value)"
++                    + " VALUES(?,?);");
++            loadSetting(stmt, LineageSettings.Secure.ADVANCED_REBOOT, "1");
++        } finally {
++            if (stmt != null) stmt.close();
++        }
++    }
++
+     private void loadSecureSettings(SQLiteDatabase db) {
+         SQLiteStatement stmt = null;
+         try {
