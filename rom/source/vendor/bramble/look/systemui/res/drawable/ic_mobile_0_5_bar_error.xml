@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrambleOS -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21dp" android:height="12dp" android:viewportWidth="20.5" android:viewportHeight="12.0">
+    <path
+        android:pathData="M0,8.4 H3.2 V12 H0 Z"
+        android:fillColor="#000"
+        android:fillAlpha="0.35" />
+    <path
+        android:pathData="M4.5,6.3 H7.7 V12 H4.5 Z"
+        android:fillColor="#000"
+        android:fillAlpha="0.35" />
+    <path
+        android:pathData="M9,4.2 H12.2 V12 H9 Z"
+        android:fillColor="#000"
+        android:fillAlpha="0.35" />
+    <path
+        android:pathData="M13.5,2.1 H16.7 V12 H13.5 Z"
+        android:fillColor="#000"
+        android:fillAlpha="0.35" />
+    <path
+        android:pathData="M18.6,2 H20.3 V9.4 H18.6 Z M18.6,10.3 H20.3 V12 H18.6 Z"
+        android:fillColor="#000" />
+</vector>

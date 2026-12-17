@@ -11,6 +11,8 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0127` gives the phone's own keys a word bar: suggestions, autocorrect, an emoji button, and the keyboard's dark theme in BB10's colours. `PhysicalTyping.java` is the heart of it.
 - `0128` makes the other keys do things. Fn opens the Hub (hold it for the flashlight), the side key opens the camera (hold it to search), Sym searches outside a text field, and Alt with a letter opens an app: A contacts, B browser, I pictures, K lock, L calendar, M messages, N music, O settings, P phone, T clock, U calculator.
 
+- `0129` is the status bar, laid out like BB10's: battery on the left, the clock in the middle with a small AM or PM, Wi-Fi and signal on the right, all white on a darker strip of the app behind. The Wi-Fi and signal drawings are in `vendor/bramble/look/systemui`.
+
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 
 The app icons are overlays in `vendor/bramble/icons`, made from the drawings in `art/icons`. Edit a drawing there, then run `python3 art/icons/to_android.py rom/source/vendor/bramble/icons`.

@@ -1,0 +1,190 @@
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
+index 09cf935d..97d89f33 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java
+@@ -157,6 +157,8 @@ public class DarkIconDispatcherImpl implements SysuiDarkIconDispatcher,
+ 
+     @Override
+     public void applyDarkIntensity(float darkIntensity) {
++        // BrambleOS: white icons over any app, because the bar darkens what is behind it.
++        darkIntensity = 0f;
+         mDarkIntensity = darkIntensity;
+         ArgbEvaluator evaluator = ArgbEvaluator.getInstance();
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index fa015deb..34491ee6 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -127,6 +127,8 @@ public class PhoneStatusBarView extends FrameLayout {
+     @Override
+     public void onFinishInflate() {
+         super.onFinishInflate();
++        // BrambleOS: a darker strip of whatever the app has behind it. The icons are always white.
++        setBackgroundColor(0x8C000000);
+         mCutoutSpace = findViewById(R.id.cutout_space_view);
+ 
+         updateResources();
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
+index a050bca9..47a8914d 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt
+@@ -543,8 +543,6 @@ fun BatteryBody(
+         val colors = colorsProvider()
+         val glyphs = glyphsProvider()
+         val isFull = isFullProvider()
+-        val frameColor =
+-            getBatteryFrameColor(isFull = isFull, hasGlyphs = glyphs.isNotEmpty(), colors = colors)
+ 
+         val totalGlyphWidth =
+             if (glyphs.isEmpty()) {
+@@ -558,34 +556,26 @@ fun BatteryBody(
+ 
+         val s = pathSpec.scaleTo(size.width, size.height)
+         scale(scale = s, pivot = Offset.Zero) {
+-            if (isFull) {
+-                // If full, the frameColor is already the fill color.
+-                drawPath(pathSpec.path, frameColor)
+-            } else {
+-                // 1. Draw body background
+-                drawPath(pathSpec.path, frameColor)
+-
+-                // 2. clip the fill to the level if we have it
+-                if (level != null && level > 0) {
+-                    clipRect(
+-                        left = if (!rtl) 0f else BatteryFrame.innerWidth - level.scaledLevel(),
+-                        top = 0f,
+-                        right = if (!rtl) level.scaledLevel() else BatteryFrame.innerWidth,
+-                        bottom = BatteryFrame.innerHeight,
+-                    ) {
+-                        // 3. Draw the rounded rect fill fully, it'll be clipped above
+-                        drawRoundRect(
+-                            color = colors.fill,
+-                            topLeft = Offset.Zero,
+-                            size =
+-                                Size(
+-                                    width = BatteryFrame.innerWidth,
+-                                    height = BatteryFrame.innerHeight,
+-                                ),
+-                            CornerRadius(x = BatteryFrame.cornerRadius),
+-                        )
+-                    }
+-                }
++            // BrambleOS: an outline with the charge as a block inside it, like BB10's
++            val line = 1.3f
++            val gap = 2.6f
++            val corner = CornerRadius(0.6f)
++            drawRoundRect(
++                color = colors.attribution,
++                topLeft = Offset(line / 2f, line / 2f),
++                size = Size(BatteryFrame.innerWidth - line, BatteryFrame.innerHeight - line),
++                cornerRadius = CornerRadius(2f),
++                style = Stroke(line),
++            )
++            val room = Size(BatteryFrame.innerWidth - 2 * gap, BatteryFrame.innerHeight - 2 * gap)
++            if (glyphs.isNotEmpty()) {
++                drawRoundRect(colors.backgroundWithGlyph, Offset(gap, gap), room, corner)
++            }
++            val charge = if (isFull) 1f else (level ?: 0).coerceIn(0, 100) / 100f
++            if (charge > 0f) {
++                val wide = room.width * charge
++                val left = if (rtl) BatteryFrame.innerWidth - gap - wide else gap
++                drawRoundRect(colors.fill, Offset(left, gap), Size(wide, room.height), corner)
+             }
+ 
+             // Next: draw the glyphs
+@@ -618,9 +608,7 @@ fun BatteryCap(
+ 
+     Canvas(modifier = modifier.scale(scaleX = if (rtl) -1f else 1f, scaleY = 1f)) {
+         val colors = colorsProvider()
+-        val isFull = isFullProvider()
+-        val hasGlyphs = glyphsProvider().isNotEmpty()
+-        val color = getBatteryFrameColor(isFull = isFull, hasGlyphs = hasGlyphs, colors = colors)
++        val color = colors.attribution
+ 
+         val s = pathSpec.scaleTo(size.width, size.height)
+         scale(s, pivot = Offset.Zero) { drawPath(pathSpec.path, color = color) }
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
+index 4d811778..1cb77b4a 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt
+@@ -594,7 +594,7 @@ constructor(
+         return LineageSettings.System.getIntForUser(
+             this,
+             LineageSettings.System.STATUS_BAR_CLOCK,
+-            CLOCK_POSITION_LEFT,
++            CLOCK_POSITION_CENTER,
+             UserHandle.USER_CURRENT,
+         )
+     }
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
+index 01030eff..bb5d17e5 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt
+@@ -18,6 +18,7 @@ package com.android.systemui.statusbar.pipeline.shared.ui.composable
+ 
+ import android.content.Context
+ import android.graphics.Rect
++import android.view.Gravity
+ import android.view.LayoutInflater
+ import android.view.View
+ import android.view.ViewGroup
+@@ -548,7 +549,7 @@ fun chipsMaxWidth(
+     return (widthInPx / density).dp
+ }
+ 
+-/** Create a new [UnifiedBattery] and add it to the end of the system_icons container */
++/** Create a new [UnifiedBattery]. BrambleOS: first on the left, as BB10 had it, not among the icons. */
+ private fun addBatteryComposable(
+     phoneStatusBarView: PhoneStatusBarView,
+     statusBarViewModel: HomeStatusBarViewModel,
+@@ -583,9 +584,21 @@ private fun addBatteryComposable(
+             }
+             setId(R.id.battery_composable_view)
+         }
+-    phoneStatusBarView.findViewById<ViewGroup>(R.id.system_icons).apply {
+-        addView(batteryComposeView, getChildCount() - 1)
+-    }
++    phoneStatusBarView
++        .requireViewById<ViewGroup>(R.id.status_bar_start_side_except_heads_up)
++        .addView(
++            batteryComposeView,
++            0,
++            LinearLayout.LayoutParams(
++                    ViewGroup.LayoutParams.WRAP_CONTENT,
++                    ViewGroup.LayoutParams.WRAP_CONTENT,
++                )
++                .apply {
++                    gravity = Gravity.CENTER_VERTICAL
++                    marginEnd =
++                        (6 * phoneStatusBarView.resources.displayMetrics.density).toInt()
++                },
++        )
+ }
+ 
+ /**
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
+index 97c71b2c..ca01b940 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Clock.java
+@@ -439,7 +439,7 @@ public class Clock extends TextView implements
+     private int readClockAmPm(Context context) {
+         return LineageSettings.System.getIntForUser(
+                 context.getContentResolver(), LineageSettings.System.STATUS_BAR_AM_PM,
+-                AM_PM_STYLE_GONE, UserHandle.USER_CURRENT);
++                AM_PM_STYLE_SMALL, UserHandle.USER_CURRENT);
+     }
+ 
+     private void updateShowSeconds() {
+diff --git a/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml b/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml
+index 1d59bac..a96bd8f 100644
+--- a/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml
++++ b/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml
+@@ -69,7 +69,7 @@
+          * 1: show the clock in the center
+          * 2: show the clock in the left position (LTR)
+     -->
+-    <integer name="def_clock_position">2</integer>
++    <integer name="def_clock_position">1</integer>
+ 
+     <!-- Defaults for AOSP Global -->
+ 
