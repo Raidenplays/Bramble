@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Put Bramble's own emoji into Android's emoji font; everything not drawn yet stays Android's.
 
-usage: emoji_font.py ANDROID_FONT OUT_FONT     (needs: pip install nanoemoji)
+usage: emoji_font.py ANDROID_FONT OUT_FONT     (needs: pip install nanoemoji uharfbuzz)
+
+A drawing is named by its Unicode number, or numbers joined by - for a skin tone: 1f44c.svg, 1f44c-1f3fd.svg.
 """
 import copy, pathlib, shutil, subprocess, sys, tempfile
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 
@@ -16,16 +19,27 @@ def walk(p, fn):
         q = getattr(p, a, None)
         if q is not None: walk(q, fn)
 
+def glyphs(path, font):
+    """Which glyph each of our drawings is in this font, found the way Android finds it."""
+    f = hb.Font(hb.Face(hb.Blob.from_file_path(str(path)))); order = font.getGlyphOrder(); res = {}
+    for s in ART.glob('*.svg'):
+        b = hb.Buffer(); b.add_str(''.join(chr(int(c, 16)) for c in s.stem.split('-'))); b.guess_segment_properties(); hb.shape(f, b)
+        if len(b.glyph_infos) != 1 or not b.glyph_infos[0].codepoint: sys.exit(f'{s.stem} is not one picture in {path}')
+        res[s.stem] = order[b.glyph_infos[0].codepoint]
+    if len(set(res.values())) != len(res): sys.exit(f'two drawings share a picture in {path}')
+    return res
+
 def ours(upem, width, asc, desc):
     d = pathlib.Path(tempfile.mkdtemp()); (d/'svg').mkdir()
-    for f in ART.glob('*.svg'): shutil.copy(f, d/'svg'/f'emoji_u{f.name}')
+    for f in ART.glob('*.svg'): shutil.copy(f, d/'svg'/f'emoji_u{f.name.replace("-", "_")}')
     subprocess.run(['nanoemoji', '--color_format=glyf_colr_1', f'--upem={upem}', f'--width={width}', f'--ascender={asc}',
                     f'--descender={desc}', '--output_file=b.ttf', *map(str, sorted((d/'svg').glob('*')))], cwd=d, check=True, capture_output=True)
-    return TTFont(d/'build'/'b.ttf')
+    return d/'build'/'b.ttf'
 
 def main(src, out):
     t = TTFont(src); cmap = t.getBestCmap()
-    b = ours(t['head'].unitsPerEm, t['hmtx'][cmap[0x1f600]][0], t['hhea'].ascent, t['hhea'].descent)
+    bpath = ours(t['head'].unitsPerEm, t['hmtx'][cmap[0x1f600]][0], t['hhea'].ascent, t['hhea'].descent)
+    b = TTFont(bpath); theirs, mine = glyphs(src, t), glyphs(bpath, b)
     T, N = t['COLR'].table, b['COLR'].table
     # shapes
     new = {}
@@ -53,10 +67,10 @@ def main(src, out):
     for p in layers: walk(p, move)
     T.LayerList.Paint.extend(layers); T.LayerList.LayerCount = len(T.LayerList.Paint)
     recs = {r.BaseGlyph: r for r in T.BaseGlyphList.BaseGlyphPaintRecord}
-    bmap = {g: c for c, g in b.getBestCmap().items()}; done = 0
-    for r in N.BaseGlyphList.BaseGlyphPaintRecord:
-        g = cmap[bmap[r.BaseGlyph]]; walk(r.Paint, move); recs[g].Paint = r.Paint
-        T.ClipList.clips[g] = N.ClipList.clips[r.BaseGlyph]; done += 1
+    drawn = {r.BaseGlyph: r.Paint for r in N.BaseGlyphList.BaseGlyphPaintRecord}; done = 0
+    for name, g in theirs.items():
+        p = drawn[mine[name]]; walk(p, move); recs[g].Paint = p
+        T.ClipList.clips[g] = N.ClipList.clips[mine[name]]; done += 1
     if done != len(list(ART.glob('*.svg'))): sys.exit(f'only {done} went in')
     t.save(out); print(f'{done} Bramble emoji in {out}')
 

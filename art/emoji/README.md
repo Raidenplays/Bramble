@@ -1,6 +1,9 @@
 # Bramble's emoji
 
-Our own drawings, one file per emoji, named by its Unicode number. Each expression is drawn by hand.
+One file per emoji, named by its Unicode number, with the skin tone's number added for toned hands.
+The faces, hearts and objects are our own drawings. The okay sign is too, posed from a photo.
+The other hands start from the shapes in Google's Noto Emoji (Apache License 2.0, `NOTO-EMOJI-LICENSE`), recoloured,
+outlined and shaded in our style. Each of those files says so at the top.
 Emoji we haven't drawn yet stay Android's.
 
 `art/tools/emoji_font.py ANDROID_FONT OUT_FONT` puts them into Android's emoji font.
