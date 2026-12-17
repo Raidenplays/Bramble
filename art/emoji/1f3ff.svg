@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<!-- The shape is from Google's Noto Emoji (Apache License 2.0, github.com/googlefonts/noto-emoji), changed: outlined, recoloured and shaded in Bramble's style. -->
+<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" y1="4.0" x2="0" y2="64.0"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="zs" gradientUnits="userSpaceOnUse" x1="0" y1="70.0" x2="0" y2="124.0"><stop offset="0" stop-color="#312521" stop-opacity="0"/><stop offset="1" stop-color="#312521" stop-opacity="0.26"/></linearGradient><clipPath id="zc"><path d="M4.00,4.00 L124.00,4.00 L124.00,124.00 L4.00,124.00 L4.00,4.00 Z "/></clipPath></defs>
+<g transform="translate(64.00 64.00) scale(0.9650) translate(-64.00 -64.00)">
+<path d="M4.00,4.00 L124.00,4.00 L124.00,124.00 L4.00,124.00 L4.00,4.00 Z " fill="#312521" stroke="#312521" stroke-width="4.4" stroke-linejoin="round"/>
+<defs><linearGradient id="a" x1="64" y1="4.3704" x2="64" y2="123.52" gradientUnits="userSpaceOnUse"><stop stop-color="#725248" offset="0"/><stop stop-color="#6f4f45" offset=".4665"/><stop stop-color="#65453b" offset=".8416"/><stop stop-color="#5d3f36" offset="1"/></linearGradient></defs><path fill="url(#a)" d="M4,4 L124,4 L124,124 L4,124 L4,4 Z"/>
+<g clip-path="url(#zc)"><rect x="2.0" y="64.0" width="124.0" height="66.0" fill="url(#zs)"/><ellipse cx="54.4" cy="20.8" rx="74.4" ry="43.2" fill="url(#zg)"/></g>
+</g>
+</svg>

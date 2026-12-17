@@ -2,16 +2,16 @@
 <title>Knocked out</title>
 <defs>
 <radialGradient id="f" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#FFF0A0"/><stop offset=".45" stop-color="#FFD23C"/><stop offset=".85" stop-color="#F5A61A"/><stop offset="1" stop-color="#D97F0C"/></radialGradient>
-<radialGradient id="r" cx="50%" cy="30%" r="72%"><stop offset="0" stop-color="#FFB27A"/><stop offset=".5" stop-color="#F2562E"/><stop offset="1" stop-color="#B3200E"/></radialGradient>
-<radialGradient id="c" cx="50%" cy="78%" r="80%"><stop offset="0" stop-color="#FFD84A"/><stop offset=".5" stop-color="#FFE07A"/><stop offset="1" stop-color="#7CC4E8"/></radialGradient>
+
+
 <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFEBFF"/><stop offset="1" stop-color="#1E9BE0"/></linearGradient>
-<radialGradient id="h" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FF8A8A"/><stop offset=".45" stop-color="#E9202B"/><stop offset="1" stop-color="#97060F"/></radialGradient>
-<radialGradient id="b" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#8FDCFF"/><stop offset=".45" stop-color="#0F8FD6"/><stop offset="1" stop-color="#05487F"/></radialGradient>
-<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F"/><stop offset="1" stop-color="#F7A01C"/></linearGradient>
-<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6470"/><stop offset=".5" stop-color="#14181D"/><stop offset="1" stop-color="#2C333B"/></linearGradient>
+
+
+
+
+
 <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B1A0C"/><stop offset="1" stop-color="#8E2A16"/></linearGradient>
-<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C2CB"/></linearGradient>
-<radialGradient id="or" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFC98A"/><stop offset=".45" stop-color="#F58220"/><stop offset="1" stop-color="#A84A05"/></radialGradient><radialGradient id="ye" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".45" stop-color="#FFCB1F"/><stop offset="1" stop-color="#C98A00"/></radialGradient><radialGradient id="gr" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#A6EE8C"/><stop offset=".45" stop-color="#35A83A"/><stop offset="1" stop-color="#0E5A1C"/></radialGradient><radialGradient id="pu" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#D9A6FF"/><stop offset=".45" stop-color="#8E3FCB"/><stop offset="1" stop-color="#4A1580"/></radialGradient><radialGradient id="bk" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#7A8490"/><stop offset=".45" stop-color="#23282E"/><stop offset="1" stop-color="#050608"/></radialGradient><radialGradient id="wh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEF1F4"/><stop offset="1" stop-color="#AEB8C2"/></radialGradient><radialGradient id="pk" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#FFD3E2"/><stop offset=".45" stop-color="#FF86AE"/><stop offset="1" stop-color="#C43F73"/></radialGradient><radialGradient id="br" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#B07A4E"/><stop offset=".45" stop-color="#74451F"/><stop offset="1" stop-color="#3D2009"/></radialGradient><radialGradient id="st" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#C3CBD3"/><stop offset=".45" stop-color="#8A949E"/><stop offset="1" stop-color="#4C555E"/></radialGradient><radialGradient id="gf" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#E6F59A"/><stop offset=".45" stop-color="#B4D545"/><stop offset=".85" stop-color="#7FAE25"/><stop offset="1" stop-color="#567F12"/></radialGradient><radialGradient id="cf" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#E9FBFF"/><stop offset=".45" stop-color="#9ADFFA"/><stop offset=".85" stop-color="#48ADE0"/><stop offset="1" stop-color="#1D78B0"/></radialGradient><radialGradient id="pf" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#E3BDFF"/><stop offset=".45" stop-color="#A763E0"/><stop offset=".85" stop-color="#7A35B8"/><stop offset="1" stop-color="#4C1680"/></radialGradient><radialGradient id="cl" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F6F1E6"/><stop offset="1" stop-color="#CDBFA2"/></radialGradient></defs>
+
+</defs>
 <circle cx="64" cy="65" r="56" fill="url(#f)" stroke="#A85E06" stroke-width="2.5"/><ellipse cx="64" cy="31" rx="38" ry="19" fill="url(#g)"/><path d="M36,42 L52,58 M52,42 L36,58" fill="none" stroke="#4A2506" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76,42 L92,58 M92,42 L76,58" fill="none" stroke="#4A2506" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="64" cy="88" rx="13" ry="13" fill="url(#m)"/><path d="M54,94 Q64,86 74,94 Q71,100 64,100 Q57,100 54,94 Z" fill="#F2637B" />
 </svg>

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Put Bramble's own emoji into Android's emoji font; everything not drawn yet stays Android's.
 
-usage: emoji_font.py ANDROID_FONT OUT_FONT     (needs: pip install nanoemoji uharfbuzz)
+usage: emoji_font.py ANDROID_FONT OUT_FONT [OUR_FONT]     (needs: pip install nanoemoji uharfbuzz)
+
+Turning all the drawings into OUR_FONT takes about 40 minutes. Give one made earlier to skip that.
 
 A drawing is named by its Unicode number, or numbers joined by - for a skin tone: 1f44c.svg, 1f44c-1f3fd.svg.
 """
 import copy, pathlib, shutil, subprocess, sys, tempfile
 import uharfbuzz as hb
+from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 
@@ -36,9 +39,9 @@ def ours(upem, width, asc, desc):
                     f'--descender={desc}', '--output_file=b.ttf', *map(str, sorted((d/'svg').glob('*')))], cwd=d, check=True, capture_output=True)
     return d/'build'/'b.ttf'
 
-def main(src, out):
+def main(src, out, made=None):
     t = TTFont(src); cmap = t.getBestCmap()
-    bpath = ours(t['head'].unitsPerEm, t['hmtx'][cmap[0x1f600]][0], t['hhea'].ascent, t['hhea'].descent)
+    bpath = made or ours(t['head'].unitsPerEm, t['hmtx'][cmap[0x1f600]][0], t['hhea'].ascent, t['hhea'].descent)
     b = TTFont(bpath); theirs, mine = glyphs(src, t), glyphs(bpath, b)
     T, N = t['COLR'].table, b['COLR'].table
     # shapes
@@ -72,6 +75,24 @@ def main(src, out):
         p = drawn[mine[name]]; walk(p, move); recs[g].Paint = p
         T.ClipList.clips[g] = N.ClipList.clips[mine[name]]; done += 1
     if done != len(list(ART.glob('*.svg'))): sys.exit(f'only {done} went in')
+    # Google's shapes that nothing shows any more. A font can only hold 65,535.
+    o = subset.Options(); o.layout_features = ['*']; o.name_IDs = ['*']; o.name_legacy = True; o.name_languages = ['*']
+    o.notdef_outline = True; o.glyph_names = True; o.drop_tables = []; o.legacy_cmap = True; o.symbol_cmap = True; o.recalc_timestamp = False
+    keep = set(cmap.values()) | set(recs) | set(theirs.values())
+    for sub in t['cmap'].tables: keep |= {g for l in (getattr(sub, 'uvsDict', None) or {}).values() for _, g in l if g}
+    for look in t['GSUB'].table.LookupList.Lookup:
+        for st in look.SubTable:
+            st = getattr(st, 'ExtSubTable', st)
+            for first, ligs in getattr(st, 'ligatures', {}).items():
+                for lig in ligs: keep |= {first, lig.LigGlyph, *lig.Component}
+    o.ignore_missing_glyphs = True; o.layout_closure = True
+    m = subset.Subsetter(o); m.populate(unicodes=set(cmap), glyphs=sorted(keep)); before = len(order)
+    links = [sub for sub in t['cmap'].tables if sub.format == 14]; pairs = [copy.deepcopy(x.uvsDict) for x in links]
+    m.subset(t)
+    # The tidying drops which characters may be followed by the "show as emoji" mark, so put that back.
+    for x, d in zip(links, pairs): x.uvsDict = d
+    t['cmap'].tables = [x for x in t['cmap'].tables if x.format != 14] + links
+    print(f'{before} shapes, {len(t.getGlyphOrder())} after tidying')
     t.save(out); print(f'{done} Bramble emoji in {out}')
 
 main(*sys.argv[1:])
