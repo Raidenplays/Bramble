@@ -7,8 +7,8 @@ android {
         applicationId = "ca.itsraiden.bramble"
         minSdk = 30
         targetSdk = 35
-        versionCode = 22
-        versionName = "0.17.1"
+        versionCode = 23
+        versionName = "0.17.2"
     }
     // The key lives outside git. Without it, builds fall back to your own debug key.
     val ks = rootProject.file("keys/bramble.jks")

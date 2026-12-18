@@ -83,7 +83,10 @@ class Edges(private val svc: Service) {
     private val store = { shade() }
     private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); menu?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { volume.view?.close(); lock.screenOff() } } }
     /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
-    val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }) }
+    val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }, { v, a ->
+        val p = v.layoutParams as WindowManager.LayoutParams; val through = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        p.alpha = a; p.flags = if (a < 1f) p.flags or through else p.flags and through.inv(); wm.updateViewLayout(v, p)
+    }) }
 
     private val volume: Volume by lazy { Volume(ctx, { v ->
         wm.addView(v, params(false).apply {

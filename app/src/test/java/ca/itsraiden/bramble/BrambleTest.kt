@@ -271,8 +271,8 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
 
     /** When it shows, steps aside, and gives up, as SystemUI's signals change. */
     @Test fun lockFollowsSystemUi() {
-        val S = Lock.SHOWING; val C = Lock.COVERED; val B = Lock.BOUNCER; val on = ArrayList<LockView>(); val km = shadowOf(app.getSystemService(KeyguardManager::class.java))
-        val l = Lock(ContextThemeWrapper(app, R.style.Launcher), { on += it; a.setContentView(it) }, { on -= it }); l.start(); idle()
+        val S = Lock.SHOWING; val C = Lock.COVERED; val B = Lock.BOUNCER; val on = ArrayList<LockView>(); var alpha = 1f; val km = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        val l = Lock(ContextThemeWrapper(app, R.style.Launcher), { on += it; a.setContentView(it) }, { on -= it }, { _, x -> alpha = x }); l.start(); idle()
         fun up() { val v = on.single(); val w = v.width / 2f; val h = v.height * .9f; t0 = SystemClock.uptimeMillis()
             fun t(act: Int, y: Float, n: Long) { val e = MotionEvent.obtain(t0, t0 + n, act, w, y, 0); v.dispatchTouchEvent(e); e.recycle() }
             t(0, h, 0); for (i in 1..10) t(2, h - v.height * .05f * i, i * 16L); t(1, h - v.height * .5f, 170); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) }
@@ -281,9 +281,23 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         l.state(C); assertEquals(0, on.size); l.state(S); assertEquals(1, on.size); idle(); while (shadowOf(app).nextStartedActivity != null) Unit
         // Up asks Android to unlock. No blink until its PIN screen is there, and back if that's called off.
         up(); assertEquals(UnlockActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
-        l.state(C); assertEquals(1, on.size); l.state(C or B); assertEquals(0, on.size); idle(5000); l.state(S); assertEquals(1, on.size); idle()
+        l.state(C); assertEquals(1, on.size); val first = on.single()
+        // It stays in front while Android's PIN screen fades in, letting touches through, then goes out of sight without being thrown away.
+        l.state(S or B); assertEquals(1, on.size); assertTrue(alpha in .99f..<1f); idle(350); assertTrue(alpha > .99f); idle(300); assertEquals(0f, alpha); idle(5000); assertSame(first, on.single())
+        // Called off: the same one is back at once, with nothing in between.
+        l.state(S); assertEquals(1f, alpha); assertSame(first, on.single()); idle()
+        // Called off before it had even gone.
+        up(); l.state(S or B); idle(200); l.state(S); assertEquals(1f, alpha); idle(1500); assertEquals(1f, alpha); assertEquals(1, on.size)
+        // And tried again straight after: one fade, at its own pace.
+        up(); l.state(S or B); idle(100); l.state(S); l.state(S or B); idle(380); assertTrue(alpha > .99f); idle(300); assertEquals(0f, alpha); l.state(S); idle()
         // Unlocked.
-        up(); l.state(C); l.state(C or B); l.state(0); assertEquals(0, on.size)
+        up(); l.state(S or B); idle(1000); l.state(0); assertEquals(0, on.size)
+        // Unlocked without a PIN, or by a finger: it fades away over the app.
+        l.state(S); alpha = 1f; assertEquals(1, on.size); l.state(Lock.LEAVING or S); assertEquals(1, on.size); l.state(0); idle(400); assertEquals(0, on.size)
+        // The screen going off while it's leaving brings it straight back, locked.
+        l.state(S); alpha = 1f; idle(); up(); l.state(S or B); idle(1000); assertEquals(0f, alpha); l.screenOff(); l.state(S); assertEquals(1f, alpha); assertEquals(1, on.size); l.state(0); idle(400); assertEquals(0, on.size)
+        // A call doesn't wait for a fade.
+        l.state(S); l.state(C); assertEquals(0, on.size)
         // An unlock that goes nowhere leaves Android's lock screen usable, until next time.
         l.state(S); idle(); up(); assertEquals(1, on.size); idle(3000); assertEquals(0, on.size); l.state(S); assertEquals(0, on.size); l.screenOff(); assertEquals(1, on.size)
         l.stop(); assertEquals(0, on.size)
