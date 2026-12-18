@@ -45,6 +45,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
@@ -117,6 +118,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
@@ -189,6 +191,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
@@ -264,6 +267,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
@@ -339,6 +343,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>
@@ -411,6 +416,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Bramble.4</item>
         <item name="actionBarSize">@dimen/bramble_bar</item>
         <item name="materialSwitchStyle">@style/Widget.Bramble.Switch</item>
+        <item name="switchStyle">@style/Widget.Bramble.Switch.Old</item>
         <item name="sliderStyle">@style/Widget.Bramble.Slider</item>
         <item name="cardViewStyle">@style/Widget.Bramble.PlainCard</item>
         <item name="popupMenuBackground">@drawable/bramble_popup</item>

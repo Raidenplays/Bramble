@@ -8,5 +8,6 @@ Licensed under the GPL, version 3 or later (see `LICENSE`), like Aurora Store. T
 
 Not made, supported or approved by Aurora OSS, Google or BlackBerry. Please don't report its bugs to Aurora OSS.
 
-- It identifies itself by its own name to Aurora's anonymous login service, which may choose not to serve it. Settings can point it at another token dispenser.
+- It identifies itself by its own name to Aurora's anonymous login service, which turns it away. Sign in with Google instead, or run a [dispenser](https://gitlab.com/AuroraOSS/aurora-dispenser) of your own and add its address in Settings.
 - Aurora's self-update is off, because that feed only has Aurora's own builds.
+- Its look comes from `docs/UI.md`. The square switch and the buttons are in `compose/bramble/Controls.kt`, under the same names as the stock ones.

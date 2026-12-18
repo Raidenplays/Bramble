@@ -47,6 +47,13 @@ w('drawable/bramble_switch_thumb.xml', f'''<layer-list {N}>
     <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp"><shape android:shape="rectangle"><size android:width="20dp" android:height="20dp" /><solid android:color="@android:color/white" /><corners android:radius="2dp" /></shape></item>
 </layer-list>
 ''')
+w('drawable/bramble_switch_track_old.xml', '''<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:state_checked="true"><shape android:shape="rectangle"><size android:width="52dp" android:height="28dp" /><solid android:color="#600092CC" /><corners android:radius="4dp" /></shape></item>
+    <item android:state_enabled="false"><shape android:shape="rectangle"><size android:width="52dp" android:height="28dp" /><solid android:color="#609A9A9A" /><corners android:radius="4dp" /></shape></item>
+    <item android:state_checked="true"><shape android:shape="rectangle"><size android:width="52dp" android:height="28dp" /><solid android:color="#0092CC" /><corners android:radius="4dp" /></shape></item>
+    <item><shape android:shape="rectangle"><size android:width="52dp" android:height="28dp" /><solid android:color="#9A9A9A" /><corners android:radius="4dp" /></shape></item>
+</selector>
+''')
 w('drawable/bramble_window.xml', f'''<!-- Black behind the status bar. The page colour everywhere else. -->
 <layer-list {N}>
     <item android:drawable="@color/bramble_page" />
@@ -79,7 +86,7 @@ BARS = {'android:statusBarColor': '@android:color/transparent', 'android:navigat
 M3 = {# Apps ask for wallpaper colours when they start. This gives them nothing, so ours stay.
       'dynamicColorThemeOverlay': '@style/ThemeOverlay.Bramble.Fixed', **{f'shapeAppearanceCorner{k}': f'@style/ShapeAppearance.Bramble.{v}' for k, v in CORNERS.items()},
       'shapeAppearanceSmallComponent': '@style/ShapeAppearance.Bramble.2', 'shapeAppearanceMediumComponent': '@style/ShapeAppearance.Bramble.4', 'shapeAppearanceLargeComponent': '@style/ShapeAppearance.Bramble.4',
-      'actionBarSize': '@dimen/bramble_bar', 'materialSwitchStyle': '@style/Widget.Bramble.Switch', 'sliderStyle': '@style/Widget.Bramble.Slider', 'cardViewStyle': '@style/Widget.Bramble.PlainCard', 'popupMenuBackground': '@drawable/bramble_popup',
+      'actionBarSize': '@dimen/bramble_bar', 'materialSwitchStyle': '@style/Widget.Bramble.Switch', 'switchStyle': '@style/Widget.Bramble.Switch.Old', 'sliderStyle': '@style/Widget.Bramble.Slider', 'cardViewStyle': '@style/Widget.Bramble.PlainCard', 'popupMenuBackground': '@drawable/bramble_popup',
       'collapsingToolbarLayoutLargeStyle': '@style/Widget.Bramble.CollapsingToolbar', 'collapsingToolbarLayoutMediumStyle': '@style/Widget.Bramble.CollapsingToolbar',
       'toolbarStyle': '@style/Widget.Bramble.Toolbar', 'appBarLayoutStyle': '@style/Widget.Bramble.AppBar', 'collapsingToolbarLayoutStyle': '@style/Widget.Bramble.CollapsingToolbar',
       'bottomNavigationStyle': '@style/Widget.Bramble.Tabs', 'tabStyle': '@style/Widget.Bramble.TopTabs', 'floatingActionButtonStyle': '@style/Widget.Bramble.Fab', 'extendedFloatingActionButtonStyle': '@style/Widget.Bramble.Fab.Wide',
@@ -128,6 +135,7 @@ for n, b in (('Tonal', 'Widget.Material3.Button.TonalButton'), ('Outlined', 'Wid
     s += S('Widget.Bramble.Button.' + n, b, {'shapeAppearance': '@style/ShapeAppearance.Bramble.4'})
 s += '\n    <!-- Switches and sliders -->\n'
 s += S('Widget.Bramble.Switch', 'Widget.Material3.CompoundButton.MaterialSwitch', {'track': '@drawable/bramble_switch_track', 'trackDecoration': '@null', 'android:thumb': '@drawable/bramble_switch_thumb', 'thumbTint': '@null', 'thumbIcon': '@null'})
+s += S('Widget.Bramble.Switch.Old', 'Widget.AppCompat.CompoundButton.Switch', {'track': '@drawable/bramble_switch_track_old', 'trackTint': '@null', 'android:thumb': '@drawable/bramble_switch_thumb', 'thumbTint': '@null'})
 s += S('Widget.Bramble.Slider', 'Widget.Material3.Slider.Legacy', {'trackHeight': '4dp', 'thumbWidth': '14dp', 'thumbHeight': '22dp', 'thumbColor': '?attr/colorPrimary'})
 s += S('Widget.Bramble.PlainCard', 'CardView', {'cardCornerRadius': '2dp', 'cardElevation': '0dp', 'cardBackgroundColor': '?attr/colorSurfaceContainer'})
 s += '\n    <!-- Cards, dialogs, sheets -->\n'
