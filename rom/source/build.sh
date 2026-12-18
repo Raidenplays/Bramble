@@ -56,7 +56,8 @@ keys() {
     done
     ln -sf releasekey.pk8 "$KEYS/testkey.pk8"; ln -sf releasekey.x509.pem "$KEYS/testkey.x509.pem"
     local to="$SRC/vendor/lineage-priv/keys"; rm -rf "$to"; mkdir -p "$to"; cp -a "$KEYS"/. "$to/"
-    echo 'PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/testkey' > "$to/keys.mk"
+    # The second line matters: without it Android's security policy expects Bluetooth to be signed with Google's test key, and won't start ours.
+    printf '%s\n' 'PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/testkey' 'PRODUCT_MAINLINE_BLUETOOTH_SEPOLICY_DEV_CERTIFICATES := vendor/lineage-priv/keys' > "$to/keys.mk"
     say 'Signing keys ready'
 }
 
@@ -145,11 +146,14 @@ signed_by_us() {
     [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
 }
 
-fingerprint() { openssl x509 -noout -fingerprint -sha256; }
-signed_by_us() {
-    local ours theirs; ours="$(fingerprint < "$KEYS/platform.x509.pem")"
-    theirs="$(unzip -p "$1" 'META-INF/*.RSA' | openssl pkcs7 -inform DER -print_certs | fingerprint)"
-    [ -n "$theirs" ] && [ "$ours" = "$theirs" ]
+# Android only starts Bluetooth, NFC and a few others if its security policy lists the key they're signed with.
+policy_knows_our_keys() {
+    local k hex bad=0 all; all="$(tr 'A-F' 'a-f' < "$1")"
+    for k in platform sdk_sandbox bluetooth media networkstack nfc; do
+        hex="$(openssl x509 -in "$KEYS/$k.x509.pem" -outform DER | od -An -v -tx1 | tr -d ' \n')"
+        case "$all" in *"$hex"*) ;; *) echo "The security policy does not know our $k key" >&2; bad=1 ;; esac
+    done
+    return $bad
 }
 
 pack() {
@@ -157,6 +161,7 @@ pack() {
     local p="$SRC/out/target/product/titan_pocket" v; v="$(sed -n 's/^BRAMBLE_OS_VERSION := //p' "$SRC/vendor/lineage/config/version.mk")"; mkdir -p "$DEST"; cd "$p"
     # Signed with anything but our own key, the phone won't start.
     signed_by_us system/framework/framework-res.apk || { echo 'framework-res is not signed with our key' >&2; return 1; }
+    policy_knows_our_keys system/etc/selinux/plat_mac_permissions.xml || return 1
     # What the phone puts back has to be exactly what the update writes.
     local r=vendor/bramble/recovery/recovery.img; cmp "$SRC/$r" system/system_ext/etc/bramble-recovery.img
     rm -f "$DEST/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$DEST/recovery.img"; (sha256sum system.img product.img; cd "$DEST"; sha256sum recovery.img) > "$DEST/SHA256SUMS"
