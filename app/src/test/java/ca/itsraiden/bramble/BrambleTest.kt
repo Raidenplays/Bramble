@@ -427,6 +427,21 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         val t = SystemClock.uptimeMillis(); for (e in 0..1) p.dispatchTouchEvent(MotionEvent.obtain(t, t + e, e, 100f, 100f, 0)); assertEquals(0, p.done)
         val ask = PicturePage(c, true); ask.ask(back, Picture.starts(starts)!!); a.setContentView(ask); shot("pic_ask")
     }
+    /** The number is off, beside the battery or in it, and changes as soon as the setting does. */
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h360dp-320dpi") fun batteryNumbers() {
+        val was = arrayOf("0"); val p = object : android.content.ContentProvider() { override fun onCreate() = true; override fun getType(u: android.net.Uri) = null; override fun insert(u: android.net.Uri, v: android.content.ContentValues?) = null; override fun delete(u: android.net.Uri, s: String?, a: Array<String>?) = 0; override fun update(u: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
+            override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor { assertEquals("status_bar_show_battery_percent", u.lastPathSegment); return android.database.MatrixCursor(arrayOf("value")).apply { if (was[0].isNotEmpty()) addRow(arrayOf(was[0])) } } }
+        org.robolectric.shadows.ShadowContentResolver.registerProviderInternal("lineagesettings", p); Ui.init(app)
+        val strips = List(3) { StatusStrip(a) }; a.setContentView(col(a).apply { setBackgroundColor(0xFF20303A.toInt()); strips.forEach { addView(it, lp(MATCH, 68)) } }); idle()
+        for ((i, l) in listOf(100, 62, 9).withIndex()) strips[i].let { s -> StatusStrip::class.java.getDeclaredField("level").apply { isAccessible = true }.setInt(s, l) }
+        for ((m, n) in listOf("" to "none", "0" to "off", "2" to "outside", "1" to "inside", "9" to "odd")) { was[0] = m; app.contentResolver.notifyChange(BatteryMark.AT, null); idle(); assertTrue(strips.all { it.says == (m == "1" || m == "2") }); shot("bat_$n") }
+    }
+    /** Three stops in a row and BrambleOS's parts stay out of it, once. A minute of calm and they're back. */
+    @Test fun stepsAside() {
+        Care.forget(); app.getSharedPreferences("bramble_care", 0).edit().clear().commit()
+        repeat(3) { assertTrue(Care.safe(app)); assertTrue(Care.safe(app)); Care.forget() }; assertFalse(Care.safe(app)); assertFalse(Care.safe(app))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(61)); Care.forget(); assertTrue(Care.safe(app)); Care.forget()
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }

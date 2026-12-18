@@ -38,3 +38,5 @@ Picture Password's picture is always 6 wide to 5 high. Numbers are white Open Sa
 ## Power menu and popups
 
 The power menu is 90% black over everything, with one line in Open Sans Light 21 in the middle, and buttons along the bottom: a white symbol of 26 over a name of 12.5, up to six in a row. Popups have corners of 4, and buttons and chips in them 2.
+
+A battery with its level inside is 26 by 12, with the number dark over the full part and white over the empty part. Outside, it's 12 high to the right with a % sign.

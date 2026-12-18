@@ -87,7 +87,7 @@ class LockView(ctx: Context, private val look: Looks) : FrameLayout(ctx) {
         body.addView(music, fl(MATCH, dp(56), Gravity.BOTTOM).apply { bottomMargin = dp(FOOT); leftMargin = dp(10); rightMargin = dp(10) })
         body.addView(hint, fl(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) })
         body.addView(camera, fl(dp(46), dp(44), Gravity.BOTTOM or Gravity.END).apply { rightMargin = dp(12); bottomMargin = dp(6) })
-        body.addView(charge, fl(WRAP, WRAP).apply { topMargin = top; leftMargin = dp(if (sq) 5 else 12) }); strip.onLevel = { charge.text = "$it%" }
+        body.addView(charge, fl(WRAP, WRAP).apply { topMargin = top; leftMargin = dp(if (sq) 5 else 12) }); strip.onLevel = { charge.text = if (strip.says) "" else "$it%" }
         addView(bedside, fl(MATCH, MATCH))
         clock(); fill()
     }
@@ -142,7 +142,9 @@ class LockView(ctx: Context, private val look: Looks) : FrameLayout(ctx) {
 
     /** An app's icon or name has arrived. */
     fun refresh() = fill()
-    private fun fill() {
+    /** One odd notification mustn't keep anyone out of their phone. */
+    private fun fill() { try { refill() } catch (e: RuntimeException) { Log.e("Lock", "messages", e); side.removeAllViews(); list.removeAllViews(); scroll.visibility = GONE; clock.visibility = VISIBLE } }
+    private fun refill() {
         val rules = LockRules(context)
         val all = NotifStore.visible().filter { NotifStore.unread(it) && NotifStore.lately(it) && rules.shown(it) }
         val song = NotifStore.visible().firstOrNull { it.media != null }

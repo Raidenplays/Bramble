@@ -41,4 +41,16 @@
     <string name="bramble_picture_many">Too many wrong tries</string>
     <string name="bramble_picture_typed">Type your backup code</string>
     <string name="bramble_picture_failed">Couldn\'t keep the picture. Nothing was changed.</string>
+    <string name="bramble_battery_title">Battery percentage</string>
+    <string-array name="bramble_battery_entries">
+        <item>Off</item>
+        <item>Outside battery</item>
+        <item>Inside battery</item>
+    </string-array>
+    <!-- What LineageOS calls them in status_bar_show_battery_percent. -->
+    <string-array name="bramble_battery_values" translatable="false">
+        <item>0</item>
+        <item>2</item>
+        <item>1</item>
+    </string-array>
 </resources>

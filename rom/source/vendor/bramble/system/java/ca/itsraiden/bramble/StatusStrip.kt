@@ -26,6 +26,9 @@ class StatusStrip(ctx: Context) : View(ctx) {
     var blank = false
     private val sq = ctx.square
     private var level = 100; private var charging = false
+    private val mark = BatteryMark(ctx) { onLevel(level); invalidate() }
+    /** The bar gives the level in numbers itself. */
+    val says get() = mark.mode != BatteryMark.OFF
     /** Horizontal span of a camera cutout, so the clock can step aside. */
     var cutout: Rect? = null; set(v) { if (field != v) { field = v; invalidate() } }
     private val icons = HashMap<Int, Drawable>()
@@ -42,8 +45,8 @@ class StatusStrip(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); context.registerReceiver(rx, filter) }
-    override fun onDetachedFromWindow() { runCatching { context.unregisterReceiver(rx) }; super.onDetachedFromWindow() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); mark.start(); context.registerReceiver(rx, filter) }
+    override fun onDetachedFromWindow() { mark.stop(); runCatching { context.unregisterReceiver(rx) }; super.onDetachedFromWindow() }
 
     private fun icon(c: Canvas, res: Int, x: Float, cy: Float, s: Float) {
         icons.getOrPut(res) { context.getDrawable(res)!!.mutate() }.apply { setTint(-1); setBounds(x.toInt(), (cy - s / 2).toInt(), (x + s).toInt(), (cy + s / 2).toInt()); draw(c) }
@@ -59,11 +62,25 @@ class StatusStrip(ctx: Context) : View(ctx) {
         if (blank) return
         val cy = height / 2f; val u = dp(1).toFloat(); val pad = dp(if (sq) 5.5f else 12f).toFloat(); val s = dp(if (sq) 13 else 14).toFloat(); val wide = if (sq) 22 else 20
         // battery
-        val b = RectF(pad, cy - 5 * u, pad + wide * u, cy + 5 * u)
+        val inside = mark.mode == BatteryMark.INSIDE; val tall = if (inside) 6f else 5f
+        val b = RectF(pad, cy - tall * u, pad + (wide + if (inside) 4 else 0) * u, cy + tall * u)
         c.drawRoundRect(b, u, u, edge); c.drawRect(b.right + u, cy - 2 * u, b.right + 2.6f * u, cy + 2 * u, fill)
-        fill.color = if (level <= 15 && !charging) Ui.SPARK else -1
-        c.drawRect(b.left + 2 * u, b.top + 2 * u, b.left + 2 * u + (b.width() - 4 * u) * level / 100f, b.bottom - 2 * u, fill); fill.color = -1
+        val low = level <= 15 && !charging; fill.color = if (low) Ui.SPARK else -1; val gap = if (inside) 1.4f * u else 2 * u
+        val full = RectF(b.left + gap, b.top + gap, b.left + gap + (b.width() - 2 * gap) * level / 100f, b.bottom - gap)
+        c.drawRect(full, fill); fill.color = -1
         var x = b.right + 8 * u
+        if (says) {
+            val n = "$level"; text.typeface = Ui.medium; text.clearShadowLayer()
+            if (inside) {
+                // Dark where the battery is full and white where it's empty, so it reads at any level.
+                text.textAlign = Paint.Align.CENTER; text.textSize = (if (level == 100) 8.6f else 9.8f) * u; val y = cy + text.textSize * .357f
+                c.save(); c.clipRect(full); text.color = if (low) -1 else 0xFF101010.toInt(); c.drawText(n, b.centerX(), y, text); c.restore()
+                c.save(); c.clipRect(full.right, b.top, b.right, b.bottom); text.color = -1; c.drawText(n, b.centerX(), y, text); c.restore()
+            } else {
+                x = b.right + 5 * u; text.typeface = Ui.regular; text.textAlign = Paint.Align.LEFT; text.textSize = 12 * u; text.setShadowLayer(2 * u, 0f, 0f, 0x99000000.toInt()); c.drawText("$n%", x, cy + text.textSize * .357f, text); x += text.measureText("$n%") + 5 * u
+            }
+            text.color = -1; text.setShadowLayer(2 * u, 0f, 0f, 0x99000000.toInt())
+        }
         if (charging) {
             c.drawPath(Path().apply { moveTo(x + 5 * u, cy - 6 * u); lineTo(x, cy + u); lineTo(x + 3.4f * u, cy + u); lineTo(x + 2 * u, cy + 6 * u); lineTo(x + 7 * u, cy - u); lineTo(x + 3.6f * u, cy - u); close() }, fill); x += 12 * u
         }

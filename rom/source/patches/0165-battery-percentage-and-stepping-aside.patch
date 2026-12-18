@@ -1,0 +1,284 @@
+Subject: Battery percentage, and Android's own lock screen if ours won't run
+
+Settings has off, outside battery and inside battery. If SystemUI stops three times in a row soon after it starts, BrambleOS's parts in it are left out the next time, so the phone can still be unlocked.
+---
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+@@ -45,6 +45,7 @@
+ import com.android.systemui.Flags;
+ import com.android.systemui.res.R;
+ 
++import ca.itsraiden.bramble.Care;
+ import ca.itsraiden.bramble.Codes;
+ import ca.itsraiden.bramble.Knock;
+ import ca.itsraiden.bramble.KnockPad;
+@@ -241,6 +242,7 @@
+ 
+     /** The PIN is what comes of a picture password, so that's what's asked for. Typing the PIN still works. */
+     protected void usePicture(int userId) {
++        if (!Care.safe(mContext)) return;
+         PicturePad pad = findViewById(R.id.bramble_picture);
+         float[] starts = pad == null ? null : Picture.starts(Settings.Secure.getStringForUser(
+                 mContext.getContentResolver(), Picture.KEY, userId));
+@@ -278,6 +280,7 @@
+ 
+     /** The PIN was chosen as a knock code, so it's asked for as one. It's the same PIN, and the number pad still works. */
+     protected void useKnocks(int userId) {
++        if (!Care.safe(mContext)) return;
+         KnockPad pad = findViewById(R.id.bramble_knock);
+         if (pad == null || Settings.Secure.getIntForUser(mContext.getContentResolver(), Knock.KEY, 0,
+                 userId) == 0) {
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
+@@ -16,6 +16,7 @@
+ import com.android.systemui.statusbar.NotificationListener;
+ import com.android.wm.shell.recents.RecentTasks;
+ 
++import ca.itsraiden.bramble.Care;
+ import ca.itsraiden.bramble.NotifStore;
+ import ca.itsraiden.bramble.SystemEdge;
+ 
+@@ -51,11 +52,14 @@
+ 
+     @Override
+     public void start() {
++        if (!Care.safe(mContext)) {
++            return;
++        }
+         try {
+             mEdge = new SystemEdge(mContext,
+                     mRecentTasks.map(r -> new BrambleSwipe(mContext, r)).orElse(null));
+             mEdge.start();
+-        } catch (RuntimeException e) {
++        } catch (RuntimeException | LinkageError e) {
+             // Android still shows its own banners then, and the phone still works. Without SystemUI it doesn't.
+             Log.e(TAG, "Couldn't start", e);
+             return;
+@@ -93,13 +97,17 @@
+ 
+     @Override
+     public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap) {
+-        mEdge.removed(sbn);
++        try {
++            mEdge.removed(sbn);
++        } catch (RuntimeException e) {
++            Log.e(TAG, "Couldn't take out " + sbn.getKey(), e);
++        }
+     }
+ 
+     @Override
+     public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap,
+             int reason) {
+-        mEdge.removed(sbn);
++        onNotificationRemoved(sbn, rankingMap);
+     }
+ 
+     @Override
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java
+@@ -21,6 +21,7 @@
+ import com.android.systemui.statusbar.StatusBarState;
+ import com.android.systemui.statusbar.policy.KeyguardStateController;
+ 
++import ca.itsraiden.bramble.Care;
+ import ca.itsraiden.bramble.LockHost;
+ 
+ import javax.inject.Inject;
+@@ -61,7 +62,7 @@
+ 
+     @Override
+     public void start() {
+-        if (SceneContainerFlag.isEnabled()) {
++        if (SceneContainerFlag.isEnabled() || !Care.safe(mContext)) {
+             return;
+         }
+         try {
+@@ -70,11 +71,16 @@
+                 return kotlin.Unit.INSTANCE;
+             });
+             View pin = mWindow.findViewById(R.id.keyguard_bouncer_container);
+-            mWindow.addView(host.getView(), mWindow.indexOfChild(pin),
++            int at = mWindow.indexOfChild(pin);
++            if (at < 0) {
++                // It would end up in front of the PIN screen, and nobody could get in.
++                throw new IllegalStateException("No PIN screen to go under");
++            }
++            mWindow.addView(host.getView(), at,
+                     new android.widget.FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
+                             LayoutParams.MATCH_PARENT));
+             sHost = host;
+-        } catch (RuntimeException e) {
++        } catch (RuntimeException | LinkageError e) {
+             // Android's own is underneath, so the phone can still be unlocked.
+             Log.e(TAG, "Couldn't start", e);
+             return;
+@@ -86,6 +92,22 @@
+     }
+ 
+     private void follow() {
++        if (sHost == null) {
++            return;
++        }
++        try {
++            keepUp();
++        } catch (RuntimeException e) {
++            // Out of the way, so that what's underneath can be used.
++            Log.e(TAG, "Couldn't go on", e);
++            View view = sHost.getView();
++            sHost = null;
++            view.setVisibility(View.GONE);
++            mWindowController.setBrambleBrightness(-1f);
++        }
++    }
++
++    private void keepUp() {
+         boolean locked = mState.getState() != StatusBarState.SHADE && mKeyguard.isShowing();
+         boolean leaving = mKeyguard.isKeyguardGoingAway() || mKeyguard.isKeyguardFadingAway();
+         sHost.follow(locked, leaving, mKeyguard.isPrimaryBouncerShowing(), mState.isPulsing());
+@@ -133,6 +155,8 @@
+ 
+     @Override
+     public void onFinishedGoingToSleep() {
+-        sHost.screenOff();
++        if (sHost != null) {
++            sHost.screenOff();
++        }
+     }
+ }
+diff --git a/packages/apps/Settings/res/xml/power_usage_summary.xml b/packages/apps/Settings/res/xml/power_usage_summary.xml
+--- a/packages/apps/Settings/res/xml/power_usage_summary.xml
++++ b/packages/apps/Settings/res/xml/power_usage_summary.xml
+@@ -94,10 +94,14 @@
+ 
+     <com.android.settingslib.widget.UntitledPreferenceCategory
+         android:key="percentage_category">
+-        <SwitchPreferenceCompat
+-            android:key="status_bar_show_battery_percent"
+-            android:title="@string/battery_percentage"
+-            android:summary="@string/battery_percentage_description"
++        <!-- BrambleOS: where the number goes, too. -->
++        <ListPreference
++            android:key="bramble_battery_percent"
++            android:title="@string/bramble_battery_title"
++            android:dialogTitle="@string/bramble_battery_title"
++            android:entries="@array/bramble_battery_entries"
++            android:entryValues="@array/bramble_battery_values"
++            android:summary="%s"
+             settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
+     </com.android.settingslib.widget.UntitledPreferenceCategory>
+ 
+diff --git a/packages/apps/Settings/src/com/android/settings/display/BatteryPercentagePreferenceController.java b/packages/apps/Settings/src/com/android/settings/display/BatteryPercentagePreferenceController.java
+--- a/packages/apps/Settings/src/com/android/settings/display/BatteryPercentagePreferenceController.java
++++ b/packages/apps/Settings/src/com/android/settings/display/BatteryPercentagePreferenceController.java
+@@ -15,74 +15,45 @@
+  */
+ package com.android.settings.display;
+ 
+-import static android.provider.Settings.System.SHOW_BATTERY_PERCENT;
+-
+-import android.app.settings.SettingsEnums;
+ import android.content.Context;
+-import android.provider.Settings;
+ 
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+-import androidx.preference.PreferenceScreen;
+-import androidx.preference.TwoStatePreference;
+ 
+-import com.android.internal.R;
+ import com.android.settings.Utils;
+ import com.android.settings.core.BasePreferenceController;
+ import com.android.settings.core.PreferenceControllerMixin;
+-import com.android.settings.overlay.FeatureFactory;
++
++import lineageos.providers.LineageSettings;
+ 
+ /**
+- * A controller to manage the switch for showing battery percentage in the status bar.
++ * BrambleOS: off, outside the battery or inside it. Android's own switch set something its status bar no longer reads. This is
++ * LineageOS's setting, which it does.
+  */
+-
+-// LINT.IfChange
+ public class BatteryPercentagePreferenceController extends BasePreferenceController implements
+         PreferenceControllerMixin, Preference.OnPreferenceChangeListener {
+-
+-    private Preference mPreference;
++    private static final String KEY = LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT;
+ 
+     public BatteryPercentagePreferenceController(Context context, String preferenceKey) {
+         super(context, preferenceKey);
+     }
+ 
+     @Override
+-    public void displayPreference(PreferenceScreen screen) {
+-        super.displayPreference(screen);
+-        mPreference = screen.findPreference(getPreferenceKey());
+-        if (!Utils.isBatteryPresent(mContext)) {
+-            // Disable battery percentage
+-            onPreferenceChange(mPreference, false /* newValue */);
+-        }
+-    }
+-
+-    @Override
+     public int getAvailabilityStatus() {
+-        if (!Utils.isBatteryPresent(mContext)) {
+-            return CONDITIONALLY_UNAVAILABLE;
+-        }
+-        return mContext.getResources().getBoolean(
+-                R.bool.config_battery_percentage_setting_available) ? AVAILABLE
+-                : UNSUPPORTED_ON_DEVICE;
++        return Utils.isBatteryPresent(mContext) ? AVAILABLE : CONDITIONALLY_UNAVAILABLE;
+     }
+ 
+     @Override
+     public void updateState(Preference preference) {
+-        int setting = Settings.System.getInt(mContext.getContentResolver(),
+-                SHOW_BATTERY_PERCENT,
+-                mContext.getResources().getBoolean(
+-                        R.bool.config_defaultBatteryPercentageSetting) ? 1 : 0);
+-
+-        ((TwoStatePreference) preference).setChecked(setting == 1);
++        ListPreference list = (ListPreference) preference;
++        int at = list.findIndexOfValue(String.valueOf(
++                LineageSettings.System.getInt(mContext.getContentResolver(), KEY, 0)));
++        list.setValueIndex(Math.max(at, 0));
+     }
+ 
+     @Override
+     public boolean onPreferenceChange(Preference preference, Object newValue) {
+-        boolean showPercentage = (Boolean) newValue;
+-        Settings.System.putInt(mContext.getContentResolver(), SHOW_BATTERY_PERCENT,
+-                showPercentage ? 1 : 0);
+-        FeatureFactory.getFeatureFactory().getMetricsFeatureProvider()
+-                .action(mContext, SettingsEnums.OPEN_BATTERY_PERCENTAGE, showPercentage);
+-        return true;
++        return LineageSettings.System.putInt(mContext.getContentResolver(), KEY,
++                Integer.parseInt((String) newValue));
+     }
+ }
+-// LINT.ThenChange(BatteryPercentageSwitchPreference.kt)
+diff --git a/packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/PowerUsageSummaryScreen.kt b/packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/PowerUsageSummaryScreen.kt
+--- a/packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/PowerUsageSummaryScreen.kt
++++ b/packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/PowerUsageSummaryScreen.kt
+@@ -21,7 +21,6 @@
+ import com.android.settings.R
+ import com.android.settings.Settings.PowerUsageSummaryActivity
+ import com.android.settings.core.PreferenceScreenMixin
+-import com.android.settings.display.BatteryPercentageSwitchPreference
+ import com.android.settings.flags.Flags
+ import com.android.settings.fuelgauge.BatteryHeaderPreference
+ import com.android.settings.utils.makeLaunchIntent
+@@ -77,9 +76,6 @@
+                     +PowerUsageAdvancedScreen.KEY
+                 }
+             }
+-            +UntitledPreferenceCategoryMetadata("percentage_category") += {
+-                +BatteryPercentageSwitchPreference()
+-            }
+         }
+ 
+     companion object {

@@ -36,7 +36,7 @@ abstract class Calls : ContentProvider() {
  */
 class HubLink : Calls() {
     /** Android makes this before anything else in SystemUI, so what was saved is back before the home screen can ask. */
-    override fun onCreate(): Boolean { NotifStore.init(context!!); return true }
+    override fun onCreate(): Boolean { runCatching { NotifStore.init(context!!) }.onFailure { Log.e("HubLink", "start", it) }; return true }
     override fun answer(what: String, arg: String?, with: Bundle?): Bundle? {
         if (what == "picture" || what == "keep picture") return Picture.answer(context!!, what, with)
         if (what == "marks") return Bundle().apply { NotifStore.marks.forEach { (k, v) -> putStringArrayList(k, ArrayList(v)) } }
