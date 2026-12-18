@@ -321,6 +321,30 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         assertNull(filling(ColorDrawable(0), 716, 720)); assertEquals("Wallpaper", SettingsPages.find("wallp").first().first); assertEquals("Wallpaper", SettingsPages.find("backg").first().first)
         for (n in listOf("bramble", "close_up", "under_leaf", "first_light", "night_hedge", "after_rain", "lighthouse", "blue_ribbon", "ember", "facets", "first_snow", "slate")) { a.window.decorView.background = BitmapDrawable(app.resources, wall(n)); idle(); val v = a.window.decorView; val p = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(p)); File("build/shots/wall_$n.png").outputStream().use { p.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
+    /** How the PIN and pattern screens are meant to look, over the lock screen's own picture. */
+    @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun codeScreens() {
+        val c = ContextThemeWrapper(app, R.style.Launcher).apply { applyOverrideConfiguration(app.roomier()) }
+        fun page(n: String, title: String, said: String, bad: Boolean, pad: Boolean, middle: (android.widget.FrameLayout) -> Unit) {
+            val f = android.widget.FrameLayout(c); f.background = LayerDrawable(arrayOf(BitmapDrawable(app.resources, filling(BitmapDrawable(app.resources, picture()), 720, 720)), ColorDrawable(0xA6000000.toInt())))
+            f.addView(StatusStrip(c), fl(MATCH, f.dp(c.stripDp)))
+            f.addView(c.label(title, 24f, -1, Ui.light).apply { gravity = Gravity.CENTER }, fl(MATCH, WRAP).apply { topMargin = f.dp(if (pad) 72 else 30) }); middle(f)
+            f.addView(c.label(said, 14f, if (bad) 0xFFFF8A80.toInt() else 0xFFD0D0D0.toInt()).apply { gravity = Gravity.CENTER }, fl(MATCH, WRAP).apply { topMargin = f.dp(if (pad) 106 else 64) })
+            fun foot(t: String, i: Int, g: Int) = f.addView(row(c).apply { setPadding(dp(14), 0, dp(14), 0); addView(android.widget.ImageView(c).apply { setImageResource(i); imageTintList = android.content.res.ColorStateList.valueOf(-1) }, lp(dp(18), dp(18))); addView(c.label(t, 14f, -1).apply { setPadding(dp(8), 0, 0, 0) }) }, fl(WRAP, f.dp(44), Gravity.BOTTOM or g))
+            foot("Emergency call", R.drawable.i_phone, Gravity.START); if (pad) foot("Number pad", R.drawable.i_keypad, Gravity.END)
+            a.setContentView(f); shot(n)
+        }
+        fun field(k: Int, bad: Boolean = false) = { f: android.widget.FrameLayout -> f.addView(CodeField(c).apply { count = k; wrong = bad }, fl(f.dp(220), f.dp(44), Gravity.CENTER_HORIZONTAL).apply { topMargin = f.dp(140) }) }
+        page("code_pin0", "Enter PIN", "Type the numbers on your keyboard", false, true, field(0)); page("code_pin1", "Enter PIN", "", false, true, field(4)); page("code_pin2", "Enter PIN", "Wrong PIN. Try again.", true, true, field(0, true))
+        fun dots(path: List<Int>, bad: Boolean) = { f: android.widget.FrameLayout -> f.addView(object : View(c) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(k: Canvas) {
+                val d = resources.displayMetrics.density; val s = width / 3f; val x = { i: Int -> s * (i % 3 + .5f) }; val y = { i: Int -> s * (i / 3 + .5f) }; val on = if (bad) Ui.SPARK else Ui.ACCENT; val r = 15 * d
+                p.color = on; p.strokeWidth = 4 * d; p.style = Paint.Style.STROKE
+                for ((m, n) in path.zipWithNext()) { val dx = x(n) - x(m); val dy = y(n) - y(m); val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); k.drawLine(x(m) + dx * r / l, y(m) + dy * r / l, x(n) - dx * r / l, y(n) - dy * r / l, p) }
+                for (i in 0..8) { if (i in path) { p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = on; k.drawCircle(x(i), y(i), r, p) }; p.style = Paint.Style.FILL; p.color = -1; k.drawCircle(x(i), y(i), 5 * d, p) }
+            } }, fl(f.dp(222), f.dp(222), Gravity.CENTER_HORIZONTAL).apply { topMargin = f.dp(88) }) }
+        page("code_pat0", "Draw your pattern", "", false, false, dots(emptyList(), false)); page("code_pat1", "Draw your pattern", "", false, false, dots(listOf(0, 1, 4, 7, 8), false)); page("code_pat2", "Draw your pattern", "Wrong pattern. Try again.", true, false, dots(listOf(0, 1, 4, 5), true))
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }
