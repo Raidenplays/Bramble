@@ -65,6 +65,7 @@ internal val DRAWN: Map<String, Pair<Int, Int>> = listOf(
     (R.drawable.x_kindle_back to R.drawable.x_kindle_front) to arrayOf("com.amazon.kindle"),
     (R.drawable.x_kitchen_training_back to R.drawable.x_kitchen_training_front) to arrayOf("com.mcdonalds.ca.kitchentraining"),
     (R.drawable.x_linkedin_back to R.drawable.x_linkedin_front) to arrayOf("com.linkedin.android"),
+    (R.drawable.x_magisk_back to R.drawable.x_magisk_front) to arrayOf("com.topjohnwu.magisk"),
     (R.drawable.x_maps_back to R.drawable.x_maps_front) to arrayOf("com.google.android.apps.maps", "net.osmand", "net.osmand.plus", "app.organicmaps"),
     (R.drawable.x_mastodon_back to R.drawable.x_mastodon_front) to arrayOf("org.joinmastodon.android"),
     (R.drawable.x_mcd_connect_back to R.drawable.x_mcd_connect_front) to arrayOf("com.usekimono.android.mcd"),
