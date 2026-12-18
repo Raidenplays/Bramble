@@ -250,6 +250,22 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         fill(); val g = Kinds.groups(a, NotifStore.visible().filter { !it.ongoing }); assertEquals(listOf(Kind.TEXT, Kind.MAIL, Kind.BELL, Kind.CHAT), g.map { it.kind }); assertEquals(Kinds.BELLS, g[2].key)
         a.pager.go(0, false); idle(); find(a.hub, "Accounts")!!.performClick(); idle(); find(a.hub, "Notifications, 1 unread")!!.performClick(); idle(); assertEquals(listOf(pkg("YouTube")), rows().map { it.item.pkg })
     }
+    /** Email and Bluesky are in the Hub whether or not there's a notification, as email was on a BlackBerry. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun mailLivesInTheHub() {
+        fill(); val told = ArrayList<Pair<String, List<Long>>>(); fun set(n: String, v: Any) = HubPost::class.java.getDeclaredField(n).apply { isAccessible = true }.set(HubPost, v)
+        set("app", app); HubPost.ask = { _, w, b -> synchronized(told) { told += w to b?.getLongArray("ids").orEmpty0() }; null }
+        fun item(id: Long, acc: Long, from: String, text: String, min: Int, read: Boolean) = Bundle().apply { putLong("id", id); putLong("account", acc); putString("from", from); putString("text", text); putLong("time", System.currentTimeMillis() - min * 60000L); putBoolean("read", read); putBoolean("talk", id < 0) }
+        fun acc(id: Long, name: String) = Bundle().apply { putLong("id", id); putString("name", name) }
+        HubPost.take(Bundle().apply { putParcelableArrayList("accounts", arrayListOf(acc(1, "AOL"), acc(-1, "Bluesky"))); putParcelableArrayList("items", arrayListOf(item(11, 1, "Boston Pizza", "New schedule", 2, false), item(-5, -1, "Friend", "that looks so good!", 8, false), item(10, 1, "Aleas", "Friday?", 70, true))) })
+        a.pager.go(0, false); idle(); shot("m1_hub"); assertTrue(rows().map { it.item.title }.containsAll(listOf("Boston Pizza", "Friend", "Aleas")))
+        // Its notification makes the banner and the red mark, but isn't listed twice.
+        NotifStore.markSeen(); assertFalse(NotifStore.spark()); val x = Notification.Builder(app, "c").setSmallIcon(R.drawable.i_bell).setContentTitle("Boston Pizza").setContentText("New schedule").build()
+        NotifStore.put(HubItem.from(StatusBarNotification(HubPost.PKG, HubPost.PKG, 1, "11", 1, 1, 0, x, Process.myUserHandle(), System.currentTimeMillis()))); assertEquals(1, NotifStore.visible().count { it.title == "Boston Pizza" }); assertTrue(NotifStore.spark()); assertEquals(listOf("Boston Pizza"), NotifStore.visible().filter { it.kept != null && NotifStore.unread(it) && NotifStore.lately(it) }.map { it.title })
+        find(a.hub, "Accounts")!!.performClick(); idle(); shot("m2_accounts"); find(a.hub, "AOL, 1 unread")!!.performClick(); idle(); shot("m3_aol"); assertEquals(listOf("Boston Pizza", "Aleas"), rows().map { it.item.title })
+        a.hub.openItem(rows()[0].item); idle(); val i = shadowOf(a).nextStartedActivity; assertEquals("${HubPost.PKG}.OPEN", i.action); assertEquals(11L, i.getLongExtra("id", 0)); assertFalse(NotifStore.unread(rows()[0].item)); Thread.sleep(200); assertTrue(synchronized(told) { told.any { it.first == "read" && it.second == listOf(11L) } })
+        HubPost.take(Bundle()); NotifStore.file(emptyList())
+    }
+    private fun LongArray?.orEmpty0() = this?.toList().orEmpty()
     /** As it looks over another app, with its own status bar. */
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickPanelOverAnotherApp() {
         val q = QuickPanel(ContextThemeWrapper(app, R.style.Launcher), true); q.inset(52); q.drag(40f)

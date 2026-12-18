@@ -218,7 +218,7 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
 
     private fun fill() {
         val rules = LockRules(context)
-        val all = NotifStore.visible().filter { NotifStore.unread(it) && rules.shown(it) }
+        val all = NotifStore.visible().filter { NotifStore.unread(it) && NotifStore.lately(it) && rules.shown(it) }
         val song = NotifStore.visible().firstOrNull { it.media != null }
         play(song)
         val by = Kinds.groups(context, all)

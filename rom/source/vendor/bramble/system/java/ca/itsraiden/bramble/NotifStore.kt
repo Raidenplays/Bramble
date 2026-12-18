@@ -28,6 +28,8 @@ class HubItem(
     /** The plain one-color icon apps give for the status bar. */
     val mark: Icon? = null,
     val category: String? = null, val color: Int = 0,
+    /** Set for email and Bluesky, which the Hub keeps whether or not there's a notification. See [HubPost]. */
+    val kept: HubPost.Kept? = null,
 ) {
     val stamp get() = "$key|$time|${text.hashCode()}"
 
@@ -85,6 +87,10 @@ object NotifStore {
     /** Called when something new deserves a banner. */
     var arrived: (HubItem) -> Unit = {}
     private val items = LinkedHashMap<String, HubItem>()
+    private var kept: List<HubItem> = emptyList()
+    fun file(l: List<HubItem>) { kept = l; changed() }
+    /** The notification for a message the Hub already lists. It makes the banner and the red mark, and isn't shown twice. */
+    private fun tag(i: HubItem) = if (i.pkg == HubPost.PKG) i.key.split('|').getOrNull(3)?.toLongOrNull() else null
     private val read = HashSet<String>()
     private val seen = HashSet<String>()
     private val listeners = LinkedHashSet<() -> Unit>()
@@ -150,20 +156,29 @@ object NotifStore {
     /** Newest first. A group's summary only shows when nothing else from that group is here. */
     fun visible(): List<HubItem> {
         val withKids = items.values.filter { !it.isSummary }.mapTo(HashSet()) { it.groupKey }
-        return items.values.filter { (it.title.isNotEmpty() || it.text.isNotEmpty() || it.media != null) && !(it.isSummary && it.groupKey in withKids) }
+        val listed = kept.mapTo(HashSet()) { it.kept!!.id }
+        return (items.values + kept).filter { tag(it) !in listed && (it.title.isNotEmpty() || it.text.isNotEmpty() || it.media != null) && !(it.isSummary && it.groupKey in withKids) }
             .sortedByDescending { it.time }
     }
     fun find(key: String) = items[key]
     fun alerts(i: HubItem) = !i.ongoing && !i.quiet && i.pkg !in muted
-    fun unread(i: HubItem) = alerts(i) && i.stamp !in read
+    fun unread(i: HubItem) = alerts(i) && if (i.kept != null) !i.kept.read else i.stamp !in read
     fun unreadCount(pkg: String? = null) = visible().count { (pkg == null || it.pkg == pkg) && unread(it) }
     /** True when something arrived since the Hub was last looked at. */
-    fun spark(pkg: String? = null) = visible().any { (pkg == null || it.pkg == pkg) && unread(it) && it.stamp !in seen }
+    fun spark(pkg: String? = null) = visible().any { (pkg == null || it.pkg == pkg) && unread(it) && (if (it.kept != null) news(it.kept.id) else it.stamp !in seen) }
+    /** Just arrived, so it belongs on the lock screen. Old unread mail stays in the Hub. */
+    fun lately(i: HubItem) = i.kept == null || items.values.any { tag(it) == i.kept.id }
+    private fun news(id: Long) = items.values.any { tag(it) == id && it.stamp !in seen }
     fun latest(pkg: String) = visible().firstOrNull { it.pkg == pkg && it.media != null } ?: visible().firstOrNull { it.pkg == pkg }
 
     fun markSeen() = mark("seen", items.values.map { it.stamp }.filter { it !in seen })
-    fun markRead(i: HubItem) { if (i.stamp !in read) mark("read", listOf(i.stamp)) }
-    fun markAllRead() = mark("read", items.values.map { it.stamp }.filter { it !in read })
+    fun markRead(i: HubItem) { if (i.kept != null) { if (!i.kept.read) now(listOf(i)) } else if (i.stamp !in read) mark("read", listOf(i.stamp)) }
+    fun markAllRead() { mark("read", items.values.map { it.stamp }.filter { it !in read }); now(kept.filter { !it.kept!!.read }) }
+    /** Shown as read straight away. The Email app marks it everywhere else. */
+    private fun now(l: List<HubItem>) {
+        if (l.isEmpty()) return; val ids = l.map { it.kept!!.id }; HubPost.tell("read", ids)
+        kept = kept.map { i -> val k = i.kept!!; if (k.id !in ids) i else HubItem(i.key, i.pkg, i.title, i.text, i.time, i.messages, false, false, false, null, emptyList(), null, i.groupKey, false, null, null, null, 0, 0, false, null, false, kept = HubPost.Kept(k.id, k.account, true, k.star, k.talk)) }; changed()
+    }
     fun toggleMute(pkg: String) = mark(if (pkg in muted) "unmute" else "mute", listOf(pkg))
     fun togglePriority(pkg: String) = mark(if (pkg in priority) "unfirst" else "first", listOf(pkg))
 
@@ -182,6 +197,7 @@ object NotifStore {
 
     fun open(c: Context, i: HubItem): Boolean {
         markRead(i)
+        if (i.kept != null) return runCatching { c.startActivity(HubPost.open(i.kept.id)) }.isSuccess
         val ok = i.open?.let { fire(c, it) } ?: false
         if (ok && i.autoCancel) dismiss(i)
         return ok

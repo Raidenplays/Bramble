@@ -76,7 +76,7 @@ class SystemEdge(private val sys: Context, grab: Grab? = null) {
     private fun allowed() = Powers.setUp(sys) && !Powers.isFront(sys, "${Powers.ME}.TourActivity")
 
     fun start() {
-        Ui.init(ctx); looks.start(); NotifStore.init(sys); NotifStore.listen(store); NotifStore.arrived = ::arrived
+        Ui.init(ctx); looks.start(); NotifStore.init(sys); HubPost.start(sys); NotifStore.listen(store); NotifStore.arrived = ::arrived
         NotifStore.told = { _, _ -> HubLink.changed(sys) }
         sys.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
         watch = Powers.watch(edge::touch)

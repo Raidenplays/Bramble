@@ -71,10 +71,11 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
 
     fun rebuild() {
         val all = NotifStore.visible()
-        fun here(i: HubItem) = when (val f = filter) { null -> true; Kinds.PRIORITY -> i.pkg in NotifStore.priority; Kinds.BELLS -> Kinds.of(context, i) == Kind.BELL && !i.ongoing; else -> i.pkg == f }
-        if (filter != null && filter != Kinds.PRIORITY && all.none(::here)) filter = null
+        fun here(i: HubItem) = when (val f = filter) { null -> true; Kinds.PRIORITY -> i.pkg in NotifStore.priority; Kinds.BELLS -> Kinds.of(context, i) == Kind.BELL && !i.ongoing; else -> if (f.startsWith("@")) i.kept != null && "@${i.kept.account}" == f else i.pkg == f && i.kept == null }
+        val mine = filter?.takeIf { it.startsWith("@") }?.let { f -> HubPost.accounts.find { "@${it.id}" == f } }
+        if (filter != null && filter != Kinds.PRIORITY && mine == null && all.none(::here)) filter = null
         val shown = all.filter { here(it) && (only == 0 || only == 1 && NotifStore.unread(it) || only == 2 && it.pkg in NotifStore.priority) }
-        title.text = when (val f = filter) { null -> arrayOf(NAME, "Unread", "Priority Hub")[only]; Kinds.PRIORITY -> "Priority Hub"; Kinds.BELLS -> "Notifications"; else -> host.appName(f) }
+        title.text = when (val f = filter) { null -> arrayOf(NAME, "Unread", "Priority Hub")[only]; Kinds.PRIORITY -> "Priority Hub"; Kinds.BELLS -> "Notifications"; else -> mine?.name ?: host.appName(f) }
         list.removeAllViews(); order.clear()
         if (host.access() == false && NotifStore.backend == null) { list.addView(setupCard()); return }
         if (shown.isEmpty()) {
@@ -83,6 +84,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
             return
         }
         list.gravity = Gravity.TOP; list.setPadding(0, 0, 0, dp(ActionBar.HEIGHT + ActionBar.RISE))
+        if (mine?.trouble == true) list.addView(button("${mine.name} needs its password again", true) { host.start(HubPost.page("ACCOUNTS")) }, lp(MATCH, dp(36)))
         section("Ongoing", shown.filter { it.ongoing })
         val rest = shown.filter { !it.ongoing }
         section("Priority", rest.filter { it.pkg in NotifStore.priority })
@@ -150,9 +152,11 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         fun count(l: List<HubItem>) = l.count(NotifStore::unread)
         entry("Hub", count(all), null, flat(R.drawable.i_hub))
         all.filter { it.pkg in NotifStore.priority }.let { if (NotifStore.priority.isNotEmpty()) entry("Priority Hub", count(it), Kinds.PRIORITY, flat(R.drawable.i_up)) }
-        val groups = Kinds.groups(context, all.filter { !it.ongoing })
+        for (a in HubPost.accounts) entry(a.name, all.count { it.kept?.account == a.id && NotifStore.unread(it) }, "@${a.id}", flat(if (a.sky) R.drawable.i_sky else R.drawable.i_mail))
+        val groups = Kinds.groups(context, all.filter { !it.ongoing && it.kept == null })
         groups.find { it.key == Kinds.BELLS }?.let { entry("Notifications", count(it.items), it.key, flat(R.drawable.i_bell)) }
         groups.filter { it.key != Kinds.BELLS }.sortedWith(compareBy({ it.kind != Kind.TEXT }, { host.appName(it.key).lowercase() })).forEach { g -> entry(host.appName(g.key), count(g.items), g.key) { v -> Kinds.draw(v, g.items.first(), flat = -1) } }
+        if (HubPost.here(context)) accounts.addView(row(context).apply { background = Ui.pressable(); contentDescription = "Add an account"; addView(context.icon(R.drawable.i_settings, "", Ui.DIM, 12), lp(dp(48), MATCH)); addView(context.label(if (HubPost.accounts.isEmpty()) "Add email or Bluesky" else "Accounts", if (context.square) 15.5f else 18f, Ui.DIM, lines = 1), lp(0, WRAP, 1f)); setOnClickListener { host.start(HubPost.page("ACCOUNTS")); closeDrawer() } }, lp(MATCH, high))
         cover.visibility = VISIBLE; val x = (width - dp(context.peek)).toFloat()
         main.animate().translationX(x).setDuration(180).setListener(null).start(); cover.translationX = x
     }
@@ -163,11 +167,13 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_bell, "Unread only", only == 1) { only = 1; rebuild() },
         MenuItem(R.drawable.i_star, "Priority only", only == 2) { only = 2; rebuild() }))
 
-    private fun compose() = host.menu("Compose", listOf(
+    private fun compose() = host.menu("Compose", listOfNotNull(
         MenuItem(R.drawable.i_hub, "Text message") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))) },
         MenuItem(R.drawable.i_send, "Email") { host.start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))) },
+        if (HubPost.accounts.any { it.sky }) MenuItem(R.drawable.i_sky, "Bluesky post") { host.start(HubPost.page("SKY")) } else null,
         MenuItem(R.drawable.i_phone, "Call") { host.start(Intent(Intent.ACTION_DIAL)) }))
     private fun more() = host.menu(title.text.toString(), listOfNotNull(
+        HubPost.accounts.filter { !it.sky }.let { l -> l.find { "@${it.id}" == filter } ?: l.singleOrNull()?.takeIf { filter == null } }?.let { a -> MenuItem(R.drawable.i_folder, if (filter == null) "${a.name} folders" else "Folders and search") { host.start(HubPost.page("LIST", a.id)) } },
         MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
         if (host.access() == null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
@@ -176,7 +182,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(order.toList()) }))
 
     private fun itemMenu(i: HubItem) {
-        buzz()
+        buzz(); i.kept?.let { return postMenu(i, it) }
         host.menu(i.title.ifEmpty { host.appName(i.pkg) }, buildList {
             add(MenuItem(R.drawable.i_open, "Open in app") { openInApp(i) })
             if (NotifStore.unread(i)) add(MenuItem(R.drawable.i_check, "Mark as read") { NotifStore.markRead(i) })
@@ -192,9 +198,21 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         })
     }
 
+    private fun postMenu(i: HubItem, k: HubPost.Kept) = host.menu(i.title, buildList {
+        fun tell(what: String) = HubPost.tell(what, listOf(k.id))
+        add(MenuItem(R.drawable.i_open, "Open") { openItem(i) })
+        if (!k.sky) { add(MenuItem(R.drawable.i_send, "Reply") { host.start(HubPost.open(k.id, "reply")) }); add(MenuItem(R.drawable.i_star, if (k.star) "Remove flag" else "Flag", k.star) { tell("star") }) }
+        if (!k.read) add(MenuItem(R.drawable.i_check, "Mark as read") { NotifStore.markRead(i) }) else if (!k.sky) add(MenuItem(R.drawable.i_mail, "Mark as unread") { tell("unread") })
+        if (k.sky && k.talk) add(MenuItem(R.drawable.i_star, "Like") { tell("like") })
+        add(MenuItem(R.drawable.i_settings, "Accounts") { host.start(HubPost.page("ACCOUNTS")) })
+        // It goes to the trash, so it can still be brought back.
+        if (!k.sky) add(MenuItem(R.drawable.i_trash, "Delete") { tell("delete") })
+    })
+
     private fun openInApp(i: HubItem) { if (NotifStore.open(context, i)) host.opened() else host.launch(i.pkg) }
 
     fun openItem(i: HubItem) {
+        i.kept?.let { NotifStore.markRead(i); host.start(HubPost.open(it.id)); return }
         // Anything with more to read or reply to opens here. The rest goes straight to its app.
         if (i.reply == null && i.messages.size < 2 && i.text.length < 60 && i.bigPicture == null && i.actions.isEmpty()) { openInApp(i); return }
         NotifStore.markRead(i); detail.show(i)

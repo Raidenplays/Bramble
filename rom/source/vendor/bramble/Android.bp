@@ -129,6 +129,27 @@ prebuilt_etc {
     product_specific: true,
 }
 
+// Email and Bluesky. No icon of its own: the Hub shows it, and accounts are added in Settings. An ordinary app with no special
+// rights, as it reads what strangers send.
+android_app_import {
+    name: "BrambleMail",
+    apk: "BrambleMail.apk",
+    default_dev_cert: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["sysconfig-ca.itsraiden.bramble.mail.xml"],
+}
+
+prebuilt_etc {
+    name: "sysconfig-ca.itsraiden.bramble.mail.xml",
+    src: "ca.itsraiden.bramble.mail.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}
+
 // BrambleOS's wallpapers, in place of LineageOS's set.
 android_app {
     name: "BrambleWallpapers",

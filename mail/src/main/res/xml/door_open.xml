@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"><Preference android:title="Account settings"><intent android:action="ca.itsraiden.bramble.mail.ACCOUNTS" android:targetPackage="ca.itsraiden.bramble.mail" android:targetClass="ca.itsraiden.bramble.mail.MailActivity" /></Preference></PreferenceScreen>

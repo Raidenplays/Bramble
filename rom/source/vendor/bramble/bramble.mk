@@ -3,6 +3,7 @@ PRODUCT_PACKAGES += BrambleWallpapers
 PRODUCT_PACKAGES += BrambleLook BrambleLookSystemUI
 PRODUCT_PACKAGES += BrambleWorld
 PRODUCT_PACKAGES += BrambleMessenger
+PRODUCT_PACKAGES += BrambleMail
 # A test app. Take this line out to leave it out.
 PRODUCT_PACKAGES += BrambleOpenRcs
 PRODUCT_PACKAGES += BrambleMicroG BrambleMicroGCompanion

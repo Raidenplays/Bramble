@@ -30,7 +30,7 @@ open class LauncherActivity : Activity(), HubHost {
     /** Dark mode went on or off, and the Hub and the frames are painted for the other one. */
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); if ((c.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) != Ui.dark) recreate() }
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b); NotifStore.init(this); Ui.init(this); Unlock.other = UnlockActivity::ask
+        super.onCreate(b); NotifStore.init(this); HubPost.start(this); Ui.init(this); Unlock.other = UnlockActivity::ask
         window.setDecorFitsSystemWindows(false)
         apps = Apps(this, loadInBackground())
         pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, { f, v -> if (!apps.open(f, v)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
