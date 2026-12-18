@@ -343,6 +343,21 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
                 for ((m, n) in path.zipWithNext()) { val dx = x(n) - x(m); val dy = y(n) - y(m); val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); k.drawLine(x(m) + dx * r / l, y(m) + dy * r / l, x(n) - dx * r / l, y(n) - dy * r / l, p) }
                 for (i in 0..8) { if (i in path) { p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = on; k.drawCircle(x(i), y(i), r, p) }; p.style = Paint.Style.FILL; p.color = -1; k.drawCircle(x(i), y(i), 5 * d, p) }
             } }, fl(f.dp(222), f.dp(222), Gravity.CENTER_HORIZONTAL).apply { topMargin = f.dp(88) }) }
+        fun knock(taps: Int, lit: Int, bad: Boolean = false) = { f: android.widget.FrameLayout -> f.addView(object : View(c) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(k: Canvas) {
+                val d = resources.displayMetrics.density; val w = width.toFloat(); val top = 26 * d; val h = height - top; val on = if (bad) Ui.SPARK else Ui.ACCENT
+                p.color = -1; for (i in 0 until taps) k.drawCircle(w / 2 + (i - (taps - 1) / 2f) * 16 * d, 8 * d, 4 * d, p)
+                p.color = 0x59000000; k.drawRoundRect(0f, top, w, top + h, 2 * d, 2 * d, p)
+                if (lit >= 0) { val x = w / 2 * (lit % 2); val y = top + h / 2 * (lit / 2); p.color = 0xB3087099.toInt(); k.drawRect(x, y, x + w / 2, y + h / 2, p); p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = on; k.drawCircle(x + w / 4, y + h / 4, 20 * d, p) }
+                p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = if (bad) on else 0x99FFFFFF.toInt(); k.drawRoundRect(d / 2, top + d / 2, w - d / 2, top + h - d / 2, 2 * d, 2 * d, p); k.drawLine(w / 2, top, w / 2, top + h, p); k.drawLine(0f, top + h / 2, w, top + h / 2, p)
+            } }, fl(f.dp(196), f.dp(222), Gravity.CENTER_HORIZONTAL).apply { topMargin = f.dp(88) }) }
+        page("code_kn0", "Knock to unlock", "", false, false, knock(0, -1)); page("code_kn1", "Knock to unlock", "", false, false, knock(3, 1))
+        for (moved in listOf(false, true)) { val f = android.widget.FrameLayout(c); f.background = LayerDrawable(arrayOf(BitmapDrawable(app.resources, filling(BitmapDrawable(app.resources, wall("lighthouse")), 720, 720)), ColorDrawable(0x33000000)))
+            f.addView(object : View(c) { override fun onDraw(k: Canvas) {
+                val d = resources.displayMetrics.density; val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; textAlign = Paint.Align.CENTER; typeface = Ui.medium; textSize = 19 * d; setShadowLayer(3 * d, 0f, d, 0xCC000000.toInt()) }; val r = java.util.Random(7); val ox = if (moved) 17 * d else 0f; val oy = if (moved) -13 * d else 0f
+                for (y in -1..9) for (x in -1..8) k.drawText("${r.nextInt(10)}", (22 + x * 45) * d + ox, (48 + y * 40) * d + oy, p)
+            } }, fl(MATCH, MATCH)); a.setContentView(f); shot(if (moved) "code_pp1" else "code_pp0") }
         page("code_pat0", "Draw your pattern", "", false, false, dots(emptyList(), false)); page("code_pat1", "Draw your pattern", "", false, false, dots(listOf(0, 1, 4, 7, 8), false)); page("code_pat2", "Draw your pattern", "Wrong pattern. Try again.", true, false, dots(listOf(0, 1, 4, 5), true))
     }
     private fun lockShots(n: String) {
