@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.content.*
 import android.graphics.*
 import android.graphics.drawable.Drawable
@@ -19,6 +20,8 @@ class StatusStrip(ctx: Context) : View(ctx) {
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; style = Paint.Style.STROKE; strokeWidth = dp(1.2).toFloat() }
     /** The lock screen has a bigger clock of its own. */
     var clock = true
+    /** Whether anything new is waiting in the Hub. */
+    var news: () -> Boolean = { NotifStore.spark() }
     private val sq = ctx.square
     private var level = 100; private var charging = false
     /** Horizontal span of a camera cutout, so the clock can step aside. */
@@ -66,7 +69,7 @@ class StatusStrip(ctx: Context) : View(ctx) {
             AudioManager.RINGER_MODE_VIBRATE -> { icon(c, R.drawable.i_vibrate, x, cy, s); x += s + 5 * u }
             AudioManager.RINGER_MODE_SILENT -> { icon(c, R.drawable.i_mute, x, cy, s); x += s + 5 * u }
         }
-        if (NotifStore.spark()) { Ui.spark(c, x + 7 * u, cy, 7 * u); x += 18 * u }
+        if (news()) { Ui.spark(c, x + 7 * u, cy, 7 * u); x += 18 * u }
         // signal
         var r = width - pad
         if (Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1) { icon(c, R.drawable.i_airplane, r - s, cy, s); r -= s + 6 * u }

@@ -16,10 +16,14 @@ import android.util.Log
 @SuppressLint("PrivateApi", "BlockedPrivateApi", "SoonBlockedPrivateApi")
 object Powers {
     private const val TAG = "BramblePowers"
+    const val ME = "ca.itsraiden.bramble"
     private var known: Boolean? = null
     /** Android only grants this to the switcher, so it stands for the whole set. */
     fun switcher(c: Context) = known ?: (c.checkSelfPermission("android.permission.MANAGE_ACTIVITY_TASKS") == PackageManager.PERMISSION_GRANTED).also { known = it }
     fun builtIn(c: Context) = c.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0
+
+    /** Whether SystemUI has this part of Bramble built in. If so the launcher leaves it alone. */
+    fun inSystemUi(c: Context, part: String) = runCatching { c.packageManager.getApplicationInfo("com.android.systemui", PackageManager.GET_META_DATA).metaData?.getString("ca.itsraiden.bramble.parts").orEmpty().split(' ').contains(part) }.getOrDefault(false)
 
     private inline fun <T> attempt(what: String, f: () -> T): T? = try { f() } catch (e: Throwable) { Log.w(TAG, "$what failed", e.cause ?: e); null }
 
@@ -43,8 +47,10 @@ object Powers {
     /** The app in front, if it's one a menu can be about. */
     @Suppress("DEPRECATION")
     fun front(c: Context): Task? = attempt("front app") {
-        c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.let { t -> t.topActivity?.packageName?.takeIf { it != c.packageName && it != "com.android.systemui" }?.let { Task(t.taskId, it) } }
+        c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.let { t -> t.topActivity?.packageName?.takeIf { it != c.packageName && it != "com.android.systemui" && it != ME }?.let { Task(t.taskId, it) } }
     }
+    @Suppress("DEPRECATION")
+    fun isFront(c: Context, activity: String) = runCatching { c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.topActivity?.className == activity }.getOrDefault(false)
     /** Presses the menu key for the app in front. Only Android can do that, so it's asked to: see PocketKeyHooks in the ROM. */
     fun menuKey(c: Context) { attempt("menu key") { c.sendBroadcast(android.content.Intent("ca.itsraiden.bramble.MENU_KEY").setPackage("android").addFlags(android.content.Intent.FLAG_RECEIVER_REGISTERED_ONLY or android.content.Intent.FLAG_RECEIVER_FOREGROUND)) } }
 
@@ -98,6 +104,24 @@ object Powers {
     fun mobileData(t: android.telephony.TelephonyManager, on: Boolean) = attempt("mobile data") { android.telephony.TelephonyManager::class.java.getMethod("setDataEnabledForReason", Int::class.java, Boolean::class.java).invoke(t, 0, on); true } ?: false
     fun location(l: android.location.LocationManager, on: Boolean) = attempt("location") { android.location.LocationManager::class.java.getMethod("setLocationEnabledForUser", Boolean::class.java, android.os.UserHandle::class.java).invoke(l, on, android.os.Process.myUserHandle()); true } ?: false
     fun saver(p: android.os.PowerManager, on: Boolean) = attempt("battery saver") { android.os.PowerManager::class.java.getMethod("setPowerSaveModeEnabled", Boolean::class.java).invoke(p, on) as Boolean } ?: false
+    fun airplane(c: Context, on: Boolean): Boolean {
+        if (c.checkSelfPermission("android.permission.NETWORK_SETTINGS") != PackageManager.PERMISSION_GRANTED) return false
+        return attempt("airplane mode") { android.net.ConnectivityManager::class.java.getMethod("setAirplaneMode", Boolean::class.java).invoke(c.getSystemService(android.net.ConnectivityManager::class.java), on); true } ?: false
+    }
+    /** Starts or stops sharing over Wi-Fi, with the name and password set in Settings. */
+    fun flipHotspot(c: Context, on: Boolean): Boolean {
+        if (c.checkSelfPermission("android.permission.TETHER_PRIVILEGED") != PackageManager.PERMISSION_GRANTED) return false
+        return attempt("hotspot") {
+            val t = c.getSystemService("tethering")!!; val k = Class.forName("android.net.TetheringManager")
+            if (!on) k.getMethod("stopTethering", Int::class.java).invoke(t, 0)
+            else {
+                val f = Class.forName("android.net.TetheringManager\$StartTetheringCallback")
+                val answer = java.lang.reflect.Proxy.newProxyInstance(f.classLoader, arrayOf(f)) { me, m, a -> when (m.name) { "equals" -> me === a[0]; "hashCode" -> System.identityHashCode(me); "toString" -> "BrambleHotspot"; else -> { if (m.name == "onTetheringFailed") Log.w(TAG, "hotspot said no: ${a?.firstOrNull()}"); null } } }
+                k.getMethod("startTethering", Int::class.java, java.util.concurrent.Executor::class.java, f).invoke(t, 0, c.mainExecutor, answer)
+            }
+            true
+        } ?: false
+    }
     fun hotspot(w: android.net.wifi.WifiManager) = runCatching { android.net.wifi.WifiManager::class.java.getMethod("isWifiApEnabled").invoke(w) as Boolean }.getOrDefault(false)
 
     // Volume. Android lets whoever runs the status bar stand in for its popup.
@@ -135,7 +159,7 @@ object Powers {
 }
 
 /** SystemUI's answer to an unlock request. Its interface is hidden from apps, so the three messages are read by number. */
-internal class UnlockAnswer(private val then: (Boolean) -> Unit) : android.os.Binder() {
+class UnlockAnswer(private val then: (Boolean) -> Unit) : android.os.Binder() {
     private val ui = android.os.Handler(android.os.Looper.getMainLooper()); private var told = false
     override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
         if (code !in ERROR..CANCELLED) return super.onTransact(code, data, reply, flags)

@@ -5,7 +5,7 @@ import math, os, random, sys, zipfile
 import cairocffi as cairo
 from PIL import Image, ImageDraw, ImageFont
 W = H = 720; FPS = 30; INTRO = 84; LOOP = 75
-HERE = os.path.dirname(os.path.abspath(__file__)); FONT = os.environ.get('FONT') or os.path.join(HERE, '../../../app/src/main/res/font')
+HERE = os.path.dirname(os.path.abspath(__file__)); FONT = os.environ.get('FONT') or os.path.join(HERE, '../vendor/bramble/system/res/font')
 OUT = sys.argv[1]
 rnd = random.Random(7)
 R = 31; CX = 360; TOP = 190

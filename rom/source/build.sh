@@ -2,7 +2,7 @@
 # Builds Bramble's system and product images from LineageOS source, for the Titan Pocket.
 # Needs 64-bit Ubuntu, 64 GB of RAM and 450 GB of disk. Can be stopped and run again: finished steps are skipped.
 #   ./build.sh              everything
-#   ./build.sh STEP...      just these: deps sync keys inputs patch build pack
+#   ./build.sh STEP...      just these: deps sync keys inputs patch build pack, or sysui for SystemUI alone
 set -euo pipefail
 trap 'echo "STOPPED at line $LINENO: $BASH_COMMAND" >&2' ERR; set -E
 HERE="$(cd "$(dirname "$0")" && pwd)"; . "$HERE/config.sh"
@@ -139,6 +139,19 @@ build() {
     cp "$p/obj/EXECUTABLES/updater_intermediates/updater" "$WORK/updater"; rm -f "$p/system/bin/updater"
 }
 
+# Only SystemUI, for trying a change to it without the whole ROM. Android accepts it as an update because the keys match.
+sysui() {
+    say 'Building SystemUI on its own'
+    cd "$SRC"; export POCKET_ENGINEERING_BUILD=true POCKET_IMS=true POCKET_IMS_FIDO_VOLTE=true
+    export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$WORK/ccache"
+    set +eu; . build/envsetup.sh >/dev/null; lunch "lineage_titan_pocket-$LINEAGE_RELEASE-userdebug"; local r=$?; set -eu
+    [ $r = 0 ] || return 1
+    set +u; m SystemUI apksigner; set -u
+    local a="$SRC/out/target/product/titan_pocket/system/system_ext/priv-app/SystemUI/SystemUI.apk"; [ -f "$a" ] || a="$SRC/out/target/product/titan_pocket/system_ext/priv-app/SystemUI/SystemUI.apk"
+    "$SRC"/out/host/linux-x86/bin/apksigner verify --print-certs "$a" | tr 'A-F' 'a-f' | grep -q "$(fingerprint < "$KEYS/platform.x509.pem" | sed 's/.*=//; s/://g' | tr 'A-F' 'a-f')" || { echo 'SystemUI is not signed with our key' >&2; return 1; }
+    mkdir -p "$DEST"; cp "$a" "$DEST/Bramble-SystemUI.apk"; say "Done: $DEST/Bramble-SystemUI.apk"
+}
+
 fingerprint() { openssl x509 -noout -fingerprint -sha256; }
 signed_by_us() {
     local ours theirs; ours="$(fingerprint < "$KEYS/platform.x509.pem")"
@@ -174,4 +187,4 @@ pack() {
 }
 
 if [ $# = 0 ]; then set -- deps sync keys inputs patch build pack; fi
-for s in "$@"; do case "$s" in deps|sync|keys|inputs|patch|build|pack) "$s" ;; *) echo "No such step: $s" >&2; exit 2 ;; esac; done
+for s in "$@"; do case "$s" in deps|sync|keys|inputs|patch|build|sysui|pack) "$s" ;; *) echo "No such step: $s" >&2; exit 2 ;; esac; done

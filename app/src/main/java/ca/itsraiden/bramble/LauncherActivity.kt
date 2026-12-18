@@ -27,7 +27,7 @@ open class LauncherActivity : Activity(), HubHost {
 
     override fun attachBaseContext(c: android.content.Context) { super.attachBaseContext(c); c.roomier()?.let(::applyOverrideConfiguration) }
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b); NotifStore.init(this); Ui.init(this)
+        super.onCreate(b); NotifStore.init(this); Ui.init(this); Unlock.other = UnlockActivity::ask
         window.setDecorFitsSystemWindows(false)
         apps = Apps(this, loadInBackground())
         pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, { if (!apps.open(it)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }

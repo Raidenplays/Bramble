@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.*

@@ -5,6 +5,7 @@ import android.content.*
 import android.content.pm.*
 import android.graphics.*
 import android.graphics.drawable.*
+import android.provider.Settings
 import android.os.*
 import android.service.notification.StatusBarNotification
 import android.view.*
@@ -329,10 +330,33 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         val ms = android.media.session.MediaSession(app, "m")
         post("Music", 13, 0, true) { setContentTitle("Night Drive"); setContentText("The Band"); setStyle(Notification.MediaStyle().setMediaSession(ms.sessionToken)) }
         val audio = app.getSystemService(android.media.AudioManager::class.java); audio.setStreamVolume(3, 7, 0); var gone = 0
-        val v = VolumeView(ContextThemeWrapper(app, R.style.Launcher)) { gone++ }
+        val v = VolumeView(ContextThemeWrapper(app, R.style.Launcher), AppSounds(app)) { gone++ }
         a.setContentView(android.widget.FrameLayout(a).apply { background = android.graphics.drawable.BitmapDrawable(resources, picture()); addView(v, android.widget.FrameLayout.LayoutParams(630, -2, android.view.Gravity.CENTER)) })
         v.show(3); (words(v, "Night Drive")!!.parent.parent as ViewGroup).getChildAt(0).let { it as android.widget.ImageView; it.setImageBitmap(cover); it.clearColorFilter(); it.setPadding(0, 0, 0, 0) }; shot("v1_media")
         assertNotNull(words(v, "Media Volume")); v.show(2); assertNotNull(words(v, "Ringtone Volume")); shot("v2_ring"); idle(1500); assertEquals(0, gone); idle(2500); assertEquals(1, gone)
+    }
+    /** SystemUI's own popup: it opens a window, follows the volume, and goes away again. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun volumePopupInSystemUi() {
+        var now = 5; val set = ArrayList<Int>(); val seen = ArrayList<Boolean>()
+        val p = VolumePopup(app, 2020, object : Sounds { override fun of(stream: Int) = Loud(now, 0, 15, 2, if (stream > 99) "Living room TV" else null); override fun set(stream: Int, v: Int) { set += v }; override fun playing(): Playing? = null }) { seen += it }
+        p.show(3); idle(100); assertTrue(p.showing); assertEquals(listOf(true), seen)
+        val v = VolumePopup::class.java.getDeclaredField("view").apply { isAccessible = true }.get(p) as View
+        assertTrue(v.contentDescription.endsWith(", 5")); now = 6; p.update(); assertTrue(v.contentDescription.endsWith(", 6"))
+        p.show(100); assertNotNull(words(v, "Living room TV")); idle(4000); assertFalse(p.showing); assertEquals(listOf(true, false), seen)
+        p.show(3); p.hide(); p.hide(); assertEquals(listOf(true, false, true, false), seen)
+    }
+    /** Once SystemUI has them, the launcher has to keep its hands off. */
+    @Test fun launcherLeavesWhatSystemUiHas() {
+        assertFalse(Powers.inSystemUi(app, "top"))
+        shadowOf(app.packageManager).installPackage(android.content.pm.PackageInfo().apply { packageName = "com.android.systemui"; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "com.android.systemui"; metaData = android.os.Bundle().apply { putString("ca.itsraiden.bramble.parts", "top volume") } } })
+        assertTrue(Powers.inSystemUi(app, "top")); assertTrue(Powers.inSystemUi(app, "volume")); assertFalse(Powers.inSystemUi(app, "lock"))
+    }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickSettingsInSystemUi() {
+        Settings.Secure.putInt(app.contentResolver, "user_setup_complete", 1)
+        val t = TopEdge(app); t.start(); val f = TopEdge::class.java.getDeclaredField("pulls").apply { isAccessible = true }.get(t) as Pulls
+        t.openQuick(); idle(); assertTrue(f.up); t.toggleQuick(); idle(); assertFalse(f.up); t.toggleQuick(); idle(); assertTrue(f.up)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF)); idle(); assertFalse(f.up)
+        t.openHub(); assertEquals("ca.itsraiden.bramble.HUB", shadowOf(app as android.app.Application).nextStartedActivity.action)
     }
     @Test fun heldVolumeKeySkipsOnce() {
         val audio = app.getSystemService(android.media.AudioManager::class.java); val f = MusicKeys.held(app) { true }; audio.setStreamVolume(3, 5, 0)

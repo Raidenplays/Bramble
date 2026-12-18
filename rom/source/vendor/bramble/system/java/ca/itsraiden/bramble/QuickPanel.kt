@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.app.KeyguardManager
 import android.bluetooth.BluetoothManager
 import android.content.ComponentName
@@ -86,9 +87,11 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName))); return false
     }
     /** Connections and location stay out of reach while the phone is locked. They ask for an unlock first. Where [flip] isn't allowed, as in a normal app, [page] opens instead. */
-    private fun guarded(page: String, flip: () -> Boolean): () -> Unit = {
-        if (keys.isDeviceLocked) { close(); Unlock.run(context) { if (!(Powers.builtIn(context) && runCatching(flip).getOrDefault(false))) start(Intent(page)) } }
-        else if (Powers.builtIn(context) && runCatching(flip).getOrDefault(false)) soon() else start(Intent(page))
+    private fun guarded(page: String, flip: () -> Boolean) = guarded(Intent(page), flip)
+    private val tether = Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))
+    private fun guarded(page: Intent, flip: () -> Boolean): () -> Unit = {
+        if (keys.isDeviceLocked) { close(); Unlock.run(context) { if (!(Powers.builtIn(context) && runCatching(flip).getOrDefault(false))) start(page) } }
+        else if (Powers.builtIn(context) && runCatching(flip).getOrDefault(false)) soon() else start(page)
     }
     private fun soon() { refresh(); for (t in longArrayOf(400, 1200, 2500)) postDelayed({ if (isOpen) refresh() }, t) }
 
@@ -132,9 +135,9 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         Tile({ R.drawable.i_leaf }, "Battery saving", { power.isPowerSaveMode }, { onOff(power.isPowerSaveMode) }, page(Settings.ACTION_BATTERY_SAVER_SETTINGS)) { if (Powers.builtIn(context) && Powers.saver(power, !power.isPowerSaveMode)) soon() else start(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
         Tile({ R.drawable.i_chart }, "Device monitor", { false }, ::battery, tap = page(Intent.ACTION_POWER_USAGE_SUMMARY)),
         Tile({ R.drawable.i_bright }, "Brightness", ::auto, { if (auto()) "Auto" else "${level()}%" }, { dimming = !dimming; refresh() }) { if (canWrite()) { put(Settings.System.SCREEN_BRIGHTNESS_MODE, if (auto()) 0 else 1); refresh() } },
-        Tile({ R.drawable.i_airplane }, "Airplane mode", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, tap = page(Settings.ACTION_AIRPLANE_MODE_SETTINGS)),
+        Tile({ R.drawable.i_airplane }, "Airplane mode", { global(Settings.Global.AIRPLANE_MODE_ON) }, { onOff(global(Settings.Global.AIRPLANE_MODE_ON)) }, page(Settings.ACTION_AIRPLANE_MODE_SETTINGS), guarded(Settings.ACTION_AIRPLANE_MODE_SETTINGS) { Powers.airplane(context, !global(Settings.Global.AIRPLANE_MODE_ON)) }),
         Tile({ R.drawable.i_pin }, "Location", { loc.isLocationEnabled }, { onOff(loc.isLocationEnabled) }, page(Settings.ACTION_LOCATION_SOURCE_SETTINGS), guarded(Settings.ACTION_LOCATION_SOURCE_SETTINGS) { Powers.location(loc, !loc.isLocationEnabled) }),
-        Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }) { start(Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))) },
+        Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }, { start(tether) }, guarded(tether) { Powers.flipHotspot(context, !Powers.hotspot(wm)) }),
     )
 
     init {

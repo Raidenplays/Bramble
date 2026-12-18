@@ -232,7 +232,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
                 setPadding(dp(10), 0, dp(8), 0)
                 addView(context.label(i.title.ifEmpty { host.appName(i.pkg) }, if (sq) 15.5f else 16f, Ui.INK, Ui.medium, 1))
                 if (i.chronoSince != null) addView(Chronometer(context).apply {
-                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince); textSize = if (sq) 12.8f else 14f; typeface = Ui.regular; setTextColor(Ui.BLUE); start()
+                    base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - i.chronoSince!!); textSize = if (sq) 12.8f else 14f; typeface = Ui.regular; setTextColor(Ui.BLUE); start()
                 }) else if (i.text.isNotEmpty()) addView(context.label(i.text, if (sq) 12.8f else 14f, Ui.INK2, lines = 1))
             }, lp(0, WRAP, 1f))
             if (mc != null) mediaButtons(this, mc)
@@ -403,7 +403,7 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
         var last: String? = null
         (i.messages + sent).forEach { m ->
             val mine = m.sender == null
-            if (!mine && m.sender!!.isNotEmpty() && m.sender != last && m.sender != i.title) body.addView(context.label(m.sender, 12f, Ui.INK2, Ui.medium).apply { setPadding(dp(2), dp(8), 0, dp(2)) })
+            if (!mine && !m.sender.isNullOrEmpty() && m.sender != last && m.sender != i.title) body.addView(context.label(m.sender!!, 12f, Ui.INK2, Ui.medium).apply { setPadding(dp(2), dp(8), 0, dp(2)) })
             last = m.sender
             body.addView(context.label(m.text, 16f, Ui.INK).apply {
                 setLineSpacing(0f, 1.1f); setPadding(dp(14), dp(10), dp(14), dp(10)); setTextIsSelectable(true)

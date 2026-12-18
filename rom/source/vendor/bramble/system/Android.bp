@@ -1,0 +1,12 @@
+// The parts of Bramble that are built straight into SystemUI. The launcher is built from the same files, so the two always match.
+android_library {
+    name: "BrambleSystem",
+    srcs: ["java/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    use_resource_processor: true,
+    platform_apis: true,
+    kotlincflags: ["-Xjvm-default=all"],
+    static_libs: ["kotlin-stdlib"],
+    visibility: ["//visibility:public"],
+}

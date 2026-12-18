@@ -76,12 +76,20 @@ class Edges(private val svc: Service) {
     private val d = ctx.resources.displayMetrics.density
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     private var watch: Powers.Watch? = null
-    private var quick: QuickPanel? = null
+    /** SystemUI has its own of these from BrambleOS 1.2 on. Anywhere else, Bramble brings them. */
+    private val topBuiltIn by lazy { Powers.inSystemUi(svc, "top") }
+    private val volumeBuiltIn by lazy { Powers.inSystemUi(svc, "volume") }
+    private val pulls by lazy { Pulls(ctx, object : Pulls.On {
+        override fun name(pkg: String) = look.name(pkg)
+        override fun icon(pkg: String) = look.icon(pkg)
+        override fun opening() { banner?.close() }
+        override fun start(i: Intent) { runCatching { svc.startActivity(i) }.onFailure { Log.w("Edges", "menu", it) } }
+    }) }
     private var peek: Peek? = null
 
     private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
     private val store = { shade() }
-    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { quick?.close(); peek?.close(); menu?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { volume.view?.close(); lock.screenOff() } } }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { pulls.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { if (!volumeBuiltIn) volume.view?.close(); lock.screenOff() } } }
     /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
     val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }, { v, a ->
         val p = v.layoutParams as WindowManager.LayoutParams; val through = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -99,21 +107,21 @@ class Edges(private val svc: Service) {
     private var isReady = false
 
     fun start() {
-        Ui.init(ctx); shade()
+        Ui.init(ctx); Unlock.other = UnlockActivity::ask; shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        watch = Powers.watch { edge.touch(it) }; lock.start(); volume.start()
+        watch = Powers.watch { edge.touch(it) }; lock.start(); if (!volumeBuiltIn) volume.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
         if (isReady) return
         MusicKeys.apply(svc); NotifStore.init(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
         // Long enough to connect. If it hasn't by then, Android's shade comes back instead of notifications going missing.
-        ui.postDelayed({ isReady = true; shade(); volume.start() }, 4000)
+        ui.postDelayed({ isReady = true; shade(); if (!volumeBuiltIn) volume.start() }, 4000)
     }
     fun stop() {
-        volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
+        if (!volumeBuiltIn) volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
         runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
-        dropQuick(); dropMenu(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
+        pulls.drop(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }
     private val ui = Handler(Looper.getMainLooper())
 
@@ -138,54 +146,29 @@ class Edges(private val svc: Service) {
 
     private val edge by lazy { EdgeTouch(d, slop, object : EdgeTouch.On {
         override fun size() = wm.maximumWindowMetrics.bounds.let { android.graphics.Point(it.width(), it.height()) }
-        override fun busy() = !Powers.setUp(svc) || TourActivity.inFront || quick != null || peek != null || menu != null
-        override fun top() = blocked == true
+        override fun busy() = !Powers.setUp(svc) || TourActivity.inFront || pulls.up || peek != null
+        override fun top() = !topBuiltIn && blocked == true
         override fun bottom() = !keys.isKeyguardLocked && unlockedOnce && !LauncherActivity.inFront
-        override fun app(): Boolean { front = if (keys.isKeyguardLocked || !unlockedOnce || LauncherActivity.inFront) null else Powers.front(svc); return front != null }
+        override fun app(): Boolean { pulls.front = if (keys.isKeyguardLocked || !unlockedOnce || LauncherActivity.inFront) null else Powers.front(svc); return pulls.front != null }
         override fun steal() { watch?.steal() }
-        override fun quick() { banner?.close(); openQuick() }
-        override fun quickDrag(dy: Float) { quick?.drag(dy) }
-        override fun quickEnd(v: Float) { quick?.release(v) }
-        override fun menu() { banner?.close(); front?.let(::openMenu) }
-        override fun menuDrag(dy: Float) { menu?.drag(dy) }
-        override fun menuEnd(v: Float) { menu?.release(v) }
-        override fun menuDrop() = dropMenu()
+        override fun quick() = pulls.quick()
+        override fun quickDrag(dy: Float) = pulls.quickDrag(dy)
+        override fun quickEnd(v: Float) = pulls.quickEnd(v)
+        override fun menu() = pulls.menu()
+        override fun menuDrag(dy: Float) = pulls.menuDrag(dy)
+        override fun menuEnd(v: Float) = pulls.menuEnd(v)
+        override fun menuDrop() = pulls.dropMenu()
         override fun peek() = openPeek()
         override fun peekDrag(x: Float) { peek?.drag(x) }
         override fun peekEnd(open: Boolean) { if (open) peek?.open() else peek?.close() }
         override fun frames() = LauncherActivity.showFrames(svc)
     }) }
-    private var front: Powers.Task? = null
-    private var menu: AppMenu? = null
-    private fun go(i: Intent) { runCatching { svc.startActivity(i) }.onFailure { Log.w("Edges", "menu", it) } }
-    private fun openMenu(t: Powers.Task) {
-        if (menu != null) return
-        val m = AppMenu(ctx, t.pkg, look.name(t.pkg), look.icon(t.pkg), object : AppMenu.Acts {
-            override fun own() = Powers.menuKey(svc)
-            override fun info() = go(Sys.appInfo(t.pkg))
-            override fun alerts() = go(Sys.notifSettings(t.pkg))
-            override fun end() { if (!Powers.end(t.id)) go(Sys.appInfo(t.pkg)) }
-            override fun gone() = dropMenu()
-        })
-        m.setOnApplyWindowInsetsListener { v, i -> (v as AppMenu).inset(i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top); i }
-        try { wm.addView(m, params(false)); menu = m } catch (e: RuntimeException) { Log.w("Edges", "menu", e) }
-    }
-    private fun dropMenu() { menu?.let { runCatching { wm.removeViewImmediate(it) } }; menu = null }
-
     private fun params(focus: Boolean) = WindowManager.LayoutParams(MATCH, MATCH, LAYER,
         (if (focus) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
         PixelFormat.TRANSLUCENT).apply {
             title = "Bramble"; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; setFitInsetsTypes(0)
             @Suppress("DEPRECATION") softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
-
-    private fun openQuick() {
-        if (quick != null) return
-        val q = QuickPanel(ctx, true); q.onClosed = { dropQuick() }
-        q.setOnApplyWindowInsetsListener { v, i -> (v as QuickPanel).inset(i.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top); i }
-        try { wm.addView(q, params(false)); quick = q } catch (e: RuntimeException) { Log.w("Edges", "quick", e) }
-    }
-    private fun dropQuick() { quick?.let { runCatching { wm.removeViewImmediate(it) } }; quick = null }
 
     private fun openPeek() {
         if (peek != null) return

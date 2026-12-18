@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.*
@@ -17,7 +18,34 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
 
-/** The phone's volume control. Android hands it every volume change that should be seen, in place of its own popup. */
+/** How loud something is. [name] is set for a speaker or TV that the phone is only the remote for. */
+class Loud(val now: Int, val low: Int, val max: Int, val ringer: Int, val name: String? = null)
+
+/** What to show for a player that doesn't say what its song is called is in [title] and [text]. */
+class Playing(val player: MediaController, val title: String, val text: String)
+
+/** Where the popup gets its facts. SystemUI keeps its own account of them; a launcher has to ask Android. */
+interface Sounds {
+    fun of(stream: Int): Loud
+    fun set(stream: Int, v: Int)
+    /** Whatever is playing, or was last. */
+    fun playing(): Playing?
+    /** Someone touched the popup, so the screen shouldn't go dim. */
+    fun touched() {}
+}
+
+class AppSounds(private val c: Context) : Sounds {
+    private val audio = c.getSystemService(AudioManager::class.java)
+    private fun ask(d: Int, f: () -> Int) = runCatching(f).getOrDefault(d)
+    override fun of(stream: Int) = Loud(ask(0) { audio.getStreamVolume(stream) }, ask(0) { audio.getStreamMinVolume(stream) }, ask(15) { audio.getStreamMaxVolume(stream) }, audio.ringerMode)
+    override fun set(stream: Int, v: Int) { audio.setStreamVolume(stream, v, 0) }
+    override fun playing() = NotifStore.visible().firstOrNull { it.media != null }?.let { i -> runCatching { Playing(MediaController(c, i.media!!), i.title, i.text) }.getOrNull() }
+}
+
+/**
+ * The launcher's way of being the volume control, for a system whose SystemUI doesn't have Bramble's built in.
+ * Android hands it every volume change that should be seen, in place of its own popup.
+ */
 class Volume(private val ctx: Context, private val add: (VolumeView) -> Unit, private val remove: (VolumeView) -> Unit) {
     var view: VolumeView? = null; private set
     private val ui = Handler(Looper.getMainLooper())
@@ -37,19 +65,18 @@ class Volume(private val ctx: Context, private val add: (VolumeView) -> Unit, pr
     fun stop() { ui.removeCallbacksAndMessages(null); drop(); if (Powers.volumeControl(ctx)?.asBinder() === control) Powers.takeVolume(ctx, android) }
 
     fun show(stream: Int) {
-        val v = view ?: VolumeView(ctx, ::drop).also { try { add(it); view = it; Powers.volumeShown(ctx, control, true) } catch (e: RuntimeException) { Log.w("Volume", "show", e); return } }
+        val v = view ?: VolumeView(ctx, AppSounds(ctx), ::drop).also { try { add(it); view = it; Powers.volumeShown(ctx, control, true) } catch (e: RuntimeException) { Log.w("Volume", "show", e); return } }
         v.show(stream)
     }
     private fun drop() { val v = view ?: return; view = null; runCatching { remove(v) }; Powers.volumeShown(ctx, control, false) }
 }
 
 /** Laid out from a Q10: what's changing and how loud, with whatever is playing underneath. */
-class VolumeView(ctx: Context, private val gone: () -> Unit) : FrameLayout(ctx) {
-    private val audio = ctx.getSystemService(AudioManager::class.java)
+class VolumeView(ctx: Context, private val sounds: Sounds, private val gone: () -> Unit) : FrameLayout(ctx) {
     private var stream = AudioManager.STREAM_MUSIC
     private val speaker = ImageView(ctx).apply { setColorFilter(-1) }
     private val title = ctx.label("", 15.5f, GREY, lines = 1).apply { gravity = Gravity.CENTER }
-    private val bar = VolumeBar(ctx) { v -> audio.setStreamVolume(stream, v, 0); paint(); stay() }
+    private val bar = VolumeBar(ctx) { v -> sounds.set(stream, v); sounds.touched(); held = true; stay() }
     private val art = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     private val song = ctx.label("", 16f, GREY, lines = 1).apply { gravity = Gravity.CENTER; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; isSelected = true; isHorizontalFadingEdgeEnabled = true }
     private val artist = ctx.label("", 15f, -1, lines = 1).apply { gravity = Gravity.CENTER }
@@ -81,31 +108,37 @@ class VolumeView(ctx: Context, private val gone: () -> Unit) : FrameLayout(ctx) 
     fun show(s: Int) {
         stream = when (s) { AudioManager.STREAM_SYSTEM, AudioManager.STREAM_DTMF -> AudioManager.STREAM_RING; BT_CALL -> AudioManager.STREAM_VOICE_CALL; else -> s }
         closing = false; card.animate().cancel(); card.alpha = 1f
-        listenTo(if (stream == AudioManager.STREAM_MUSIC) NotifStore.visible().firstOrNull { it.media != null } else null); paint(); stay()
+        listenTo(if (stream == AudioManager.STREAM_MUSIC) sounds.playing() else null); held = false; paint(); stay()
     }
     private fun stay() { removeCallbacks(hide); postDelayed(hide, 3000) }
     fun close() { if (closing) return; closing = true; removeCallbacks(hide); card.animate().alpha(0f).setDuration(180).withEndAction { if (closing) gone() }.start() }
 
+    /** Set by hand: the bar already shows where the finger put it, and shouldn't jump back while Android catches up. */
+    private var held = false
+    /** Something about the volume changed while this is up. */
+    fun update() { if (closing) return; paint() }
     private fun paint() {
-        val v = runCatching { audio.getStreamVolume(stream) }.getOrDefault(0); val low = runCatching { audio.getStreamMinVolume(stream) }.getOrDefault(0)
-        bar.set(v, low, runCatching { audio.getStreamMaxVolume(stream) }.getOrDefault(15))
-        title.text = when (stream) {
+        val l = sounds.of(stream); val v = l.now; val low = l.low
+        if (held && bar.touching) return
+        bar.set(v, low, l.max)
+        title.text = l.name ?: when (stream) {
             AudioManager.STREAM_RING -> "Ringtone Volume"; AudioManager.STREAM_NOTIFICATION -> "Notification Volume"; AudioManager.STREAM_ALARM -> "Alarm Volume"
             AudioManager.STREAM_VOICE_CALL -> "Call Volume"; AudioManager.STREAM_ACCESSIBILITY -> "Accessibility Volume"; else -> "Media Volume"
         }
         val rings = stream == AudioManager.STREAM_RING || stream == AudioManager.STREAM_NOTIFICATION
-        speaker.setImageResource(if (v > low || v > 0 && !rings) R.drawable.i_volume else if (rings && audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE) R.drawable.i_vibrate else R.drawable.i_silent)
+        speaker.setImageResource(if (v > low || v > 0 && !rings) R.drawable.i_volume else if (rings && l.ringer == AudioManager.RINGER_MODE_VIBRATE) R.drawable.i_vibrate else R.drawable.i_silent)
         contentDescription = "${title.text}, $v"
     }
 
-    private var player: MediaController? = null; private var token: Any? = null; private var note: HubItem? = null
+    private var player: MediaController? = null; 
     private val heard = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(s: PlaybackState?) = track(); override fun onMetadataChanged(m: MediaMetadata?) = track()
         override fun onSessionDestroyed() = listenTo(null)
     }
-    private fun listenTo(i: HubItem?) {
-        note = i
-        if (token != i?.media) { player?.unregisterCallback(heard); token = i?.media; player = i?.media?.let { t -> runCatching { MediaController(context, t).also { it.registerCallback(heard) } }.getOrNull() } }
+    private var note: Playing? = null
+    private fun listenTo(n: Playing?) {
+        note = n; val p = n?.player
+        if (player?.sessionToken != p?.sessionToken) { player?.unregisterCallback(heard); player = p; p?.registerCallback(heard, handler ?: Handler(Looper.getMainLooper())) }
         track()
     }
     private fun track() {
@@ -126,6 +159,7 @@ class VolumeView(ctx: Context, private val gone: () -> Unit) : FrameLayout(ctx) 
 
 /** A rounded bar that fills one block per step. Drag it to set the volume. */
 class VolumeBar(ctx: Context, private val set: (Int) -> Unit) : View(ctx) {
+    var touching = false; private set
     private var now = 0; private var low = 0; private var max = 15
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(1).toFloat(); color = 0xFF7A7A7A.toInt() }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1 }
@@ -140,7 +174,8 @@ class VolumeBar(ctx: Context, private val set: (Int) -> Unit) : View(ctx) {
     }
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) { val v = Math.round(e.x / width * max).coerceIn(low, max); if (v != now) { now = v; invalidate(); set(v) } }
+        touching = e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE
+        if (touching) { val v = Math.round(e.x / width * max).coerceIn(low, max); if (v != now) { now = v; invalidate(); set(v) } }
         return true
     }
 }

@@ -20,22 +20,6 @@ import android.view.*
 import android.widget.*
 import kotlin.math.abs
 
-/** Asks Android to unlock the phone, then carries on. Bramble never sees the PIN: Android's own screen takes it. */
-object Unlock {
-    private var next: (() -> Unit)? = null
-    /** Tells the lock screen that an unlock is on its way. */
-    var asked: () -> Unit = {}
-    /** The direct way. False if Android won't take it from Bramble, as when it's a normal app. */
-    var direct: (Context, (Boolean) -> Unit) -> Boolean = Powers::dismissKeyguard
-    fun run(c: Context, then: () -> Unit = {}) {
-        if (!c.getSystemService(KeyguardManager::class.java).isKeyguardLocked) { then(); return }
-        next = then; asked()
-        if (direct(c, ::done)) return
-        runCatching { c.startActivity(Intent(c, UnlockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }.onFailure { next = null }
-    }
-    fun done(ok: Boolean) { val n = next; next = null; if (ok) n?.invoke() }
-}
-
 /**
  * Invisible, and only for when the direct way isn't open: a normal app can only ask for an unlock from an activity.
  * Coming up in front of the lock screen makes Android put its PIN screen away, so it waits for that to be over first.
@@ -55,6 +39,9 @@ class UnlockActivity : Activity() {
         }, 700)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); sent = false }
+    companion object {
+        fun ask(c: Context) = runCatching { c.startActivity(Intent(c, UnlockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }.isSuccess
+    }
     private fun end(ok: Boolean) { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, 0); Unlock.done(ok) }
 }
 

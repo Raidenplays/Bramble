@@ -17,7 +17,7 @@ class TourActivity : Activity() {
     private lateinit var tour: Tour
     override fun attachBaseContext(c: Context) { super.attachBaseContext(c); c.roomier()?.let(::applyOverrideConfiguration) }
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b); Ui.init(this); NotifStore.init(this); window.setDecorFitsSystemWindows(false)
+        super.onCreate(b); Ui.init(this); Unlock.other = UnlockActivity::ask; NotifStore.init(this); window.setDecorFitsSystemWindows(false)
         tour = Tour(this, Powers.switcher(this) && resources.configuration.keyboard == android.content.res.Configuration.KEYBOARD_QWERTY) { setResult(RESULT_OK); finish() }
         b?.let { tour.show(it.getInt("page")) }; setContentView(tour)
     }

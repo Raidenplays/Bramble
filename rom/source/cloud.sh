@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds the ROM on a rented Google computer. Run it in Google Cloud Shell (shell.cloud.google.com), signed in to your own account.
 #   bash cloud.sh start     rent the computer and start the build
+#   bash cloud.sh sysui     build only SystemUI, from the branch being worked on, to try on a phone that already has BrambleOS
 #   bash cloud.sh status    how it's going
 #   bash cloud.sh get       copy the finished ROM and the signing keys to Cloud Shell
 #   bash cloud.sh delete    stop paying for the computer. The ROM and keys stay in your storage bucket.
@@ -13,8 +14,11 @@ B="gs://$P-bramble-rom"
 vm() { gcloud compute instances "$@" --zone "$ZONE" --project "$P"; }
 quota() { gcloud compute regions describe "$REGION" --project "$P" --format=json | python3 -c "import json,sys; print(int(next((q['limit']-q['usage'] for q in json.load(sys.stdin)['quotas'] if q['metric']=='$1'),0)))"; }
 
+# What the computer does once it's on.
+BRANCH="${BRANCH:-main}"; STEPS='inputs patch build pack'; GIVE='/work/out/BrambleOS-*.zip /work/out/titan_pocket.json'
+if [ "${1:-}" = sysui ]; then [ "$BRANCH" != main ] || BRANCH=1.2; STEPS='inputs patch sysui'; GIVE=/work/out/Bramble-SystemUI.apk; fi
 case "${1:-}" in
-start)
+start|sysui)
     gcloud services enable compute.googleapis.com storage.googleapis.com --project "$P"
     gcloud storage buckets describe "$B" >/dev/null 2>&1 || gcloud storage buckets create "$B" --project "$P" --location "$REGION" --uniform-bucket-level-access --public-access-prevention
     N="$(gcloud projects describe "$P" --format='value(projectNumber)')"; SA="$N-compute@developer.gserviceaccount.com"
@@ -31,12 +35,12 @@ command -v git >/dev/null || { apt-get update -qq; apt-get install -y -qq git; }
 mkdir -p /work; chown builder /work
 # Exactly what's on GitHub now. If that can't be had, stop, or it would quietly build the old version again.
 [ -d /work/Bramble ] || sudo -u builder git clone -q --depth 1 $REPO /work/Bramble
-sudo -u builder git -C /work/Bramble fetch -q --depth 1 origin main && sudo -u builder git -C /work/Bramble reset -q --hard FETCH_HEAD || { echo BRAMBLE-FAILED: could not get the source; sleep 5; gcloud storage cp -q /var/log/bramble.log $B/build.log; poweroff; exit 1; }
+sudo -u builder git -C /work/Bramble fetch -q --depth 1 origin $BRANCH && sudo -u builder git -C /work/Bramble reset -q --hard FETCH_HEAD || { echo BRAMBLE-FAILED: could not get the source; sleep 5; gcloud storage cp -q /var/log/bramble.log $B/build.log; poweroff; exit 1; }
 echo "== \$(date) building \$(sudo -u builder git -C /work/Bramble log -1 --format='%h %s')"
 sudo -u builder gcloud storage cp $B/keys.tar /work/keys.tar && sudo -u builder tar -C /work -xf /work/keys.tar
 ( while sleep 120; do tail -c 200000 /var/log/bramble.log > /tmp/l; gcloud storage cp -q /tmp/l $B/build.log; done ) >/dev/null 2>&1 &
 sudo -u builder /work/Bramble/rom/source/build.sh deps sync keys && { sudo -u builder tar -C /work -cf /work/keys.tar keys; gcloud storage cp -q /work/keys.tar $B/keys.tar; } &&
-  sudo -u builder /work/Bramble/rom/source/build.sh inputs patch build pack && gcloud storage cp -q /work/out/BrambleOS-*.zip /work/out/titan_pocket.json $B/ && echo BRAMBLE-OK || echo BRAMBLE-FAILED
+  sudo -u builder /work/Bramble/rom/source/build.sh $STEPS && gcloud storage cp -q $GIVE $B/ && echo BRAMBLE-OK || echo BRAMBLE-FAILED
 tail -c 400000 /var/log/bramble.log > /tmp/l; gcloud storage cp -q /tmp/l $B/build.log
 poweroff
 S
@@ -45,6 +49,7 @@ S
         echo 'Starting the same computer again. Finished steps are skipped.'
         vm add-metadata "$VM" --metadata-from-file startup-script=/tmp/bramble-start.sh; vm start "$VM"; exit
     fi
+    [ "$1" = start ] || { echo 'There is no build computer. Building SystemUI alone needs the one a full build leaves behind.'; exit 1; }
     vm create "$VM" --machine-type "$TYPE" --image-family ubuntu-2404-lts-amd64 --image-project ubuntu-os-cloud --boot-disk-size 500GB --boot-disk-type "$DISK" \
         --scopes storage-rw,logging-write --max-run-duration 24h --instance-termination-action STOP --metadata-from-file startup-script=/tmp/bramble-start.sh
     echo; echo 'Started. You can close this page. Check on it with: bash cloud.sh status' ;;
@@ -55,11 +60,12 @@ status)
 get)
     gcloud storage ls "$B/"; gcloud storage cp "$B/keys.tar" .
     # Cloud Shell only has 5 GB, so just the newest one for a PC, with older ones cleared out of here first. They're all still in the bucket.
+    if [ "${2:-}" = sysui ]; then gcloud storage cp "$B/Bramble-SystemUI.apk" .; exit; fi
     new="$(gcloud storage ls -l "$B/BrambleOS-*titan_pocket.zip" | grep 'gs://' | sort -k2 | tail -n 1 | awk '{print $NF}')"; [ -n "$new" ] || { echo 'No finished ROM in the bucket yet.'; exit 1; }
     for f in Bramble*.zip; do [ ! -f "$f" ] || [ "$f" = "$(basename "$new")" ] || rm -f "$f"; done
     gcloud storage cp "$new" .; echo "Got $(basename "$new")"
     echo 'Now use Download in the Cloud Shell menu. keys.tar is private: keep a copy and never share it.' ;;
 delete)
     vm delete "$VM"; echo "The computer and its disk are gone. Your ROM and keys are still in $B" ;;
-*) sed -n '2,8p' "$0" ;;
+*) sed -n '2,9p' "$0" ;;
 esac

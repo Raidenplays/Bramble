@@ -1,0 +1,5 @@
+<resources>
+    <style name="BrambleOver" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#FF12A5E0</item>
+    </style>
+</resources>
