@@ -15,4 +15,8 @@
     <string name="bramble_knock_differs">That wasn\'t the same. Try again.</string>
     <string name="bramble_knock_confirm">Knock to continue</string>
     <string name="bramble_knock_least">6 taps or more. To type it instead, the top squares are 1 and 2, the bottom ones 3 and 4.</string>
+    <!-- Holding Power. -->
+    <string name="bramble_power_hold">Keep holding Power to turn off your phone</string>
+    <string name="bramble_power_restart">Restart into</string>
+    <string name="bramble_power_back">Back</string>
 </resources>

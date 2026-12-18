@@ -32,3 +32,7 @@ Rules that hold everywhere:
 ## Lock screen and codes
 
 The lock screen's picture stays behind the PIN, pattern and password screens, 65% black over it. The title is Open Sans Light 23, the line under it 14 in `#D0D0D0`. The box is 220 by 44 with corners of 2: a thin white edge when empty, 2dp blue once there's something in it, red when it was wrong, and it shakes. Pattern dots are 10 across, white, with a ring of 15 and a 4dp line in blue, or red when wrong. Emergency call is bottom left and Number pad bottom right, 44 tall, with 18dp symbols. Knock Code's squares are up to 210 across, with 1dp lines at 60%, and dots for the taps above them. A tapped square goes `#087099` and fades in 0.3 seconds, with a blue ring.
+
+## Power menu and popups
+
+The power menu is 90% black over everything, with one line in Open Sans Light 21 in the middle, and buttons along the bottom: a white symbol of 26 over a name of 12.5, up to six in a row. Popups have corners of 4, and buttons and chips in them 2.

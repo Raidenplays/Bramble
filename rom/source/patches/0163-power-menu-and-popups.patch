@@ -1,0 +1,1309 @@
+Subject: The power menu like BlackBerry 10's, and square corners on the small popups
+
+Holding Power darkens the screen, with Cancel, Lock and Restart along the bottom. Holding on turns the phone off. Toasts, screenshot and clipboard buttons and the other small popups get the corners everything else has.
+---
+diff --git a/frameworks/base/core/res/res/drawable/toast_frame.xml b/frameworks/base/core/res/res/drawable/toast_frame.xml
+--- a/frameworks/base/core/res/res/drawable/toast_frame.xml
++++ b/frameworks/base/core/res/res/drawable/toast_frame.xml
+@@ -18,6 +18,6 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+     <solid android:color="?android:attr/colorBackgroundFloating" />
+-    <corners android:radius="28dp" />
++    <corners android:radius="2dp" />
+ </shape>
+ 
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/accessibility_floating_message_background.xml b/frameworks/base/packages/SystemUI/res/drawable/accessibility_floating_message_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/accessibility_floating_message_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/accessibility_floating_message_background.xml
+@@ -18,5 +18,5 @@
+        xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+        android:shape="rectangle">
+     <solid android:color="@color/accessibility_floating_menu_message_background"/>
+-    <corners android:radius="28dp"/>
++    <corners android:radius="4dp"/>
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/auth_credential_emergency_button_background.xml b/frameworks/base/packages/SystemUI/res/drawable/auth_credential_emergency_button_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/auth_credential_emergency_button_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/auth_credential_emergency_button_background.xml
+@@ -16,7 +16,7 @@
+   -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape android:shape="rectangle">
+-        <corners android:radius="25dp"/>
++        <corners android:radius="2dp"/>
+         <solid android:color="@android:color/system_accent3_100" />
+     </shape>
+ </inset>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/auth_credential_fallback_button_background.xml b/frameworks/base/packages/SystemUI/res/drawable/auth_credential_fallback_button_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/auth_credential_fallback_button_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/auth_credential_fallback_button_background.xml
+@@ -17,7 +17,7 @@
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+     <shape android:shape="rectangle">
+-        <corners android:radius="25dp"/>
++        <corners android:radius="2dp"/>
+         <solid android:color="@androidprv:color/materialColorSecondaryContainer" />
+     </shape>
+ </inset>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/backlinks_rounded_rectangle.xml b/frameworks/base/packages/SystemUI/res/drawable/backlinks_rounded_rectangle.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/backlinks_rounded_rectangle.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/backlinks_rounded_rectangle.xml
+@@ -17,7 +17,7 @@
+     android:insetBottom="4dp"
+     android:insetTop="4dp">
+     <shape android:shape="rectangle">
+-        <corners android:radius="8dp" />
++        <corners android:radius="2dp" />
+         <solid android:color="@android:color/system_surface_container_highest_light" />
+     </shape>
+ </inset>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/bg_shutdown_finder_message.xml b/frameworks/base/packages/SystemUI/res/drawable/bg_shutdown_finder_message.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/bg_shutdown_finder_message.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/bg_shutdown_finder_message.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+-    <corners android:radius="28dp" />
++    <corners android:radius="4dp" />
+     <solid android:color="@androidprv:color/materialColorSurfaceContainerHighest" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/brightness_slider_focus_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/brightness_slider_focus_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/brightness_slider_focus_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/brightness_slider_focus_bg.xml
+@@ -21,7 +21,7 @@
+     <item android:state_focused="true">
+         <inset android:inset="-5dp">
+             <shape>
+-                <corners android:radius="16dp"/>
++                <corners android:radius="2dp"/>
+                 <stroke android:width="3dp" android:color="@androidprv:color/materialColorSecondaryFixed"/>
+             </shape>
+         </inset>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/chipbar_background.xml b/frameworks/base/packages/SystemUI/res/drawable/chipbar_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/chipbar_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/chipbar_background.xml
+@@ -18,5 +18,5 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+     <solid android:color="@androidprv:color/materialColorSecondaryFixed" />
+-    <corners android:radius="32dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/chipbar_end_button_background.xml b/frameworks/base/packages/SystemUI/res/drawable/chipbar_end_button_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/chipbar_end_button_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/chipbar_end_button_background.xml
+@@ -21,7 +21,7 @@
+     <item android:id="@android:id/background">
+         <shape>
+             <solid android:color="@androidprv:color/materialColorPrimaryFixedDim"/>
+-            <corners android:radius="24dp" />
++            <corners android:radius="2dp" />
+         </shape>
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/clipboard_minimized_background.xml b/frameworks/base/packages/SystemUI/res/drawable/clipboard_minimized_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/clipboard_minimized_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/clipboard_minimized_background.xml
+@@ -19,5 +19,5 @@
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:shape="rectangle">
+     <solid android:color="?androidprv:attr/colorAccentSecondary"/>
+-    <corners android:radius="10dp"/>
++    <corners android:radius="2dp"/>
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/connected_display_dialog_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/connected_display_dialog_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/connected_display_dialog_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/connected_display_dialog_bg.xml
+@@ -17,7 +17,7 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+     <corners
+-        android:topLeftRadius="28dp"
+-        android:topRightRadius="28dp"/>
++        android:topLeftRadius="4dp"
++        android:topRightRadius="4dp"/>
+     <solid android:color="?android:attr/colorBackground" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/contextual_edu_dialog_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/contextual_edu_dialog_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/contextual_edu_dialog_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/contextual_edu_dialog_bg.xml
+@@ -18,7 +18,7 @@
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:insetBottom="@dimen/contextual_edu_dialog_elevation">
+     <shape>
+-        <corners android:radius="28dp" />
++        <corners android:radius="4dp" />
+         <solid android:color="@androidprv:color/materialColorTertiaryFixed" />
+     </shape>
+ </inset>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_bottom.xml b/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_bottom.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_bottom.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_bottom.xml
+@@ -19,5 +19,5 @@
+        android:shape="rectangle">
+     <solid android:color="@android:color/system_accent1_100"/>
+     <corners android:topLeftRadius="4dp" android:topRightRadius="4dp"
+-             android:bottomLeftRadius="12dp" android:bottomRightRadius="12dp"/>
++             android:bottomLeftRadius="2dp" android:bottomRightRadius="2dp"/>
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_top.xml b/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_top.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_top.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/grant_permissions_buttons_top.xml
+@@ -18,6 +18,6 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+     <solid android:color="@android:color/system_accent1_100"/>
+-    <corners android:topLeftRadius="12dp" android:topRightRadius="12dp"
++    <corners android:topLeftRadius="2dp" android:topRightRadius="2dp"
+              android:bottomLeftRadius="4dp" android:bottomRightRadius="4dp"/>
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_bg.xml
+@@ -18,7 +18,7 @@
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:shape="rectangle">
+     <corners
+-        android:bottomLeftRadius="28dp"
+-        android:bottomRightRadius="28dp"/>
++        android:bottomLeftRadius="4dp"
++        android:bottomRightRadius="4dp"/>
+     <solid android:color="@androidprv:color/materialColorSurfaceContainer" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_btn_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_btn_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_btn_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/immersive_cling_btn_bg.xml
+@@ -19,12 +19,12 @@
+         <item android:id="@android:id/mask">
+             <shape android:shape="rectangle">
+                 <solid android:color="@android:color/white" />
+-                <corners android:radius="28dp" />
++                <corners android:radius="2dp" />
+             </shape>
+         </item>
+         <item>
+             <shape android:shape="rectangle">
+-                <corners android:radius="28dp" />
++                <corners android:radius="2dp" />
+                 <solid android:color="?android:attr/colorAccent" />
+             </shape>
+         </item>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/kg_user_switcher_rounded_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/kg_user_switcher_rounded_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/kg_user_switcher_rounded_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/kg_user_switcher_rounded_bg.xml
+@@ -26,7 +26,7 @@
+                 android:bottom="8dp"
+                 android:top="8dp" />
+ 
+-            <corners android:radius="48dp" />
++            <corners android:radius="2dp" />
+         </shape>
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/ksh_key_item_background.xml b/frameworks/base/packages/SystemUI/res/drawable/ksh_key_item_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/ksh_key_item_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/ksh_key_item_background.xml
+@@ -17,5 +17,5 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shape="rectangle">
+     <solid android:color="@color/ksh_key_item_background" />
+-    <corners android:radius="8dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_background.xml b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_background.xml
+@@ -17,6 +17,6 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+     <corners
+-        android:radius="28dp"/>
++        android:radius="4dp"/>
+     <solid android:color="@color/media_dialog_background" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_button_ripple.xml b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_button_ripple.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_button_ripple.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_button_ripple.xml
+@@ -18,7 +18,7 @@
+     <item android:id="@android:id/mask">
+         <shape android:shape="rectangle">
+             <solid android:color="@android:color/white" />
+-            <corners android:radius="24dp" />
++            <corners android:radius="4dp" />
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_fixed_volume_background.xml b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_fixed_volume_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_fixed_volume_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/media_output_dialog_item_fixed_volume_background.xml
+@@ -15,6 +15,6 @@
+   -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-    <corners android:radius="20dp" />
++    <corners android:radius="4dp" />
+     <solid android:color="@color/media_dialog_primary" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/notif_footer_btn_background.xml b/frameworks/base/packages/SystemUI/res/drawable/notif_footer_btn_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/notif_footer_btn_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/notif_footer_btn_background.xml
+@@ -22,7 +22,7 @@
+             android:insetBottom="4dp"
+             android:insetTop="4dp">
+             <shape android:shape="rectangle">
+-                <corners android:radius="20dp" />
++                <corners android:radius="2dp" />
+                 <padding
+                     android:left="20dp"
+                     android:right="20dp" />
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_feature_toggle_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_feature_toggle_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_feature_toggle_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_feature_toggle_bg.xml
+@@ -22,5 +22,5 @@
+     <solid
+         android:color="@androidprv:color/materialColorSecondaryContainer" />
+ 
+-    <corners android:radius="20dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_selected.xml b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_selected.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_selected.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_selected.xml
+@@ -21,5 +21,5 @@
+ 
+     <stroke android:width="1dp" android:color="@androidprv:color/materialColorOutline"  />
+ 
+-    <corners android:radius="28dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_unselected.xml b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_unselected.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_unselected.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/notification_2025_guts_priority_button_bg_unselected.xml
+@@ -21,5 +21,5 @@
+ 
+     <stroke android:width="1dp" android:color="@androidprv:color/materialColorOutlineVariant"  />
+ 
+-    <corners android:radius="16dp" />
++    <corners android:radius="2dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/notification_guts_promoted_explain_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/notification_guts_promoted_explain_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/notification_guts_promoted_explain_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/notification_guts_promoted_explain_bg.xml
+@@ -21,5 +21,5 @@
+ 
+     <stroke android:width="1dp" android:color="@androidprv:color/materialColorOutline"  />
+ 
+-    <corners android:radius="28dp" />
++    <corners android:radius="4dp" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/overlay_border.xml b/frameworks/base/packages/SystemUI/res/drawable/overlay_border.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/overlay_border.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/overlay_border.xml
+@@ -19,5 +19,5 @@
+     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:shape="rectangle">
+     <solid android:color="@androidprv:color/materialColorSurfaceBright"/>
+-    <corners android:radius="16dp"/>
++    <corners android:radius="4dp"/>
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/overlay_button_background.xml b/frameworks/base/packages/SystemUI/res/drawable/overlay_button_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/overlay_button_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/overlay_button_background.xml
+@@ -22,7 +22,7 @@
+         <inset android:insetTop="4dp" android:insetBottom="4dp">
+             <shape android:shape="rectangle">
+                 <solid android:color="#fff"/>
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+                 <size android:height="40dp"/>
+             </shape>
+         </inset>
+@@ -31,7 +31,7 @@
+         <inset android:insetTop="4dp" android:insetBottom="4dp">
+             <shape android:shape="rectangle">
+                 <solid android:color="#000"/>
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+                 <size android:height="40dp"/>
+             </shape>
+         </inset>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/overlay_button_outline.xml b/frameworks/base/packages/SystemUI/res/drawable/overlay_button_outline.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/overlay_button_outline.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/overlay_button_outline.xml
+@@ -23,7 +23,7 @@
+             <shape android:shape="rectangle">
+                 <solid android:color="@android:color/transparent" />
+                 <stroke android:width="1dp" android:color="#fff"/>
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+                 <size android:height="40dp"/>
+             </shape>
+         </inset>
+@@ -32,7 +32,7 @@
+         <inset android:insetTop="4dp" android:insetBottom="4dp">
+             <shape android:shape="rectangle">
+                 <solid android:color="#000"/>
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+                 <size android:height="40dp"/>
+             </shape>
+         </inset>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/overlay_preview_background.xml b/frameworks/base/packages/SystemUI/res/drawable/overlay_preview_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/overlay_preview_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/overlay_preview_background.xml
+@@ -18,5 +18,5 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+     <!-- preview radius should be equal to [overlay border radius - overlay border width] -->
+-    <corners android:radius="12dp"/>
++    <corners android:radius="2dp"/>
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_customize_tile_decoration.xml
+@@ -15,6 +15,6 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="?android:attr/colorBackground"/>
+-    <corners android:topLeftRadius="20dp"
+-             android:topRightRadius="20dp" />
++    <corners android:topLeftRadius="2dp"
++             android:topRightRadius="2dp" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_dialog_btn_filled_large.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_dialog_btn_filled_large.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_dialog_btn_filled_large.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_dialog_btn_filled_large.xml
+@@ -20,12 +20,12 @@
+     <item android:id="@android:id/mask">
+         <shape android:shape="rectangle">
+             <solid android:color="@android:color/white"/>
+-            <corners android:radius="18dp"/>
++            <corners android:radius="4dp"/>
+         </shape>
+     </item>
+     <item>
+         <shape android:shape="rectangle">
+-            <corners android:radius="18dp"/>
++            <corners android:radius="4dp"/>
+             <solid android:color="@color/qs_dialog_btn_filled_large_background"/>
+         </shape>
+     </item>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_media_bordered_button.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_media_bordered_button.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_media_bordered_button.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_media_bordered_button.xml
+@@ -22,7 +22,7 @@
+                 android:width="@dimen/qs_media_button_stroke_width"
+                 android:color="@android:color/system_outline_dark" />
+             <solid android:color="@color/media_outlined_button_background" />
+-            <corners android:radius="24dp"/>
++            <corners android:radius="2dp"/>
+             <padding
+                 android:left="8dp"
+                 android:right="8dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_media_outline_button.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_media_outline_button.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_media_outline_button.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_media_outline_button.xml
+@@ -20,7 +20,7 @@
+         <stroke
+             android:color="?androidprv:attr/colorAccentPrimaryVariant"
+             android:width="1dp"/>
+-        <corners android:radius="24dp"/>
++        <corners android:radius="2dp"/>
+         <padding
+             android:left="16dp"
+             android:right="16dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_media_seamless_background.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_media_seamless_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_media_seamless_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_media_seamless_background.xml
+@@ -19,7 +19,7 @@
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+             <solid android:color="@color/media_seamless_border" />
+-            <corners android:radius="24dp"/>
++            <corners android:radius="2dp"/>
+             <padding
+                 android:left="8dp"
+                 android:right="8dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_media_solid_button.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_media_solid_button.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_media_solid_button.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_media_solid_button.xml
+@@ -18,7 +18,7 @@
+         xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+         android:shape="rectangle">
+         <solid android:color="?androidprv:attr/colorAccentPrimaryVariant" />
+-        <corners android:radius="24dp"/>
++        <corners android:radius="2dp"/>
+         <padding
+             android:left="16dp"
+             android:right="16dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/qs_tile_focused_background.xml b/frameworks/base/packages/SystemUI/res/drawable/qs_tile_focused_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/qs_tile_focused_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/qs_tile_focused_background.xml
+@@ -18,7 +18,7 @@
+     android:inset="-5dp">
+     <shape xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+         android:shape="rectangle">
+-        <corners android:radius="30dp" />
++        <corners android:radius="2dp" />
+         <stroke
+             android:width="3dp"
+             android:color="@androidprv:color/materialColorSecondaryFixed" />
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/recents_onboarding_toast_rounded_background.xml b/frameworks/base/packages/SystemUI/res/drawable/recents_onboarding_toast_rounded_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/recents_onboarding_toast_rounded_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/recents_onboarding_toast_rounded_background.xml
+@@ -15,5 +15,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+     <solid android:color="?android:attr/colorAccent" />
+-    <corners android:radius="8dp" />
++    <corners android:radius="2dp" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/remote_input_view_text_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/remote_input_view_text_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/remote_input_view_text_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/remote_input_view_text_bg.xml
+@@ -27,6 +27,6 @@
+         android:right="12dp"
+         android:top="0dp"/>
+ 
+-    <corners android:radius="24dp" />
++    <corners android:radius="2dp" />
+ 
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/ripple_drawable_20dp.xml b/frameworks/base/packages/SystemUI/res/drawable/ripple_drawable_20dp.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/ripple_drawable_20dp.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/ripple_drawable_20dp.xml
+@@ -14,5 +14,5 @@
+      limitations under the License.
+ -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:radius="20dp"
++    android:radius="2dp"
+     android:color="?android:attr/colorControlHighlight" />
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/rounded_corners.xml b/frameworks/base/packages/SystemUI/res/drawable/rounded_corners.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/rounded_corners.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/rounded_corners.xml
+@@ -17,5 +17,5 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+     <solid android:color="#202124"/>
+-    <corners android:radius="10dp"/>
++    <corners android:radius="2dp"/>
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/rounded_ripple.xml b/frameworks/base/packages/SystemUI/res/drawable/rounded_ripple.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/rounded_ripple.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/rounded_ripple.xml
+@@ -18,13 +18,13 @@
+     <item android:id="@android:id/mask">
+         <shape xmlns:android="http://schemas.android.com/apk/res/android">
+             <solid android:color="#FFFFFFFF"/>
+-            <corners android:radius="8dp"/>
++            <corners android:radius="2dp"/>
+         </shape>
+     </item>
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+             <solid android:color="?android:attr/colorBackgroundFloating"/>
+-            <corners android:radius="8dp"/>
++            <corners android:radius="2dp"/>
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/scorecard.xml b/frameworks/base/packages/SystemUI/res/drawable/scorecard.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/scorecard.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/scorecard.xml
+@@ -4,7 +4,7 @@
+     android:shape="rectangle"
+     >
+     <corners
+-        android:radius="8dp" />
++        android:radius="2dp" />
+     <solid
+         android:color="#ffffffff" />
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/screenrecord_button_background_solid.xml b/frameworks/base/packages/SystemUI/res/drawable/screenrecord_button_background_solid.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/screenrecord_button_background_solid.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/screenrecord_button_background_solid.xml
+@@ -17,7 +17,7 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+        android:shape="rectangle">
+-    <corners android:radius="24dp"/>
++    <corners android:radius="2dp"/>
+     <padding
+         android:left="16dp"
+         android:right="16dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/screenrecord_spinner_background.xml b/frameworks/base/packages/SystemUI/res/drawable/screenrecord_spinner_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/screenrecord_spinner_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/screenrecord_spinner_background.xml
+@@ -18,6 +18,6 @@
+         xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+         android:shape="rectangle"
+         android:padding="12dp">
+-    <corners android:radius="24dp"/>
++    <corners android:radius="2dp"/>
+     <solid android:color="?androidprv:attr/colorAccentSecondary" />
+ </shape>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/screenshot_edit_background.xml b/frameworks/base/packages/SystemUI/res/drawable/screenshot_edit_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/screenshot_edit_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/screenshot_edit_background.xml
+@@ -21,7 +21,7 @@
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+             <solid android:color="@androidprv:color/materialColorSecondaryFixedDim"/>
+-            <corners android:radius="16dp"/>
++            <corners android:radius="4dp"/>
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_background.xml b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_background.xml
+@@ -21,7 +21,7 @@
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+             <solid android:color="@androidprv:color/materialColorSecondary"/>
+-            <corners android:radius="10000dp"/>  <!-- fully-rounded radius -->
++            <corners android:radius="2dp"/>  <!-- fully-rounded radius -->
+         </shape>
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_container_background.xml b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_container_background.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_container_background.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_chip_container_background.xml
+@@ -22,6 +22,6 @@
+         xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+         android:shape="rectangle">
+         <solid android:color="@androidprv:color/materialColorSurfaceBright"/>
+-        <corners android:radius="10000dp"/>  <!-- fully-rounded radius -->
++        <corners android:radius="2dp"/>  <!-- fully-rounded radius -->
+     </shape>
+ </inset>
+\ No newline at end of file
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_container_clipping_shape.xml b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_container_clipping_shape.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/shelf_action_container_clipping_shape.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/shelf_action_container_clipping_shape.xml
+@@ -19,5 +19,5 @@
+     android:shape="rectangle">
+     <!-- We don't actually draw anything, just expressing the shape for clipping. -->
+     <solid android:color="#0000"/>
+-    <corners android:radius="10000dp"/>  <!-- fully-rounded radius -->
++    <corners android:radius="2dp"/>  <!-- fully-rounded radius -->
+ </shape>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/user_switcher_fullscreen_button_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/user_switcher_fullscreen_button_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/user_switcher_fullscreen_button_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/user_switcher_fullscreen_button_bg.xml
+@@ -22,12 +22,12 @@
+         <item android:id="@android:id/mask">
+             <shape android:shape="rectangle">
+                 <solid android:color="@android:color/white"/>
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+             </shape>
+         </item>
+         <item>
+             <shape android:shape="rectangle">
+-                <corners android:radius="20dp"/>
++                <corners android:radius="2dp"/>
+                 <solid android:color="@android:color/transparent"/>
+                 <stroke android:color="?androidprv:attr/colorAccentPrimaryVariant"
+                     android:width="1dp"
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/wallet_action_button_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/wallet_action_button_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/wallet_action_button_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/wallet_action_button_bg.xml
+@@ -22,7 +22,7 @@
+             android:width="1dp"
+             android:color="?androidprv:attr/colorAccentPrimary"/>
+         <solid android:color="?androidprv:attr/colorAccentPrimary"/>
+-        <corners android:radius="24dp"/>
++        <corners android:radius="2dp"/>
+         </shape>
+     </item>
+ </selector>
+diff --git a/frameworks/base/packages/SystemUI/res/drawable/wallet_app_button_bg.xml b/frameworks/base/packages/SystemUI/res/drawable/wallet_app_button_bg.xml
+--- a/frameworks/base/packages/SystemUI/res/drawable/wallet_app_button_bg.xml
++++ b/frameworks/base/packages/SystemUI/res/drawable/wallet_app_button_bg.xml
+@@ -20,7 +20,7 @@
+         <shape android:shape="rectangle">
+             <stroke android:width="1dp" android:color="?androidprv:attr/colorAccentSecondary"/>
+             <solid android:color="@android:color/transparent"/>
+-            <corners android:radius="24dp"/>
++            <corners android:radius="2dp"/>
+         </shape>
+     </item>
+ </selector>
+diff --git a/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_item_lite.xml b/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_item_lite.xml
+--- a/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_item_lite.xml
++++ b/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_item_lite.xml
+@@ -15,32 +15,30 @@
+ -->
+ <com.android.systemui.globalactions.GlobalActionsItem
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+     android:layout_width="match_parent"
+-    android:layout_weight="1"
+     android:layout_height="wrap_content"
++    android:background="@drawable/bramble_foot_button"
++    android:focusable="true"
+     android:gravity="center"
+-    android:layout_gravity="center"
+     android:orientation="vertical"
+-    android:stateListAnimator="@anim/control_state_list_animator">
+-        <ImageView
+-            android:id="@*android:id/icon"
+-            android:layout_width="@dimen/global_actions_button_size"
+-            android:layout_height="@dimen/global_actions_button_size"
+-            android:layout_marginBottom="@dimen/global_actions_grid_container_bottom_margin"
+-            android:padding="@dimen/global_actions_button_padding"
+-            android:scaleType="centerInside"
+-            android:tint="@androidprv:color/materialColorOnSurface"
+-            android:background="@drawable/global_actions_lite_button"/>
+-        <TextView
+-            android:id="@*android:id/message"
+-            android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:ellipsize="marquee"
+-            android:marqueeRepeatLimit="marquee_forever"
+-            android:singleLine="true"
+-            android:textSize="14sp"
+-            android:gravity="center"
+-            android:textColor="@androidprv:color/materialColorOnSurface"
+-            android:textAppearance="?android:attr/textAppearanceSmall" />
++    android:paddingTop="10dp"
++    android:paddingBottom="12dp">
++    <ImageView
++        android:id="@*android:id/icon"
++        android:layout_width="26dp"
++        android:layout_height="26dp"
++        android:layout_marginBottom="5dp"
++        android:scaleType="centerInside"
++        android:tint="@android:color/white" />
++    <TextView
++        android:id="@*android:id/message"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:ellipsize="marquee"
++        android:fontFamily="@font/open_sans_regular"
++        android:gravity="center"
++        android:marqueeRepeatLimit="marquee_forever"
++        android:singleLine="true"
++        android:textColor="@android:color/white"
++        android:textSize="12.5sp" />
+ </com.android.systemui.globalactions.GlobalActionsItem>
+diff --git a/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_lite.xml b/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_lite.xml
+--- a/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_lite.xml
++++ b/frameworks/base/packages/SystemUI/res/layout/global_actions_grid_lite.xml
+@@ -18,44 +18,35 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/global_actions_container"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    android:clipChildren="false"
+-    android:gravity="center"
+-    android:layout_gravity="center">
++    android:layout_height="match_parent">
+   <com.android.systemui.globalactions.GlobalActionsLayoutLite
+       android:id="@id/global_actions_view"
+-      android:layout_width="wrap_content"
+-      android:layout_height="wrap_content"
++      android:layout_width="0dp"
++      android:layout_height="0dp"
++      android:background="#E6000000"
+       android:orientation="vertical"
+-      android:clipChildren="false"
+-      android:clipToPadding="false"
+       app:layout_constraintBottom_toBottomOf="parent"
+-      app:layout_constraintTop_toTopOf="parent"
+-      app:layout_constraintStart_toStartOf="parent"
+       app:layout_constraintEnd_toEndOf="parent"
+-      android:layout_weight="1">
+-    <com.android.systemui.common.ui.view.LaunchableConstraintLayout
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:id="@android:id/list"
++      app:layout_constraintStart_toStartOf="parent"
++      app:layout_constraintTop_toTopOf="parent">
++    <TextView
++        android:id="@+id/bramble_power_text"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:fontFamily="@font/open_sans_light"
+         android:gravity="center"
+-        android:translationZ="@dimen/global_actions_translate"
+-        android:orientation="horizontal"
+-        android:background="@drawable/global_actions_lite_background"
+-        android:padding="@dimen/global_actions_lite_padding"
+-        android:layoutDirection="ltr">
+-      <androidx.constraintlayout.helper.widget.Flow
+-          android:id="@+id/list_flow"
+-          android:layout_width="match_parent"
+-          android:layout_height="wrap_content"
+-          app:layout_constraintStart_toStartOf="parent"
+-          app:layout_constraintEnd_toEndOf="parent"
+-          app:layout_constraintTop_toTopOf="parent"
+-          app:flow_wrapMode="chain"
+-          app:flow_maxElementsWrap="2"
+-          app:flow_horizontalGap="@dimen/global_actions_lite_padding"
+-          app:flow_verticalGap="@dimen/global_actions_lite_padding"
+-          app:flow_horizontalStyle="packed"/>
+-    </com.android.systemui.common.ui.view.LaunchableConstraintLayout>
++        android:paddingTop="40dp"
++        android:paddingStart="70dp"
++        android:paddingEnd="70dp"
++        android:text="@string/bramble_power_hold"
++        android:textColor="@android:color/white"
++        android:textSize="21sp" />
++    <ca.itsraiden.bramble.PowerRow
++        android:id="@android:id/list"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layoutDirection="ltr"
++        android:paddingBottom="10dp" />
+   </com.android.systemui.globalactions.GlobalActionsLayoutLite>
+ </androidx.constraintlayout.widget.ConstraintLayout>
+diff --git a/frameworks/base/packages/SystemUI/res/layout/global_actions_power_dialog_flow.xml b/frameworks/base/packages/SystemUI/res/layout/global_actions_power_dialog_flow.xml
+--- a/frameworks/base/packages/SystemUI/res/layout/global_actions_power_dialog_flow.xml
++++ b/frameworks/base/packages/SystemUI/res/layout/global_actions_power_dialog_flow.xml
+@@ -13,26 +13,28 @@
+      See the License for the specific language governing permissions and
+      limitations under the License.
+ -->
+-<androidx.constraintlayout.widget.ConstraintLayout
++<LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/power_actions_container"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:gravity="center"
+-    android:background="@drawable/global_actions_lite_background"
+-    android:padding="@dimen/global_actions_lite_padding">
+-
+-    <androidx.constraintlayout.helper.widget.Flow
++    android:background="#FF000000"
++    android:orientation="vertical">
++    <TextView
++        android:id="@+id/bramble_power_text"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:fontFamily="@font/open_sans_light"
++        android:gravity="center"
++        android:paddingTop="40dp"
++        android:paddingStart="70dp"
++        android:paddingEnd="70dp"
++        android:textColor="@android:color/white"
++        android:textSize="21sp" />
++    <ca.itsraiden.bramble.PowerRow
+         android:id="@+id/power_flow"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        app:layout_constraintStart_toStartOf="parent"
+-        app:layout_constraintEnd_toEndOf="parent"
+-        app:layout_constraintTop_toTopOf="parent"
+-        app:flow_wrapMode="chain"
+-        app:flow_maxElementsWrap="2"
+-        app:flow_horizontalGap="@dimen/global_actions_lite_padding"
+-        app:flow_verticalGap="@dimen/global_actions_lite_padding"
+-        app:flow_horizontalStyle="packed"/>
+-</androidx.constraintlayout.widget.ConstraintLayout>
++        android:layoutDirection="ltr" />
++</LinearLayout>
+diff --git a/frameworks/base/packages/SystemUI/res/layout/privacy_dialog_item_v2.xml b/frameworks/base/packages/SystemUI/res/layout/privacy_dialog_item_v2.xml
+--- a/frameworks/base/packages/SystemUI/res/layout/privacy_dialog_item_v2.xml
++++ b/frameworks/base/packages/SystemUI/res/layout/privacy_dialog_item_v2.xml
+@@ -23,7 +23,7 @@
+     android:layout_marginTop="4dp"
+     android:layout_marginBottom="4dp"
+     android:foreground="?android:attr/selectableItemBackground"
+-    app:cardCornerRadius="28dp"
++    app:cardCornerRadius="4dp"
+     app:cardElevation="0dp"
+     app:cardBackgroundColor="@androidprv:color/materialColorSurfaceBright">
+     <LinearLayout
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java
+@@ -90,7 +90,6 @@
+ import android.view.IWindowManager;
+ import android.view.LayoutInflater;
+ import android.view.MotionEvent;
+-import android.view.Surface;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.view.Window;
+@@ -111,7 +110,6 @@
+ import androidx.lifecycle.LifecycleOwner;
+ import androidx.lifecycle.LifecycleRegistry;
+ 
+-import com.android.app.animation.Interpolators;
+ import com.android.internal.R;
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.internal.colorextraction.ColorExtractor;
+@@ -438,7 +436,9 @@
+             ControlsComponent controlsComponent,
+             Lazy<DisplayWindowPropertiesRepository> displayWindowPropertiesRepository,
+             PowerManager powerManager) {
+-        mContext = context;
++        // Laid out at the size the rest of BrambleOS is, and always white on black.
++        mContext = ca.itsraiden.bramble.Codes.room(context,
++                com.android.systemui.res.R.style.Theme_SystemUI);
+         mWindowManagerFuncs = windowManagerFuncs;
+         mAudioManager = audioManager;
+         mLockPatternUtils = lockPatternUtils;
+@@ -664,8 +664,8 @@
+      */
+     @VisibleForTesting
+     protected int getMaxShownPowerItems() {
+-        return mResources.getInteger(com.android.systemui.res.R.integer.power_menu_lite_max_columns)
+-                * mResources.getInteger(com.android.systemui.res.R.integer.power_menu_lite_max_rows);
++        // Two rows of BrambleOS's, with room left for Cancel.
++        return 11;
+     }
+ 
+     /**
+@@ -799,6 +799,12 @@
+             addedKeys.add(actionKey);
+         }
+ 
++        // The same order as BlackBerry 10 had: Lock, then Restart. Emergency goes last, out of the way of a hurried thumb.
++        if (!addedKeys.contains(GLOBAL_ACTION_KEY_LOCK)) {
++            addIfShouldShowAction(tempActions, new LockAction());
++        }
++        tempActions.sort(java.util.Comparator.comparingInt(GlobalActionsDialogLite::order));
++
+         for (int i = 0; i < restartActions.length; i++) {
+             String actionKey = restartActions[i];
+             if (addedRestartKeys.contains(actionKey)) {
+@@ -839,6 +845,14 @@
+         }
+     }
+ 
++    private static int order(Action action) {
++        if (action instanceof LockAction) return 0;
++        if (action instanceof LockDownAction) return 1;
++        if (action instanceof RestartAction) return 2;
++        if (action instanceof ShutDownAction) return 3;
++        return action instanceof EmergencyAction ? 5 : 4;
++    }
++
+     protected void onRefresh() {
+         // re-allocate actions between main and overflow lists
+         this.createActionItems();
+@@ -996,7 +1010,7 @@
+     @VisibleForTesting
+     protected final class PowerOptionsAction extends SinglePressAction {
+         private PowerOptionsAction() {
+-            super(com.android.systemui.res.R.drawable.ic_settings_power,
++            super(ca.itsraiden.bramble.system.R.drawable.i_power,
+                     R.string.global_action_power_options);
+         }
+ 
+@@ -1021,7 +1035,7 @@
+     @VisibleForTesting
+     final class ShutDownAction extends SinglePressAction implements LongPressAction {
+         ShutDownAction() {
+-            super(com.android.systemui.res.R.drawable.ic_global_actions_power_off,
++            super(ca.itsraiden.bramble.system.R.drawable.i_power,
+                     R.string.global_action_power_off);
+         }
+ 
+@@ -1113,9 +1127,7 @@
+     }
+ 
+     protected int getEmergencyIconColor(Context context) {
+-        return context.getResources().getColor(QsInCompose.isEnabled()
+-                ? com.android.systemui.res.R.color.global_actions_lite_emergency_icon_new_color
+-                : com.android.systemui.res.R.color.global_actions_lite_emergency_icon);
++        return 0xFFFF6B5E;
+     }
+ 
+     protected int getEmergencyBackgroundColor(Context context) {
+@@ -1140,7 +1152,7 @@
+     @VisibleForTesting
+     class EmergencyDialerAction extends EmergencyAction {
+         private EmergencyDialerAction() {
+-            super(com.android.systemui.res.R.drawable.ic_global_actions_emergency,
++            super(ca.itsraiden.bramble.system.R.drawable.i_phone,
+                     R.string.global_action_emergency);
+         }
+ 
+@@ -1171,7 +1183,7 @@
+     @VisibleForTesting
+     final class RestartAction extends SinglePressAction implements LongPressAction {
+         RestartAction() {
+-            super(com.android.systemui.res.R.drawable.ic_global_actions_restart,
++            super(ca.itsraiden.bramble.system.R.drawable.i_restart,
+                     shouldShowRestartSubmenu()
+                     ? com.android.systemui.res.R.string.global_action_restart_more
+                     : R.string.global_action_restart);
+@@ -1221,7 +1233,7 @@
+ 
+     private final class RestartSystemAction extends SinglePressAction implements LongPressAction {
+         public RestartSystemAction() {
+-            super(R.drawable.ic_restart,
++            super(ca.itsraiden.bramble.system.R.drawable.i_restart,
+                     com.android.systemui.res.R.string.global_action_restart_system);
+         }
+ 
+@@ -1252,7 +1264,7 @@
+ 
+     private final class RestartRecoveryAction extends SinglePressAction {
+         private RestartRecoveryAction() {
+-            super(com.android.systemui.res.R.drawable.ic_lock_restart_recovery,
++            super(ca.itsraiden.bramble.system.R.drawable.i_recovery,
+                     com.android.systemui.res.R.string.global_action_restart_recovery);
+         }
+ 
+@@ -1274,7 +1286,7 @@
+ 
+     private final class RestartBootloaderAction extends SinglePressAction {
+         private RestartBootloaderAction() {
+-            super(com.android.systemui.res.R.drawable.ic_lock_restart_bootloader,
++            super(ca.itsraiden.bramble.system.R.drawable.i_chip,
+                     com.android.systemui.res.R.string.global_action_restart_bootloader);
+         }
+ 
+@@ -1296,7 +1308,7 @@
+ 
+     private final class RestartFastbootAction extends SinglePressAction {
+         private RestartFastbootAction() {
+-            super(com.android.systemui.res.R.drawable.ic_lock_restart_fastboot,
++            super(ca.itsraiden.bramble.system.R.drawable.i_flash,
+                     com.android.systemui.res.R.string.global_action_restart_fastboot);
+         }
+ 
+@@ -1318,7 +1330,7 @@
+ 
+     private final class RestartDownloadAction extends SinglePressAction {
+         private RestartDownloadAction() {
+-            super(com.android.systemui.res.R.drawable.ic_lock_restart_bootloader,
++            super(ca.itsraiden.bramble.system.R.drawable.i_chip,
+                     com.android.systemui.res.R.string.global_action_restart_download);
+         }
+ 
+@@ -1627,7 +1639,7 @@
+     @VisibleForTesting
+     class LockDownAction extends SinglePressAction {
+         LockDownAction() {
+-            super(com.android.systemui.res.R.drawable.ic_global_actions_lockdown,
++            super(ca.itsraiden.bramble.system.R.drawable.i_lock,
+                     R.string.global_action_lockdown);
+         }
+ 
+@@ -1659,7 +1671,7 @@
+     @VisibleForTesting
+     class LockAction extends SinglePressAction {
+         LockAction() {
+-            super(com.android.systemui.res.R.drawable.ic_global_actions_lockdown,
++            super(ca.itsraiden.bramble.system.R.drawable.i_lock,
+                     R.string.global_action_unrestricted_lock);
+         }
+ 
+@@ -2391,15 +2403,6 @@
+             if (QsInCompose.isEnabled()) {
+                 int textAndIconColor = context.getColor(R.color.materialColorOnSurface);
+                 messageView.setTextColor(textAndIconColor);
+-                if (!isTv()) {
+-                    // On TV the background is a state list that highlights the focused item, so
+-                    // a single color tint would flatten it and hide the focus indication.
+-                    mIconView.setBackgroundTintList(
+-                            ColorStateList.valueOf(
+-                                    context.getColor(R.color.materialColorSurfaceContainerHighest)
+-                            )
+-                    );
+-                }
+                 mIconView.setImageTintList(ColorStateList.valueOf(textAndIconColor));
+             }
+ 
+@@ -3129,6 +3132,9 @@
+             });
+             mGlobalActionsLayout.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+             mGlobalActionsLayout.setRotationListener(this::onRotate);
++            if (mGlobalActionsLayout instanceof GlobalActionsLayoutLite lite) {
++                lite.setCancel(this::cancel);
++            }
+             mGlobalActionsLayout.setAdapter(mAdapter);
+             mContainer = findViewById(com.android.systemui.res.R.id.global_actions_container);
+             mContainer.setOnTouchListener((v, event) -> {
+@@ -3296,22 +3302,12 @@
+         private void startAnimation(boolean isEnter, @Nullable Runnable then) {
+             ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+ 
+-            // Note: these specs should be the same as in popup_enter_material and
+-            // popup_exit_material.
+-            float translationPx;
++            // BrambleOS: the whole screen goes dark, so there's nothing to slide.
+             Resources resources = getContext().getResources();
+-            if (isEnter) {
+-                translationPx = resources.getDimension(R.dimen.popup_enter_animation_from_y_delta);
+-                animator.setInterpolator(Interpolators.STANDARD);
+-                animator.setDuration(resources.getInteger(R.integer.config_activityDefaultDur));
+-            } else {
+-                translationPx = resources.getDimension(R.dimen.popup_exit_animation_to_y_delta);
+-                animator.setInterpolator(Interpolators.STANDARD_ACCELERATE);
+-                animator.setDuration(resources.getInteger(R.integer.config_activityShortDur));
+-            }
++            animator.setDuration(resources.getInteger(isEnter ? R.integer.config_activityDefaultDur
++                    : R.integer.config_activityShortDur));
+ 
+             Window window = getWindow();
+-            int rotation = window.getWindowManager().getDefaultDisplay().getRotation();
+ 
+             animator.addUpdateListener(valueAnimator -> {
+                 float progress = (float) valueAnimator.getAnimatedValue();
+@@ -3319,25 +3315,6 @@
+                 float alpha = isEnter ? progress : 1 - progress;
+                 mGlobalActionsLayout.setAlpha(alpha);
+                 window.setDimAmount(mWindowDimAmount * alpha);
+-
+-                // TODO(b/213872558): Support devices that don't have their power button on the
+-                // right.
+-                float translation =
+-                        isEnter ? translationPx * (1 - progress) : translationPx * progress;
+-                switch (rotation) {
+-                    case Surface.ROTATION_0:
+-                        mGlobalActionsLayout.setTranslationX(translation);
+-                        break;
+-                    case Surface.ROTATION_90:
+-                        mGlobalActionsLayout.setTranslationY(-translation);
+-                        break;
+-                    case Surface.ROTATION_180:
+-                        mGlobalActionsLayout.setTranslationX(-translation);
+-                        break;
+-                    case Surface.ROTATION_270:
+-                        mGlobalActionsLayout.setTranslationY(translation);
+-                        break;
+-                }
+             });
+ 
+             animator.addListener(new AnimatorListenerAdapter() {
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsLayoutLite.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsLayoutLite.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsLayoutLite.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsLayoutLite.java
+@@ -21,7 +21,6 @@
+ import android.view.View;
+ import android.view.ViewGroup;
+ 
+-import androidx.constraintlayout.helper.widget.Flow;
+ 
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.systemui.HardwareBgDrawable;
+@@ -34,7 +33,13 @@
+ 
+     public GlobalActionsLayoutLite(Context context, AttributeSet attrs) {
+         super(context, attrs);
+-        setOnClickListener(v -> { }); // Prevent parent onClickListener from triggering
++    }
++
++    private Runnable mCancel;
++
++    /** What BrambleOS's Cancel button does. */
++    void setCancel(Runnable cancel) {
++        mCancel = cancel;
+     }
+ 
+     @VisibleForTesting
+@@ -50,35 +55,11 @@
+     }
+ 
+     @Override
+-    public void onUpdateList() {
+-        super.onUpdateList();
+-        int nElementsWrap = getResources().getInteger(
+-                com.android.systemui.res.R.integer.power_menu_lite_max_columns);
+-        int nChildren = getListView().getChildCount() - 1; // don't count flow element
+-
+-        // Avoid having just one action on the last row if there are more than 2 columns because
+-        // it looks unbalanced. Instead, bring the column size down to balance better.
+-        if (nChildren == nElementsWrap + 1 && nElementsWrap > 2) {
+-            nElementsWrap -= 1;
+-        }
+-        Flow flow = findViewById(R.id.list_flow);
+-        flow.setMaxElementsWrap(nElementsWrap);
+-    }
+-
+-    @Override
+-    protected void addToListView(View v, boolean reverse) {
+-        super.addToListView(v, reverse);
+-        Flow flow = findViewById(R.id.list_flow);
+-        flow.addView(v);
+-    }
+-
+-    @Override
+     protected void removeAllListViews() {
+-        View flow = findViewById(R.id.list_flow);
+         super.removeAllListViews();
+-
+-        // Add flow element back after clearing the list view
+-        super.addToListView(flow, false);
++        if (mCancel != null) addToListView(GlobalActionsPowerDialog.button(getContext(),
++                ca.itsraiden.bramble.system.R.drawable.i_cancel,
++                getContext().getString(android.R.string.cancel), getListView(), mCancel), false);
+     }
+ 
+     @Override
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsPowerDialog.java
+@@ -18,60 +18,59 @@
+ import android.annotation.NonNull;
+ import android.app.Dialog;
+ import android.content.Context;
+-import android.content.res.Resources;
+ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.view.Window;
+ import android.view.WindowManager;
++import android.widget.ImageView;
+ import android.widget.ListAdapter;
+-
+-import androidx.constraintlayout.helper.widget.Flow;
++import android.widget.TextView;
+ 
+ /**
+  * Creates a customized Dialog for displaying the Shut Down and Restart actions.
+  */
+ public class GlobalActionsPowerDialog {
+ 
++    /** One more button, next to what Android has in its menu. */
++    static View button(Context context, int icon, CharSequence text, ViewGroup parent, Runnable run) {
++        View v = LayoutInflater.from(context).inflate(
++                com.android.systemui.res.R.layout.global_actions_grid_item_lite, parent, false);
++        ((ImageView) v.findViewById(com.android.internal.R.id.icon)).setImageResource(icon);
++        ((TextView) v.findViewById(com.android.internal.R.id.message)).setText(text);
++        v.setOnClickListener(x -> run.run());
++        return v;
++    }
++
+     /**
+-     * Create a dialog for displaying Shut Down and Restart actions.
++     * Create a dialog for displaying Shut Down and Restart actions. It covers the whole screen, like the menu before it.
+      */
+     public static Dialog create(@NonNull Context context, ListAdapter adapter) {
+-        ViewGroup listView = (ViewGroup) LayoutInflater.from(context).inflate(
++        View all = LayoutInflater.from(context).inflate(
+                 com.android.systemui.res.R.layout.global_actions_power_dialog_flow, null);
+-
+-        Flow flow = listView.findViewById(com.android.systemui.res.R.id.power_flow);
+-
++        ViewGroup row = all.findViewById(com.android.systemui.res.R.id.power_flow);
++        Dialog dialog = new Dialog(context,
++                com.android.systemui.res.R.style.Theme_SystemUI_Dialog_GlobalActionsLite);
++
++        row.addView(button(context, ca.itsraiden.bramble.system.R.drawable.i_back,
++                context.getString(ca.itsraiden.bramble.system.R.string.bramble_power_back), row,
++                dialog::dismiss));
+         for (int i = 0; i < adapter.getCount(); i++) {
+-            View action = adapter.getView(i, null, listView);
+-            action.setId(View.generateViewId());
+-            listView.addView(action);
+-            flow.addView(action);
++            row.addView(adapter.getView(i, null, row));
+         }
+-
+-        Resources res = context.getResources();
+-
+-        int nElementsWrap = res.getInteger(
+-                com.android.systemui.res.R.integer.power_menu_lite_max_columns);
+-        int nChildren = listView.getChildCount() - 1; // don't count flow element
+-
+-        // Avoid having just one action on the last row if there are more than 2 columns because
+-        // it looks unbalanced. Instead, bring the column size down to balance better.
+-        if (nChildren == nElementsWrap + 1 && nElementsWrap > 2) {
+-            nElementsWrap -= 1;
++        TextView title = all.findViewById(com.android.systemui.res.R.id.bramble_power_text);
++        if (adapter instanceof GlobalActionsDialogLite.MyRestartOptionsAdapter) {
++            title.setText(ca.itsraiden.bramble.system.R.string.bramble_power_restart);
+         }
+-        flow.setMaxElementsWrap(nElementsWrap);
++        all.setOnClickListener(v -> dialog.dismiss());
+ 
+-        Dialog dialog = new Dialog(context);
+         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+-        dialog.setContentView(listView);
++        dialog.setContentView(all);
+ 
+         Window window = dialog.getWindow();
+         window.setType(WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY);
+         window.setTitle(""); // prevent Talkback from speaking first item name twice
+-        window.setBackgroundDrawable(res.getDrawable(
+-                com.android.systemui.res.R.drawable.global_actions_lite_background,
+-                context.getTheme()));
++        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+ 
+         return dialog;
+diff --git a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+--- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -350,6 +350,9 @@
+     // The config value can be overridden using Settings.Global.POWER_BUTTON_VERY_LONG_PRESS
+     static final int VERY_LONG_PRESS_POWER_NOTHING = 0;
+     static final int VERY_LONG_PRESS_POWER_GLOBAL_ACTIONS = 1;
++    /** BrambleOS: turns the phone off, if the power menu came up earlier in the same press. */
++    static final int VERY_LONG_PRESS_POWER_SHUT_OFF = 2;
++    private boolean mPowerMenuInThisPress;
+ 
+     // must match: config_doublePressOnPowerBehavior in config.xml
+     // The config value can be overridden using Settings.Global.POWER_BUTTON_DOUBLE_PRESS and/or
+@@ -1271,6 +1274,7 @@
+     }
+ 
+     private void finishPowerKeyPress() {
++        mPowerMenuInThisPress = false;
+         mPowerKeyHandled = false;
+         if (mPowerKeyWakeLock.isHeld()) {
+             mPowerKeyWakeLock.release();
+@@ -1657,6 +1661,7 @@
+                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS_POWER_BUTTON,
+                         "Power - Long Press - Global Actions");
+                 showGlobalActions();
++                mPowerMenuInThisPress = true;
+                 break;
+             case LONG_PRESS_POWER_SHUT_OFF:
+             case LONG_PRESS_POWER_SHUT_OFF_NO_CONFIRM:
+@@ -1721,6 +1726,15 @@
+                         "Power - Very Long Press - Show Global Actions");
+                 showGlobalActions();
+                 break;
++            case VERY_LONG_PRESS_POWER_SHUT_OFF:
++                if (!mPowerMenuInThisPress || ActivityManager.isUserAMonkey()) {
++                    break;
++                }
++                mPowerKeyHandled = true;
++                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS_POWER_BUTTON,
++                        "Power - Very Long Press - Shut Off");
++                mWindowManagerFuncs.shutdown(false /* confirm */);
++                break;
+         }
+     }
+ 
+@@ -7589,6 +7603,8 @@
+                 return "VERY_LONG_PRESS_POWER_NOTHING";
+             case VERY_LONG_PRESS_POWER_GLOBAL_ACTIONS:
+                 return "VERY_LONG_PRESS_POWER_GLOBAL_ACTIONS";
++            case VERY_LONG_PRESS_POWER_SHUT_OFF:
++                return "VERY_LONG_PRESS_POWER_SHUT_OFF";
+             default:
+                 return Integer.toString(behavior);
+         }

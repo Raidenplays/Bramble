@@ -18,4 +18,6 @@
     <!-- A Classic's status bar: 40 pixels on the same 720 pixel screen. -->
     <dimen name="status_bar_height_default">29dp</dimen>
     <dimen name="status_bar_height_portrait">29dp</dimen>
+    <!-- Holding Power brings up the menu, and holding on turns the phone off. See PhoneWindowManager. -->
+    <integer name="config_veryLongPressOnPowerBehavior">2</integer>
 </resources>
