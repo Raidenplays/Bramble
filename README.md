@@ -38,6 +38,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
 - **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.
 - Wi-Fi, Bluetooth, mobile data, location and battery saving switch directly.
+- **RCS without Google Messages** (experimental): a built-in client that authenticates with the SIM (GBA) to register for RCS, no Google app needed. Source and status in [open-rcs](https://github.com/Raidenplays/open-rcs).
 
 It works because a small overlay names Bramble as Android's app switcher, and Android gives the switcher the access it needs. Nothing in LineageOS is replaced, so taking it out puts everything back.
 
