@@ -51,6 +51,8 @@ object Powers {
     }
     @Suppress("DEPRECATION")
     fun isFront(c: Context, activity: String) = runCatching { c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.topActivity?.className == activity }.getOrDefault(false)
+    @Suppress("DEPRECATION")
+    fun homeInFront(c: Context) = runCatching { c.getSystemService(ActivityManager::class.java).getRunningTasks(1).firstOrNull()?.topActivity?.packageName == ME }.getOrDefault(false)
     /** Presses the menu key for the app in front. Only Android can do that, so it's asked to: see PocketKeyHooks in the ROM. */
     fun menuKey(c: Context) { attempt("menu key") { c.sendBroadcast(android.content.Intent("ca.itsraiden.bramble.MENU_KEY").setPackage("android").addFlags(android.content.Intent.FLAG_RECEIVER_REGISTERED_ONLY or android.content.Intent.FLAG_RECEIVER_FOREGROUND)) } }
 

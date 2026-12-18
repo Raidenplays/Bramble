@@ -9,7 +9,8 @@ import android.view.*
 /** A window of Bramble's over everything else. */
 internal fun over(name: String, focus: Boolean = false) = WindowManager.LayoutParams(MATCH, MATCH, LAYER,
     (if (focus) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-    PixelFormat.TRANSLUCENT).apply { title = name; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; setFitInsetsTypes(0) }
+    PixelFormat.TRANSLUCENT).apply { title = name; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; setFitInsetsTypes(0)
+        @Suppress("DEPRECATION") if (focus) softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE }
 internal const val LAYER = 2017 // TYPE_STATUS_BAR_SUB_PANEL
 
 /** What comes down from the top of the screen: quick settings, and the menu of the app in front. */

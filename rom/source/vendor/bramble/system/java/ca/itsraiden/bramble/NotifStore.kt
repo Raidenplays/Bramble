@@ -99,15 +99,38 @@ object NotifStore {
             priority = it.getStringSet("priority", null)?.toSet().orEmpty()
             read += it.getStringSet("read", null).orEmpty(); seen += it.getStringSet("seen", null).orEmpty()
         }
+        save()
     }
 
     fun listen(l: () -> Unit) { listeners += l }
     fun unlisten(l: () -> Unit) { listeners -= l }
     private fun changed() = listeners.toList().forEach { it() }
+    /** What has been read, seen, muted and put first, as it last stood. Safe to read from any thread. */
+    @Volatile var marks: Map<String, List<String>> = emptyMap(); private set
+    /** Hears about every mark made here, so another copy of the Hub can be told. See [HubLink]. */
+    var told: (op: String, what: List<String>) -> Unit = { _, _ -> }
     private fun save() {
+        marks = mapOf("read" to read.toList(), "seen" to seen.toList(), "mute" to muted.toList(), "first" to priority.toList())
         prefs?.edit()?.putStringSet("read", read.toSet())?.putStringSet("seen", seen.toSet())
             ?.putStringSet("muted", muted)?.putStringSet("priority", priority)?.apply()
     }
+    /** Makes a mark that was made somewhere else. */
+    fun hear(op: String, what: List<String>) {
+        val did = when (op) {
+            "read" -> read.addAll(what); "seen" -> seen.addAll(what)
+            "mute" -> { val o = muted; muted = o + what; muted != o }; "unmute" -> { val o = muted; muted = o - what.toSet(); muted != o }
+            "first" -> { val o = priority; priority = o + what; priority != o }; "unfirst" -> { val o = priority; priority = o - what.toSet(); priority != o }
+            else -> false
+        }
+        if (did) { save(); changed() }
+    }
+    /** Takes on the other copy's marks in place of these. */
+    fun take(m: Map<String, List<String>>) {
+        val r = m["read"].orEmpty().toSet(); val s = m["seen"].orEmpty().toSet(); val q = m["mute"].orEmpty().toSet(); val f = m["first"].orEmpty().toSet()
+        if (r == read && s == seen && q == muted && f == priority) return
+        read.clear(); read += r; seen.clear(); seen += s; muted = q; priority = f; save(); changed()
+    }
+    private fun mark(op: String, what: List<String>) { if (what.isNotEmpty()) { hear(op, what); told(op, what) } }
 
     fun reset(all: List<HubItem>) {
         items.clear(); all.forEach { items[it.key] = it }
@@ -138,11 +161,11 @@ object NotifStore {
     fun spark(pkg: String? = null) = visible().any { (pkg == null || it.pkg == pkg) && unread(it) && it.stamp !in seen }
     fun latest(pkg: String) = visible().firstOrNull { it.pkg == pkg && it.media != null } ?: visible().firstOrNull { it.pkg == pkg }
 
-    fun markSeen() { if (seen.addAll(items.values.map { it.stamp })) { save(); changed() } }
-    fun markRead(i: HubItem) { if (read.add(i.stamp)) { save(); changed() } }
-    fun markAllRead() { read += items.values.map { it.stamp }; save(); changed() }
-    fun toggleMute(pkg: String) { muted = if (pkg in muted) muted - pkg else muted + pkg; save(); changed() }
-    fun togglePriority(pkg: String) { priority = if (pkg in priority) priority - pkg else priority + pkg; save(); changed() }
+    fun markSeen() = mark("seen", items.values.map { it.stamp }.filter { it !in seen })
+    fun markRead(i: HubItem) { if (i.stamp !in read) mark("read", listOf(i.stamp)) }
+    fun markAllRead() = mark("read", items.values.map { it.stamp }.filter { it !in read })
+    fun toggleMute(pkg: String) = mark(if (pkg in muted) "unmute" else "mute", listOf(pkg))
+    fun togglePriority(pkg: String) = mark(if (pkg in priority) "unfirst" else "first", listOf(pkg))
 
     fun dismiss(i: HubItem) { if (i.clearable) { backend?.dismiss(i.key); drop(i.key) } }
     fun snooze(i: HubItem, ms: Long) { backend?.snooze(i.key, ms); drop(i.key) }

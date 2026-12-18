@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.app.Notification
 import android.content.Context
 import android.provider.Telephony

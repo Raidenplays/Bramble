@@ -68,6 +68,8 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
             <intent-filter><action android:name="ca.itsraiden.bramble.TOUR" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
         </activity>
+        <!-- For SystemUI only. -->
+        <provider android:name=".IconsForSystem" android:authorities="ca.itsraiden.bramble.icons" android:exported="true" android:permission="android.permission.STATUS_BAR_SERVICE" />
         <service android:name=".NotifService" android:exported="true" android:label="Bramble Hub"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>

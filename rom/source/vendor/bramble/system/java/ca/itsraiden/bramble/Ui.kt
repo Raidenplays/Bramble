@@ -124,7 +124,9 @@ interface HubHost {
     fun launch(pkg: String)
     fun appName(pkg: String): String
     fun appIcon(pkg: String): Drawable?
-    fun openNotificationAccess()
+    /** Whether notification access is on, or null where there's no such switch because the Hub is built in. */
+    fun access(): Boolean? = null
+    fun openNotificationAccess() {}
     fun search()
     /** A notification was just opened in its app. */
     fun opened() {}

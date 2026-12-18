@@ -1,6 +1,6 @@
-Subject: SystemUI: Bramble's volume popup, quick settings and app menus, built in
+Subject: SystemUI: Bramble's Hub, banners, volume popup, quick settings and app menus, built in
 
-Part of BrambleOS 1.2. Applies to LineageOS 23.2, frameworks/base 9267ac4a.
+Part of BrambleOS 1.2. Applies to LineageOS 23.2, frameworks/base 9267ac4a, after 0101.
 ---
 diff --git a/frameworks/base/packages/SystemUI/Android.bp b/frameworks/base/packages/SystemUI/Android.bp
 --- a/frameworks/base/packages/SystemUI/Android.bp
@@ -16,19 +16,24 @@ diff --git a/frameworks/base/packages/SystemUI/Android.bp b/frameworks/base/pack
 diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/base/packages/SystemUI/AndroidManifest.xml
 --- a/frameworks/base/packages/SystemUI/AndroidManifest.xml
 +++ b/frameworks/base/packages/SystemUI/AndroidManifest.xml
-@@ -426,6 +426,8 @@
+@@ -426,6 +426,13 @@
          tools:replace="android:appComponentFactory"
          android:appComponentFactory=".PhoneSystemUIAppComponentFactory"
          android:enableOnBackInvokedCallback="true">
 +        <!-- BrambleOS: what is built in here, so the launcher knows to leave it alone. -->
-+        <meta-data android:name="ca.itsraiden.bramble.parts" android:value="top volume" />
++        <meta-data android:name="ca.itsraiden.bramble.parts" android:value="top volume hub" />
++        <!-- BrambleOS: the home screen's page of the Hub asks here what has been read. -->
++        <provider android:name="ca.itsraiden.bramble.HubLink"
++            android:authorities="ca.itsraiden.bramble.hub"
++            android:exported="true"
++            android:permission="android.permission.STATUS_BAR_SERVICE" />
          <!-- Keep theme in sync with SystemUIApplication.onCreate().
               Setting the theme on the application does not affect views inflated by services.
               The application theme is set again from onCreate to take effect for those views. -->
-diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleTop.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleTop.java
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
 --- /dev/null
-+++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleTop.java
-@@ -0,0 +1,74 @@
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
+@@ -0,0 +1,153 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 ItsRaiden
 + * SPDX-License-Identifier: Apache-2.0
@@ -37,70 +42,149 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/
 +package com.android.systemui.bramble;
 +
 +import android.content.Context;
++import android.service.notification.NotificationListenerService.RankingMap;
++import android.service.notification.StatusBarNotification;
 +import android.util.Log;
 +
 +import com.android.systemui.CoreStartable;
 +import com.android.systemui.dagger.SysUISingleton;
 +import com.android.systemui.statusbar.CommandQueue;
++import com.android.systemui.statusbar.NotificationListener;
 +
-+import ca.itsraiden.bramble.TopEdge;
++import ca.itsraiden.bramble.NotifStore;
++import ca.itsraiden.bramble.SystemEdge;
++
++import java.util.Arrays;
++import java.util.Collections;
 +
 +import javax.inject.Inject;
 +
 +/**
-+ * Starts BrambleOS's quick settings and app menus with the rest of SystemUI, and has them answer whatever asks
-+ * Android for its notification shade or quick settings.
++ * Starts BrambleOS's Hub, banners, quick settings and app menus with the rest of SystemUI. It passes on the
++ * notifications SystemUI receives, and answers whatever asks Android for its shade or quick settings.
 + */
 +@SysUISingleton
-+public class BrambleTop implements CoreStartable, CommandQueue.Callbacks {
-+    private static final String TAG = "BrambleTop";
++public class BrambleEdge implements CoreStartable, CommandQueue.Callbacks,
++        NotificationListener.NotificationHandler, NotifStore.Backend {
++    private static final String TAG = "BrambleEdge";
 +
-+    private final CommandQueue mCommandQueue;
 +    private final Context mContext;
-+    private TopEdge mTop;
++    private final CommandQueue mCommandQueue;
++    private final NotificationListener mListener;
++    private SystemEdge mEdge;
 +
 +    @Inject
-+    public BrambleTop(Context context, CommandQueue commandQueue) {
-+        mCommandQueue = commandQueue;
++    public BrambleEdge(Context context, CommandQueue commandQueue, NotificationListener listener) {
 +        mContext = context;
++        mCommandQueue = commandQueue;
++        mListener = listener;
 +    }
 +
 +    @Override
 +    public void start() {
 +        try {
-+            mTop = new TopEdge(mContext);
-+            mTop.start();
++            mEdge = new SystemEdge(mContext);
++            mEdge.start();
 +        } catch (RuntimeException e) {
-+            // Without quick settings the phone still works. Without SystemUI it doesn't.
-+            Log.e(TAG, "Couldn't start quick settings", e);
++            // Android still shows its own banners then, and the phone still works. Without SystemUI it doesn't.
++            Log.e(TAG, "Couldn't start", e);
 +            return;
 +        }
 +        mCommandQueue.addCallback(this);
++        mListener.addNotificationHandler(this);
++        // In case SystemUI's listener was connected before this was added to it.
++        connect(false);
++    }
++
++    private void connect(boolean certain) {
++        StatusBarNotification[] now = null;
++        try {
++            now = mListener.getActiveNotifications();
++        } catch (RuntimeException e) {
++            Log.w(TAG, "Couldn't read what's there", e);
++        }
++        if (now != null || certain) {
++            mEdge.connect(this, now == null ? Collections.emptyList() : Arrays.asList(now),
++                    mListener.getCurrentRanking());
++        }
++    }
++
++    // NotificationHandler
++
++    @Override
++    public void onNotificationPosted(StatusBarNotification sbn, RankingMap rankingMap) {
++        try {
++            mEdge.posted(sbn, rankingMap);
++        } catch (RuntimeException e) {
++            // One odd notification from some app must not take SystemUI with it.
++            Log.e(TAG, "Couldn't take in " + sbn.getKey(), e);
++        }
 +    }
 +
 +    @Override
++    public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap) {
++        mEdge.removed(sbn);
++    }
++
++    @Override
++    public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap,
++            int reason) {
++        mEdge.removed(sbn);
++    }
++
++    @Override
++    public void onNotificationRankingUpdate(RankingMap rankingMap) {}
++
++    @Override
++    public void onNotificationsInitialized() {
++        connect(true);
++    }
++
++    // NotifStore.Backend
++
++    @Override
++    public void dismiss(String key) {
++        try {
++            mListener.cancelNotification(key);
++        } catch (RuntimeException e) {
++            Log.w(TAG, "dismiss", e);
++        }
++    }
++
++    @Override
++    public void snooze(String key, long ms) {
++        try {
++            mListener.snoozeNotification(key, ms);
++        } catch (RuntimeException e) {
++            Log.w(TAG, "snooze", e);
++        }
++    }
++
++    // CommandQueue.Callbacks
++
++    @Override
 +    public void animateExpandSettingsPanel(String subPanel) {
-+        mTop.openQuick();
++        mEdge.openQuick();
 +    }
 +
 +    @Override
 +    public void toggleQuickSettingsPanel() {
-+        mTop.toggleQuick();
++        mEdge.toggleQuick();
 +    }
 +
 +    @Override
 +    public void animateExpandNotificationsPanel() {
-+        mTop.openHub();
++        mEdge.openHub();
 +    }
 +
 +    @Override
 +    public void toggleNotificationsPanel() {
-+        mTop.openHub();
++        mEdge.toggleHub();
 +    }
 +
 +    @Override
 +    public void animateCollapsePanels(int flags, boolean force) {
-+        mTop.close();
++        mEdge.close();
 +    }
 +}
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleVolumeDialog.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleVolumeDialog.java
@@ -302,7 +386,7 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/S
  import com.android.systemui.back.domain.interactor.BackActionInteractor
  import com.android.systemui.biometrics.BiometricNotificationService
  import com.android.systemui.bouncer.domain.startable.BouncerStartable
-+import com.android.systemui.bramble.BrambleTop
++import com.android.systemui.bramble.BrambleEdge
  import com.android.systemui.clipboardoverlay.ClipboardListener
  import com.android.systemui.complication.ComplicationTypesUpdater
  import com.android.systemui.complication.DreamClockTimeComplication
@@ -310,15 +394,36 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/S
  @Deprecated("Do not add things to this file.")
  @Module()
  abstract class SystemUICoreStartableModule {
-+    /** BrambleOS's quick settings and app menus. */
++    /** BrambleOS's Hub, banners, quick settings and app menus. */
 +    @Binds
 +    @IntoMap
-+    @ClassKey(BrambleTop::class)
-+    abstract fun bindBrambleTop(top: BrambleTop): CoreStartable
++    @ClassKey(BrambleEdge::class)
++    abstract fun bindBrambleEdge(edge: BrambleEdge): CoreStartable
 +
      /** Inject into BiometricNotificationService */
      @Binds
      @IntoMap
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/CommandQueue.java
+@@ -628,14 +628,11 @@
+     }
+ 
+     /**
+-     * True while Bramble isn't running to show banners itself. It asks for the panels to be
+-     * disabled for as long as it is. Without this a crash could leave a call with nothing on screen.
++     * True until notifications are reaching BrambleOS's own banners and Hub. Without this, a problem there could
++     * leave a call with nothing on screen.
+      */
+     public boolean showsOwnBanners() {
+-        final int disabled1 = getDisabled1(mDisplayTracker.getDefaultDisplayId());
+-        final int disabled2 = getDisabled2(mDisplayTracker.getDefaultDisplayId());
+-        return (disabled1 & StatusBarManager.DISABLE_EXPAND) == 0
+-                && (disabled2 & StatusBarManager.DISABLE2_NOTIFICATION_SHADE) == 0;
++        return !ca.itsraiden.bramble.SystemEdge.getHasHub();
+     }
+ 
+     @Override
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java
 --- a/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dagger/VolumeModule.java

@@ -1,5 +1,6 @@
 package ca.itsraiden.bramble
 
+import ca.itsraiden.bramble.system.R
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Context
@@ -74,7 +75,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
         val shown = all.filter { here(it) && (only == 0 || only == 1 && NotifStore.unread(it) || only == 2 && it.pkg in NotifStore.priority) }
         title.text = when (val f = filter) { null -> arrayOf(NAME, "Unread", "Priority Hub")[only]; Kinds.PRIORITY -> "Priority Hub"; Kinds.BELLS -> "Notifications"; else -> host.appName(f) }
         list.removeAllViews(); order.clear()
-        if (!NotifService.allowed(context) && NotifStore.backend == null) { list.addView(setupCard()); return }
+        if (host.access() == false && NotifStore.backend == null) { list.addView(setupCard()); return }
         if (shown.isEmpty()) {
             list.gravity = Gravity.CENTER
             list.addView(context.label(if (only == 0) "You're all caught up" else "Nothing here", 18f, Ui.INK2, Ui.light).apply { gravity = Gravity.CENTER })
@@ -168,9 +169,9 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     private fun more() = host.menu(title.text.toString(), listOfNotNull(
         MenuItem(R.drawable.i_home, "Home") { host.leaveHub() },
         MenuItem(R.drawable.i_check, "Mark all read") { NotifStore.markAllRead() },
-        if (SystemFeed.now != null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
+        if (host.access() == null) null else MenuItem(R.drawable.i_settings, "Notification access") { host.openNotificationAccess() },
         if (!Powers.switcher(context)) null else MusicKeys.on(context).let { on -> MenuItem(R.drawable.i_volume, if (on) "Music shortcuts: on" else "Music shortcuts: off", on) { MusicKeys.set(context, !on) } },
-        MenuItem(R.drawable.i_open, "Take the tour") { host.start(Intent(context, TourActivity::class.java)) },
+        MenuItem(R.drawable.i_open, "Take the tour") { host.start(Intent("${Powers.ME}.TOUR").setPackage(Powers.ME)) },
         MenuItem(R.drawable.i_trash, "Clear all") { NotifStore.clear(order.toList()) }))
 
     private fun itemMenu(i: HubItem) {

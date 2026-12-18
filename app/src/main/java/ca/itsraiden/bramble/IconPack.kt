@@ -41,7 +41,9 @@ object IconPack {
     fun everywhere(c: Context) = prefs(c).getBoolean("everywhere", false)
     fun choose(c: Context, pkg: String) { prefs(c).edit().putString("pack", pkg).apply(); forget() }
     fun setEverywhere(c: Context, on: Boolean) { prefs(c).edit().putBoolean("everywhere", on).apply(); forget() }
-    @Synchronized fun forget() { pack = null; name = ""; version++ }
+    @Synchronized fun forget() { pack = null; name = ""; version++; changed() }
+    /** Someone outside this process has copies too. */
+    @Volatile var changed: () -> Unit = {}
 
     fun installed(c: Context): List<Pair<String, String>> = ACTIONS.flatMap { runCatching { c.packageManager.queryIntentActivities(Intent(it), 0) }.getOrDefault(emptyList()) }
         .distinctBy { it.activityInfo.packageName }.map { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(c.packageManager).toString() }.sortedBy { it.second.lowercase() }

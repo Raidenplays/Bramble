@@ -12,6 +12,7 @@ import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.TextUtils
 import android.util.Log
 import android.view.*
@@ -185,8 +186,10 @@ class VolumeBar(ctx: Context, private val set: (Int) -> Unit) : View(ctx) {
  * With nothing playing, holding a key still runs the volume up or down as usual.
  */
 object MusicKeys {
-    fun on(c: Context) = c.getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("music_keys", false)
-    fun set(c: Context, on: Boolean) { c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putBoolean("music_keys", on).apply(); apply(c) }
+    /** A system setting, since the Hub that has the switch runs in SystemUI and the launcher is who may listen to the keys. */
+    const val KEY = "bramble_music_keys"
+    fun on(c: Context) = when (runCatching { Settings.Secure.getInt(c.contentResolver, KEY, -1) }.getOrDefault(-1)) { 1 -> true; 0 -> false; else -> c.getSharedPreferences("home", Context.MODE_PRIVATE).getBoolean("music_keys", false) }
+    fun set(c: Context, on: Boolean) { c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putBoolean("music_keys", on).apply(); runCatching { Settings.Secure.putInt(c.contentResolver, KEY, if (on) 1 else 0) }; if (c.packageName == Powers.ME) apply(c) }
     fun apply(c: Context) { Powers.volumeHeld(c, if (on(c)) held(c) else null) }
     private var skipped = false
     fun held(c: Context, playing: () -> Boolean = { c.getSystemService(AudioManager::class.java).isMusicActive }): (KeyEvent) -> Unit {

@@ -115,15 +115,13 @@ open class LauncherActivity : Activity(), HubHost {
     private val wasAway get() = !hasWindowFocus()
 
     companion object {
-        const val FRAMES = "ca.itsraiden.bramble.FRAMES"
-        const val SEARCH = "ca.itsraiden.bramble.SEARCH"
-        const val HUB = "ca.itsraiden.bramble.HUB"
-        var inFront = false; private set
-        private var page = -1
+        const val FRAMES = Home.FRAMES; const val SEARCH = Home.SEARCH; const val HUB = Home.HUB
+        var inFront = false; private set(v) { field = v; tell() }
+        private var page = -1; set(v) { field = v; tell() }
+        /** SystemUI shows no banners over the Hub. */
+        private fun tell() = NotifStore.told("front", listOf(if (hubInFront) "1" else "0"))
         val hubInFront get() = inFront && page == 0
-        private fun send(c: android.content.Context, a: String) { runCatching { c.startActivity(Intent(a).setClass(c, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) } }
-        fun showFrames(c: android.content.Context) = send(c, FRAMES)
-        fun showSearch(c: android.content.Context) = send(c, SEARCH)
+        fun showFrames(c: android.content.Context) = Home.frames(c)
         /** The app switch key: Active Frames, and from there back to the last app. */
         fun toggleFrames(c: android.content.Context) {
             if (inFront && page == 1) Powers.recent(c, 1).firstOrNull()?.let { Powers.resume(it.id); return }
@@ -222,6 +220,7 @@ open class LauncherActivity : Activity(), HubHost {
     override fun start(i: Intent) = go(i)
     /** Something typed as a command, such as "call sam". */
     fun act(d: Deed) = go(d.verb.intent(d.to, checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED))
+    override fun access() = if (SystemFeed.now != null) null else NotifService.allowed(this)
     override fun openNotificationAccess() = go(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, NotifService.me(this).flattenToString()))
 
     /** Window root: insets, the pull-down gesture, and picking icons up. */

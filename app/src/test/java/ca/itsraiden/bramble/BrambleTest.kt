@@ -181,7 +181,7 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
     /** The Hub over another app: half pulled, open, stepped back out of. */
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun peekOverAnotherApp() {
         fill(); var gone = false
-        val p = Peek(ContextThemeWrapper(app, R.style.Launcher), { gone = true }, {}); val host = android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(p) }
+        val p = Peek(ContextThemeWrapper(app, R.style.Launcher), Look(app), { gone = true }, {}); val host = android.widget.FrameLayout(a).apply { setBackgroundColor(0xFF1E88A8.toInt()); addView(p) }
         a.setContentView(host); idle(); p.drag(300f); shot("p1_peek"); p.open(); idle(); shot("p2_open")
         fun back() { p.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)); p.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK)); idle() }
         val hub = p.getChildAt(1) as HubView; hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); idle(); assertTrue(hub.detailOpen)
@@ -353,10 +353,54 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
     }
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun quickSettingsInSystemUi() {
         Settings.Secure.putInt(app.contentResolver, "user_setup_complete", 1)
-        val t = TopEdge(app); t.start(); val f = TopEdge::class.java.getDeclaredField("pulls").apply { isAccessible = true }.get(t) as Pulls
+        val t = SystemEdge(app); t.start(); val f = part<Pulls>(t, "pulls")!!
         t.openQuick(); idle(); assertTrue(f.up); t.toggleQuick(); idle(); assertFalse(f.up); t.toggleQuick(); idle(); assertTrue(f.up)
         app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF)); idle(); assertFalse(f.up)
-        t.openHub(); assertEquals("ca.itsraiden.bramble.HUB", shadowOf(app as android.app.Application).nextStartedActivity.action)
+    }
+    @Suppress("UNCHECKED_CAST") private fun <T> part(o: Any, n: String) = o.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(o) as T?
+    /** Something other than the home screen in front, or the home screen. */
+    private fun front(p: String) = shadowOf(app.getSystemService(android.app.ActivityManager::class.java)).setTasks(listOf(android.app.ActivityManager.RunningTaskInfo().apply { topActivity = ComponentName(p, "$p.Main"); baseActivity = topActivity }))
+    /** SystemUI's own Hub: what was already there is quiet, new ones get a banner, and Android's request for its shade opens it. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun hubInSystemUi() {
+        Settings.Secure.putInt(app.contentResolver, "user_setup_complete", 1); NotifStore.reset(emptyList()); front("com.android.chrome")
+        val t = SystemEdge(app); t.start(); val alex = android.app.Person.Builder().setName("Alex").build()
+        val old = post("Gmail", 2, 25) { setContentTitle("GitHub"); setContentText("Your build finished") }; NotifStore.reset(emptyList())
+        t.connect(backend, listOf(old), null); idle(); assertTrue(SystemEdge.hasHub); assertNull(part<Banner>(t, "banner")); assertEquals(1, NotifStore.visible().size)
+        val s = post("Messages", 1, 0) { setStyle(Notification.MessagingStyle(alex).addMessage("hey", System.currentTimeMillis(), alex)) }; val i = NotifStore.find(s.key)!!
+        NotifStore.arrived(i); idle(); assertEquals(s.key, part<Banner>(t, "banner")!!.item!!.key)
+        t.removed(s); idle(); assertNull(part<Banner>(t, "banner")); assertNull(NotifStore.find(s.key))
+        t.openHub(); idle(); assertNotNull(part<Peek>(t, "peek")); NotifStore.put(i); NotifStore.arrived(i); idle(); assertNull(part<Banner>(t, "banner"))
+        t.toggleHub(); idle(); assertNull(part<Peek>(t, "peek")); t.openHub(); app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF)); idle(); assertNull(part<Peek>(t, "peek"))
+        front(Powers.ME); while (shadowOf(app as android.app.Application).nextStartedActivity != null) Unit
+        t.openHub(); assertNull(part<Peek>(t, "peek")); assertEquals(Home.HUB, shadowOf(app as android.app.Application).nextStartedActivity.action)
+    }
+    /** The two copies of the Hub agree on what's been read, whichever one it was read in. */
+    @Test fun marksCrossOver() {
+        NotifStore.reset(emptyList()); val s = post("Discord", 4, 5) { setContentTitle("#builds"); setContentText("up") }; val i = NotifStore.find(s.key)!!
+        val told = ArrayList<Pair<String, List<String>>>(); NotifStore.told = { o, l -> told += o to l }
+        NotifStore.markRead(i); NotifStore.markRead(i); NotifStore.toggleMute(i.pkg); NotifStore.toggleMute(i.pkg); NotifStore.togglePriority(i.pkg); NotifStore.markSeen()
+        assertEquals(listOf("read", "mute", "unmute", "first", "seen"), told.map { it.first }); told.clear()
+        val m = NotifStore.marks; NotifStore.take(mapOf("mute" to listOf("x"))); assertTrue(NotifStore.unread(i)); assertEquals(setOf("x"), NotifStore.muted)
+        NotifStore.take(m); assertFalse(NotifStore.unread(i)); assertEquals(setOf(i.pkg), NotifStore.priority); assertTrue(NotifStore.muted.isEmpty())
+        NotifStore.hear("unfirst", listOf(i.pkg)); assertTrue(NotifStore.priority.isEmpty()); assertTrue("hearing must not answer back", told.isEmpty()); NotifStore.told = { _, _ -> }
+    }
+    /** The real call between them: only the system may make it. */
+    @Test fun linkAnswersOnlyTheSystem() {
+        NotifStore.reset(emptyList()); val s = post("Discord", 4, 5) { setContentTitle("#builds"); setContentText("up") }; val i = NotifStore.find(s.key)!!
+        val link = Robolectric.buildContentProvider(HubLink::class.java).create("ca.itsraiden.bramble.hub").get(); val b = android.os.Bundle().apply { putStringArrayList("what", arrayListOf(i.stamp)) }
+        assertThrows(SecurityException::class.java) { link.call("read", null, b) }; idle(); assertTrue(NotifStore.unread(i))
+        shadowOf(app as android.app.Application).grantPermissions("android.permission.STATUS_BAR_SERVICE")
+        assertNull(HubLink.ask(app, HubLink.HUB, "read", with = b)); idle(); assertFalse(NotifStore.unread(i))
+        assertEquals(listOf(i.stamp), HubLink.ask(app, HubLink.HUB, "marks")!!.getStringArrayList("read"))
+        HubLink.ask(app, HubLink.HUB, "front", with = android.os.Bundle().apply { putStringArrayList("what", arrayListOf("1")) }); idle(); assertTrue(HubLink.front)
+        assertNotNull(Robolectric.buildContentProvider(IconsForSystem::class.java).create("ca.itsraiden.bramble.icons").get().call("icon", i.pkg, null)!!.getParcelable<Bitmap>("icon"))
+    }
+    /** With SystemUI in charge, the launcher starts no edge, banner or shade block of its own. */
+    @Test fun launcherStandsAside() {
+        shadowOf(app.packageManager).installPackage(android.content.pm.PackageInfo().apply { packageName = "com.android.systemui"; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "com.android.systemui"; metaData = android.os.Bundle().apply { putString("ca.itsraiden.bramble.parts", "top volume hub") } } })
+        Settings.Secure.putInt(app.contentResolver, "user_setup_complete", 1)
+        val e = Edges(Robolectric.buildService(SwitcherService::class.java).create().get()); e.start(); idle(6000)
+        assertNull(part<Any>(e, "watch")); fill(); NotifStore.arrived(NotifStore.visible().first()); idle(); assertNull(part<Banner>(e, "banner")); assertNull(part<Any>(e, "blocked")); e.stop()
     }
     @Test fun heldVolumeKeySkipsOnce() {
         val audio = app.getSystemService(android.media.AudioManager::class.java); val f = MusicKeys.held(app) { true }; audio.setStreamVolume(3, 5, 0)

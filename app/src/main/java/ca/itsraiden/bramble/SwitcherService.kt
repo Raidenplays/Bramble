@@ -78,6 +78,7 @@ class Edges(private val svc: Service) {
     private var watch: Powers.Watch? = null
     /** SystemUI has its own of these from BrambleOS 1.2 on. Anywhere else, Bramble brings them. */
     private val topBuiltIn by lazy { Powers.inSystemUi(svc, "top") }
+    private val hubBuiltIn by lazy { Powers.inSystemUi(svc, "hub") }
     private val volumeBuiltIn by lazy { Powers.inSystemUi(svc, "volume") }
     private val pulls by lazy { Pulls(ctx, object : Pulls.On {
         override fun name(pkg: String) = look.name(pkg)
@@ -109,24 +110,27 @@ class Edges(private val svc: Service) {
     fun start() {
         Ui.init(ctx); Unlock.other = UnlockActivity::ask; shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        watch = Powers.watch { edge.touch(it) }; lock.start(); if (!volumeBuiltIn) volume.start()
+        if (!topBuiltIn || !hubBuiltIn) watch = Powers.watch { edge.touch(it) }; lock.start(); if (!volumeBuiltIn) volume.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
         if (isReady) return
-        MusicKeys.apply(svc); NotifStore.init(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
+        MusicKeys.apply(svc); svc.contentResolver.registerContentObserver(Settings.Secure.getUriFor(MusicKeys.KEY), false, music); NotifStore.init(svc); if (hubBuiltIn) HubMirror.start(svc); SystemFeed.start(svc); NotifStore.arrived = ::arrived; NotifStore.listen(store)
         // Long enough to connect. If it hasn't by then, Android's shade comes back instead of notifications going missing.
         ui.postDelayed({ isReady = true; shade(); if (!volumeBuiltIn) volume.start() }, 4000)
     }
     fun stop() {
         if (!volumeBuiltIn) volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
-        runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; Powers.blockShade(svc, false); blocked = false
+        runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; runCatching { svc.contentResolver.unregisterContentObserver(music) }; if (!hubBuiltIn) Powers.blockShade(svc, false); blocked = false
         pulls.drop(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }
     private val ui = Handler(Looper.getMainLooper())
+    private val music = object : android.database.ContentObserver(ui) { override fun onChange(self: Boolean) = MusicKeys.apply(svc) }
 
     private var blocked: Boolean? = null
     private fun shade() {
+        // SystemUI knows for itself when it has the Hub.
+        if (hubBuiltIn) return
         val b = !isReady || NotifStore.backend != null; if (b != blocked) { blocked = b; Powers.blockShade(svc, b) }
         // Gone from the Hub, or answered: the banner goes too.
         banner?.let { v -> v.item?.let { if (NotifStore.find(it.key) == null) v.close() } }
@@ -134,7 +138,7 @@ class Edges(private val svc: Service) {
 
     private var banner: Banner? = null
     private fun arrived(i: HubItem) {
-        if (blocked != true || keys.isKeyguardLocked || i.pkg in NotifStore.muted && !i.call || !svc.getSystemService(PowerManager::class.java).isInteractive) return
+        if (hubBuiltIn || blocked != true || keys.isKeyguardLocked || i.pkg in NotifStore.muted && !i.call || !svc.getSystemService(PowerManager::class.java).isInteractive) return
         if (!i.call && (LauncherActivity.hubInFront || peek != null || banner?.item?.call == true)) return
         banner?.let { it.show(i); return }
         val v = Banner(ctx, { look.icon(it.pkg) }, { look.name(it.pkg) }, { openPeek(); peek?.open(it) }, ::dropBanner)
@@ -148,7 +152,7 @@ class Edges(private val svc: Service) {
         override fun size() = wm.maximumWindowMetrics.bounds.let { android.graphics.Point(it.width(), it.height()) }
         override fun busy() = !Powers.setUp(svc) || TourActivity.inFront || pulls.up || peek != null
         override fun top() = !topBuiltIn && blocked == true
-        override fun bottom() = !keys.isKeyguardLocked && unlockedOnce && !LauncherActivity.inFront
+        override fun bottom() = !hubBuiltIn && !keys.isKeyguardLocked && unlockedOnce && !LauncherActivity.inFront
         override fun app(): Boolean { pulls.front = if (keys.isKeyguardLocked || !unlockedOnce || LauncherActivity.inFront) null else Powers.front(svc); return pulls.front != null }
         override fun steal() { watch?.steal() }
         override fun quick() = pulls.quick()
@@ -172,75 +176,16 @@ class Edges(private val svc: Service) {
 
     private fun openPeek() {
         if (peek != null) return
-        val p = Peek(ctx, { v -> runCatching { wm.removeViewImmediate(v) }; peek = null }, { v -> runCatching { wm.updateViewLayout(v, params(true)) } })
+        val p = Peek(ctx, look, { v -> runCatching { wm.removeViewImmediate(v) }; peek = null }, { v -> runCatching { wm.updateViewLayout(v, params(true)) } })
         try { wm.addView(p, params(false)); peek = p } catch (e: RuntimeException) { Log.w("Edges", "peek", e) }
     }
     companion object { const val LAYER = 2017 } // TYPE_STATUS_BAR_SUB_PANEL
 }
 
-/** The Hub, sliding in over whatever app is open. */
-class Peek(ctx: Context, private val gone: (Peek) -> Unit, private val focus: (Peek) -> Unit) : FrameLayout(ctx), HubHost {
-    private val side = SideMenu(ctx)
-    private val hub = HubView(ctx, this)
-    private val scrim = View(ctx).apply { setBackgroundColor(0x8C000000.toInt()); alpha = 0f }
-    private var closing = false
-    private val full get() = (if (width > 0) width else resources.displayMetrics.widthPixels).toFloat()
-
-    init {
-        addView(scrim, fl(MATCH, MATCH)); addView(hub, fl(MATCH, MATCH)); addView(side, fl(MATCH, MATCH)); hub.translationX = -full
-        setOnApplyWindowInsetsListener { _, i ->
-            val b = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()); val k = i.getInsets(WindowInsets.Type.ime())
-            (hub.layoutParams as LayoutParams).apply { topMargin = b.top; bottomMargin = maxOf(b.bottom, k.bottom) }; hub.requestLayout(); i
-        }
-    }
-    /** Straight to one message, ready for a reply. */
-    fun open(i: HubItem) { open(); post { hub.openItem(i) } }
-    fun drag(x: Float) { hub.translationX = (x.coerceAtLeast(0f) * 1.25f - full).coerceAtMost(0f); scrim.alpha = 1 + hub.translationX / full }
-    fun open() {
-        focus(this); NotifStore.markSeen()
-        hub.animate().translationX(0f).setDuration(180).start(); scrim.animate().alpha(1f).setDuration(180).start()
-    }
-    fun close() {
-        if (closing) return; closing = true
-        scrim.animate().alpha(0f).setDuration(150).start(); hub.animate().translationX(-full).setDuration(150).withEndAction { gone(this) }.start()
-    }
-    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-        if (e.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e) || e.action == KeyEvent.ACTION_DOWN && !side.isOpen && hub.key(e)
-        if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) { if (side.isOpen) side.close() else if (!hub.back()) close() }
-        return true
-    }
-    // Swiping left on the list puts it away again.
-    private var sx = 0f; private var sy = 0f; private var dragging = false
-    private val slop = ViewConfiguration.get(ctx).scaledPagingTouchSlop
-    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; dragging = false }
-        if (e.actionMasked == MotionEvent.ACTION_MOVE && !side.isOpen && !hub.detailOpen && sx - e.x > slop && sx - e.x > Math.abs(e.y - sy) * 1.2f) dragging = true
-        return dragging
-    }
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (dragging) when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> { hub.translationX = (e.x - sx).coerceAtMost(0f); scrim.alpha = 1 + hub.translationX / full }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (sx - e.x > full * .25f) close() else open()
-        }
-        return true
-    }
-
-    override fun leaveHub() { close(); LauncherActivity.showFrames(context) }
-    override fun menu(title: String, items: List<MenuItem>) = side.show(title, items)
-    override fun launch(pkg: String) { context.packageManager.getLaunchIntentForPackage(pkg)?.let(::start) }
-    override fun start(i: Intent) { close(); runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-    override fun opened() = close()
-    override fun search() { close(); LauncherActivity.showSearch(context) }
-    private val look = Look(ctx)
-    override fun appName(pkg: String) = look.name(pkg)
-    override fun appIcon(pkg: String) = look.icon(pkg)
-    override fun openNotificationAccess() = start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-}
-
 /** App names and icons, for the parts that show outside the launcher. */
-class Look(private val c: Context) {
+class Look(private val c: Context) : Looks {
     private val names = HashMap<String, String>(); private val icons = HashMap<String, Drawable?>()
-    fun name(pkg: String) = names.getOrPut(pkg) { runCatching { c.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
+    @Synchronized override fun name(pkg: String) = names.getOrPut(pkg) { runCatching { c.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(pkg) }
     private val px = (48 * c.resources.displayMetrics.density).toInt(); private var seen = IconPack.version
-    fun icon(pkg: String): Drawable? = icons.apply { if (seen != IconPack.version) { seen = IconPack.version; clear() } }.getOrPut(pkg) { runCatching { BitmapDrawable(c.resources, Apps.tile(IconPack.icon(c, pkg, px) ?: c.packageManager.getApplicationIcon(pkg), px)) }.getOrNull() }?.constantState?.newDrawable(c.resources)
+    @Synchronized override fun icon(pkg: String): Drawable? = icons.apply { if (seen != IconPack.version) { seen = IconPack.version; clear() } }.getOrPut(pkg) { runCatching { BitmapDrawable(c.resources, Apps.tile(IconPack.icon(c, pkg, px) ?: c.packageManager.getApplicationIcon(pkg), px)) }.getOrNull() }?.constantState?.newDrawable(c.resources)
 }
