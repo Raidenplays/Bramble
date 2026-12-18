@@ -1,0 +1,61 @@
+Subject: Bramble is the only app that can be the home screen
+
+The role is refused to any other, so it can't be picked in Settings or asked for. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/modules/Permission/PermissionController/role-controller/java/com/android/role/controller/behavior/HomeRoleBehavior.java b/packages/modules/Permission/PermissionController/role-controller/java/com/android/role/controller/behavior/HomeRoleBehavior.java
+--- a/packages/modules/Permission/PermissionController/role-controller/java/com/android/role/controller/behavior/HomeRoleBehavior.java
++++ b/packages/modules/Permission/PermissionController/role-controller/java/com/android/role/controller/behavior/HomeRoleBehavior.java
+@@ -67,6 +67,33 @@
+     private static final List<String> WEAR_APP_OP_PERMISSIONS = Arrays.asList(
+             android.Manifest.permission.SYSTEM_ALERT_WINDOW);
+ 
++    /** BrambleOS: the home screen is part of the system, and swipes, the Hub and recent apps stop without it. */
++    private static final String BRAMBLE = "ca.itsraiden.bramble";
++
++    private static boolean hasBramble(@NonNull UserHandle user, @NonNull Context context) {
++        try {
++            return UserUtils.getUserContext(context, user).getPackageManager()
++                    .getApplicationInfo(BRAMBLE, PackageManager.MATCH_SYSTEM_ONLY).enabled;
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
++    /** Nothing else can be the home app, whether it's picked in Settings or asks for itself. */
++    @Nullable
++    @Override
++    public Boolean isPackageQualifiedAsUser(@NonNull Role role, @NonNull String packageName,
++            @NonNull UserHandle user, @NonNull Context context) {
++        return BRAMBLE.equals(packageName) || !hasBramble(user, context) ? null : false;
++    }
++
++    @Nullable
++    @Override
++    public List<String> getQualifyingPackagesAsUser(@NonNull Role role, @NonNull UserHandle user,
++            @NonNull Context context) {
++        return hasBramble(user, context) ? Arrays.asList(BRAMBLE) : null;
++    }
++
+     @Override
+     public boolean isAvailableAsUser(@NonNull Role role, @NonNull UserHandle user,
+             @NonNull Context context) {
+@@ -80,6 +107,9 @@
+     @Override
+     public String getFallbackHolderAsUser(@NonNull Role role, @NonNull UserHandle user,
+             @NonNull Context context) {
++        if (hasBramble(user, context)) {
++            return BRAMBLE;
++        }
+         Context userContext = UserUtils.getUserContext(context, user);
+         PackageManager userPackageManager = userContext.getPackageManager();
+         Intent intent = role.getRequiredComponents().get(0).getIntentFilterData().createIntent();
+@@ -188,6 +218,9 @@
+     @Override
+     public Boolean isVisibleAsUser(@NonNull Role role, @NonNull UserHandle user,
+             @NonNull Context context) {
++        if (hasBramble(user, context)) {
++            return false;
++        }
+         return VisibilityMixin.isVisible("config_showDefaultHome", false, user, context);
+     }
+ 

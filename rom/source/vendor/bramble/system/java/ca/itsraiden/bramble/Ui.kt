@@ -25,12 +25,33 @@ object Ui {
     const val BAR = 56
     /** Taller on a square phone, where it stands alone under three rows of icons. */
     fun bar(c: Context) = if (c.square) 65 else BAR
-    // The Hub and other reading screens are black on white.
-    const val PAPER = 0xFFFFFFFF.toInt()
-    const val BAND = 0xFFEFEFEF.toInt()
-    const val INK = 0xFF262626.toInt()
-    const val INK2 = 0xFF6A6A6A.toInt()
-    const val PLINE = 0xFFDADADA.toInt()
+    // The Hub and other reading screens are black on white, or the other way round in dark mode.
+    var dark = false; private set
+    /** Goes by the system's dark mode from here on. A screen calls this before it's built. */
+    fun follow(c: Context) { dark = c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES }
+    private fun of(light: Long, night: Long) = (if (dark) night else light).toInt()
+    val PAPER get() = of(0xFFFFFFFF, 0xFF000000)
+    /** Title and action bars. */
+    val BAND get() = of(0xFFEFEFEF, 0xFF262626)
+    val INK get() = of(0xFF262626, 0xFFFAFAFA)
+    val INK2 get() = of(0xFF6A6A6A, 0xFFA8A8A8)
+    /** The second line of a message, and when it came. */
+    val INK3 get() = of(0xFF7A7A7A, 0xFF949494)
+    val PLINE get() = of(0xFFDADADA, 0xFF2A2A2A)
+    /** Between a title bar's buttons. */
+    val EDGE get() = of(0xFFD2D2D2, 0xFF464646)
+    /** The name of a day, and the line under it. */
+    val HEAD get() = of(0xFF606060, 0xFFB4B4B4)
+    val RULE get() = of(0xFFC4C4C4, 0xFF3C3C3C)
+    /** A plain button, and one held down. */
+    val KEY get() = of(0xFFE6E6E6, 0xFF303030)
+    val KEY_DOWN get() = of(0xFFD0D0D0, 0xFF464646)
+    /** A conversation: what's behind it, and what's on each side. */
+    val SKY get() = of(0xFFCCE0E5, 0xFF12252B)
+    val THEIRS get() = of(0xFFFFFFFF, 0xFF262626)
+    val MINE get() = of(0xFFE3F3F9, 0xFF0B3B52)
+    /** The lime of the tour, as writing. */
+    val LEAF get() = of(0xFF5F7A00, 0xFFB2CC4A)
     const val BLUE = 0xFF0092CC.toInt()
     /** BlackBerry 10.3's title bar: light, flat, with a thin blue rule underneath. */
     fun titleBar(c: Context): Drawable = object : Drawable() {
@@ -187,7 +208,7 @@ class ActionBar(ctx: Context, start: View, left: View?, mainIcon: Int, mainName:
     private val circle = ctx.icon(mainIcon, mainName, -1, 13)
     private val name = ctx.label(mainName, 10.5f, Ui.INK, lines = 1)
     init {
-        addView(View(ctx).apply { setBackgroundColor(0xFAEFEFEF.toInt()); isClickable = true }, fl(MATCH, dp(HEIGHT), Gravity.BOTTOM))
+        addView(View(ctx).apply { setBackgroundColor(Ui.BAND and 0xFFFFFF or 0xFA000000.toInt()); isClickable = true }, fl(MATCH, dp(HEIGHT), Gravity.BOTTOM))
         addView(start, fl(dp(54), dp(HEIGHT), Gravity.BOTTOM or Gravity.START))
         left?.let { addView(it, fl(dp(SIDE), dp(HEIGHT), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { rightMargin = dp(69) }) }
         right?.let { addView(it, fl(dp(SIDE), dp(HEIGHT), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { leftMargin = dp(69) }) }

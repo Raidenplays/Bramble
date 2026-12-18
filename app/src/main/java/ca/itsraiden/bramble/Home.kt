@@ -162,11 +162,11 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
                 addView(context.label(n.text, 14f, 0xE6FFFFFF.toInt(), lines = if (art != null || shot != null || short) 1 else 6).apply { setPadding(0, dp(4), 0, 0) })
             }, fl(MATCH, WRAP, if (art != null || shot != null) Gravity.BOTTOM else Gravity.TOP).apply { bottomMargin = bar })
             addView(row(context).apply {
-                setBackgroundColor(0xF5FFFFFF.toInt()); setPadding(dp(if (short) 3 else 4), 0, 0, 0)
+                setBackgroundColor(if (Ui.dark) 0xF5262626.toInt() else 0xF5FFFFFF.toInt()); setPadding(dp(if (short) 3 else 4), 0, 0, 0)
                 addView(ImageView(context).apply { setImageBitmap(a.icon) }, lp(dp(if (short) 17 else 20), dp(if (short) 17 else 20)))
                 addView(context.label(a.label, if (short) 12f else 14f, Ui.INK, lines = 1).apply { setPadding(dp(5), 0, 0, 0) }, lp(0, WRAP, 1f))
                 if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
-                addView(context.icon(R.drawable.i_close, "Close ${a.label}", 0xFF555555.toInt(), if (short) 5 else 9) { apps.close(f) }, lp(if (short) dp(27) else bar, bar))
+                addView(context.icon(R.drawable.i_close, "Close ${a.label}", Ui.INK2, if (short) 5 else 9) { apps.close(f) }, lp(if (short) dp(27) else bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
             foreground = Ui.pressable(); setOnClickListener { launch(f, this) }
         }

@@ -1,0 +1,776 @@
+Subject: Updates: BrambleOS's own header, the check button right under it, and links that go to this project
+
+0125 only reached its buttons. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0125.
+---
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+@@ -46,6 +46,7 @@
+ import org.lineageos.updater.data.Update
+ import org.lineageos.updater.data.UpdateStatus
+ import org.lineageos.updater.deviceinfo.DeviceInfoBanner
++import org.lineageos.updater.deviceinfo.DeviceInfoDetails
+ import org.lineageos.updater.preferences.PreferencesActivity
+ import org.lineageos.updater.updates.UpdateList
+ import org.lineageos.updater.updates.action.AlertDialogState
+@@ -329,6 +330,7 @@
+             onLocalUpdateClick = onLocalUpdateClick,
+             onPreferencesClick = onPreferencesClick,
+         )
++        DeviceInfoDetails()
+     }
+ }
+ 
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoBanner.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoBanner.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoBanner.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoBanner.kt
+@@ -5,38 +5,35 @@
+ 
+ package org.lineageos.updater.deviceinfo
+ 
+-import android.content.res.Configuration
+ import android.icu.text.DateFormat
+ import android.icu.util.TimeZone
+ import androidx.compose.foundation.layout.Column
+-import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.fillMaxWidth
+-import androidx.compose.foundation.layout.height
+-import androidx.compose.foundation.layout.padding
+-import androidx.compose.foundation.shape.CornerSize
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalConfiguration
+ import androidx.compose.ui.platform.LocalContext
+-import androidx.compose.ui.tooling.preview.Preview
+-import com.android.settingslib.spa.debug.UiModePreviews
+-import com.android.settingslib.spa.framework.theme.SettingsDimension
+-import com.android.settingslib.spa.framework.theme.SettingsRadius
+-import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraLarge1
+-import com.android.settingslib.spa.framework.theme.SettingsTheme
+ import org.lineageos.updater.deviceinfo.actions.DeviceInfoActionButtons
+-import org.lineageos.updater.deviceinfo.actions.DeviceInfoTvAction
+ import org.lineageos.updater.util.StringUtil
+ import java.util.Date
+ 
++/** BrambleOS: the name and version, at the top of the page. */
+ @Composable
+ fun DeviceInfoBanner(modifier: Modifier = Modifier) {
++    UpdaterCard(
++        buildVersion = remember { DeviceInfoUtils.buildVersion },
++        androidVersion = remember { DeviceInfoUtils.androidVersion },
++        modifier = modifier,
++    )
++}
++
++/** The dates and links, at the bottom of it. */
++@Composable
++fun DeviceInfoDetails(modifier: Modifier = Modifier) {
+     val context = LocalContext.current
+     val configuration = LocalConfiguration.current
+     val locale = remember(context, configuration.locales) { StringUtil.getCurrentLocale(context) }
+-    val buildVersion = remember { DeviceInfoUtils.buildVersion }
+-    val androidVersion = remember { DeviceInfoUtils.androidVersion }
+     val buildDate = remember(locale) {
+         DateFormat.getInstanceForSkeleton("MMMd", locale)
+             .apply { timeZone = TimeZone.getTimeZone("UTC") }
+@@ -46,73 +43,8 @@
+         StringUtil.formatSecurityPatch(context, DeviceInfoUtils.buildSecurityPatch)
+     }
+ 
+-    DeviceInfoBanner(
+-        buildVersion = buildVersion,
+-        androidVersion = androidVersion,
+-        buildDate = buildDate,
+-        securityPatch = securityPatch,
+-        modifier = modifier,
+-    )
+-}
+-
+-@Composable
+-fun DeviceInfoBanner(
+-    buildVersion: String,
+-    androidVersion: String,
+-    buildDate: String,
+-    securityPatch: String,
+-    modifier: Modifier = Modifier,
+-) {
+-    val uiMode = LocalConfiguration.current.uiMode
+-    val isTv = (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+-
+-    Column(
+-        modifier = modifier
+-            .fillMaxWidth()
+-            .padding(SettingsDimension.itemPadding)
+-    ) {
+-        UpdaterCard(
+-            buildVersion = buildVersion,
+-            androidVersion = androidVersion,
+-            buildDate = buildDate,
+-            securityPatch = securityPatch,
+-            modifier = Modifier.fillMaxWidth(),
+-            shape = if (isTv) {
+-                CornerExtraLarge1
+-            } else {
+-                CornerExtraLarge1.copy(
+-                    bottomStart = CornerSize(SettingsRadius.extraSmall2),
+-                    bottomEnd = CornerSize(SettingsRadius.extraSmall2),
+-                )
+-            },
+-        )
+-
+-        if (!isTv) {
+-            Spacer(modifier = Modifier.height(SettingsDimension.paddingTiny))
+-            DeviceInfoActionButtons()
+-        } else {
+-            DeviceInfoTvAction()
+-        }
+-    }
+-}
+-
+-@Preview(
+-    showBackground = true,
+-    uiMode = Configuration.UI_MODE_TYPE_TELEVISION or Configuration.UI_MODE_NIGHT_NO
+-)
+-@Preview(
+-    showBackground = true,
+-    uiMode = Configuration.UI_MODE_TYPE_TELEVISION or Configuration.UI_MODE_NIGHT_YES
+-)
+-@UiModePreviews
+-@Composable
+-private fun DeviceInfoBannerPreview() {
+-    SettingsTheme {
+-        DeviceInfoBanner(
+-            buildVersion = "23.2",
+-            androidVersion = "16",
+-            buildDate = "Feb 20",
+-            securityPatch = "Feb 2026",
+-        )
++    Column(modifier = modifier.fillMaxWidth()) {
++        UpdaterDetails(buildDate = buildDate, securityPatch = securityPatch)
++        DeviceInfoActionButtons()
+     }
+ }
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
+@@ -13,6 +13,7 @@
+ 
+     private const val PROP_AB_DEVICE = "ro.build.ab_update"
+     private const val PROP_ALLOW_MAJOR_UPGRADES = "lineage.updater.allow_major_upgrades"
++    private const val PROP_BRAMBLE_VERSION = "ro.lineage.display.version"
+     private const val PROP_BUILD_DATE = "ro.build.date.utc"
+     private const val PROP_BUILD_VERSION = "ro.lineage.build.version"
+     private const val PROP_BUILD_VERSION_INCREMENTAL = "ro.build.version.incremental"
+@@ -24,6 +25,8 @@
+     private const val PROP_UPDATE_RECOVERY = "persist.vendor.recovery_update"
+ 
+     // Read-only
++    val brambleVersion: String = SystemProperties.get(PROP_BRAMBLE_VERSION, "")
++
+     val androidVersion: String = Build.VERSION.RELEASE
+ 
+     val buildSecurityPatch: String = Build.VERSION.SECURITY_PATCH
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
+@@ -5,341 +5,85 @@
+ 
+ package org.lineageos.updater.deviceinfo
+ 
+-import android.graphics.RuntimeShader
+ import androidx.compose.foundation.Image
+-import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Arrangement
+-import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+-import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.fillMaxWidth
+-import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.foundation.layout.width
+-import androidx.compose.material3.Card
+-import androidx.compose.material3.CardDefaults
++import androidx.compose.foundation.layout.size
++import androidx.compose.material3.HorizontalDivider
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+-import androidx.compose.runtime.remember
++import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.draw.drawWithCache
+-import androidx.compose.ui.graphics.Color
+-import androidx.compose.ui.graphics.ColorFilter
+-import androidx.compose.ui.graphics.ShaderBrush
+-import androidx.compose.ui.graphics.Shape
+-import androidx.compose.ui.graphics.toArgb
+-import androidx.compose.ui.layout.ContentScale
+-import androidx.compose.ui.platform.LocalDensity
+-import androidx.compose.ui.res.colorResource
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+-import androidx.compose.ui.text.font.FontFamily
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.unit.dp
+-import androidx.compose.ui.unit.em
++import androidx.compose.ui.unit.sp
+ import com.android.settingslib.spa.debug.UiModePreviews
+ import com.android.settingslib.spa.framework.theme.SettingsDimension
+-import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraLarge1
+-import com.android.settingslib.spa.framework.theme.SettingsSpace
+ import com.android.settingslib.spa.framework.theme.SettingsTheme
+ import org.lineageos.updater.R
+-import kotlin.math.max
+-import kotlin.math.roundToInt
+-
+-// Brand guide: "Mark height based on text x-height". Approximate Roboto x-height from font size.
+-private const val MARK_X_HEIGHT_RATIO = 0.55f
+-
+-// Brand guide: "Do not warp, transform". Derive width from height to keep logo proportions.
+-private const val MARK_WIDTH_MULTIPLIER = 2.5f
+-
+-// Brand guide: "higher numbers' lower edges". Scale the gap from the mark, not a fixed dp.
+-private const val VERSION_MARK_SPACING_RATIO = 0.10f
+-
+-// Pattern: preferred circle radius before snapping the pattern to the card height.
+-private const val PATTERN_BASE_RADIUS_DP = 25
+-
+-// Pattern: keep each tile proportional to the circle radius on every screen size.
+-private const val PATTERN_TILE_RADIUS_RATIO = 6f
+-
+-private const val PATTERN_SHADER_SRC =
+-    """ uniform float iTileSize;
+-    uniform float iRadius;
+-    uniform float2 iResolution;
+-    layout(color) uniform half4 iPatternColor;
+-    layout(color) uniform half4 iSheenColor;
+-
+-    float circleAlpha(float2 point, float2 center, float radius) {
+-        return smoothstep(radius + 1.0, radius - 1.0, length(point - center));
+-    }
+-
+-    float bottomSemiAlpha(float2 point, float2 center, float radius) {
+-        return circleAlpha(point, center, radius) * step(center.y, point.y);
+-    }
+-
+-    float rightSemiAlpha(float2 point, float2 center, float radius) {
+-        return circleAlpha(point, center, radius) * step(center.x, point.x);
+-    }
+-
+-    half4 main(float2 fragCoord) {
+-        float tileSize = iTileSize;
+-        float radius = iRadius;
+-        float2 local = mod(fragCoord, tileSize);
+-        float hit = 0.0;
+-
+-        /* Accumulate coverage from this tile and its 8 neighbours. */
+-        for (int dy = -1; dy <= 1; dy++) {
+-            for (int dx = -1; dx <= 1; dx++) {
+-                float2 point = local - float2(float(dx), float(dy)) * tileSize;
+-
+-                /* Full circles. */
+-                hit = max(hit, circleAlpha(point, float2(tileSize / 3.0, 0.0), radius));
+-                hit = max(
+-                    hit,
+-                    circleAlpha(point, float2(tileSize * 2.0 / 3.0, tileSize / 3.0), radius)
+-                );
+-                hit = max(hit, circleAlpha(point, float2(0.0, tileSize * 2.0 / 3.0), radius));
+-
+-                /* Bottom semicircles. */
+-                hit = max(
+-                    hit,
+-                    bottomSemiAlpha(
+-                        point,
+-                        float2(tileSize / 3.0, tileSize * 2.0 / 3.0),
+-                        radius
+-                    )
+-                );
+-                hit = max(hit, bottomSemiAlpha(point, float2(tileSize * 2.0 / 3.0, 0.0), radius));
+-                hit = max(
+-                    hit,
+-                    bottomSemiAlpha(point, float2(0.0, tileSize / 3.0), radius)
+-                );
+-                hit = max(
+-                    hit,
+-                    bottomSemiAlpha(point, float2(tileSize / 2.0, tileSize / 2.0), radius)
+-                );
+-                hit = max(
+-                    hit,
+-                    bottomSemiAlpha(
+-                        point,
+-                        float2(tileSize * 5.0 / 6.0, tileSize * 5.0 / 6.0),
+-                        radius
+-                    )
+-                );
+-                hit = max(
+-                    hit,
+-                    bottomSemiAlpha(point, float2(tileSize / 6.0, tileSize / 6.0), radius)
+-                );
+-
+-                /* Right semicircles. */
+-                hit = max(
+-                    hit,
+-                    rightSemiAlpha(point, float2(tileSize / 2.0, tileSize * 5.0 / 6.0), radius)
+-                );
+-                hit = max(
+-                    hit,
+-                    rightSemiAlpha(point, float2(tileSize * 5.0 / 6.0, tileSize / 6.0), radius)
+-                );
+-                hit = max(
+-                    hit,
+-                    rightSemiAlpha(point, float2(tileSize / 6.0, tileSize / 2.0), radius)
+-                );
+-                hit = max(
+-                    hit,
+-                    rightSemiAlpha(
+-                        point,
+-                        float2(tileSize * 2.0 / 3.0, tileSize * 2.0 / 3.0),
+-                        radius
+-                    )
+-                );
+-                hit = max(hit, rightSemiAlpha(point, float2(0.0, 0.0), radius));
+-                hit = max(
+-                    hit,
+-                    rightSemiAlpha(point, float2(tileSize / 3.0, tileSize / 3.0), radius)
+-                );
+-            }
+-        }
+-
+-        /* Layer 1 — tiled shapes at 10% opacity. */
+-        float patternAlpha = 0.10 * hit * iPatternColor.a;
+-        half4 pattern = half4(iPatternColor.rgb * patternAlpha, patternAlpha);
+-
+-        /*
+-         * Layer 2 — linear sheen, clipped to the same pattern coverage.
+-         * The extra 16% multiplier matches the exported design opacity.
+-         */
+-        float2 gradEnd = float2(iResolution.x * 1.0314, iResolution.y * 0.9208);
+-        float2 dir = gradEnd;
+-        float t = clamp(dot(fragCoord, dir) / dot(dir, dir), 0.0, 1.0);
+-
+-        float gradAlpha;
+-        if (t <= 0.326923) {
+-            gradAlpha = 0.16;
+-        } else if (t <= 0.66) {
+-            gradAlpha = mix(0.16, 1.0, (t - 0.326923) / (0.66 - 0.326923));
+-        } else {
+-            gradAlpha = mix(1.0, 0.08, (t - 0.66) / (1.0 - 0.66));
+-        }
+-
+-        float sheenAlpha = gradAlpha * 0.16 * hit * iSheenColor.a;
+-        half4 sheen = half4(iSheenColor.rgb * sheenAlpha, sheenAlpha);
+-
+-        /* Composite sheen over the base pattern. */
+-        return sheen + pattern * (1.0 - sheen.a);
+-    }
+-"""
+ 
++/** BrambleOS: what's on the phone now, as a few plain lines. */
+ @Composable
+ fun UpdaterCard(
+     buildVersion: String,
+     androidVersion: String,
+-    buildDate: String,
+-    securityPatch: String,
+     modifier: Modifier = Modifier,
+-    shape: Shape = CornerExtraLarge1,
+ ) {
+-    val brandColor = colorResource(R.color.brand_primary)
+-    val onBrandColor = colorResource(R.color.on_brand_surface)
+-    val patternColor = colorResource(R.color.brand_pattern)
+-    val sheenColor = colorResource(R.color.brand_sheen)
+-
+-    val density = LocalDensity.current
+-    val displayLarge = MaterialTheme.typography.displayLarge
+-
+-    val versionStyle = remember(displayLarge) {
+-        /*
+-         * Brand guide: "Roboto Light version text, spaced in 8%".
+-         */
+-        displayLarge.copy(
+-            fontFamily = FontFamily.SansSerif,
+-            fontWeight = FontWeight.Light,
+-            letterSpacing = (-0.08).em,
+-            lineHeight = displayLarge.fontSize,
+-        )
+-    }
+-
+-    val markHeight = remember(versionStyle, density) {
+-        with(density) { (versionStyle.fontSize.toPx() * MARK_X_HEIGHT_RATIO).toDp() }
+-    }
+-    val markWidth = markHeight * MARK_WIDTH_MULTIPLIER
+-
+-    Card(
+-        modifier = modifier.fillMaxWidth(),
+-        shape = shape,
+-        colors = CardDefaults.cardColors(
+-            containerColor = Color.Transparent,
+-            contentColor = onBrandColor,
+-        ),
+-    ) {
+-        Box(
+-            modifier = Modifier
+-                .fillMaxWidth()
+-                .background(brandColor)
+-                .updaterHeaderPattern(
+-                    patternColor = patternColor,
+-                    sheenColor = sheenColor,
+-                ),
++    Column(modifier = modifier.fillMaxWidth()) {
++        Row(
++            modifier = Modifier.padding(SettingsDimension.itemPadding),
++            horizontalArrangement = Arrangement.spacedBy(14.dp),
++            verticalAlignment = Alignment.CenterVertically,
+         ) {
+-            Column(modifier = Modifier.fillMaxWidth()) {
+-                Row(
+-                    modifier = Modifier
+-                        .fillMaxWidth()
+-                        .padding(SettingsDimension.paddingLarge),
+-                ) {
+-                    Image(
+-                        painter = painterResource(R.drawable.lineage_mark_tight),
+-                        contentDescription = stringResource(R.string.brand_name),
+-                        modifier = Modifier
+-                            .width(markWidth)
+-                            .alignBy { it.measuredHeight },
+-                        contentScale = ContentScale.FillWidth,
+-                        // Brand guide: "Use white when on dark backgrounds".
+-                        colorFilter = ColorFilter.tint(onBrandColor),
+-                    )
+-
+-                    Spacer(modifier = Modifier.width(markWidth * VERSION_MARK_SPACING_RATIO))
+-
+-                    Text(
+-                        text = buildVersion,
+-                        style = versionStyle,
+-                        modifier = Modifier.alignByBaseline(),
+-                    )
+-                }
+-
+-                Spacer(modifier = Modifier.height(SettingsSpace.medium5))
+-
+-                Row(
+-                    modifier = Modifier
+-                        .fillMaxWidth()
+-                        .padding(
+-                            horizontal = SettingsDimension.paddingLarge,
+-                            vertical = SettingsDimension.paddingLarge,
+-                        ),
+-                    horizontalArrangement = Arrangement.spacedBy(SettingsDimension.paddingLarge),
+-                ) {
+-                    InfoColumn(
+-                        label = stringResource(R.string.header_build_version, buildVersion),
+-                        value = stringResource(R.string.header_android_version, androidVersion),
+-                    )
+-                    InfoColumn(
+-                        label = stringResource(R.string.build_date),
+-                        value = buildDate,
+-                    )
+-                    InfoColumn(
+-                        label = stringResource(R.string.security_update),
+-                        value = securityPatch,
+-                    )
+-                }
++            Image(
++                painter = painterResource(R.drawable.bramble_mark),
++                contentDescription = null,
++                modifier = Modifier.size(52.dp),
++            )
++            Column {
++                Text(
++                    text = stringResource(R.string.bramble_version, DeviceInfoUtils.brambleVersion).trim(),
++                    fontSize = 22.sp,
++                    fontWeight = FontWeight.Light,
++                )
++                Text(
++                    text = stringResource(R.string.bramble_base, androidVersion, buildVersion),
++                    color = MaterialTheme.colorScheme.onSurfaceVariant,
++                    fontSize = 13.sp,
++                )
+             }
+         }
+     }
+ }
+ 
+-private fun Modifier.updaterHeaderPattern(
+-    patternColor: Color,
+-    sheenColor: Color,
+-): Modifier = drawWithCache {
+-    /*
+-     * Snap radius to height so each border lands at a circle start or center,
+-     * avoiding random cropped arcs.
+-     */
+-    val baseRadiusPx = PATTERN_BASE_RADIUS_DP.dp.toPx()
+-    val radiusSteps = max(1, (size.height / baseRadiusPx).roundToInt())
+-    val radiusPx = size.height / radiusSteps
+-    val tileSizePx = radiusPx * PATTERN_TILE_RADIUS_RATIO
+-
+-    val shader = RuntimeShader(PATTERN_SHADER_SRC).apply {
+-        setFloatUniform("iTileSize", tileSizePx)
+-        setFloatUniform("iRadius", radiusPx)
+-        setFloatUniform("iResolution", size.width, size.height)
+-        setColorUniform("iPatternColor", patternColor.toArgb())
+-        setColorUniform("iSheenColor", sheenColor.toArgb())
+-    }
+-    val brush = ShaderBrush(shader)
+-
+-    onDrawBehind {
+-        drawRect(brush)
++/** And when it was made. Further down, after the updates themselves. */
++@Composable
++fun UpdaterDetails(buildDate: String, securityPatch: String, modifier: Modifier = Modifier) {
++    Column(modifier = modifier.fillMaxWidth()) {
++        InfoLine(stringResource(R.string.build_date), buildDate)
++        InfoLine(stringResource(R.string.security_update), securityPatch)
++        HorizontalDivider()
+     }
+ }
+ 
+ @Composable
+-private fun InfoColumn(
+-    label: String,
+-    value: String,
+-) {
+-    Column(
+-        verticalArrangement = Arrangement.spacedBy(SettingsSpace.extraSmall2),
++private fun InfoLine(label: String, value: String) {
++    HorizontalDivider()
++    Row(
++        modifier = Modifier.fillMaxWidth().padding(SettingsDimension.itemPadding),
++        horizontalArrangement = Arrangement.SpaceBetween,
+     ) {
+-        Text(
+-            text = label,
+-            style = MaterialTheme.typography.titleSmall.copy(
+-                fontWeight = FontWeight.Normal,
+-            ),
+-        )
++        Text(text = label, fontSize = 15.sp)
+         Text(
+             text = value,
+-            style = MaterialTheme.typography.bodyLarge,
++            color = MaterialTheme.colorScheme.onSurfaceVariant,
++            fontSize = 15.sp,
+         )
+     }
+ }
+@@ -351,9 +95,6 @@
+         UpdaterCard(
+             buildVersion = "23.2",
+             androidVersion = "16",
+-            buildDate = "Feb 20",
+-            securityPatch = "Feb 2026",
+-            modifier = Modifier.padding(SettingsDimension.itemPadding),
+         )
+     }
+ }
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/actions/DeviceInfoActionButtons.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/actions/DeviceInfoActionButtons.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/actions/DeviceInfoActionButtons.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/deviceinfo/actions/DeviceInfoActionButtons.kt
+@@ -6,7 +6,6 @@
+ package org.lineageos.updater.deviceinfo.actions
+ 
+ import android.content.Intent
+-import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxWidth
+@@ -17,18 +16,14 @@
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.stringResource
+ import androidx.core.net.toUri
+ import com.android.settingslib.spa.debug.UiModePreviews
+ import com.android.settingslib.spa.framework.theme.SettingsDimension
+-import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraLarge1
+-import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraSmall2
+ import com.android.settingslib.spa.framework.theme.SettingsSpace.small1
+ import com.android.settingslib.spa.framework.theme.SettingsTheme
+ import org.lineageos.updater.R
+-import org.lineageos.updater.deviceinfo.DeviceInfoUtils
+ 
+ @Composable
+ fun DeviceInfoActionButtons(modifier: Modifier = Modifier) {
+@@ -37,22 +32,15 @@
+     Row(
+         modifier = modifier
+             .fillMaxWidth()
+-            .clip(
+-                CornerExtraLarge1.copy(
+-                    topStart = CornerExtraSmall2.topStart,
+-                    topEnd = CornerExtraSmall2.topEnd,
+-                )
+-            )
+-            .background(MaterialTheme.colorScheme.surfaceBright)
+             .padding(SettingsDimension.itemPaddingAround),
+         horizontalArrangement = Arrangement.spacedBy(small1),
+     ) {
+         val buttonColors = ButtonDefaults.textButtonColors(
+-            contentColor = MaterialTheme.colorScheme.onSurface,
++            contentColor = MaterialTheme.colorScheme.primary,
+         )
+         TextButton(
+             onClick = {
+-                val url = context.getString(R.string.menu_changelog_url, DeviceInfoUtils.device)
++                val url = context.getString(R.string.menu_changelog_url)
+                 val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                 context.startActivity(intent)
+             },
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/UpdateZeroStatePreference.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/UpdateZeroStatePreference.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/UpdateZeroStatePreference.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updates/UpdateZeroStatePreference.kt
+@@ -28,7 +28,7 @@
+ import com.android.settingslib.spa.framework.theme.SettingsSpace
+ import com.android.settingslib.spa.framework.theme.SettingsTheme
+ 
+-private val IconSize = 96.dp
++private val IconSize = 36.dp
+ 
+ @Composable
+ fun UpdateZeroStatePreference(
+diff --git a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
+--- a/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
++++ b/packages/apps/Updater/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
+@@ -16,8 +16,9 @@
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.Button
+ import androidx.compose.material3.ButtonDefaults
+-import androidx.compose.material3.FilledTonalButton
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+@@ -29,6 +30,7 @@
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.contentDescription
+@@ -46,7 +48,7 @@
+ private const val MIN_CHECKING_DURATION_MILLIS = 2_000L
+ 
+ // Matches SettingsLib's expressive zero-state background size.
+-private val AnimationSize = 160.dp
++private val AnimationSize = 72.dp
+ 
+ sealed interface UpdatesCheckState {
+     data object Idle : UpdatesCheckState
+@@ -111,9 +113,12 @@
+             )
+         }
+ 
+-        if (model.canCheckForUpdates && uiState.displayedState !is UpdatesCheckState.Checking) {
+-            CheckForUpdatesButton(onClick = onCheckClick)
+-        }
++        // BrambleOS: always here, and grey when there's nothing to check with.
++        CheckForUpdatesButton(
++            onClick = onCheckClick,
++            enabled = model.canCheckForUpdates &&
++                    uiState.displayedState !is UpdatesCheckState.Checking,
++        )
+ 
+         Text(
+             text = lastCheckedText,
+@@ -129,13 +134,17 @@
+ @Composable
+ private fun CheckForUpdatesButton(
+     onClick: () -> Unit,
++    enabled: Boolean,
+     modifier: Modifier = Modifier,
+ ) {
+-    FilledTonalButton(
++    Button(
+         onClick = onClick,
+         modifier = modifier.fillMaxWidth(),
+-        colors = ButtonDefaults.filledTonalButtonColors(
+-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
++        enabled = enabled,
++        shape = RoundedCornerShape(4.dp),
++        colors = ButtonDefaults.buttonColors(
++            containerColor = Color(0xFF0092CC),
++            contentColor = Color.White,
+         ),
+     ) {
+         Text(text = stringResource(R.string.check_for_updates))
+diff --git a/packages/apps/Updater/app/src/main/res/drawable/bramble_mark.xml b/packages/apps/Updater/app/src/main/res/drawable/bramble_mark.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Updater/app/src/main/res/drawable/bramble_mark.xml
+@@ -0,0 +1,7 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++    <group android:translateX="-30" android:translateY="-26">
++    <path android:fillColor="#4FC07A" android:pathData="M54,44 C54,32 62,26 74,27 C74,38 66,44 54,44z" />
++    <path android:fillColor="#7C5CE0" android:pathData="M37,52a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z M55,52a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
++    <path android:fillColor="#9A7DF0" android:pathData="M46,65a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
++    </group>
++</vector>
+diff --git a/packages/apps/Updater/app/src/main/res/values/strings.xml b/packages/apps/Updater/app/src/main/res/values/strings.xml
+--- a/packages/apps/Updater/app/src/main/res/values/strings.xml
++++ b/packages/apps/Updater/app/src/main/res/values/strings.xml
+@@ -16,7 +16,7 @@
+ 
+     <!-- Directory where the downloads will be exported to.
+          The path is relative to the root of the external storage.-->
+-    <string name="export_path" translatable="false">LineageOS updates/</string>
++    <string name="export_path" translatable="false">BrambleOS updates/</string>
+ 
+     <!--
+         Optional placeholders replaced at runtime:
+@@ -67,7 +67,7 @@
+     <string name="preferences_summary">Sync, download and install</string>
+ 
+     <!-- Update check -->
+-    <string name="check_for_updates">Check for updates</string>
++    <string name="check_for_updates">Check for updates online</string>
+     <string name="checking_for_updates">Checking for updates</string>
+     <string name="check_your_internet_connection">Check your internet connection</string>
+     <string name="updates_check_failed">The update check failed. Try again later.</string>
+@@ -91,7 +91,7 @@
+     <string name="menu_stream_updates_summary">Install updates while downloading. Disable to save update packages for export.</string>
+     <string name="menu_delete_update">Delete</string>
+     <string name="menu_export_update">Export update</string>
+-    <string name="menu_changelog_url" translatable="false">https://download.lineageos.org/<xliff:g id="device_name">%1$s</xliff:g>/changes</string>
++    <string name="menu_changelog_url" translatable="false">https://github.com/Raidenplays/Bramble/commits/main</string>
+     <string name="menu_view_downloads">View on <xliff:g id="brand_name" example="LineageOS">%1$s</xliff:g> Downloads</string>
+     <string name="menu_metered_network_warning">Metered network warning</string>
+     <string name="menu_metered_network_warning_summary">Warn before downloading over mobile data</string>
+@@ -112,22 +112,23 @@
+     <string name="header_android_version">Android <xliff:g id="version" example="16">%1$s</xliff:g></string>
+ 
+     <!-- Banner -->
+-    <string name="brand_name" translatable="false">LineageOS</string>
+-    <string name="header_build_version" translatable="false">LineageOS <xliff:g id="version" example="23.2">%1$s</xliff:g></string>
++    <string name="brand_name" translatable="false">BrambleOS</string>
++    <string name="bramble_version" translatable="false">BrambleOS <xliff:g id="version" example="1.2">%1$s</xliff:g></string>
++    <string name="bramble_base" translatable="false">Android <xliff:g id="android" example="16">%1$s</xliff:g>, LineageOS <xliff:g id="lineage" example="23.2">%2$s</xliff:g></string>
+     <string name="build_date">Build date</string>
+     <string name="security_update">Security update</string>
+     <string name="show_changelog">Recent changes</string>
+     <string name="report_issues">Report issues</string>
+-    <string name="report_issue_url" translatable="false">https://wiki.lineageos.org/how-to/bugreport/</string>
++    <string name="report_issue_url" translatable="false">https://github.com/Raidenplays/Bramble/issues</string>
+     <string name="header_review_updates">Review updates and recent changes on</string>
+-    <string name="header_download_url" translatable="false">download.lineageos.org</string>
++    <string name="header_download_url" translatable="false">github.com/Raidenplays/Bramble</string>
+     <string name="found_bug">Found a bug? Report it with our bug report guide:</string>
+ 
+     <string name="updates_zero_state_title">No updates available</string>
+     <string name="updates_zero_state_description">New builds for this device will appear here when available.</string>
+ 
+-    <string name="list_build_version">LineageOS <xliff:g id="version" example="14.1">%1$s</xliff:g></string>
+-    <string name="list_build_version_date">LineageOS <xliff:g id="version" example="14.1">%1$s</xliff:g> - <xliff:g id="date" example="July 11, 2017">%2$s</xliff:g></string>
++    <string name="list_build_version">BrambleOS <xliff:g id="version" example="14.1">%1$s</xliff:g></string>
++    <string name="list_build_version_date">BrambleOS <xliff:g id="version" example="14.1">%1$s</xliff:g> - <xliff:g id="date" example="July 11, 2017">%2$s</xliff:g></string>
+     <string name="list_update_size">Update size: <xliff:g id="size" example="1.34 GB">%1$s</xliff:g></string>
+     <string name="list_security_update">Security update: <xliff:g id="date" example="Jan 2026">%1$s</xliff:g></string>
+     <string name="list_major_android_upgrade">Major Android upgrade</string>

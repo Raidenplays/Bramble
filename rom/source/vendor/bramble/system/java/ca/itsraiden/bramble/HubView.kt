@@ -23,6 +23,7 @@ import kotlin.math.abs
 private val Context.peek get() = if (square) 116 else 52
 
 class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
+    init { Ui.follow(ctx) }
     private val title = ctx.label(NAME, 17f, Ui.INK, Ui.medium, lines = 1)
     private val list = col(ctx)
     private val scroll = ScrollView(ctx).apply { addView(list, fl(MATCH, WRAP)); isFillViewport = true }
@@ -43,7 +44,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
             background = Ui.titleBar(ctx); setPadding(dp(8), 0, 0, dp(2))
             addView(title, lp(0, WRAP, 1f))
             addView(ctx.icon(R.drawable.i_down, "Show", Ui.INK, 11) { pickView() }, lp(dp(46), MATCH))
-            addView(line(ctx, 0xFFD2D2D2.toInt()), lp(1, MATCH).apply { topMargin = dp(7); bottomMargin = dp(5) })
+            addView(line(ctx, Ui.EDGE), lp(1, MATCH).apply { topMargin = dp(7); bottomMargin = dp(5) })
             addView(ctx.icon(R.drawable.i_readall, "Mark all read", Ui.INK, 9) { NotifStore.markAllRead() }, lp(dp(57), MATCH))
         }, lp(MATCH, dp(if (ctx.square) 40 else 50)))
         main.addView(FrameLayout(ctx).apply {
@@ -109,8 +110,8 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     private fun section(name: String, items: List<HubItem>) {
         if (items.isEmpty()) return
         order += items.filter { !it.ongoing }
-        list.addView(context.label(name, 11.5f, 0xFF606060.toInt(), Ui.medium).apply { setPadding(dp(8), 0, dp(8), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(19)))
-        list.addView(line(context, 0xFFC4C4C4.toInt()), lp(MATCH, dp(1)))
+        list.addView(context.label(name, 11.5f, Ui.HEAD, Ui.medium).apply { setPadding(dp(8), 0, dp(8), 0); gravity = Gravity.CENTER_VERTICAL }, lp(MATCH, dp(19)))
+        list.addView(line(context, Ui.RULE), lp(MATCH, dp(1)))
         items.forEach { list.addView(if (it.ongoing) ongoingRow(it) else HubRow(it), lp(MATCH, WRAP)) }
     }
 
@@ -127,7 +128,7 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
     }
 
     private fun button(t: String, primary: Boolean, run: () -> Unit) = context.label(t, 16f, if (primary) -1 else Ui.INK, Ui.medium).apply {
-        gravity = Gravity.CENTER; background = Ui.pressable(if (primary) Ui.BLUE else 0xFFE2E2E2.toInt(), dp(2).toFloat()); setOnClickListener { run() }
+        gravity = Gravity.CENTER; background = Ui.pressable(if (primary) Ui.BLUE else Ui.KEY, dp(2).toFloat()); setOnClickListener { run() }
     }
 
     /** The list slides aside to show what's in here: everything, priority, the bells together, then each app that brings messages. */
@@ -279,9 +280,9 @@ class HubView(ctx: Context, private val host: HubHost) : FrameLayout(ctx) {
             card.addView(col(context).apply {
                 addView(row(context).apply {
                     addView(context.label(lead, if (big) 17f else 15.5f, Ui.INK, if (unread) Ui.medium else Ui.regular, 1), lp(0, WRAP, 1f))
-                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), if (big) 12f else 11f, 0xFF7A7A7A.toInt()).apply { setPadding(dp(8), 0, 0, 0) })
+                    addView(context.label(DateFormat.getTimeFormat(context).format(item.time), if (big) 12f else 11f, Ui.INK3).apply { setPadding(dp(8), 0, 0, 0) })
                 })
-                addView(context.label(rest, if (big) 14f else 12.8f, 0xFF7A7A7A.toInt(), lines = 1), lp(MATCH, WRAP).apply { topMargin = dp(2) })
+                addView(context.label(rest, if (big) 14f else 12.8f, Ui.INK3, lines = 1), lp(MATCH, WRAP).apply { topMargin = dp(2) })
             }, lp(0, WRAP, 1f))
             addView(card, fl(MATCH, WRAP))
             addView(View(context).apply { setBackgroundColor(Ui.PLINE) }, fl(MATCH, 1, Gravity.BOTTOM))
@@ -323,7 +324,7 @@ fun actionStrip(c: Context, i: HubItem) = HorizontalScrollView(c).apply {
     addView(row(c).apply {
         i.actions.forEach { a ->
             addView(c.label(a.title ?: "", 14f, Ui.BLUE, Ui.medium, 1).apply {
-                gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); background = Ui.pressable(0xFFE8E8E8.toInt(), dp(2).toFloat())
+                gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); background = Ui.pressable(Ui.KEY, dp(2).toFloat())
                 setOnClickListener { a.actionIntent?.let { p -> NotifStore.markRead(i); NotifStore.fire(c, p) } }
             }, lp(WRAP, dp(if (c.square) 32 else 40)).apply { marginEnd = dp(8) })
         }
@@ -334,10 +335,10 @@ fun actionStrip(c: Context, i: HubItem) = HorizontalScrollView(c).apply {
 class DetailPane(ctx: Context, private val host: HubHost, private val close: () -> Unit) : FrameLayout(ctx) {
     private val name = ctx.label("", 16f, Ui.INK, Ui.medium, 1); private val app = ctx.label("", 11f, Ui.INK2, lines = 1)
     private val body = col(ctx).apply { setPadding(dp(10), dp(10), dp(10), dp(10)) }
-    private val scroll = ScrollView(ctx).apply { setBackgroundColor(0xFFCCE0E5.toInt()); addView(body, fl(MATCH, WRAP)) }
+    private val scroll = ScrollView(ctx).apply { setBackgroundColor(Ui.SKY); addView(body, fl(MATCH, WRAP)) }
     private val actions = FrameLayout(ctx).apply { setPadding(dp(10), dp(6), dp(10), dp(6)); setBackgroundColor(Ui.BAND) }
     private val input = EditText(ctx).apply {
-        hint = "Enter a message"; setHintTextColor(0xFF6E6E6E.toInt()); setTextColor(Ui.INK); typeface = Ui.regular; textSize = 16f; maxLines = 5
+        hint = "Enter a message"; setHintTextColor(Ui.INK3); setTextColor(Ui.INK); typeface = Ui.regular; textSize = 16f; maxLines = 5
         setBackgroundColor(Ui.PAPER); setPadding(dp(10), dp(8), dp(10), dp(8))
         inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES or EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE
     }
@@ -408,7 +409,7 @@ class DetailPane(ctx: Context, private val host: HubHost, private val close: () 
             last = m.sender
             body.addView(context.label(m.text, 16f, Ui.INK).apply {
                 setLineSpacing(0f, 1.1f); setPadding(dp(14), dp(10), dp(14), dp(10)); setTextIsSelectable(true)
-                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (mine) 0xFFE3F3F9.toInt() else Ui.PAPER); cornerRadius = dp(2).toFloat() }
+                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (mine) Ui.MINE else Ui.THEIRS); cornerRadius = dp(2).toFloat() }
             }, lp(WRAP, WRAP).apply { gravity = if (mine) Gravity.END else Gravity.START; topMargin = dp(6); if (mine) marginStart = dp(48) else marginEnd = dp(48) })
         }
         actions.removeAllViews(); actions.visibility = if (i.actions.isEmpty()) GONE else VISIBLE

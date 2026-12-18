@@ -1,0 +1,298 @@
+Subject: Settings' newer pages, and other apps made the same way: flat, with Bramble's title bar and switch
+
+These are drawn by a different library from the rest (SettingsLib's Spa), which had never been changed. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0106.
+---
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/MaterialColors.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/MaterialColors.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/MaterialColors.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/MaterialColors.kt
+@@ -50,4 +50,4 @@
+ 
+ /** The overall background color in Settings. */
+ val ColorScheme.settingsBackground: Color
+-    get() = surfaceContainer
++    get() = background
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsDimension.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsDimension.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsDimension.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsDimension.kt
+@@ -27,11 +27,11 @@
+ 
+     val itemIconSize = 24.dp
+     val itemIconContainerSizeSmall = 40.dp
+-    val itemIconContainerSize = 72.dp
+-    val itemPaddingStart = if (isSpaExpressiveEnabled) paddingLarge else paddingExtraLarge
++    val itemIconContainerSize = 56.dp
++    val itemPaddingStart = if (isSpaExpressiveEnabled) paddingLarge else paddingLarge
+     val itemPaddingEnd = paddingLarge
+     val itemPaddingVertical =
+-        if (isSpaExpressiveEnabled) SettingsSpace.extraSmall6 else paddingLarge
++        SettingsSpace.extraSmall5
+     val itemPadding = PaddingValues(
+         start = itemPaddingStart,
+         top = itemPaddingVertical,
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsRadius.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsRadius.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsRadius.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsRadius.kt
+@@ -18,12 +18,13 @@
+ 
+ import androidx.compose.ui.unit.dp
+ 
++// BrambleOS: square corners.
+ object SettingsRadius {
+     val none = 0.dp
+-    val extraSmall2 = 4.dp
+-    val medium = 12.dp
+-    val large1 = 16.dp
+-    val large2 = 20.dp
+-    val large3 = 24.dp
+-    val extraLarge1 = 28.dp
++    val extraSmall2 = 0.dp
++    val medium = 2.dp
++    val large1 = 2.dp
++    val large2 = 2.dp
++    val large3 = 2.dp
++    val extraLarge1 = 2.dp
+ }
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsTheme.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsTheme.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsTheme.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/framework/theme/SettingsTheme.kt
+@@ -21,7 +21,6 @@
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+-import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+ 
+ /**
+  * The Material 3 Theme for Settings.
+@@ -42,6 +41,5 @@
+     }
+ }
+ 
+-val isSpaExpressiveEnabled by lazy {
+-    SpaEnvironmentFactory.optionalInstance?.isSpaExpressiveEnabled ?: true
+-}
++// BrambleOS: always the flat look, whatever the app showing the page asks for.
++val isSpaExpressiveEnabled = false
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/scaffold/SettingsTopAppBar.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/scaffold/SettingsTopAppBar.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/scaffold/SettingsTopAppBar.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/scaffold/SettingsTopAppBar.kt
+@@ -17,11 +17,39 @@
+ package com.android.settingslib.spa.widget.scaffold
+ 
+ import android.os.Build
++import androidx.compose.foundation.background
++import androidx.compose.foundation.isSystemInDarkTheme
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.RowScope
++import androidx.compose.foundation.layout.WindowInsets
++import androidx.compose.foundation.layout.WindowInsetsSides
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.heightIn
++import androidx.compose.foundation.layout.only
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.safeDrawing
++import androidx.compose.foundation.layout.windowInsetsPadding
+ import androidx.compose.material3.ExperimentalMaterial3Api
++import androidx.compose.material3.LocalContentColor
++import androidx.compose.material3.Text
+ import androidx.compose.material3.TopAppBarScrollBehavior
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.SideEffect
+ import androidx.compose.runtime.remember
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.semantics.heading
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
+ import androidx.window.embedding.ActivityEmbeddingController
+ import com.android.settingslib.spa.framework.compose.localActivity
+ 
+@@ -33,12 +61,41 @@
+     isFirstLayerPageWhenEmbedded: Boolean,
+     actions: @Composable RowScope.() -> Unit,
+ ) {
+-    CustomizedLargeTopAppBar(
+-        title = title,
+-        navigationIcon = { NavigationIcon(isFirstLayerPageWhenEmbedded) },
+-        actions = actions,
+-        scrollBehavior = scrollBehavior,
+-    )
++    // BrambleOS: one short bar that stays put, with a blue line under it.
++    SideEffect { scrollBehavior.state.heightOffsetLimit = 0f }
++    val dark = isSystemInDarkTheme()
++    Column(
++        Modifier.background(if (dark) Color(0xFF262626) else Color(0xFFEFEFEF))
++            .windowInsetsPadding(
++                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
++            )
++    ) {
++        CompositionLocalProvider(
++            LocalContentColor provides if (dark) Color(0xFFFAFAFA) else Color(0xFF262626)
++        ) {
++            Row(
++                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
++                verticalAlignment = Alignment.CenterVertically,
++            ) {
++                NavigationIcon(isFirstLayerPageWhenEmbedded)
++                Text(
++                    text = title,
++                    modifier =
++                        Modifier.weight(1f).padding(horizontal = 12.dp).semantics { heading() },
++                    fontSize = 18.sp,
++                    fontWeight = FontWeight.SemiBold,
++                    overflow = TextOverflow.Ellipsis,
++                    maxLines = 1,
++                )
++                actions()
++            }
++        }
++        Box(
++            Modifier.fillMaxWidth()
++                .height(2.dp)
++                .background(Brush.horizontalGradient(listOf(Color(0xFF087099), Color(0xFF0092CC))))
++        )
++    }
+ }
+ 
+ @Composable
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Switch.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Switch.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Switch.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Switch.kt
+@@ -16,21 +16,25 @@
+ 
+ package com.android.settingslib.spa.widget.ui
+ 
++import androidx.compose.foundation.Canvas
+ import androidx.compose.foundation.interaction.MutableInteractionSource
+ import androidx.compose.foundation.layout.size
+-import androidx.compose.material.icons.Icons
+-import androidx.compose.material.icons.filled.Check
+-import androidx.compose.material.icons.filled.Close
+-import androidx.compose.material3.Icon
+-import androidx.compose.material3.Switch
+-import androidx.compose.material3.SwitchDefaults
++import androidx.compose.foundation.selection.toggleable
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.alpha
++import androidx.compose.ui.geometry.CornerRadius
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Size
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.unit.LayoutDirection
++import androidx.compose.ui.unit.dp
+ import com.android.settingslib.spa.framework.compose.contentDescription
+-import com.android.settingslib.spa.framework.theme.isSpaExpressiveEnabled
+ import com.android.settingslib.spa.framework.util.wrapOnSwitchWithLog
+ 
++/** BrambleOS: the same switch as everywhere else, square, white on blue for on and on grey for off. */
+ @Composable
+ internal fun SettingsSwitch(
+     checked: Boolean?,
+@@ -39,49 +43,40 @@
+     onCheckedChange: ((newChecked: Boolean) -> Unit)? = null,
+     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+ ) {
+-    if (checked != null) {
+-        Switch(
+-            checked = checked,
+-            onCheckedChange = wrapOnSwitchWithLog(onCheckedChange),
+-            modifier = Modifier.contentDescription(contentDescription),
+-            enabled = changeable(),
+-            interactionSource = interactionSource,
+-            thumbContent =
+-                if (isSpaExpressiveEnabled) {
+-                    if (checked) {
+-                        {
+-                            Icon(
+-                                imageVector = Icons.Filled.Check,
+-                                contentDescription = null,
+-                                modifier = Modifier.size(SwitchDefaults.IconSize),
+-                            )
+-                        }
+-                    } else {
+-                        {
+-                            Icon(
+-                                imageVector = Icons.Filled.Close,
+-                                contentDescription = null,
+-                                modifier = Modifier.size(SwitchDefaults.IconSize),
+-                            )
+-                        }
+-                    }
+-                } else null)
+-    } else {
+-        Switch(
+-            checked = false,
+-            onCheckedChange = null,
+-            enabled = false,
+-            interactionSource = interactionSource,
+-            thumbContent =
+-            if (isSpaExpressiveEnabled) {
+-                {
+-                    Icon(
+-                        imageVector = Icons.Filled.Close,
+-                        contentDescription = null,
+-                        modifier = Modifier.size(SwitchDefaults.IconSize),
+-                    )
+-                }
+-            } else null
++    val on = checked == true
++    val enabled = checked != null && changeable()
++    val change = wrapOnSwitchWithLog(onCheckedChange)
++    val press =
++        if (checked != null && change != null) {
++            Modifier.toggleable(
++                value = on,
++                interactionSource = interactionSource,
++                indication = null,
++                enabled = enabled,
++                role = Role.Switch,
++                onValueChange = change,
++            )
++        } else {
++            Modifier
++        }
++    Canvas(
++        Modifier.contentDescription(contentDescription)
++            .then(press)
++            .size(width = 52.dp, height = 28.dp)
++            .alpha(if (enabled) 1f else 0.4f)
++    ) {
++        val edge = 4.dp.toPx()
++        val knob = size.height - 2 * edge
++        val right = on != (layoutDirection == LayoutDirection.Rtl)
++        drawRoundRect(
++            color = if (on) Color(0xFF0092CC) else Color(0xFF9A9A9A),
++            cornerRadius = CornerRadius(4.dp.toPx()),
++        )
++        drawRoundRect(
++            color = Color.White,
++            topLeft = Offset(if (right) size.width - edge - knob else edge, edge),
++            size = Size(knob, knob),
++            cornerRadius = CornerRadius(2.dp.toPx()),
+         )
+     }
+ }
+diff --git a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Text.kt b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Text.kt
+--- a/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Text.kt
++++ b/frameworks/base/packages/SettingsLib/Spa/spa/src/com/android/settingslib/spa/widget/ui/Text.kt
+@@ -47,7 +47,8 @@
+         modifier = Modifier
+             .padding(vertical = SettingsDimension.paddingTiny)
+             .contentDescription(contentDescription),
+-        style = MaterialTheme.typography.titleMedium.withWeight(useMediumWeight),
++        // BrambleOS: the size the rest of Settings uses.
++        style = MaterialTheme.typography.bodyLarge.withWeight(useMediumWeight),
+     )
+ }
+ 

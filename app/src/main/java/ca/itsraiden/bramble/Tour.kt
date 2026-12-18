@@ -52,16 +52,17 @@ class Tour(ctx: Context, keys: Boolean, private val done: () -> Unit) : FrameLay
     var resting = false; private set
     private val d = resources.displayMetrics.density
 
+    init { Ui.follow(ctx) }
     private val title = ctx.label("", 21f, -1, Ui.medium, 1)
-    private val name = ctx.label("", 13.5f, 0xFF7A7A7A.toInt(), lines = 1)
+    private val name = ctx.label("", 13.5f, Ui.INK3, lines = 1)
     private val text = ctx.label("", 15.5f, Ui.INK).apply { setLineSpacing(dp(2).toFloat(), 1f) }
     private val list = col(ctx)
-    private val nudge = ctx.label("", 14.5f, 0xFF5F7A00.toInt(), Ui.medium).apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
+    private val nudge = ctx.label("", 14.5f, Ui.LEAF, Ui.medium).apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
     private val mini = Mini(ctx)
     private fun button(t: String, main: Boolean = false, click: () -> Unit) = context.label(t, 14f, if (main) -1 else Ui.INK, Ui.medium, 1).apply {
         gravity = Gravity.CENTER; setOnClickListener { if (!resting) click() }
         fun c(v: Int) = android.graphics.drawable.ColorDrawable(v)
-        background = android.graphics.drawable.StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), c(if (main) Ui.DEEP else 0xFFD0D0D0.toInt())); addState(intArrayOf(), c(if (main) Ui.BLUE else 0xFFECECEC.toInt())) }
+        background = android.graphics.drawable.StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), c(if (main) Ui.DEEP else Ui.KEY_DOWN)); addState(intArrayOf(), c(if (main) Ui.BLUE else Ui.KEY)) }
     }
     private val tryIt = button("Tap here to try it", true) { trying(true) }
     private val prev = button("Previous") { if (page == 0) done() else show(page - 1) }
@@ -109,7 +110,7 @@ class Tour(ctx: Context, keys: Boolean, private val done: () -> Unit) : FrameLay
         page = n.coerceIn(0, pages.lastIndex); resting = false; removeCallbacks(advance)
         title.text = now.bar; name.text = now.name; name.visibility = if (now.name.isEmpty()) GONE else VISIBLE; text.text = now.text; text.visibility = if (now.text.isEmpty()) GONE else VISIBLE
         list.removeAllViews(); for ((k, v) in now.list) list.addView(row(context).apply {
-            addView(context.label(k, 14f, 0xFF5F7A00.toInt(), Ui.medium, 1), lp(dp(88), WRAP)); addView(context.label(v, 14f, Ui.INK, lines = 2), lp(0, WRAP, 1f))
+            addView(context.label(k, 14f, Ui.LEAF, Ui.medium, 1), lp(dp(88), WRAP)); addView(context.label(v, 14f, Ui.INK, lines = 2), lp(0, WRAP, 1f))
         }, lp(MATCH, WRAP).apply { topMargin = dp(11) })
         val read = now.act == Do.READ
         mini.visibility = if (now.draw) VISIBLE else GONE; mini.act = now.act; mini.home = now.home; mini.invalidate()

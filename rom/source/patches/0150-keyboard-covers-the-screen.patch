@@ -1,0 +1,100 @@
+Subject: Keyboard: a text box no longer turns the whole screen black
+
+The Titan's square screen counts as sideways once the status bar is taken off, and Android types full screen when sideways. Keys of its own normally rule that out, but the word bar had undone it. It also no longer fills the screen if it's drawn before it has letters in it. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0127.
+---
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardSwitcher.java
+@@ -92,13 +92,16 @@
+                 InputMethodServiceCompatUtils.enableHardwareAcceleration(mLatinIME);
+     }
+ 
+-    public void updateKeyboardTheme(@NonNull Context displayContext) {
++    /** Returns whether the view was made again, and needs its keyboard loaded. */
++    public boolean updateKeyboardTheme(@NonNull Context displayContext) {
+         final boolean themeUpdated = updateKeyboardThemeAndContextThemeWrapper(
+                 displayContext, KeyboardTheme.getKeyboardTheme(displayContext /* context */));
+         if (themeUpdated && mKeyboardView != null) {
+             mLatinIME.setInputView(
+                     onCreateInputView(displayContext, mIsHardwareAcceleratedDrawingEnabled));
++            return true;
+         }
++        return false;
+     }
+ 
+     private boolean updateKeyboardThemeAndContextThemeWrapper(final Context context,
+@@ -293,7 +296,7 @@
+                 ? View.GONE : View.VISIBLE;
+         // BrambleOS: just the word bar over the phone's own keys.
+         final boolean barOnly = toggleState == KeyboardSwitchState.OTHER
+-                && mLatinIME.usesPhysicalBar();
++                && mLatinIME.hasKeysInHand();
+         mKeyboardView.setVisibility(barOnly ? View.GONE : visibility);
+         // The visibility of {@link #mKeyboardView} must be aligned with {@link #MainKeyboardFrame}.
+         // @see #getVisibleKeyboardView() and
+@@ -491,6 +494,8 @@
+         mKeyboardView = (MainKeyboardView) mCurrentInputView.findViewById(R.id.keyboard_view);
+         mKeyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled);
+         mKeyboardView.setKeyboardActionListener(mLatinIME);
++        // BrambleOS: this is made again when dark mode changes, and not always filled in after.
++        if (mLatinIME.hasKeysInHand()) mKeyboardView.setVisibility(View.GONE);
+         mEmojiPalettesView.setHardwareAcceleratedDrawingEnabled(
+                 isHardwareAcceleratedDrawingEnabled);
+         mEmojiPalettesView.setKeyboardActionListener(mLatinIME);
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardView.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardView.java
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardView.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/keyboard/KeyboardView.java
+@@ -230,7 +230,8 @@
+     protected void onMeasure(final int widthMeasureSpec, final int heightMeasureSpec) {
+         final Keyboard keyboard = getKeyboard();
+         if (keyboard == null) {
+-            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
++            // BrambleOS: with nothing to show yet it would fill the screen, and cover the app.
++            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), 0);
+             return;
+         }
+         // The main keyboard expands to the entire this {@link KeyboardView}.
+diff --git a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
+--- a/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
++++ b/packages/inputmethods/LatinIME/java/src/com/android/inputmethod/latin/LatinIME.java
+@@ -962,7 +962,7 @@
+         mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
+         mRichImm.refreshSubtypeCaches();
+         final KeyboardSwitcher switcher = mKeyboardSwitcher;
+-        switcher.updateKeyboardTheme(mDisplayContext);
++        final boolean madeAgain = switcher.updateKeyboardTheme(mDisplayContext);
+         final MainKeyboardView mainKeyboardView = switcher.getMainKeyboardView();
+         // If we are starting input in a different text field from before, we'll have to reload
+         // settings, so currentSettingsValues can't be final.
+@@ -1016,7 +1016,8 @@
+         }
+ 
+         final boolean inputTypeChanged = !currentSettingsValues.isSameInputType(editorInfo);
+-        final boolean isDifferentTextField = !restarting || inputTypeChanged;
++        // A new view has no keyboard in it, so it starts over as a new field does.
++        final boolean isDifferentTextField = !restarting || inputTypeChanged || madeAgain;
+ 
+         StatsUtils.onStartInputView(editorInfo.inputType,
+                 Settings.getInstance().getCurrent().mDisplayOrientation,
+@@ -1353,6 +1354,12 @@
+                 && mPhysicalTyping.fits(getCurrentInputEditorInfo());
+     }
+ 
++    /** The phone's own keys are doing the typing, so no letters are drawn on the screen. */
++    public boolean hasKeysInHand() {
++        return Settings.readHasHardwareKeyboard(getResources().getConfiguration())
++                && (usesPhysicalBar() || !super.onEvaluateInputViewShown());
++    }
++
+     void onPhysicalEvent(final Event event, final int shiftMode) {
+         if (mKeyboardSwitcher.getKeyboardSwitchState()
+                 != KeyboardSwitcher.KeyboardSwitchState.HIDDEN) {
+@@ -1392,7 +1399,7 @@
+     @Override
+     public boolean onEvaluateFullscreenMode() {
+         final SettingsValues settingsValues = mSettings.getCurrent();
+-        if (isImeSuppressedByHardwareKeyboard()) {
++        if (isImeSuppressedByHardwareKeyboard() || hasKeysInHand()) {
+             // If there is a hardware keyboard, disable full screen mode.
+             return false;
+         }

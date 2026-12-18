@@ -235,7 +235,7 @@
     <color name="system_shade_inactive_light">#293138</color>
     <color name="system_shadow_dark">#000000</color>
     <color name="system_shadow_light">#000000</color>
-    <color name="system_surface_bright_dark">#2C2C2C</color>
+    <color name="system_surface_bright_dark">#121212</color>
     <color name="system_surface_bright_light">#F9F9F9</color>
     <color name="system_surface_container_dark">#191919</color>
     <color name="system_surface_container_high_dark">#1F1F1F</color>

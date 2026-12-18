@@ -1,9 +1,13 @@
 package ca.itsraiden.bramble
 
+import android.app.Activity
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.*
+import android.os.BatteryManager
+import android.os.Bundle
 import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.view.*
@@ -14,8 +18,10 @@ import kotlin.math.*
 /**
  * The bedside clock: pulled down over the lock screen, red on black so it doesn't light up a dark room. The ring and the
  * alarm fade after a few seconds, and a tap brings them back. The screen only stays on while the phone is charging.
+ * While it's up the screen is at its dimmest and new messages are quiet. Alarms still ring, and so does whoever Do Not
+ * Disturb lets through. On the lock screen it also comes by itself, see [Night].
  */
-class Bedside(ctx: Context) : FrameLayout(ctx) {
+class Bedside(ctx: Context, private val gone: () -> Unit = {}) : FrameLayout(ctx) {
     private val face = Face(ctx)
     private val add = ctx.icon(R.drawable.i_alarm, "Alarms", -1, 6) { alarms() }.apply { setBackgroundColor(0xFF262626.toInt()) }
     private val alarm = row(ctx).apply { setPadding(dp(8), 0, dp(8), 0); setOnClickListener { alarms() } }
@@ -38,14 +44,22 @@ class Bedside(ctx: Context) : FrameLayout(ctx) {
         val on = context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0
         keepScreenOn = on != 0
     }
+    /** Without a finger: from quick settings, or by itself at night. */
+    fun open() { if (isOpen) return; visibility = VISIBLE; wake(); animate().cancel(); translationY = 0f; alpha = 0f; animate().alpha(1f).setDuration(700).withEndAction(null).start(); settled() }
+    private fun settled() { removeCallbacks(tick); tick.run(); dim(true); Night.quiet(context, true) }
+    /** Only this window, so the brightness that's been chosen is there again afterwards. */
+    private fun dim(on: Boolean) {
+        val to = if (on) .01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; val root = rootView; val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
+        if (lp.screenBrightness != to) { lp.screenBrightness = to; runCatching { context.getSystemService(WindowManager::class.java).updateViewLayout(root, lp) } }
+    }
     /** Follows the finger down. */
     fun drag(dy: Float) { if (!isOpen) { visibility = VISIBLE; wake() }; animate().cancel(); translationY = (dy - height.coerceAtLeast(resources.displayMetrics.heightPixels)).coerceAtMost(0f) }
-    fun release(open: Boolean) { if (open) { animate().translationY(0f).setDuration(170).withEndAction(null).start(); removeCallbacks(tick); tick.run() } else shut() }
+    fun release(open: Boolean) { if (open) { animate().translationY(0f).setDuration(170).withEndAction(null).start(); settled() } else shut() }
     fun shut(now: Boolean = false) {
-        if (!isOpen) return; removeCallbacks(rest); removeCallbacks(tick); keepScreenOn = false
+        if (!isOpen) return; removeCallbacks(rest); removeCallbacks(tick); keepScreenOn = false; dim(false); Night.quiet(context, false); alpha = 1f; gone()
         if (now) { animate().cancel(); visibility = GONE } else animate().translationY(-height.toFloat()).setDuration(160).withEndAction { visibility = GONE }.start()
     }
-    override fun onDetachedFromWindow() { removeCallbacks(rest); removeCallbacks(tick); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { removeCallbacks(rest); removeCallbacks(tick); if (isOpen) Night.quiet(context, false); super.onDetachedFromWindow() }
 
     private var sy = 0f; private var up = false
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
@@ -92,4 +106,36 @@ class Bedside(ctx: Context) : FrameLayout(ctx) {
         }
         private companion object { const val N = 3.6; const val RED = 0xFF7E2409.toInt(); const val LIT = 0xFFFF4F0A.toInt() }
     }
+}
+
+/** When the bedside clock comes by itself: in the evening or at night, on the charger, with an alarm set for the morning. */
+object Night {
+    const val ACTION = "ca.itsraiden.bramble.BEDSIDE"
+    fun due(c: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val hour = Calendar.getInstance().apply { timeInMillis = now }[Calendar.HOUR_OF_DAY]; if (hour in 10..19) return false
+        val alarm = c.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime ?: return false
+        return alarm - now in 0..14 * 3600_000L && charging(c)
+    }
+    fun charging(c: Context) = (c.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+    /** Turns Do Not Disturb on, and off again only if it was this that turned it on. Written down, in case Bramble restarts in between. */
+    fun quiet(c: Context, on: Boolean) {
+        val p = c.getSharedPreferences("bedside", 0); val n = c.getSystemService(NotificationManager::class.java); if (!n.isNotificationPolicyAccessGranted) return
+        runCatching {
+            if (on && n.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL) { p.edit().putBoolean("ours", true).commit(); n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY) }
+            else if (!on && p.getBoolean("ours", false)) { p.edit().remove("ours").commit(); n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL) }
+        }
+    }
+}
+
+/** The same clock from quick settings. On the lock screen it's the lock screen's own that opens. */
+class BedsideActivity : Activity() {
+    private var clock: Bedside? = null
+    override fun attachBaseContext(c: Context) { super.attachBaseContext(c); c.roomier()?.let(::applyOverrideConfiguration) }
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b); Ui.init(this); LockView.showing?.let { it.bedtime(); finish(); return }
+        window.setDecorFitsSystemWindows(false); window.attributes = window.attributes.apply { screenBrightness = .01f }
+        clock = Bedside(this) { finish() }.also { setContentView(it); it.open() }
+    }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) window.insetsController?.run { systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; hide(WindowInsets.Type.systemBars()) } }
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) clock?.shut(true) }
 }

@@ -83,9 +83,9 @@ object SettingsPages {
         "Airplane mode" to Settings.ACTION_AIRPLANE_MODE_SETTINGS, "Display brightness screen" to Settings.ACTION_DISPLAY_SETTINGS, "Wallpaper background picture" to Intent.ACTION_SET_WALLPAPER, "Sound volume ringtone vibration" to Settings.ACTION_SOUND_SETTINGS, "Battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
         "Battery saver" to Settings.ACTION_BATTERY_SAVER_SETTINGS, "Storage" to Settings.ACTION_INTERNAL_STORAGE_SETTINGS, "Apps" to Settings.ACTION_APPLICATION_SETTINGS, "Notifications" to "android.settings.NOTIFICATION_SETTINGS",
         "Do Not Disturb" to "android.settings.ZEN_MODE_SETTINGS", "Location gps" to Settings.ACTION_LOCATION_SOURCE_SETTINGS, "Security lock pin password fingerprint" to Settings.ACTION_SECURITY_SETTINGS, "Privacy" to Settings.ACTION_PRIVACY_SETTINGS,
-        "Accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "Keyboard input" to Settings.ACTION_INPUT_METHOD_SETTINGS, "Language" to Settings.ACTION_LOCALE_SETTINGS, "Date and time clock" to Settings.ACTION_DATE_SETTINGS,
+        "Accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "Keyboard input" to Settings.ACTION_INPUT_METHOD_SETTINGS, "Language" to Settings.ACTION_LOCALE_SETTINGS, "Date and time clock" to Settings.ACTION_DATE_SETTINGS, "Bedside clock night" to Night.ACTION,
         "Developer options" to Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, "About phone" to Settings.ACTION_DEVICE_INFO_SETTINGS)
-    private val names = setOf("Mobile network", "Airplane mode", "Battery saver", "Do Not Disturb", "Date and time", "Developer options", "About phone")
+    private val names = setOf("Mobile network", "Airplane mode", "Battery saver", "Do Not Disturb", "Date and time", "Developer options", "About phone", "Bedside clock")
     fun find(q: String): List<Pair<String, String>> = if (q.length < 2) emptyList() else all.filter { (t, _) -> t.startsWith(q, true) || t.split(' ').any { it.startsWith(q, true) } }
         .map { (t, a) -> (names.firstOrNull { t.startsWith(it) } ?: t.substringBefore(' ')) to a }.take(3)
 }

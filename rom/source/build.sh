@@ -96,7 +96,7 @@ rooted_boot() {
     cp "$w/m/new-boot.img" "$to"; rm -r "$w"
 }
 
-patched=(frameworks/base frameworks/av frameworks/minikin external/unicode system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault packages/apps/SetupWizard external/setupdesign external/setupcompat vendor/lineage device/unihertz/titan_pocket)
+patched=(frameworks/base frameworks/av frameworks/minikin external/unicode system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth packages/modules/Permission lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/LineageParts packages/apps/Seedvault packages/apps/SetupWizard external/setupdesign external/setupcompat vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
     cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat "$HERE/everywhere.py" | sha256sum)"

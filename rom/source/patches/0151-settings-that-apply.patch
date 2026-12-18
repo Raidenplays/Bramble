@@ -1,0 +1,235 @@
+Subject: Settings: leaves out what does nothing here or breaks something
+
+The list is in BrambleFit.java. LineageOS's status bar page goes too, and its Buttons page keeps only power and volume. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/apps/LineageParts/AndroidManifest.xml b/packages/apps/LineageParts/AndroidManifest.xml
+--- a/packages/apps/LineageParts/AndroidManifest.xml
++++ b/packages/apps/LineageParts/AndroidManifest.xml
+@@ -214,13 +214,13 @@
+         </activity-alias>
+ 
+         <!-- Status bar settings (System category) -->
++        <!-- BrambleOS: not in Settings. The status bar is BB10's, and this would move it around. -->
+         <activity-alias
+             android:name=".statusbar.StatusBarSettings"
+             android:exported="true"
+             android:label="@string/status_bar_title"
+             android:targetActivity="PartsActivity">
+             <intent-filter>
+-                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                 <action android:name="org.lineageos.lineageparts.STATUS_BAR_SETTINGS" />
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
+diff --git a/packages/apps/LineageParts/res/values/strings.xml b/packages/apps/LineageParts/res/values/strings.xml
+--- a/packages/apps/LineageParts/res/values/strings.xml
++++ b/packages/apps/LineageParts/res/values/strings.xml
+@@ -178,7 +178,7 @@
+     <string name="adj_contrast_title">Contrast</string>
+ 
+     <!-- Button settings -->
+-    <string name="button_pref_title">Buttons</string>
++    <string name="button_pref_title">Power and volume keys</string>
+     <string name="hardware_keys_power_key_title">Power button</string>
+     <string name="hardware_keys_home_key_title">Home button</string>
+     <string name="hardware_keys_back_key_title">Back button</string>
+diff --git a/packages/apps/LineageParts/src/org/lineageos/lineageparts/input/ButtonSettings.java b/packages/apps/LineageParts/src/org/lineageos/lineageparts/input/ButtonSettings.java
+--- a/packages/apps/LineageParts/src/org/lineageos/lineageparts/input/ButtonSettings.java
++++ b/packages/apps/LineageParts/src/org/lineageos/lineageparts/input/ButtonSettings.java
+@@ -522,6 +522,16 @@
+ 
+         mEdgeLongSwipeAction.setEntries(actionEntries);
+         mEdgeLongSwipeAction.setEntryValues(actionValues);
++
++        // BrambleOS: these belong to Bramble's own Buttons page, and would fight with it.
++        for (String key : new String[] {KEY_DISABLE_NAV_KEYS, KEY_SWAP_CAPACITIVE_KEYS,
++                "navigation_bar_category", CATEGORY_HOME, "back_key", "menu_key", "assist_key",
++                "app_switch_key", "camera_key"}) {
++            final Preference fixed = findPreference(key);
++            if (fixed != null && fixed.getParent() != null) {
++                fixed.getParent().removePreference(fixed);
++            }
++        }
+     }
+ 
+     @Override
+diff --git a/packages/apps/Settings/src/com/android/settings/SettingsPreferenceFragment.java b/packages/apps/Settings/src/com/android/settings/SettingsPreferenceFragment.java
+--- a/packages/apps/Settings/src/com/android/settings/SettingsPreferenceFragment.java
++++ b/packages/apps/Settings/src/com/android/settings/SettingsPreferenceFragment.java
+@@ -47,6 +47,7 @@
+ import androidx.recyclerview.widget.LinearLayoutManager;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
++import com.android.settings.core.BrambleFit;
+ import com.android.settings.core.InstrumentedPreferenceFragment;
+ import com.android.settings.core.instrumentation.InstrumentedDialogFragment;
+ import com.android.settings.flags.Flags;
+@@ -249,6 +250,7 @@
+ 
+     @Override
+     protected void onBindPreferences() {
++        BrambleFit.sweep(getPreferenceScreen());
+         registerObserverIfNeeded();
+     }
+ 
+diff --git a/packages/apps/Settings/src/com/android/settings/core/BasePreferenceController.java b/packages/apps/Settings/src/com/android/settings/core/BasePreferenceController.java
+--- a/packages/apps/Settings/src/com/android/settings/core/BasePreferenceController.java
++++ b/packages/apps/Settings/src/com/android/settings/core/BasePreferenceController.java
+@@ -256,6 +256,9 @@
+      */
+     @Override
+     public final boolean isAvailable() {
++        if (BrambleFit.hides(getPreferenceKey())) {
++            return false;
++        }
+         if (mIsForWork && mWorkProfileUser == null) {
+             return false;
+         }
+diff --git a/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java b/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java
+@@ -0,0 +1,85 @@
++package com.android.settings.core;
++
++import android.text.TextUtils;
++
++import androidx.annotation.Nullable;
++import androidx.preference.Preference;
++import androidx.preference.PreferenceGroup;
++
++import java.util.Set;
++
++/**
++ * BrambleOS: settings for parts of Android that aren't here, or that would break what is. They're left out of every page
++ * and of the search. To bring one back, take its key out of the list.
++ */
++public final class BrambleFit {
++    public static final Set<String> HIDDEN = Set.of(
++            // Moving around. Bramble's swipes are the only ones there are.
++            "gesture_system_navigation_input_summary",
++            "gesture_system_navigation_input_summary_accessibility",
++            "gesture_system_navigation_one_handed_accessibility",
++            "gesture_one_handed",
++            "gesture_swipe_down_fingerprint_input_summary",
++            // The Hub has no bubbles, snooze, dots on icons, or separate silent group.
++            "notification_bubbles",
++            "bubble_pref_link",
++            "bubble_pref",
++            "notification_badging",
++            "badge",
++            "show_snooze_options",
++            "silent_icons",
++            "shade_panels_settings",
++            "lock_screen_notif_minimalism",
++            "lock_screen_show_only_unseen_notifs",
++            "bundle_notifications_preference",
++            "summarization_notifications_preference",
++            // The lock screen has no widgets, corner shortcuts or second kind of clock.
++            "widgets_on_lockscreen",
++            "lockscreen_privacy_wallet_switch",
++            "lock_screen_show_qr_scanner",
++            "lockscreen_privacy_controls_switch",
++            "lockscreen_trivial_controls_switch",
++            "customizable_lock_screen_quick_affordances",
++            "lockscreen_double_line_clock_switch",
++            "privacy_media_controls_lockscreen",
++            // The status bar shows what BB10's did.
++            "show_operator_name",
++            "vibrate_icon",
++            // Quick settings has no music player to pin.
++            "media_controls",
++            // Both only change colours that Android takes from the wallpaper. Bramble's are its own.
++            "color_contrast",
++            // Bramble and its Hub look after one person.
++            "system_multiuser",
++            "top_level_communal",
++            // Developer options that draw over the swipes or the theme, or turn the phone into a desktop.
++            "quick_settings_tiles",
++            "demo_mode",
++            "overlay_settings",
++            "transparent_navigation_bar",
++            "shade_display_awareness",
++            "enable_freeform_support",
++            "force_desktop_mode_on_external_displays",
++            "override_desktop_mode_features",
++            "override_desktop_experience_features",
++            "enable_non_resizable_multi_window");
++
++    private BrambleFit() {}
++
++    public static boolean hides(@Nullable String key) {
++        return !TextUtils.isEmpty(key) && HIDDEN.contains(key);
++    }
++
++    /** Takes them off a page that has just been filled in, for the ones with nothing else behind them. */
++    public static void sweep(@Nullable PreferenceGroup page) {
++        if (page == null) return;
++        for (int i = 0; i < page.getPreferenceCount(); i++) {
++            final Preference preference = page.getPreference(i);
++            if (hides(preference.getKey())) {
++                preference.setVisible(false);
++            } else if (preference instanceof PreferenceGroup) {
++                sweep((PreferenceGroup) preference);
++            }
++        }
++    }
++}
+diff --git a/packages/apps/Settings/src/com/android/settings/dashboard/DashboardFragment.java b/packages/apps/Settings/src/com/android/settings/dashboard/DashboardFragment.java
+--- a/packages/apps/Settings/src/com/android/settings/dashboard/DashboardFragment.java
++++ b/packages/apps/Settings/src/com/android/settings/dashboard/DashboardFragment.java
+@@ -43,6 +43,7 @@
+ import com.android.settings.R;
+ import com.android.settings.SettingsPreferenceFragment;
+ import com.android.settings.core.BasePreferenceController;
++import com.android.settings.core.BrambleFit;
+ import com.android.settings.core.CategoryMixin.CategoryHandler;
+ import com.android.settings.core.CategoryMixin.CategoryListener;
+ import com.android.settings.core.PreferenceControllerListHelper;
+@@ -476,6 +477,7 @@
+                 controller.updateState(preference);
+             }
+         }
++        BrambleFit.sweep(screen);
+     }
+ 
+     /**
+@@ -502,6 +504,7 @@
+         }
+ 
+         updatePreferenceVisibility(mPreferenceControllers);
++        BrambleFit.sweep(getPreferenceScreen());
+     }
+ 
+     /**
+diff --git a/packages/apps/Settings/src/com/android/settings/privatespace/PrivateSpaceMaintainer.java b/packages/apps/Settings/src/com/android/settings/privatespace/PrivateSpaceMaintainer.java
+--- a/packages/apps/Settings/src/com/android/settings/privatespace/PrivateSpaceMaintainer.java
++++ b/packages/apps/Settings/src/com/android/settings/privatespace/PrivateSpaceMaintainer.java
+@@ -298,7 +298,8 @@
+      * exists, false otherwise.
+      */
+     public boolean isPrivateSpaceEntryPointEnabled() {
+-        return mUserManager.canAddPrivateProfile() || doesPrivateSpaceExist();
++        // BrambleOS: the home screen has no place for one, so one could be made but never opened.
++        return doesPrivateSpaceExist();
+     }
+ 
+     /** Returns the error code for private space creation failure*/
+diff --git a/packages/apps/Settings/src/com/android/settings/search/BaseSearchIndexProvider.java b/packages/apps/Settings/src/com/android/settings/search/BaseSearchIndexProvider.java
+--- a/packages/apps/Settings/src/com/android/settings/search/BaseSearchIndexProvider.java
++++ b/packages/apps/Settings/src/com/android/settings/search/BaseSearchIndexProvider.java
+@@ -34,6 +34,7 @@
+ import androidx.annotation.VisibleForTesting;
+ 
+ import com.android.settings.core.BasePreferenceController;
++import com.android.settings.core.BrambleFit;
+ import com.android.settings.core.PreferenceControllerListHelper;
+ import com.android.settings.core.PreferenceControllerMixin;
+ import com.android.settings.core.PreferenceXmlParserUtils;
+@@ -134,6 +135,7 @@
+         }
+         nonIndexableKeys.addAll(getNonIndexableKeysFromXml(context, false /* suppressAllPage */));
+         updateNonIndexableKeysFromControllers(context, nonIndexableKeys);
++        nonIndexableKeys.addAll(BrambleFit.HIDDEN);
+         return nonIndexableKeys;
+     }
+ 

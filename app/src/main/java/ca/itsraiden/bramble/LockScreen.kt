@@ -12,6 +12,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.*
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.text.format.DateFormat
@@ -136,14 +137,24 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     }
     private val camera = ctx.icon(R.drawable.i_camera, "Camera", -1, 8) { openCamera() }
     private val carrier = ctx.label("", 13f, lines = 1)
-    private val bedside = Bedside(ctx)
+    private val bedside = Bedside(ctx) { woken = SystemClock.elapsedRealtime() + 10 * 60_000 }
     private val shade = Paint()
     private var paper: Bitmap? = kept
     /** The app whose messages are open beside the column. */
     private var open: String? = null
     private val keys = ctx.getSystemService(KeyguardManager::class.java)
     private val change = { post { fill() }; Unit }
-    private val tick = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = clock() }
+    private val tick = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { clock(); nod() } }
+    /** Left alone at night, the bedside clock takes over. Not again for a while once it's been put away. */
+    private val sleep = Runnable { nodding = false; if (isAttachedToWindow && !pulling && !lowering && Night.due(context) && context.getSystemService(android.os.PowerManager::class.java).isInteractive) bedside.open() }
+    private var woken = 0L; private var nodding = false
+    private fun nod(restart: Boolean = false) {
+        if (bedside.isOpen || SystemClock.elapsedRealtime() < woken || !Night.due(context)) { removeCallbacks(sleep); nodding = false; return }
+        if (restart) removeCallbacks(sleep) else if (nodding) return
+        nodding = true; postDelayed(sleep, 6000)
+    }
+    fun bedtime() { woken = 0; bedside.open() }
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean { if (e.actionMasked == MotionEvent.ACTION_UP) nod(true) else if (e.actionMasked == MotionEvent.ACTION_DOWN) { removeCallbacks(sleep); nodding = false }; return super.dispatchTouchEvent(e) }
 
     init {
         setBackgroundColor(0xFF10181E.toInt()); setWillNotDraw(false); isClickable = true
@@ -164,10 +175,10 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow(); NotifStore.listen(change)
-        context.registerReceiver(tick, IntentFilter().apply { addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED); addAction(Intent.ACTION_SCREEN_ON) })
+        context.registerReceiver(tick, IntentFilter().apply { addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED); addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_POWER_CONNECTED) }); showing = this; nod()
         Thread { loadPaper()?.let { b -> post { kept = b; paper = b; invalidate() } } }.start()
     }
-    override fun onDetachedFromWindow() { NotifStore.unlisten(change); runCatching { context.unregisterReceiver(tick) }; quiet(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { if (showing === this) showing = null; removeCallbacks(sleep); nodding = false; NotifStore.unlisten(change); runCatching { context.unregisterReceiver(tick) }; quiet(); super.onDetachedFromWindow() }
 
     private fun clock() {
         val now = System.currentTimeMillis()
@@ -277,7 +288,7 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     }
 
     /** Back to how it looks when the screen first comes on. */
-    fun reset() { bedside.shut(true); open = null; fill(); clock(); body.animate().cancel(); lift(0f) }
+    fun reset() { bedside.shut(true); woken = 0; nod(); open = null; fill(); clock(); body.animate().cancel(); lift(0f) }
     /** Drops back into place if an unlock was called off. */
     fun settle() { if (!pulling && body.translationY != 0f) back() }
     private fun lift(y: Float) { body.translationY = y; body.alpha = (1 + y / (height.coerceAtLeast(1) * .6f)).coerceIn(0f, 1f) }
@@ -320,10 +331,12 @@ class LockView(ctx: Context) : FrameLayout(ctx) {
     private fun unlock() {
         body.animate().translationY(-height * .6f).alpha(0f).setDuration(140).withEndAction(null).start(); Unlock.run(context)
     }
-    private companion object {
-        const val SIDE = 64; const val FOOT = 56
+    companion object {
+        /** The one on the screen now, if it's locked. */
+        var showing: LockView? = null; private set
+        private const val SIDE = 64; private const val FOOT = 56
         /** Last picture used, so the screen never comes on blank. It's still checked for a new one each time. */
-        var kept: Bitmap? = null
+        private var kept: Bitmap? = null
     }
 }
 

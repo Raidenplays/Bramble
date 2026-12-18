@@ -42,8 +42,8 @@ object Kinds {
             Kind.CHAT -> {
                 val m = i.mark?.let { runCatching { it.loadDrawable(c) }.getOrNull() }
                 if (m == null) { plain(R.drawable.i_text, Ui.BLUE); return }
-                // The app picks its own colour. One too pale to see on white becomes our blue.
-                val own = i.color or 0xFF000000.toInt(); val use = if (i.color and 0xFFFFFF == 0 || android.graphics.Color.luminance(own) > .6f) Ui.BLUE else own
+                // The app picks its own colour. One that would be lost on the page becomes our blue.
+                val own = i.color or 0xFF000000.toInt(); val use = if (i.color and 0xFFFFFF == 0 || android.graphics.Color.luminance(own).let { if (Ui.dark) it < .06f else it > .6f }) Ui.BLUE else own
                 v.setImageDrawable(m); v.setColorFilter(flat ?: if (read) READ else use)
             }
         }

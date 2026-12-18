@@ -1,0 +1,44 @@
+Subject: Android's wallpaper app is gone, and Bramble's page opens in its place
+
+Wallpaper and style had a clock, corner shortcuts and colours that nothing here uses. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0138.
+---
+diff --git a/vendor/lineage/config/common_mobile.mk b/vendor/lineage/config/common_mobile.mk
+--- a/vendor/lineage/config/common_mobile.mk
++++ b/vendor/lineage/config/common_mobile.mk
+@@ -75,5 +75,4 @@
+ # Themes
+ PRODUCT_PACKAGES += \
+     LineageBlackTheme \
+-    ThemePicker \
+     ThemesStub
+diff --git a/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml b/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
+--- a/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -120,7 +120,7 @@
+     <!-- Wallpaper cropper package. Used as the default cropper if the active launcher doesn't
+          handle wallpaper cropping.
+     -->
+-    <string name="config_wallpaperCropperPackage" translatable="false">com.android.wallpaper</string>
++    <string name="config_wallpaperCropperPackage" translatable="false">ca.itsraiden.bramble</string>
+ 
+     <!-- Control the behavior when the user long presses the power button.
+             0 - Nothing
+diff --git a/vendor/lineage/overlay/common/packages/apps/Settings/res/values/config.xml b/vendor/lineage/overlay/common/packages/apps/Settings/res/values/config.xml
+--- a/vendor/lineage/overlay/common/packages/apps/Settings/res/values/config.xml
++++ b/vendor/lineage/overlay/common/packages/apps/Settings/res/values/config.xml
+@@ -31,11 +31,12 @@
+     <bool name="config_show_wallpaper_attribution">false</bool>
+ 
+     <!-- Package name and fully-qualified class name for the wallpaper picker activity. -->
+-    <string name="config_wallpaper_picker_package" translatable="false">com.android.wallpaper</string>
++    <string name="config_wallpaper_picker_package" translatable="false">ca.itsraiden.bramble</string>
++    <string name="config_wallpaper_picker_class" translatable="false">ca.itsraiden.bramble.WallpaperActivity</string>
+     <!-- Fully-qualified class name for the styles & wallpaper picker activity. -->
+-    <string name="config_styles_and_wallpaper_picker_class" translatable="false">com.android.customization.picker.CustomizationPickerActivity</string>
++    <string name="config_styles_and_wallpaper_picker_class" translatable="false"></string>
+     <!-- Action name for the styles & wallpaper picker activity. -->
+-    <string name="config_styles_and_wallpaper_picker_action" translatable="false">android.intent.action.SET_WALLPAPER</string>
++    <string name="config_styles_and_wallpaper_picker_action" translatable="false"></string>
+ 
+     <!-- Whether to show the "glanceable hub" settings on mobile. -->
+     <bool name="config_show_glanceable_hub_toggle_setting_mobile">true</bool>

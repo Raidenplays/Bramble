@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
@@ -28,6 +29,7 @@
     <uses-permission android:name="android.permission.READ_WALLPAPER_INTERNAL" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POWER_SAVER" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.MANAGE_NOTIFICATIONS" tools:ignore="ProtectedPermissions" />
     <!-- Typing "call sam" on the home screen, and holding a volume key to change song. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
@@ -67,6 +69,20 @@
         <activity android:name=".TourActivity" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait" android:excludeFromRecents="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
             <intent-filter><action android:name="ca.itsraiden.bramble.TOUR" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
+        <!-- The bedside clock, from quick settings. -->
+        <activity android:name=".BedsideActivity" android:label="Bedside clock" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait" android:excludeFromRecents="true"
+            android:showWhenLocked="true" android:launchMode="singleTask" android:taskAffinity="ca.itsraiden.bramble.bedside" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
+            <intent-filter><action android:name="ca.itsraiden.bramble.BEDSIDE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
+        <!-- Settings' Wallpaper page. Pictures open it too, to set one of them. -->
+        <activity android:name=".WallpaperActivity" android:label="Wallpaper" android:exported="true" android:theme="@style/Egg" android:screenOrientation="portrait"
+            android:taskAffinity="ca.itsraiden.bramble.wallpaper" android:configChanges="keyboard|keyboardHidden">
+            <intent-filter><action android:name="android.intent.action.SET_WALLPAPER" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter android:label="Wallpaper">
+                <action android:name="android.service.wallpaper.CROP_AND_SET_WALLPAPER" /><action android:name="android.intent.action.ATTACH_DATA" />
+                <category android:name="android.intent.category.DEFAULT" /><data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
         <!-- For SystemUI only. -->
         <provider android:name=".IconsForSystem" android:authorities="ca.itsraiden.bramble.icons" android:exported="true" android:permission="android.permission.STATUS_BAR_SERVICE" />

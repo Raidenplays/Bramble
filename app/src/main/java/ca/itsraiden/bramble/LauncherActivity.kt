@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.SearchManager
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.*
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -26,6 +27,8 @@ open class LauncherActivity : Activity(), HubHost {
     private val store = { onStore() }
 
     override fun attachBaseContext(c: android.content.Context) { super.attachBaseContext(c); c.roomier()?.let(::applyOverrideConfiguration) }
+    /** Dark mode went on or off, and the Hub and the frames are painted for the other one. */
+    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); if ((c.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) != Ui.dark) recreate() }
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); NotifStore.init(this); Ui.init(this); Unlock.other = UnlockActivity::ask
         window.setDecorFitsSystemWindows(false)
@@ -202,8 +205,7 @@ open class LauncherActivity : Activity(), HubHost {
     }
 
     fun open(key: String, v: View? = null) { if (!apps.launch(key, v)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }
-    /** The system's own picker if it's there, or whatever else can set one. */
-    private fun wallpaper() { val i = Intent(Intent.ACTION_SET_WALLPAPER); val own = Intent(i).setPackage("com.android.wallpaper"); go(if (own.resolveActivity(packageManager) != null) own else i) }
+    private fun wallpaper() = go(Intent(this, WallpaperActivity::class.java))
     private fun go(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Toast.makeText(this, "No app can do that", Toast.LENGTH_SHORT).show() } }
     fun web(q: String) {
         runCatching { startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

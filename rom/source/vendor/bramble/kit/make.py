@@ -38,24 +38,14 @@ w('drawable/bramble_tab_on.xml', f'''<!-- A blue line over the tab you're on, li
 </selector>
 ''')
 w('drawable/bramble_switch_track.xml', f'''<shape {N} android:shape="rectangle">
-    <size android:width="48dp" android:height="28dp" />
+    <size android:width="52dp" android:height="28dp" />
     <solid android:color="@android:color/white" />
-    <corners android:radius="14dp" />
+    <corners android:radius="4dp" />
 </shape>
 ''')
-def thumb(mark): return f'''<layer-list {N}>
-            <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="@android:color/white" /></shape></item>
-            <item android:gravity="center" {mark}</item>
-        </layer-list>'''
-w('drawable/bramble_switch_thumb.xml', f'''<!-- O is off, I is on -->
-<selector {N}>
-    <item android:state_checked="true">
-        {thumb('android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="@color/bramble_blue" /></shape>').replace(' ' + N, '')}
-    </item>
-    <item>
-        {thumb('android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#8A8A8A" /></shape>').replace(' ' + N, '')}
-    </item>
-</selector>
+w('drawable/bramble_switch_thumb.xml', f'''<layer-list {N}>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp"><shape android:shape="rectangle"><size android:width="20dp" android:height="20dp" /><solid android:color="@android:color/white" /><corners android:radius="2dp" /></shape></item>
+</layer-list>
 ''')
 w('drawable/bramble_window.xml', f'''<!-- Black behind the status bar. The page colour everywhere else. -->
 <layer-list {N}>

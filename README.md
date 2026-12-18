@@ -29,7 +29,8 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **Lock screen** with a big clock, new messages down the left, music and the camera. Swipe up to unlock. Android's own lock stays underneath and handles the PIN and fingerprint.
 - **Peek:** in any app, swipe up from the bottom edge and across to the right for the Hub. Straight up goes to Active Frames.
 - **The tour** at the end of setup has you try each swipe, like BB10 did. It's in the Hub's menu too.
-- **Bedside clock:** pull down on the lock screen. Red on black, with your next alarm. It only keeps the screen on while charging.
+- **Bedside clock:** red on black at the dimmest the screen goes, with your next alarm. It comes by itself on the lock screen from 8 at night if an alarm is set and the phone is charging, or pull down on the lock screen, or use the tile in quick settings. New messages stay quiet while it's up, and alarms still ring.
+- **Wallpaper:** one page for the home and lock screens, with Bramble's pictures or your own, and a crop.
 - **134 icons drawn by hand for popular downloaded apps** (`art/icons/apps`), from what each one does. None copy the app's logo. Hold the app to use its own symbol or icon instead.
 - **Matching icons:** other apps' own one-colour symbols on a Bramble tile in the app's colour. Hold an app to give it back its own icon, or pick an icon pack.
 - **Our own wallpapers:** twelve, painted for the square screen in `art/wallpapers`. Hold an app and choose Wallpaper to change it.
@@ -38,6 +39,7 @@ Over [roge-rm's LineageOS 23](https://github.com/roge-rm/titan-pocket-lineage) (
 - **The Hub is the notification center.** It connects by itself, with no access setting to turn on.
 - **Banners** for messages and calls, since Android stops showing its own once its shade is hidden.
 - Wi-Fi, Bluetooth, mobile data, location and battery saving switch directly.
+- **RCS without Google Messages** (experimental): a built-in client that authenticates with the SIM (GBA) to register for RCS, no Google app needed. Source and status in [open-rcs](https://github.com/Raidenplays/open-rcs).
 
 It works because a small overlay names Bramble as Android's app switcher, and Android gives the switcher the access it needs. Nothing in LineageOS is replaced, so taking it out puts everything back.
 

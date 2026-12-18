@@ -1,17 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by make.py. Edit that, not this. -->
-<!-- O is off, I is on -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true">
-        <layer-list>
-            <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="@android:color/white" /></shape></item>
-            <item android:gravity="center" android:width="2dp" android:height="10dp"><shape android:shape="rectangle"><solid android:color="@color/bramble_blue" /></shape></item>
-        </layer-list>
-    </item>
-    <item>
-        <layer-list>
-            <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="oval"><size android:width="22dp" android:height="22dp" /><solid android:color="@android:color/white" /></shape></item>
-            <item android:gravity="center" android:width="9dp" android:height="9dp"><shape android:shape="oval"><stroke android:width="1.5dp" android:color="#8A8A8A" /></shape></item>
-        </layer-list>
-    </item>
-</selector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp"><shape android:shape="rectangle"><size android:width="20dp" android:height="20dp" /><solid android:color="@android:color/white" /><corners android:radius="2dp" /></shape></item>
+</layer-list>

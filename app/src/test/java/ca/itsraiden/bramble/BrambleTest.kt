@@ -187,6 +187,17 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         val hub = p.getChildAt(1) as HubView; hub.openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); idle(); assertTrue(hub.detailOpen)
         back(); assertFalse(hub.detailOpen); assertFalse(gone); back(); assertTrue(gone)
     }
+    /** The Hub and what it opens follow the system, and the home screen changes over when that does. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-night-xhdpi") fun hubInTheDark() {
+        fill(); idle(); assertTrue(Ui.dark); assertEquals(-0x1000000, Ui.PAPER)
+        val p = Peek(ContextThemeWrapper(app, R.style.Launcher), Look(app), {}, {}); a.setContentView(android.widget.FrameLayout(a).apply { addView(p) }); idle(); p.open(); idle(); shot("n1_hub")
+        (p.getChildAt(1) as HubView).openItem(NotifStore.visible().first { it.pkg == pkg("Messages") }); idle(); shot("n2_chat")
+    }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun homeChangesOverWithDarkMode() {
+        assertFalse(Ui.dark); val c = android.content.res.Configuration(a.resources.configuration); a.onConfigurationChanged(c); idle(); assertFalse(shadowOf(a).let { a.isFinishing } || a.isDestroyed)
+        c.uiMode = c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv() or android.content.res.Configuration.UI_MODE_NIGHT_YES; var again = false
+        runCatching { a.onConfigurationChanged(c) }; again = a.isChangingConfigurations || a.isDestroyed || shadowOf(Looper.getMainLooper()).nextScheduledTaskTime != Duration.ZERO; assertTrue(again)
+    }
     /** Dragged open before its first layout, as it is over another app. */
     @Test fun quickPanelStartsHiddenWhenDragged() {
         val q = QuickPanel(ContextThemeWrapper(app, R.style.Launcher)); var closed = 0; q.onClosed = { closed++ }
@@ -214,6 +225,24 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         val b = find(v, "Bedside")!! as Bedside; drag(10f, 500f); assertFalse(b.isOpen); drag(200f, 260f); assertFalse(b.isOpen)
         drag(150f, 600f); assertTrue(b.isOpen); assertEquals(0f, b.translationY); snap(v, "n1_bedside"); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(8)); snap(v, "n2_calm")
         drag(600f, 560f); assertTrue(b.isOpen); drag(600f, 200f); assertFalse(b.isOpen); assertNull(shadowOf(app as android.app.Application).nextStartedActivity)
+    }
+    /** At night, on the charger, with an alarm in the morning, it comes by itself and keeps things quiet. Put away, it stays away. */
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun bedsideClockByItself() {
+        val am = app.getSystemService(android.app.AlarmManager::class.java); val nm = app.getSystemService(NotificationManager::class.java); shadowOf(nm).setNotificationPolicyAccessGranted(true)
+        fun at(h: Int) = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, 0) }.timeInMillis
+        fun plug(n: Int) = app.sendStickyBroadcast(Intent(Intent.ACTION_BATTERY_CHANGED).putExtra("plugged", n))
+        val night = at(23); plug(1); assertFalse(Night.due(app, night)); am.setAlarmClock(android.app.AlarmManager.AlarmClockInfo(night + 8 * 3600_000L, pi("A")), pi("A"))
+        assertTrue(Night.due(app, night)); assertTrue(Night.due(app, night + 5 * 3600_000L)); assertFalse(Night.due(app, at(14))); assertFalse(Night.due(app, night - 24 * 3600_000L)); plug(0); assertFalse(Night.due(app, night)); plug(1)
+        Night.quiet(app, true); assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.currentInterruptionFilter); Night.quiet(app, false); assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, nm.currentInterruptionFilter)
+        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE); Night.quiet(app, true); Night.quiet(app, false); assertEquals(NotificationManager.INTERRUPTION_FILTER_NONE, nm.currentInterruptionFilter); nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); a.setContentView(v); idle(50); assertSame(v, LockView.showing); val b = find(v, "Bedside")!! as Bedside
+        Robolectric.buildActivity(BedsideActivity::class.java).create(); idle(50); assertTrue(b.isOpen); assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.currentInterruptionFilter)
+        b.shut(true); assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, nm.currentInterruptionFilter)
+        // Whatever the time is where this runs, it comes exactly when it should.
+        am.setAlarmClock(android.app.AlarmManager.AlarmClockInfo(System.currentTimeMillis() + 3600_000L, pi("A")), pi("A")); v.reset(); val want = Night.due(app); idle(7000); assertEquals(want, b.isOpen); b.shut(true); app.sendBroadcast(Intent(Intent.ACTION_TIME_TICK)); idle(7000); assertFalse(b.isOpen)
+        a.setContentView(View(a)); idle(50); assertNull(LockView.showing)
+        val c = Robolectric.buildActivity(BedsideActivity::class.java).setup().get(); idle(1000); assertFalse(c.isFinishing); assertEquals(.01f, c.window.attributes.screenBrightness); (c.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as Bedside).shut(); idle(); assertTrue(c.isFinishing)
+        assertEquals("Bedside clock", SettingsPages.find("bedsi").first().first)
     }
     private fun snap(v: View, n: String) { val m = Bitmap.createBitmap(716, 720, Bitmap.Config.ARGB_8888); v.draw(Canvas(m)); java.io.File("build/shots/$n.png").outputStream().use { m.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     /** Bells are counted together, messages by app. */
@@ -249,6 +278,25 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         assertEquals("YES", shadowOf(app as android.app.Application).broadcastIntents.last().action); assertEquals(1, gone)
         val w = Banner(ContextThemeWrapper(app, R.style.Launcher), { null }, { "" }, { replied = it }, { gone++ }); a.setContentView(w); w.show(NotifStore.visible().first { it.pkg == pkg("Messages") })
         idle(5000); assertEquals(1, gone); idle(2500); assertEquals(2, gone)
+    }
+    private fun paperTest(n: String) {
+        val c = Robolectric.buildActivity(WallpaperActivity::class.java, Intent(Intent.ACTION_SET_WALLPAPER)).setup().get(); c.page.edges(40, 0); idle(); val wm = app.getSystemService(android.app.WallpaperManager::class.java)
+        fun snap(s: String) { idle(); val v = c.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b)); File("build/shots/${n}_$s.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        fun tap(t: String) { val o = ArrayList<View>(); c.page.findViewsWithText(o, t, View.FIND_VIEWS_WITH_TEXT); (o.firstOrNull() ?: find(c.page, t)!!).performClick(); idle() }
+        snap("1"); tap("Select Lock screen"); snap("2"); assertNotNull(find(c.page, "Your pictures"))
+        val f = File(app.cacheDir, "w.jpg"); f.outputStream().use { wall("lighthouse").compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        assertTrue(c.page.crop(android.net.Uri.fromFile(f), WallpaperPage.LOCK)); snap("3")
+        find(c.page, "Done")!!.performClick(); repeat(40) { if (c.page.busy) { Thread.sleep(50); idle(10) } }; assertFalse(c.page.busy); snap("4")
+        assertTrue(wm.getWallpaperId(WallpaperPage.LOCK) >= 0); assertFalse(c.isFinishing); assertFalse(c.page.back())
+        assertFalse(c.page.crop(android.net.Uri.parse("file:///nope.jpg"), WallpaperPage.HOME))
+    }
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun wallpaperPage() = paperTest("w")
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-night-xhdpi") fun wallpaperPageInTheDark() = paperTest("wn")
+    @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun cropAlwaysCovers() {
+        val b = Bitmap.createBitmap(300, 900, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }; var out: Bitmap? = null; val c = Crop(a, b, {}, { out = it }); a.setContentView(c); idle()
+        fun drag(x: Float, y: Float) { val t = SystemClock.uptimeMillis(); for ((i, e) in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP).withIndex()) c.onTouchEvent(MotionEvent.obtain(t, t + i * 20, e, 300f + x * minOf(i, 2), 200f + y * minOf(i, 2), 0)) }
+        for ((x, y) in listOf(900f to 900f, -900f to -2000f)) { drag(x, y); val r = c.result(); for (q in listOf(0 to 0, r.width - 1 to 0, 0 to r.height - 1, r.width - 1 to r.height - 1)) assertEquals(Color.RED, r.getPixel(q.first, q.second)) }
+        find(c, "Rotate")!!.performClick(); find(c, "Done")!!.performClick(); assertEquals(Color.RED, out!!.getPixel(0, 0)); assertEquals(c.width, out!!.width)
     }
     private fun wall(n: String): Bitmap = javaClass.getResourceAsStream("/$n.jpg")!!.use { BitmapFactory.decodeStream(it) }
     private fun picture() = wall("bramble")

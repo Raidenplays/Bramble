@@ -1,0 +1,856 @@
+Subject: Settings: rows edge to edge, without Android 16's rounded cards behind them
+
+In light mode the cards were near white on near white and couldn't be seen, only the room they took. Dark mode showed them. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0107.
+---
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background.xml
+@@ -1,32 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:colorControlHighlight"
+-    android:paddingStart="32dp"
+-    android:paddingEnd="32dp">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:radius="@dimen/settingslib_preference_corner_radius" />
+-        </shape>
++    android:color="?android:colorControlHighlight">
++    <item android:id="@android:id/mask">
++        <color android:color="@android:color/white" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom.xml
+@@ -1,35 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:colorControlHighlight"
+-    android:paddingStart="32dp"
+-    android:paddingEnd="32dp">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:topLeftRadius="4dp"
+-                android:bottomLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:topRightRadius="4dp"
+-                android:bottomRightRadius="@dimen/settingslib_preference_corner_radius" />
+-        </shape>
++    android:color="?android:colorControlHighlight">
++    <item android:id="@android:id/mask">
++        <color android:color="@android:color/white" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_highlighted.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_highlighted.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_highlighted.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_highlighted.xml
+@@ -1,33 +1,8 @@
+-<?xml version="1.0" encoding="utf-8"?><!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:start="?android:attr/listPreferredItemPaddingStart">
+-        <shape
+-            android:shape="rectangle"
+-            android:tint="?android:attr/colorAccent">
+-            <corners
+-                android:bottomLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:bottomRightRadius="@dimen/settingslib_preference_corner_radius"
+-                android:topLeftRadius="4dp"
+-                android:topRightRadius="4dp" />
+-            <solid android:color="#42000000" />
+-        </shape>
++    <item>
++        <color android:color="#330092CC" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_selected.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_selected.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_selected.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_bottom_selected.xml
+@@ -1,30 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="@dimen/settingslib_expressive_radius_extralarge1" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center.xml
+@@ -1,32 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:colorControlHighlight"
+-    android:paddingStart="32dp"
+-    android:paddingEnd="32dp">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:radius="4dp" />
+-        </shape>
++    android:color="?android:colorControlHighlight">
++    <item android:id="@android:id/mask">
++        <color android:color="@android:color/white" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_highlighted.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_highlighted.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_highlighted.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_highlighted.xml
+@@ -1,29 +1,8 @@
+-<?xml version="1.0" encoding="utf-8"?><!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:start="?android:attr/listPreferredItemPaddingStart">
+-        <shape
+-            android:shape="rectangle"
+-            android:tint="?android:attr/colorAccent">
+-            <corners android:radius="4dp" />
+-            <solid android:color="#42000000" />
+-        </shape>
++    <item>
++        <color android:color="#330092CC" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_selected.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_selected.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_selected.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_center_selected.xml
+@@ -1,30 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="@dimen/settingslib_expressive_radius_extralarge1" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_highlighted.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_highlighted.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_highlighted.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_highlighted.xml
+@@ -1,29 +1,8 @@
+-<?xml version="1.0" encoding="utf-8"?><!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:start="?android:attr/listPreferredItemPaddingStart">
+-        <shape
+-            android:shape="rectangle"
+-            android:tint="?android:attr/colorAccent">
+-            <corners android:radius="@dimen/settingslib_preference_corner_radius" />
+-            <solid android:color="#42000000" />
+-        </shape>
++    <item>
++        <color android:color="#330092CC" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_selected.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_selected.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_selected.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_selected.xml
+@@ -1,30 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="@dimen/settingslib_expressive_radius_extralarge1" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top.xml
+@@ -1,35 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:color="?android:colorControlHighlight"
+-    android:paddingStart="32dp"
+-    android:paddingEnd="32dp">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:topLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:bottomLeftRadius="4dp"
+-                android:topRightRadius="@dimen/settingslib_preference_corner_radius"
+-                android:bottomRightRadius="4dp" />
+-        </shape>
++    android:color="?android:colorControlHighlight">
++    <item android:id="@android:id/mask">
++        <color android:color="@android:color/white" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_highlighted.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_highlighted.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_highlighted.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_highlighted.xml
+@@ -1,34 +1,8 @@
+-<?xml version="1.0" encoding="utf-8"?><!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:color="?android:attr/colorAccent"
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:start="?android:attr/listPreferredItemPaddingStart">
+-        <shape
+-            android:shape="rectangle"
+-            android:tint="?android:attr/colorAccent">
+-            <corners
+-                android:bottomLeftRadius="4dp"
+-                android:bottomRightRadius="4dp"
+-                android:topLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:topRightRadius="@dimen/settingslib_preference_corner_radius" />
+-            <solid android:color="#42000000" />
+-        </shape>
++    <item>
++        <color android:color="#330092CC" />
+     </item>
+ </ripple>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_selected.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_selected.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_selected.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable-v36/settingslib_round_background_top_selected.xml
+@@ -1,30 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2024 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="@dimen/settingslib_expressive_radius_extralarge1" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/packages/apps/Settings/res/drawable/advanced_options_collapsed_background.xml b/packages/apps/Settings/res/drawable/advanced_options_collapsed_background.xml
+--- a/packages/apps/Settings/res/drawable/advanced_options_collapsed_background.xml
++++ b/packages/apps/Settings/res/drawable/advanced_options_collapsed_background.xml
+@@ -18,5 +18,5 @@
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+     <solid android:color="@color/settingslib_materialColorSurfaceBright"/>
+-    <corners android:radius="@dimen/settingslib_expressive_space_small2"/>
++    <corners android:radius="0dp"/>
+ </shape>
+diff --git a/packages/apps/Settings/res/drawable/advanced_options_content_background.xml b/packages/apps/Settings/res/drawable/advanced_options_content_background.xml
+--- a/packages/apps/Settings/res/drawable/advanced_options_content_background.xml
++++ b/packages/apps/Settings/res/drawable/advanced_options_content_background.xml
+@@ -21,6 +21,6 @@
+     <corners
+         android:topLeftRadius="0dp"
+         android:topRightRadius="0dp"
+-        android:bottomLeftRadius="@dimen/settingslib_expressive_space_small2"
+-        android:bottomRightRadius="@dimen/settingslib_expressive_space_small2"/>
++        android:bottomLeftRadius="0dp"
++        android:bottomRightRadius="0dp"/>
+ </shape>
+diff --git a/packages/apps/Settings/res/drawable/advanced_options_expanded_background.xml b/packages/apps/Settings/res/drawable/advanced_options_expanded_background.xml
+--- a/packages/apps/Settings/res/drawable/advanced_options_expanded_background.xml
++++ b/packages/apps/Settings/res/drawable/advanced_options_expanded_background.xml
+@@ -19,8 +19,8 @@
+        android:shape="rectangle">
+     <solid android:color="@color/settingslib_materialColorSurfaceBright"/>
+     <corners
+-        android:topLeftRadius="@dimen/settingslib_expressive_space_small2"
+-        android:topRightRadius="@dimen/settingslib_expressive_space_small2"
++        android:topLeftRadius="0dp"
++        android:topRightRadius="0dp"
+         android:bottomLeftRadius="0dp"
+         android:bottomRightRadius="0dp"/>
+ </shape>
+diff --git a/packages/apps/Settings/res/drawable/ic_bramble_modes.xml b/packages/apps/Settings/res/drawable/ic_bramble_modes.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Settings/res/drawable/ic_bramble_modes.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: drawn for it. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24"
++    android:tint="?android:attr/colorControlNormal">
++    <path android:pathData="M19.8,14.6A8.6,8.6 0 1,1 10,3.2a7,7 0 0,0 9.8,11.4z" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6" />
++    <path android:pathData="M15,4h5v1.6l-2.8,3.4h2.8v1.6h-5V9l2.8,-3.4H15z" android:fillColor="#FFFFFFFF" />
++</vector>
+diff --git a/packages/apps/Settings/res/drawable/notification_history_app_row.xml b/packages/apps/Settings/res/drawable/notification_history_app_row.xml
+--- a/packages/apps/Settings/res/drawable/notification_history_app_row.xml
++++ b/packages/apps/Settings/res/drawable/notification_history_app_row.xml
+@@ -1,28 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:color="?android:colorControlHighlight">
++    android:color="?android:colorControlHighlight">
+     <item>
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:radius="@dimen/settingslib_preference_corner_radius" />
+-        </shape>
++        <color android:color="@color/settingslib_materialColorSurfaceBright" />
+     </item>
+-</ripple>
+\ No newline at end of file
++</ripple>
+diff --git a/packages/apps/Settings/res/drawable/notification_history_app_row_card.xml b/packages/apps/Settings/res/drawable/notification_history_app_row_card.xml
+--- a/packages/apps/Settings/res/drawable/notification_history_app_row_card.xml
++++ b/packages/apps/Settings/res/drawable/notification_history_app_row_card.xml
+@@ -1,28 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:color="?android:colorControlHighlight">
++    android:color="?android:colorControlHighlight">
+     <item>
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceBright" />
+-            <corners
+-                android:radius="4dp" />
+-        </shape>
++        <color android:color="@color/settingslib_materialColorSurfaceBright" />
+     </item>
+-</ripple>
+\ No newline at end of file
++</ripple>
+diff --git a/packages/apps/Settings/res/drawable/round_background_bottom_selected.xml b/packages/apps/Settings/res/drawable/round_background_bottom_selected.xml
+--- a/packages/apps/Settings/res/drawable/round_background_bottom_selected.xml
++++ b/packages/apps/Settings/res/drawable/round_background_bottom_selected.xml
+@@ -1,37 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:top="2dp"
+-        android:bottom="16dp">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:topLeftRadius="4dp"
+-                android:bottomLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:topRightRadius="4dp"
+-                android:bottomRightRadius="@dimen/settingslib_preference_corner_radius" />
+-            <padding
+-                android:bottom="16dp"/>
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/packages/apps/Settings/res/drawable/round_background_center_selected.xml b/packages/apps/Settings/res/drawable/round_background_center_selected.xml
+--- a/packages/apps/Settings/res/drawable/round_background_center_selected.xml
++++ b/packages/apps/Settings/res/drawable/round_background_center_selected.xml
+@@ -1,31 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:top="2dp">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="4dp" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/packages/apps/Settings/res/drawable/round_background_selected.xml b/packages/apps/Settings/res/drawable/round_background_selected.xml
+--- a/packages/apps/Settings/res/drawable/round_background_selected.xml
++++ b/packages/apps/Settings/res/drawable/round_background_selected.xml
+@@ -1,34 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:top="2dp"
+-        android:bottom="16dp">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:radius="@dimen/settingslib_preference_corner_radius" />
+-            <padding
+-                android:bottom="16dp"/>
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/packages/apps/Settings/res/drawable/round_background_top_selected.xml b/packages/apps/Settings/res/drawable/round_background_top_selected.xml
+--- a/packages/apps/Settings/res/drawable/round_background_top_selected.xml
++++ b/packages/apps/Settings/res/drawable/round_background_top_selected.xml
+@@ -1,34 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2025 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<!-- BrambleOS: a flat row the width of the screen, not a piece of a rounded card. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="?android:colorControlHighlight">
+-    <item
+-        android:start="?android:attr/listPreferredItemPaddingStart"
+-        android:end="?android:attr/listPreferredItemPaddingEnd"
+-        android:top="2dp">
+-        <shape android:shape="rectangle">
+-            <solid
+-                android:color="@color/settingslib_materialColorSurfaceContainer" />
+-            <corners
+-                android:topLeftRadius="@dimen/settingslib_preference_corner_radius"
+-                android:bottomLeftRadius="4dp"
+-                android:topRightRadius="@dimen/settingslib_preference_corner_radius"
+-                android:bottomRightRadius="4dp" />
+-        </shape>
++    <item>
++        <color android:color="@color/settingslib_materialColorSurfaceContainer" />
+     </item>
+ </ripple>
+diff --git a/packages/apps/Settings/res/layout/bramble_no_gap.xml b/packages/apps/Settings/res/layout/bramble_no_gap.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Settings/res/layout/bramble_no_gap.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: the groups on the first page run on into each other, as one list. -->
++<View xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="0dp" />
+diff --git a/packages/apps/Settings/res/layout/homepage_preference.xml b/packages/apps/Settings/res/layout/homepage_preference.xml
+--- a/packages/apps/Settings/res/layout/homepage_preference.xml
++++ b/packages/apps/Settings/res/layout/homepage_preference.xml
+@@ -27,9 +27,9 @@
+     <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-        android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-        android:minHeight="58dp"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp"
++        android:minHeight="54dp"
+         android:gravity="center_vertical"
+         android:clipToPadding="false"
+         android:baselineAligned="false">
+@@ -42,7 +42,6 @@
+             android:minHeight="40dp"
+             android:gravity="center"
+             android:orientation="horizontal"
+-            android:paddingStart="16dp"
+             android:layout_marginEnd="-8dp">
+ 
+             <androidx.preference.internal.PreferenceImageView
+diff --git a/packages/apps/Settings/res/xml/top_level_settings.xml b/packages/apps/Settings/res/xml/top_level_settings.xml
+--- a/packages/apps/Settings/res/xml/top_level_settings.xml
++++ b/packages/apps/Settings/res/xml/top_level_settings.xml
+@@ -29,7 +29,7 @@
+     <PreferenceCategory
+         android:order="-130"
+         android:key="top_level_connectivity_category"
+-        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        android:layout="@layout/bramble_no_gap">
+         <com.android.settings.widget.HomepagePreference
+             android:fragment="com.android.settings.network.NetworkDashboardFragment"
+             android:icon="@drawable/ic_settings_wireless_filled"
+@@ -54,7 +54,7 @@
+     <PreferenceCategory
+         android:order="-120"
+         android:key="top_level_personalize_category"
+-        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        android:layout="@layout/bramble_no_gap">
+         <com.android.settings.widget.HomepagePreference
+             android:fragment="com.android.settings.applications.AppDashboardFragment"
+             android:icon="@drawable/ic_apps_filled"
+@@ -84,7 +84,7 @@
+ 
+         <com.android.settings.widget.RestrictedHomepagePreference
+             android:fragment="com.android.settings.notification.modes.ZenModesListFragment"
+-            android:icon="@*android:drawable/ic_zen_priority_modes"
++            android:icon="@drawable/ic_bramble_modes"
+             android:key="top_level_priority_modes"
+             android:order="-35"
+             android:title="@string/zen_modes_list_title"
+@@ -125,7 +125,7 @@
+     <PreferenceCategory
+         android:order="-90"
+         android:key="top_level_system_info_category"
+-        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        android:layout="@layout/bramble_no_gap">
+         <com.android.settings.widget.HomepagePreference
+             android:fragment="com.android.settings.deviceinfo.StorageDashboardFragment"
+             android:icon="@drawable/ic_storage_filled"
+@@ -169,7 +169,7 @@
+     <PreferenceCategory
+         android:order="-100"
+         android:key="top_level_security_privacy_category"
+-        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        android:layout="@layout/bramble_no_gap">
+         <com.android.settings.widget.HomepagePreference
+             android:icon="@drawable/ic_settings_safety_center_filled"
+             android:key="top_level_safety_center"
+@@ -242,7 +242,7 @@
+     <PreferenceCategory
+         android:order="100"
+         android:key="top_level_support_category"
+-        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        android:layout="@layout/bramble_no_gap">
+ 
+         <com.android.settings.widget.HomepagePreference
+             android:fragment="com.android.settings.accessibility.AccessibilitySettings"

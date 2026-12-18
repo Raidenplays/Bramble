@@ -23,7 +23,9 @@ def blue(L, c):
 FIX = {'system_primary_light': '0078AD', 'system_accent1_600_light': '0078AD', 'system_on_primary_light': 'FFFFFF',
        'system_primary_dark': '33ADE0', 'system_accent1_200_dark': '33ADE0', 'system_on_primary_dark': '000000',
        'system_surface_light': 'FCFCFC', 'system_background_light': 'FCFCFC', 'system_neutral1_50_light': 'FCFCFC',
-       'system_surface_dark': '0A0A0A', 'system_background_dark': '0A0A0A'}
+       'system_surface_dark': '0A0A0A', 'system_background_dark': '0A0A0A',
+       # Cards. In light they're all but the page's own colour, and so they are in dark.
+       'system_surface_bright_dark': '121212'}
 out = []
 for n, h in sorted(set(re.findall(r'resource \S+ color/(system_\w+)[^\n]*\n\s+\(\) #ff([0-9a-f]{6})\n', open(sys.argv[1]).read()))):
     L, a, b = lab(h); c = math.hypot(a, b)
