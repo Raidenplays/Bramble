@@ -1,0 +1,912 @@
+Subject: Buttons: what every button does, in Settings, and the two Pocket apps folded in
+
+The Square button (was Recent apps), Fn, the side key, the fingerprint button and Alt with a letter can each be anything, including any app. Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0128.
+---
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/AndroidManifest.xml b/device/unihertz/titan_pocket/PocketInput/settings/AndroidManifest.xml
+--- a/device/unihertz/titan_pocket/PocketInput/settings/AndroidManifest.xml
++++ b/device/unihertz/titan_pocket/PocketInput/settings/AndroidManifest.xml
+@@ -9,7 +9,6 @@
+     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
+         android:theme="@style/Theme.SubSettingsBase" android:allowBackup="false">
+         <activity android:name=".PocketSettingsActivity" android:exported="true">
+-            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+             <!-- Entry under System in Settings (SettingsLib TileUtils). -->
+             <intent-filter><action android:name="com.android.settings.action.EXTRA_SETTINGS" /></intent-filter>
+             <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+@@ -19,10 +18,25 @@
+             <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+             <meta-data android:name="com.android.settings.summary" android:resource="@string/settings_summary" />
+         </activity>
++        <!-- BrambleOS: what each button does. -->
++        <activity android:name=".ButtonsActivity" android:label="@string/buttons" android:exported="true">
++            <intent-filter><action android:name="com.android.settings.action.EXTRA_SETTINGS" /></intent-filter>
++            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
++            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_settings_buttons" />
++            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
++            <meta-data android:name="com.android.settings.order" android:value="-254" />
++            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
++            <meta-data android:name="com.android.settings.summary" android:resource="@string/buttons_summary" />
++        </activity>
+         <activity android:name=".RotationActivity" android:label="@string/rotation_app_name"
+             android:icon="@mipmap/ic_rotation"
+             android:taskAffinity="org.lineageos.pocketinput.rotation" android:exported="true">
+-            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
++            <intent-filter><action android:name="com.android.settings.action.EXTRA_SETTINGS" /></intent-filter>
++            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.display" />
++            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_settings_rotation" />
++            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
++            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
++            <meta-data android:name="com.android.settings.summary" android:resource="@string/rotation_summary" />
+         </activity>
+         <activity android:name=".DisplayModeActivity" android:label="@string/display_mode" android:exported="true">
+             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" /></intent-filter>
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsActivity.java b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsActivity.java
+new file mode 100644
+--- /dev/null
++++ b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsActivity.java
+@@ -0,0 +1,18 @@
++// SPDX-License-Identifier: Apache-2.0
++package org.lineageos.pocketinput.settings;
++
++import android.os.Bundle;
++import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
++
++/** What each button does, under System in Settings. */
++public final class ButtonsActivity extends CollapsingToolbarBaseActivity {
++    @Override protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        if (state == null) {
++            getSupportFragmentManager().beginTransaction()
++                    .replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame,
++                            new ButtonsFragment())
++                    .commit();
++        }
++    }
++}
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsFragment.java b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsFragment.java
+new file mode 100644
+--- /dev/null
++++ b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/ButtonsFragment.java
+@@ -0,0 +1,126 @@
++// SPDX-License-Identifier: Apache-2.0
++package org.lineageos.pocketinput.settings;
++
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageManager;
++import android.content.pm.ResolveInfo;
++import android.os.Bundle;
++import android.view.KeyEvent;
++import android.widget.Toast;
++import androidx.preference.ListPreference;
++import androidx.preference.PreferenceCategory;
++import androidx.preference.PreferenceScreen;
++import com.android.settingslib.widget.SettingsBasePreferenceFragment;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.TreeMap;
++import org.lineageos.pocketinput.KeyboardSettings;
++import org.lineageos.pocketinput.PocketKeyPolicy;
++
++/**
++ * One list for a press and one for a hold of each button, and one for each letter that Alt can
++ * go with. Any app on the phone can be picked as well as the actions PocketKeyHooks knows.
++ */
++public final class ButtonsFragment extends SettingsBasePreferenceFragment {
++    private static final String APP = "app.";
++    /** The letters whose Alt symbol isn't a digit. Those type a number, which dials on home. */
++    private static final String LETTERS = "ABGHIJKLMNOPTUVYZ";
++
++    private final List<CharSequence> mNames = new ArrayList<>();
++    private final List<CharSequence> mActions = new ArrayList<>();
++    private KeyboardSettings mCurrent;
++
++    @Override public void onCreatePreferences(Bundle state, String rootKey) {
++        Context context = requireContext();
++        mCurrent = KeyboardFragment.load(context);
++        mNames.addAll(Arrays.asList(getResources().getTextArray(R.array.press_entries)));
++        mActions.addAll(Arrays.asList(getResources().getTextArray(R.array.press_values)));
++        addApps(context.getPackageManager());
++
++        PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(context);
++        setPreferenceScreen(screen);
++        button(screen, R.string.square_button, PocketKeyPolicy.KEYCODE_SQUARE);
++        button(screen, R.string.fn_key, PocketKeyPolicy.KEYCODE_F13);
++        button(screen, R.string.side_key, PocketKeyPolicy.KEYCODE_F14);
++        button(screen, R.string.fingerprint_button, KeyEvent.KEYCODE_HOME);
++        PreferenceCategory alt = category(screen, R.string.alt_letters);
++        for (char letter : LETTERS.toCharArray()) {
++            alt.addPreference(choice(getString(R.string.alt_letter, String.valueOf(letter)),
++                    KeyboardSettings.ALT_LETTER + KeyEvent.KEYCODE_A + letter - 'A', false));
++        }
++    }
++
++    private void addApps(PackageManager pm) {
++        TreeMap<String, String> apps = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
++        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
++        for (ResolveInfo info : pm.queryIntentActivities(launcher, 0)) {
++            String pkg = info.activityInfo.packageName;
++            if (pkg.length() > 150) continue;
++            String name = info.loadLabel(pm).toString();
++            String taken = apps.putIfAbsent(name, pkg);
++            if (taken != null && !taken.equals(pkg)) apps.put(name + " (" + pkg + ")", pkg);
++        }
++        for (Map.Entry<String, String> app : apps.entrySet()) {
++            mNames.add(app.getKey());
++            mActions.add(APP + app.getValue());
++        }
++    }
++
++    private PreferenceCategory category(PreferenceScreen screen, int title) {
++        PreferenceCategory category = new PreferenceCategory(requireContext());
++        category.setTitle(title);
++        screen.addPreference(category);
++        return category;
++    }
++
++    private void button(PreferenceScreen screen, int title, int keyCode) {
++        PreferenceCategory category = category(screen, title);
++        category.addPreference(choice(getString(R.string.press), keyCode, false));
++        category.addPreference(choice(getString(R.string.hold), keyCode, true));
++    }
++
++    private ListPreference choice(String title, int keyCode, boolean longPress) {
++        ListPreference choice = new ListPreference(requireContext());
++        String action = mCurrent.pressAction(keyCode, longPress);
++        if (action == null) action = KeyboardSettings.NOTHING;
++        // An older name for the Hub, from before there was one.
++        if ("notifications".equals(action)) action = "hub";
++        List<CharSequence> names = mNames, actions = mActions;
++        if (!actions.contains(action)) {
++            names = new ArrayList<>(names);
++            actions = new ArrayList<>(actions);
++            names.add(getString(R.string.app_gone));
++            actions.add(action);
++        }
++        choice.setKey("press." + keyCode + (longPress ? ".long" : ".short"));
++        choice.setPersistent(false);
++        choice.setTitle(title);
++        choice.setDialogTitle(title);
++        choice.setEntries(names.toArray(new CharSequence[0]));
++        choice.setEntryValues(actions.toArray(new CharSequence[0]));
++        choice.setValue(action);
++        choice.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
++        choice.setOnPreferenceChangeListener(
++                (preference, value) -> save(keyCode, longPress, (String) value));
++        return choice;
++    }
++
++    /** Returning false keeps the old choice on screen. */
++    private boolean save(int keyCode, boolean longPress, String action) {
++        Context context = requireContext();
++        // The Keyboard screen saves to the same place.
++        KeyboardSettings now = KeyboardFragment.load(context);
++        Map<KeyboardSettings.Press, String> presses = new HashMap<>(now.pressActions);
++        presses.put(new KeyboardSettings.Press(keyCode, longPress), action);
++        KeyboardSettings next = new KeyboardSettings(now.swipeMode, now.lightingEnabled,
++                now.lightTimeoutMillis, now.typingGuardMillis, now.cursorStep, now.shortcuts,
++                presses);
++        if (KeyboardFragment.save(context, next)) return true;
++        Toast.makeText(context, R.string.save_failed, Toast.LENGTH_SHORT).show();
++        return false;
++    }
++}
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/KeyboardFragment.java b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/KeyboardFragment.java
+--- a/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/KeyboardFragment.java
++++ b/device/unihertz/titan_pocket/PocketInput/settings/org/lineageos/pocketinput/settings/KeyboardFragment.java
+@@ -15,7 +15,6 @@
+ import org.lineageos.pocketinput.DisplayModes;
+ import org.lineageos.pocketinput.KeyboardSettings;
+ import org.lineageos.pocketinput.KeyboardSettingsCodec;
+-import org.lineageos.pocketinput.PocketKeyPolicy;
+ 
+ /**
+  * Keyboard settings. Every change is saved at once in the provider's format; the IME and
+@@ -29,12 +28,6 @@
+     private static final String[] SHORTCUT_KEYS = {"shortcut_browser", "shortcut_camera", "shortcut_settings"};
+     private static final int[] SHORTCUT_CODES = {30, 31, 47};
+     private static final String[] SHORTCUT_ACTIONS = {"browser", "camera", "settings"};
+-    /** FUNC1 and FUNC2 are F13 and F14 in our layouts. */
+-    private static final String[] PRESS_KEYS = {"func1_press", "func1_long_press", "func2_press", "func2_long_press"};
+-    private static final int[] PRESS_CODES = {PocketKeyPolicy.KEYCODE_F13, PocketKeyPolicy.KEYCODE_F13,
+-            PocketKeyPolicy.KEYCODE_F14, PocketKeyPolicy.KEYCODE_F14};
+-    private static final boolean[] PRESS_LONG = {false, true, false, true};
+-    private static final String NONE = "none";
+ 
+     private KeyboardSettings mCurrent;
+ 
+@@ -52,15 +45,9 @@
+             this.<TwoStatePreference>pref(SHORTCUT_KEYS[i]).setChecked(SHORTCUT_ACTIONS[i].equals(
+                     mCurrent.shortcuts.get(new KeyboardSettings.Chord(SHORTCUT_CODES[i], KeyboardSettings.ALT))));
+         }
+-        for (int i = 0; i < PRESS_KEYS.length; i++) {
+-            ListPreference press = pref(PRESS_KEYS[i]);
+-            String action = mCurrent.pressAction(PRESS_CODES[i], PRESS_LONG[i]);
+-            press.setValue(action != null && press.findIndexOfValue(action) >= 0 ? action : NONE);
+-        }
+         String[] keys = {LIGHT, TIMEOUT, SWIPES, CURSOR};
+         for (String key : keys) pref(key).setOnPreferenceChangeListener(this);
+         for (String key : SHORTCUT_KEYS) pref(key).setOnPreferenceChangeListener(this);
+-        for (String key : PRESS_KEYS) pref(key).setOnPreferenceChangeListener(this);
+         pref(DISPLAY).setIntent(new Intent(requireContext(), DisplayModeActivity.class));
+     }
+ 
+@@ -85,15 +72,24 @@
+         }
+     }
+ 
++    /** Saves them, and tells the keyboard and system_server. */
++    static boolean save(Context context, KeyboardSettings next) {
++        boolean saved = context.getSharedPreferences(KeyboardSettingsProvider.PREFS, 0).edit()
++                .putString(KeyboardSettingsProvider.KEY, KeyboardSettingsCodec.encode(next)).commit();
++        if (saved) context.getContentResolver().notifyChange(KeyboardSettingsProvider.URI, null);
++        return saved;
++    }
++
+     /** Saves the settings with this one change. Returning false keeps the old value on screen. */
+     @Override public boolean onPreferenceChange(Preference preference, Object value) {
+         String key = preference.getKey();
++        // The Buttons screen saves to the same place.
++        mCurrent = load(requireContext());
+         KeyboardSettings.SwipeMode swipe = mCurrent.swipeMode;
+         boolean light = mCurrent.lightingEnabled;
+         long timeout = mCurrent.lightTimeoutMillis;
+         double step = mCurrent.cursorStep;
+         Map<KeyboardSettings.Chord, String> shortcuts = new HashMap<>(mCurrent.shortcuts);
+-        Map<KeyboardSettings.Press, String> presses = new HashMap<>(mCurrent.pressActions);
+         if (LIGHT.equals(key)) light = (Boolean) value;
+         else if (TIMEOUT.equals(key)) timeout = Long.parseLong((String) value);
+         else if (SWIPES.equals(key)) swipe = KeyboardSettings.SwipeMode.valueOf((String) value);
+@@ -103,22 +99,15 @@
+             KeyboardSettings.Chord chord = new KeyboardSettings.Chord(SHORTCUT_CODES[i], KeyboardSettings.ALT);
+             if ((Boolean) value) shortcuts.put(chord, SHORTCUT_ACTIONS[i]); else shortcuts.remove(chord);
+         }
+-        for (int i = 0; i < PRESS_KEYS.length; i++) {
+-            if (!PRESS_KEYS[i].equals(key)) continue;
+-            KeyboardSettings.Press press = new KeyboardSettings.Press(PRESS_CODES[i], PRESS_LONG[i]);
+-            if (NONE.equals(value)) presses.remove(press); else presses.put(press, (String) value);
+-        }
+         KeyboardSettings next = new KeyboardSettings(swipe, light, timeout, mCurrent.typingGuardMillis,
+-                step, shortcuts, presses);
++                step, shortcuts, mCurrent.pressActions);
+         Context context = requireContext();
+-        boolean saved = context.getSharedPreferences(KeyboardSettingsProvider.PREFS, 0).edit()
+-                .putString(KeyboardSettingsProvider.KEY, KeyboardSettingsCodec.encode(next)).commit();
++        boolean saved = save(context, next);
+         if (!saved) {
+             Toast.makeText(context, R.string.save_failed, Toast.LENGTH_SHORT).show();
+             return false;
+         }
+         mCurrent = next;
+-        context.getContentResolver().notifyChange(KeyboardSettingsProvider.URI, null);
+         if (SWIPES.equals(key) && !KeyboardSettingsProvider.setPadMode(swipe)) {
+             Toast.makeText(context, R.string.pad_failed, Toast.LENGTH_SHORT).show();
+         }
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_buttons.xml b/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_buttons.xml
+new file mode 100644
+--- /dev/null
++++ b/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_buttons.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: Apache-2.0 -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24"
++    android:tint="?android:attr/colorControlNormal">
++    <path
++        android:fillColor="@android:color/white"
++        android:fillType="evenOdd"
++        android:pathData="M3,6h18a1,1 0 0 1 1,1v10a1,1 0 0 1 -1,1H3a1,1 0 0 1 -1,-1V7a1,1 0 0 1 1,-1zM3.5,7.5v9h17v-9zM5.5,9.5h5v5h-5zM7,11v2h2v-2zM16,9.5a2.5,2.5 0 1 1 0,5a2.5,2.5 0 1 1 0,-5zM16,11a1,1 0 1 0 0,2a1,1 0 1 0 0,-2z" />
++</vector>
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_rotation.xml b/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_rotation.xml
+new file mode 100644
+--- /dev/null
++++ b/device/unihertz/titan_pocket/PocketInput/settings/res/drawable/ic_settings_rotation.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: Apache-2.0 -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24"
++    android:tint="?android:attr/colorControlNormal">
++    <path
++        android:fillColor="@android:color/white"
++        android:fillType="evenOdd"
++        android:pathData="M10.5,4h3a1.5,1.5 0 0 1 1.5,1.5v13a1.5,1.5 0 0 1 -1.5,1.5h-3a1.5,1.5 0 0 1 -1.5,-1.5v-13a1.5,1.5 0 0 1 1.5,-1.5zM10,6v12h4V6zM13.82,1.66A10.5,10.5 0 0 1 22.14,9.28L21.18,9.54A9.5,9.5 0 0 0 13.65,2.64zM19.97,9.86L23.35,8.96L22.00,12.17zM10.18,22.34A10.5,10.5 0 0 1 1.86,14.72L2.82,14.46A9.5,9.5 0 0 0 10.35,21.36zM4.03,14.14L0.65,15.04L2.00,11.83z" />
++</vector>
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml b/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml
+--- a/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml
++++ b/device/unihertz/titan_pocket/PocketInput/settings/res/values/strings.xml
+@@ -1,8 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!-- SPDX-License-Identifier: Apache-2.0 -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-    <string name="app_name">Pocket Keyboard</string>
+-    <string name="settings_summary">Keys, touchpad and display mode</string>
++    <string name="app_name">Keyboard and touchpad</string>
++    <string name="settings_summary">Light, swipes, shortcuts and display mode</string>
+ 
+     <!-- Keyboard screen -->
+     <string name="category_light">Keyboard light</string>
+@@ -15,11 +15,6 @@
+     <string name="shortcut_browser">Alt+B: browser</string>
+     <string name="shortcut_camera">Alt+C: camera</string>
+     <string name="shortcut_settings">Alt+S: Settings</string>
+-    <string name="category_function_keys">Function keys</string>
+-    <string name="func1_press">FUNC1 press</string>
+-    <string name="func1_long_press">FUNC1 long press</string>
+-    <string name="func2_press">FUNC2 press</string>
+-    <string name="func2_long_press">FUNC2 long press</string>
+     <string name="category_display">Display</string>
+     <string name="display_mode">Display mode</string>
+     <string name="save_failed">Couldn\'t save the setting</string>
+@@ -63,32 +58,64 @@
+         <item>0.08</item>
+         <item>0.04</item>
+     </string-array>
+-    <!-- Values are the action IDs PocketKeyHooks runs; "none" saves nothing. -->
++    <!-- Buttons screen -->
++    <string name="buttons">Buttons</string>
++    <string name="buttons_summary">What each button and Alt shortcut does</string>
++    <string name="square_button">Square button</string>
++    <string name="fn_key">Fn key</string>
++    <string name="side_key">Side key</string>
++    <string name="fingerprint_button">Fingerprint button</string>
++    <string name="press">Press</string>
++    <string name="hold">Hold</string>
++    <string name="alt_letters">Alt and a letter</string>
++    <string name="alt_letter">Alt + <xliff:g id="letter">%1$s</xliff:g></string>
++    <string name="app_gone">An app that isn\'t installed</string>
++    <!-- Values are the action IDs PocketKeyHooks runs. Every installed app is listed after these. -->
+     <string-array name="press_entries">
+         <item>Nothing</item>
++        <item>Home</item>
++        <item>Active Frames</item>
++        <item>Bramble Hub</item>
++        <item>Quick settings</item>
++        <item>Search</item>
++        <item>Back</item>
++        <item>App menu</item>
+         <item>Flashlight</item>
++        <item>Lock the phone</item>
+         <item>Camera</item>
+         <item>Browser</item>
+-        <item>Bramble Hub</item>
+-        <item>Search</item>
+-        <item>Settings</item>
+         <item>Phone</item>
+         <item>Messages</item>
++        <item>Contacts</item>
++        <item>Calendar</item>
+         <item>Music</item>
+-        <item>Lock the phone</item>
++        <item>Pictures</item>
++        <item>Clock</item>
++        <item>Calculator</item>
++        <item>Settings</item>
+     </string-array>
+     <string-array name="press_values">
+         <item>none</item>
++        <item>home</item>
++        <item>recents</item>
++        <item>hub</item>
++        <item>quick</item>
++        <item>search</item>
++        <item>back</item>
++        <item>menu</item>
+         <item>flashlight</item>
++        <item>lock</item>
+         <item>camera</item>
+         <item>browser</item>
+-        <item>hub</item>
+-        <item>search</item>
+-        <item>settings</item>
+         <item>phone</item>
+         <item>messages</item>
++        <item>contacts</item>
++        <item>calendar</item>
+         <item>music</item>
+-        <item>lock</item>
++        <item>pictures</item>
++        <item>clock</item>
++        <item>calculator</item>
++        <item>settings</item>
+     </string-array>
+ 
+     <!-- Display mode screen -->
+@@ -101,7 +128,7 @@
+     <!-- Width x height, density. -->
+     <string name="mode_size"><xliff:g id="width">%1$d</xliff:g> x <xliff:g id="height">%2$d</xliff:g>, <xliff:g id="density">%3$d</xliff:g> dpi</string>
+     <string name="keep_after_reboot">Keep after reboot</string>
+-    <string name="display_footer">Hold FUNC1 and FUNC2 to go back to normal. Hold the red key during the boot animation to start normal.</string>
++    <string name="display_footer">Hold Fn and the side key to go back to normal. Hold the red key during the boot animation to start normal.</string>
+     <string name="row_dp"><xliff:g id="dp">%1$d</xliff:g> dp</string>
+     <string name="column_render"><xliff:g id="render">%1$d</xliff:g> px</string>
+     <string name="width">Width</string>
+@@ -109,8 +136,9 @@
+     <string name="density">Density</string>
+     <string name="custom_bad_number">Enter whole numbers</string>
+ 
+-    <!-- Pocket Rotation -->
+-    <string name="rotation_app_name">Pocket Rotation</string>
++    <!-- App rotation -->
++    <string name="rotation_app_name">App rotation</string>
++    <string name="rotation_summary">Which way up each app opens</string>
+     <!-- In RotationModes.MODES order. -->
+     <string-array name="rotation_mode_entries">
+         <item>Follow system</item>
+diff --git a/device/unihertz/titan_pocket/PocketInput/settings/res/xml/keyboard_settings.xml b/device/unihertz/titan_pocket/PocketInput/settings/res/xml/keyboard_settings.xml
+--- a/device/unihertz/titan_pocket/PocketInput/settings/res/xml/keyboard_settings.xml
++++ b/device/unihertz/titan_pocket/PocketInput/settings/res/xml/keyboard_settings.xml
+@@ -51,37 +51,6 @@
+             android:persistent="false" />
+     </PreferenceCategory>
+ 
+-    <PreferenceCategory android:title="@string/category_function_keys">
+-        <ListPreference
+-            android:key="func1_press"
+-            android:title="@string/func1_press"
+-            android:entries="@array/press_entries"
+-            android:entryValues="@array/press_values"
+-            android:persistent="false"
+-            app:useSimpleSummaryProvider="true" />
+-        <ListPreference
+-            android:key="func1_long_press"
+-            android:title="@string/func1_long_press"
+-            android:entries="@array/press_entries"
+-            android:entryValues="@array/press_values"
+-            android:persistent="false"
+-            app:useSimpleSummaryProvider="true" />
+-        <ListPreference
+-            android:key="func2_press"
+-            android:title="@string/func2_press"
+-            android:entries="@array/press_entries"
+-            android:entryValues="@array/press_values"
+-            android:persistent="false"
+-            app:useSimpleSummaryProvider="true" />
+-        <ListPreference
+-            android:key="func2_long_press"
+-            android:title="@string/func2_long_press"
+-            android:entries="@array/press_entries"
+-            android:entryValues="@array/press_values"
+-            android:persistent="false"
+-            app:useSimpleSummaryProvider="true" />
+-    </PreferenceCategory>
+-
+     <PreferenceCategory android:title="@string/category_display">
+         <Preference
+             android:key="display_mode"
+diff --git a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java
+--- a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java
++++ b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettings.java
+@@ -62,9 +62,40 @@
+         this.pressActions = Collections.unmodifiableMap(presses);
+     }
+ 
++    /** Saved for a key that should do nothing, where leaving it out would mean what it came with. */
++    public static final String NOTHING = "none";
++    /** Alt with a letter is kept as a press of the letter's key code plus this. */
++    public static final int ALT_LETTER = 1000;
++
+     /** The action for a short or long press of a key, or null. */
+     public String pressAction(int keyCode, boolean longPress) {
+-        return pressActions.get(new Press(keyCode, longPress));
++        String action = pressActions.get(new Press(keyCode, longPress));
++        if (action == null) action = factory(keyCode, longPress);
++        return NOTHING.equals(action) ? null : action;
++    }
++
++    /**
++     * BrambleOS: what the Square button, the fingerprint button and Alt's letters do until someone
++     * changes it. They joined the settings later, so settings saved before then don't have them.
++     * The letters are ones whose Alt symbol isn't a digit: a number on the home screen dials.
++     */
++    public static String factory(int keyCode, boolean longPress) {
++        if (longPress) return keyCode == 3 /* KEYCODE_HOME */ ? "home" : null;
++        switch (keyCode) {
++            case PocketKeyPolicy.KEYCODE_SQUARE: return "recents";
++            case ALT_LETTER + 29: return "contacts"; // A
++            case ALT_LETTER + 30: return "browser"; // B
++            case ALT_LETTER + 37: return "pictures"; // I
++            case ALT_LETTER + 39: return "lock"; // K
++            case ALT_LETTER + 40: return "calendar"; // L
++            case ALT_LETTER + 41: return "messages"; // M
++            case ALT_LETTER + 42: return "music"; // N
++            case ALT_LETTER + 43: return "settings"; // O
++            case ALT_LETTER + 44: return "phone"; // P
++            case ALT_LETTER + 48: return "clock"; // T
++            case ALT_LETTER + 49: return "calculator"; // U
++            default: return null;
++        }
+     }
+ 
+     public static KeyboardSettings defaults() {
+diff --git a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettingsCodec.java b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettingsCodec.java
+--- a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettingsCodec.java
++++ b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/KeyboardSettingsCodec.java
+@@ -7,6 +7,9 @@
+ 
+ /** Versioned, bounded settings encoding. It never contains text typed by the user. */
+ public final class KeyboardSettingsCodec {
++    /** An action's name, or "app." and a package, which may be long and have capitals. */
++    private static final String PRESS_ACTION = "[a-z][A-Za-z0-9_.-]{0,159}";
++
+     private KeyboardSettingsCodec() {}
+     public static String encode(KeyboardSettings s) {
+         TreeMap<String, String> values = new TreeMap<>();
+@@ -23,7 +26,7 @@
+             values.put("shortcut." + e.getKey().keyCode + "." + e.getKey().modifiers, e.getValue());
+         }
+         for (Map.Entry<KeyboardSettings.Press, String> e : s.pressActions.entrySet()) {
+-            if (!e.getValue().matches("[a-z][a-z0-9_.-]{0,63}")) {
++            if (!e.getValue().matches(PRESS_ACTION)) {
+                 throw new IllegalArgumentException("Invalid registered action ID");
+             }
+             values.put("press." + e.getKey().keyCode + "." + (e.getKey().longPress ? "long" : "short"),
+@@ -58,7 +61,7 @@
+             } else if (key.startsWith("press.")) {
+                 String[] pieces = key.split("\\.");
+                 if (pieces.length != 3 || !pieces[2].matches("short|long")
+-                        || !value.matches("[a-z][a-z0-9_.-]{0,63}")) {
++                        || !value.matches(PRESS_ACTION)) {
+                     throw new IllegalArgumentException("Invalid key press");
+                 }
+                 KeyboardSettings.Press press = new KeyboardSettings.Press(
+diff --git a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PocketKeyPolicy.java b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PocketKeyPolicy.java
+--- a/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PocketKeyPolicy.java
++++ b/device/unihertz/titan_pocket/PocketInput/src/org/lineageos/pocketinput/PocketKeyPolicy.java
+@@ -19,6 +19,8 @@
+ public final class PocketKeyPolicy {
+     /** Android's KEYCODE_F13 and KEYCODE_F14, which our layouts send for FUNC1 and FUNC2. */
+     public static final int KEYCODE_F13 = 326, KEYCODE_F14 = 327;
++    /** BrambleOS: the Square button, which was Recent apps (KEYCODE_APP_SWITCH). */
++    public static final int KEYCODE_SQUARE = 187;
+     /** Our own pick, a little over ViewConfiguration's 400 ms so a slow tap stays short. */
+     public static final long LONG_PRESS_MILLIS = 500;
+     /** How long FUNC1 and FUNC2 are held together to restore the normal display. */
+@@ -89,6 +91,14 @@
+         light.setInteractive(interactive);
+         if (!interactive) return false;
+         if (source == Source.KEYBOARD) light.onKeyDown(true, keyCode, 0, repeat);
++        if (keyCode == KEYCODE_SQUARE) {
++            if (!repeat && !chord) {
++                heldKey = keyCode;
++                heldDownTime = eventTime;
++                longFired = false;
++            }
++            return true;
++        }
+         if (isShortcutKey(keyCode)) {
+             if (!repeat) {
+                 if (keyCode == KEYCODE_F13) f13Down = true; else f14Down = true;
+@@ -114,22 +124,34 @@
+     /** Returns true to drop the key up. A canceled short press runs nothing. */
+     public boolean onKeyUp(Source source, int keyCode, boolean canceled) {
+         if (source == Source.OTHER) return false;
++        if (keyCode == KEYCODE_SQUARE) {
++            release(keyCode, canceled);
++            return true;
++        }
+         if (isShortcutKey(keyCode)) {
+             if (keyCode == KEYCODE_F13) f13Down = false; else f14Down = false;
+             if (chord) {
+                 if (!f13Down && !f14Down) chord = false;
+                 return true;
+             }
+-            if (keyCode == heldKey) {
+-                heldKey = 0;
+-                String action = settings.pressAction(keyCode, false);
+-                if (!longFired && !canceled && action != null) sink.runAction(action);
+-            }
++            release(keyCode, canceled);
+             return true;
+         }
+         return source == Source.KEYBOARD && guard.onKeyUp(keyCode);
+     }
+ 
++    private void release(int keyCode, boolean canceled) {
++        if (keyCode != heldKey) return;
++        heldKey = 0;
++        String action = settings.pressAction(keyCode, false);
++        if (!longFired && !canceled && action != null) sink.runAction(action);
++    }
++
++    /** What a key is set to do, for the ones that are handled elsewhere. */
++    public String pressAction(int keyCode, boolean longPress) {
++        return settings.pressAction(keyCode, longPress);
++    }
++
+     /**
+      * Runs neither the short nor the long press of the keyCode hold going on now. The key's up
+      * is still dropped, and the FUNC1+FUNC2 hold still works. For the red key held at boot.
+diff --git a/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PocketKeyPolicyTest.java b/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PocketKeyPolicyTest.java
+--- a/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PocketKeyPolicyTest.java
++++ b/device/unihertz/titan_pocket/PocketInput/tests/org/lineageos/pocketinput/PocketKeyPolicyTest.java
+@@ -134,7 +134,8 @@
+         r.events.clear();
+         r.down(KB, F13);
+         check(r.policy.onKeyUp(KB, F13, true) && r.events.isEmpty());
+-        Rig none = new Rig(KeyboardSettings.defaults());
++        Rig none = new Rig(new KeyboardSettings(KeyboardSettings.SwipeMode.OFF, true, 3500, 250, 0.08,
++                new HashMap<>()));
+         check(none.down(KB, F14) && none.up(KB, F14));
+         check(none.events.equals(List.of("light:true")));
+         // An up with no down (pressed before the screen came on) is dropped and runs nothing.
+@@ -209,6 +210,8 @@
+         int reads = r.padReads;
+         check(!r.down(KPD, VOLUME_UP) && r.padReads == reads);
+         // Screen off forgets dropped downs.
++        r.advance(3000); // no longer in the middle of typing
++        r.pad = "drag " + r.time;
+         check(r.down(KB, A));
+         r.policy.setInteractive(false);
+         check(!r.up(KB, A));
+@@ -219,17 +222,55 @@
+         check(back.pressActions.equals(s.pressActions) && "flashlight".equals(back.pressAction(F13, true))
+                 && back.pressAction(F14, true) == null);
+         String base = KeyboardSettingsCodec.encode(KeyboardSettings.defaults());
+-        check(KeyboardSettingsCodec.decode(base).pressActions.isEmpty());
++        check(KeyboardSettingsCodec.decode(base).pressActions.equals(
++                KeyboardSettings.defaults().pressActions));
+         for (String bad : new String[]{"press.326.middle=camera", "press.326=camera", "press.0.short=camera",
+-                "press.x.short=camera", "press.326.short=Camera"}) {
++                "press.x.short=camera", "press.1.short=Camera"}) {
+             boolean rejected = false;
+             try { KeyboardSettingsCodec.decode(base + bad); } catch (IllegalArgumentException e) { rejected = true; }
+             check(rejected);
+         }
+         boolean duplicate = false;
+-        try { KeyboardSettingsCodec.decode(base + "press.326.short=camera\npress.326.short=browser"); }
++        try { KeyboardSettingsCodec.decode(base + "press.1.short=camera\npress.1.short=browser"); }
+         catch (IllegalArgumentException e) { duplicate = true; }
+         check(duplicate);
++
++        // BrambleOS: the Square button, with settings saved before it was in them.
++        final int square = PocketKeyPolicy.KEYCODE_SQUARE, home = 3;
++        r = new Rig(presses(false, 1000));
++        check(r.down(KB, square) && r.events.isEmpty());
++        check(r.up(KB, square) && r.events.equals(List.of("run:recents")));
++        // Held with nothing set for that, it's still a press.
++        r.events.clear();
++        r.down(KB, square);
++        r.advance(2000);
++        check(r.up(KB, square) && r.events.equals(List.of("run:recents")));
++        // Not from another keyboard's Recent apps key.
++        check(!r.down(OTHER, square) && !r.up(OTHER, square));
++        Map<KeyboardSettings.Press, String> p = new HashMap<>();
++        p.put(new KeyboardSettings.Press(square, false), KeyboardSettings.NOTHING);
++        p.put(new KeyboardSettings.Press(square, true), "app.com.example.MyApp");
++        p.put(new KeyboardSettings.Press(home, false), "back");
++        KeyboardSettings mine = KeyboardSettingsCodec.decode(KeyboardSettingsCodec.encode(
++                new KeyboardSettings(KeyboardSettings.SwipeMode.OFF, false, 1000, 250, 0.08,
++                        new HashMap<>(), p)));
++        r = new Rig(mine);
++        check(r.down(KB, square) && r.up(KB, square) && r.events.isEmpty());
++        r.down(KB, square);
++        r.advance(PocketKeyPolicy.LONG_PRESS_MILLIS);
++        check(r.events.equals(List.of("run:app.com.example.MyApp")));
++        check(r.up(KB, square) && r.events.size() == 1);
++        // It isn't part of the hold that puts the display back.
++        r.events.clear();
++        r.down(KB, square);
++        r.down(KPD, F14);
++        r.advance(2 * HOLD);
++        check(!r.events.contains("restore"));
++        // The fingerprint button and Alt's letters come with something set, until that's changed.
++        check("back".equals(mine.pressAction(home, false)) && "home".equals(mine.pressAction(home, true)));
++        check(presses(true, 1000).pressAction(home, false) == null);
++        check("messages".equals(mine.pressAction(KeyboardSettings.ALT_LETTER + 41, false))
++                && mine.pressAction(KeyboardSettings.ALT_LETTER + 33, false) == null);
+         System.out.println(checks + " framework key policy assertions passed");
+     }
+ }
+diff --git a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+--- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -487,14 +487,6 @@
+     AutofillManagerInternal mAutofillManagerInternal;
+     InputManager mInputManager;
+     private PocketKeyHooks mPocketKeys;
+-
+-    /** BrambleOS: the fingerprint reader, held. */
+-    private void pocketHome() {
+-        mHandler.post(() -> {
+-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, "Home - Held");
+-            launchHomeFromHotKey(DEFAULT_DISPLAY);
+-        });
+-    }
+     InputManagerInternal mInputManagerInternal;
+     DreamManagerInternal mDreamManagerInternal;
+     PowerManagerInternal mPowerManagerInternal;
+@@ -3930,8 +3922,8 @@
+ 
+         switch (keyCode) {
+             case KeyEvent.KEYCODE_HOME:
+-                // BrambleOS: the fingerprint reader is only that. Held, it still goes home.
+-                if (mPocketKeys != null && mPocketKeys.homeKey(event, this::pocketHome)) return true;
++                // BrambleOS: the fingerprint button does what Settings > Buttons says.
++                if (mPocketKeys != null && mPocketKeys.homeKey(event)) return true;
+                 return handleHomeShortcuts(focusedToken, event);
+             case KeyEvent.KEYCODE_MENU:
+                 if (virtualKey || keyguardOn) {
+diff --git a/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java b/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java
+--- a/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java
++++ b/frameworks/base/services/core/java/com/android/server/policy/PocketKeyHooks.java
+@@ -4,6 +4,7 @@
+ package com.android.server.policy;
+ 
+ import android.app.KeyguardManager;
++import android.app.StatusBarManager;
+ import android.content.ActivityNotFoundException;
+ import android.content.BroadcastReceiver;
+ import android.content.Context;
+@@ -36,6 +37,7 @@
+ import com.android.server.input.InputManagerService;
+ import com.android.server.lights.LightsManager;
+ import com.android.server.lights.LogicalLight;
++import com.android.server.statusbar.StatusBarManagerInternal;
+ 
+ import org.lineageos.pocketinput.KeyboardSettings;
+ import org.lineageos.pocketinput.KeyboardSettingsCodec;
+@@ -325,39 +327,56 @@
+         schedule();
+     }
+ 
+-    /** How long the fingerprint reader is held before it means home. */
+-    private static final long HOME_HOLD_MILLIS = 600;
++    /** How long the fingerprint button is held before that counts. Longer than reading a finger takes. */
++    private static final long HOME_HOLD_MILLIS = 1000;
+     /** A finger is being read for something: adding a fingerprint, an app's question, the lock. */
+     private volatile boolean mReading;
+-    /** Set when the finger went down. Both are used on the input dispatcher thread. */
+-    private Runnable mGoHome;
++    /** Set when the finger went down, until it's up or has been there long enough. */
++    private final java.util.concurrent.atomic.AtomicReference<Runnable> mHomeHeld =
++            new java.util.concurrent.atomic.AtomicReference<>();
+ 
+     /**
+-     * BrambleOS: touching the fingerprint reader sends the home key. The Classic left its apps
+-     * with a swipe, and so does Bramble, so a touch does nothing more than read a finger. Holding
+-     * it goes home, for anyone whose launcher doesn't have the swipe.
++     * BrambleOS: touching the fingerprint button sends the home key. The Classic left its apps
++     * with a swipe, and so does Bramble, so a touch only reads a finger, and holding it goes
++     * home, unless Settings > Buttons says otherwise. Any key built into the phone that says it's
++     * home is this one, whatever its driver is called.
+      */
+-    boolean homeKey(KeyEvent event, Runnable goHome) {
++    boolean homeKey(KeyEvent event) {
+         InputDevice device = event.getDevice();
+-        if (device == null || !("fingerprint_key".equals(device.getName())
+-                || "mtk-kpd".equals(device.getName()))) {
+-            return false;
+-        }
+-        if (mGoHome != null && (event.getAction() != KeyEvent.ACTION_DOWN
+-                || event.getRepeatCount() == 0)) {
+-            mHandler.removeCallbacks(mGoHome);
+-            mGoHome = null;
+-        }
+-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
+-                && !mReading) {
+-            mGoHome = () -> {
+-                if (!mReading) goHome.run();
++        if (device == null || device.isVirtual() || device.isExternal()) return false;
++        if (event.getAction() == KeyEvent.ACTION_DOWN) {
++            if (event.getRepeatCount() != 0) return true;
++            Slog.i(TAG, "Home from " + device.getName() + " scan " + event.getScanCode());
++            drop(mHomeHeld.getAndSet(null));
++            if (mReading) return true;
++            Runnable held = new Runnable() {
++                @Override public void run() {
++                    if (mHomeHeld.compareAndSet(this, null)) home(true);
++                }
+             };
+-            mHandler.postDelayed(mGoHome, HOME_HOLD_MILLIS);
++            mHomeHeld.set(held);
++            mHandler.postDelayed(held, HOME_HOLD_MILLIS);
++        } else {
++            Runnable held = mHomeHeld.getAndSet(null);
++            drop(held);
++            if (held != null && !event.isCanceled()) mHandler.post(() -> home(false));
+         }
+         return true;
+     }
+ 
++    private void drop(Runnable held) {
++        if (held != null) mHandler.removeCallbacks(held);
++    }
++
++    private void home(boolean longPress) {
++        if (mReading) return;
++        String action;
++        synchronized (mPolicy) {
++            action = mPolicy.pressAction(KeyEvent.KEYCODE_HOME, longPress);
++        }
++        if (action != null) run(action);
++    }
++
+     private void watchFingerprint() {
+         try {
+             FingerprintManager finger = mContext.getSystemService(FingerprintManager.class);
+@@ -374,11 +393,15 @@
+ 
+     /** The menu key, pressed for the app in front. Bramble's own app menu asks for it. */
+     private void pressMenu() {
++        press(KeyEvent.KEYCODE_MENU);
++    }
++
++    private void press(int keyCode) {
+         InputManager input = mContext.getSystemService(InputManager.class);
+         if (input == null) return;
+         long now = SystemClock.uptimeMillis();
+         for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+-            input.injectInputEvent(new KeyEvent(now, now, action, KeyEvent.KEYCODE_MENU, 0, 0,
++            input.injectInputEvent(new KeyEvent(now, now, action, keyCode, 0, 0,
+                     KeyCharacterMap.VIRTUAL_KEYBOARD, 0, KeyEvent.FLAG_FROM_SYSTEM,
+                     InputDevice.SOURCE_KEYBOARD), InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
+         }
+@@ -428,20 +451,10 @@
+         return true;
+     }
+ 
+-    private static String letterAction(int keyCode) {
+-        switch (keyCode) {
+-            case KeyEvent.KEYCODE_A: return "contacts";
+-            case KeyEvent.KEYCODE_B: return "browser";
+-            case KeyEvent.KEYCODE_I: return "pictures";
+-            case KeyEvent.KEYCODE_K: return "lock";
+-            case KeyEvent.KEYCODE_L: return "calendar";
+-            case KeyEvent.KEYCODE_M: return "messages";
+-            case KeyEvent.KEYCODE_N: return "music";
+-            case KeyEvent.KEYCODE_O: return "settings";
+-            case KeyEvent.KEYCODE_P: return "phone";
+-            case KeyEvent.KEYCODE_T: return "clock";
+-            case KeyEvent.KEYCODE_U: return "calculator";
+-            default: return null;
++    private String letterAction(int keyCode) {
++        if (keyCode < KeyEvent.KEYCODE_A || keyCode > KeyEvent.KEYCODE_Z) return null;
++        synchronized (mPolicy) {
++            return mPolicy.pressAction(KeyboardSettings.ALT_LETTER + keyCode, false);
+         }
+     }
+ 
+@@ -469,12 +482,33 @@
+             if (power != null) power.goToSleep(SystemClock.uptimeMillis());
+             return;
+         }
++        if ("back".equals(action) || "menu".equals(action)) {
++            press("back".equals(action) ? KeyEvent.KEYCODE_BACK : KeyEvent.KEYCODE_MENU);
++            return;
++        }
++        if ("recents".equals(action)) {
++            // Active Frames, and from there back to the last app.
++            StatusBarManagerInternal bar = LocalServices.getService(StatusBarManagerInternal.class);
++            if (bar != null) bar.toggleRecentApps();
++            return;
++        }
++        if ("quick".equals(action)) {
++            StatusBarManager bar = mContext.getSystemService(StatusBarManager.class);
++            if (bar != null) bar.expandSettingsPanel();
++            return;
++        }
+         Intent intent;
+         // BrambleOS has no notification shade: the Hub is where notifications are.
+         if ("notifications".equals(action) || "hub".equals(action)) {
+             intent = bramble("HUB");
+         } else if ("search".equals(action)) {
+             intent = bramble("SEARCH");
++        } else if ("home".equals(action)) {
++            intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
++        } else if (action.startsWith("app.")) {
++            intent = mContext.createContextAsUser(UserHandle.CURRENT, 0).getPackageManager()
++                    .getLaunchIntentForPackage(action.substring(4));
++            if (intent == null) return;
+         } else if ("contacts".equals(action)) {
+             intent = app(Intent.CATEGORY_APP_CONTACTS);
+         } else if ("pictures".equals(action)) {

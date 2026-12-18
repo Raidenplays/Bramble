@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app store may finish its downloads while the phone sleeps, and opens links to apps. -->
+<config>
+    <allow-in-power-save package="ca.itsraiden.bramble.world" />
+    <app-link package="ca.itsraiden.bramble.world" />
+</config>

@@ -1,0 +1,86 @@
+Subject: Messages: the new message screen's text and icons can be read on Bramble's light bar
+
+Part of BrambleOS 1.2. Applies to LineageOS 23.2, after 0109.
+---
+diff --git a/packages/apps/Messaging/res/color/tab_text_color.xml b/packages/apps/Messaging/res/color/tab_text_color.xml
+--- a/packages/apps/Messaging/res/color/tab_text_color.xml
++++ b/packages/apps/Messaging/res/color/tab_text_color.xml
+@@ -16,8 +16,8 @@
+ -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item
+-        android:color="@android:color/system_accent1_50"
++        android:color="#0092cc"
+         android:state_selected="true"/>
+     <item
+-        android:color="@color/translucent_white" />
++        android:color="#99262626" />
+ </selector>
+\ No newline at end of file
+diff --git a/packages/apps/Messaging/res/menu/compose_menu.xml b/packages/apps/Messaging/res/menu/compose_menu.xml
+--- a/packages/apps/Messaging/res/menu/compose_menu.xml
++++ b/packages/apps/Messaging/res/menu/compose_menu.xml
+@@ -24,6 +24,7 @@
+     <item
+         android:id="@+id/action_delete_text"
+         android:icon="@drawable/ic_cancel_small_light"
++        appcompat:iconTint="@color/compose_contact_text"
+         android:orderInCategory="0"
+         android:title="@string/chips_text_delete_button_content_description"
+         appcompat:showAsAction="always"/>
+@@ -31,6 +32,7 @@
+     <item
+         android:id="@+id/action_ime_dialpad_toggle"
+         android:icon="@drawable/ic_numeric_dialpad"
++        appcompat:iconTint="@color/compose_contact_text"
+         android:orderInCategory="100"
+         android:title="@string/numeric_text_keyboard_toggle_button_content_description"
+         appcompat:showAsAction="always"/>
+@@ -38,6 +40,7 @@
+     <item
+         android:id="@+id/action_add_more_participants"
+         android:icon="@drawable/ic_people_add_light"
++        appcompat:iconTint="@color/compose_contact_text"
+         android:orderInCategory="110"
+         android:title="@string/add_more_participants_button_content_description"
+         appcompat:showAsAction="always"/>
+@@ -45,6 +48,7 @@
+     <item
+         android:id="@+id/action_confirm_participants"
+         android:icon="@drawable/ic_checkmark_light"
++        appcompat:iconTint="@color/compose_contact_text"
+         android:orderInCategory="120"
+         android:title="@string/confrim_participants_button_content_description"
+         appcompat:showAsAction="always"/>
+diff --git a/packages/apps/Messaging/res/values/colors.xml b/packages/apps/Messaging/res/values/colors.xml
+--- a/packages/apps/Messaging/res/values/colors.xml
++++ b/packages/apps/Messaging/res/values/colors.xml
+@@ -75,11 +75,11 @@
+     <color name="contact_list_text_primary">#4d4d4d</color>
+     <color name="contact_list_text_secondary">#999999</color>
+ 
+-    <color name="compose_contact_text">@android:color/white</color>
+-    <color name="compose_contact_faint_text">#a0ffffff</color>
++    <color name="compose_contact_text">#262626</color>
++    <color name="compose_contact_faint_text">#99262626</color>
+     <color name="compose_contact_divider">#44000000</color>
+-    <color name="contact_picker_tab_pressed">#ddffffff</color>
+-    <color name="contact_picker_tab_underline">@android:color/white</color>
++    <color name="contact_picker_tab_pressed">#330092cc</color>
++    <color name="contact_picker_tab_underline">#0092cc</color>
+     <color name="contact_list_alphabet_header">@color/lineage_accent</color>
+     <color name="contact_picker_background">#ffffff</color>
+     <color name="chips_dropdown_background_activated">#4285f4</color>
+diff --git a/packages/apps/Messaging/src/com/android/messaging/ui/contact/ContactPickerFragment.java b/packages/apps/Messaging/src/com/android/messaging/ui/contact/ContactPickerFragment.java
+--- a/packages/apps/Messaging/src/com/android/messaging/ui/contact/ContactPickerFragment.java
++++ b/packages/apps/Messaging/src/com/android/messaging/ui/contact/ContactPickerFragment.java
+@@ -183,6 +183,9 @@
+ 
+         mToolbar = view.findViewById(R.id.toolbar);
+         mToolbar.setNavigationIcon(R.drawable.ic_arrow_back_light);
++        // BrambleOS: the bar is light here, and the icons were drawn for a dark one.
++        mToolbar.getNavigationIcon().mutate().setTint(
++                requireContext().getColor(R.color.compose_contact_text));
+         mToolbar.setNavigationContentDescription(R.string.back);
+         mToolbar.setNavigationOnClickListener(v -> mHost.onBackButtonPressed());
+ 

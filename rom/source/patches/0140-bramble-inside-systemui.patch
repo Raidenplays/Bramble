@@ -1,7 +1,60 @@
-Subject: SystemUI: Bramble's Hub, banners, volume popup, quick settings and app menus, built in
+Subject: SystemUI: Bramble's Hub, banners, volume popup, quick settings, app menus and swipe up, built in
 
 Part of BrambleOS 1.2. Applies to LineageOS 23.2, frameworks/base 9267ac4a, after 0101.
 ---
+diff --git a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasks.java b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasks.java
+--- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasks.java
++++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasks.java
+@@ -17,7 +17,10 @@
+ package com.android.wm.shell.recents;
+ 
+ import android.annotation.Nullable;
++import android.app.IApplicationThread;
++import android.app.PendingIntent;
+ import android.graphics.Color;
++import android.os.Bundle;
+ 
+ import com.android.wm.shell.shared.GroupedTaskInfo;
+ import com.android.wm.shell.shared.annotations.ExternalThread;
+@@ -51,4 +54,13 @@
+      */
+     default void setTransitionBackgroundColor(@Nullable Color color) {
+     }
++
++    /**
++     * BrambleOS: starts the gesture transition from inside SystemUI, which does here what a launcher
++     * does from outside with IRecentTasks. Returns false if it can't be done.
++     */
++    default boolean startSwipe(PendingIntent home, Bundle options, IApplicationThread thread,
++            IRecentsAnimationRunner runner) {
++        return false;
++    }
+ }
+diff --git a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasksController.java b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasksController.java
+--- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasksController.java
++++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/recents/RecentTasksController.java
+@@ -980,6 +980,21 @@
+                 mTransitionHandler.setTransitionBackgroundColor(color);
+             });
+         }
++
++        @Override
++        public boolean startSwipe(PendingIntent home, Bundle options, IApplicationThread thread,
++                IRecentsAnimationRunner runner) {
++            if (mTransitionHandler == null) return false;
++            mMainExecutor.execute(() -> {
++                try {
++                    mTransitionHandler.startRecentsTransition(home, new Intent(), options,
++                            null /* wct */, thread, runner);
++                } catch (RuntimeException e) {
++                    Slog.e(TAG, "Couldn't start the swipe", e);
++                }
++            });
++            return true;
++        }
+     }
+ 
+     @Override
 diff --git a/frameworks/base/packages/SystemUI/Android.bp b/frameworks/base/packages/SystemUI/Android.bp
 --- a/frameworks/base/packages/SystemUI/Android.bp
 +++ b/frameworks/base/packages/SystemUI/Android.bp
@@ -31,9 +84,10 @@ diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/
               Setting the theme on the application does not affect views inflated by services.
               The application theme is set again from onCreate to take effect for those views. -->
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
+new file mode 100644
 --- /dev/null
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleEdge.java
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,159 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 ItsRaiden
 + * SPDX-License-Identifier: Apache-2.0
@@ -50,12 +104,14 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/
 +import com.android.systemui.dagger.SysUISingleton;
 +import com.android.systemui.statusbar.CommandQueue;
 +import com.android.systemui.statusbar.NotificationListener;
++import com.android.wm.shell.recents.RecentTasks;
 +
 +import ca.itsraiden.bramble.NotifStore;
 +import ca.itsraiden.bramble.SystemEdge;
 +
 +import java.util.Arrays;
 +import java.util.Collections;
++import java.util.Optional;
 +
 +import javax.inject.Inject;
 +
@@ -71,19 +127,23 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/
 +    private final Context mContext;
 +    private final CommandQueue mCommandQueue;
 +    private final NotificationListener mListener;
++    private final Optional<RecentTasks> mRecentTasks;
 +    private SystemEdge mEdge;
 +
 +    @Inject
-+    public BrambleEdge(Context context, CommandQueue commandQueue, NotificationListener listener) {
++    public BrambleEdge(Context context, CommandQueue commandQueue, NotificationListener listener,
++            Optional<RecentTasks> recentTasks) {
 +        mContext = context;
 +        mCommandQueue = commandQueue;
 +        mListener = listener;
++        mRecentTasks = recentTasks;
 +    }
 +
 +    @Override
 +    public void start() {
 +        try {
-+            mEdge = new SystemEdge(mContext);
++            mEdge = new SystemEdge(mContext,
++                    mRecentTasks.map(r -> new BrambleSwipe(mContext, r)).orElse(null));
 +            mEdge.start();
 +        } catch (RuntimeException e) {
 +            // Android still shows its own banners then, and the phone still works. Without SystemUI it doesn't.
@@ -187,7 +247,160 @@ diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/
 +        mEdge.close();
 +    }
 +}
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleSwipe.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleSwipe.java
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleSwipe.java
+@@ -0,0 +1,147 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.bramble;
++
++import static android.view.RemoteAnimationTarget.MODE_CLOSING;
++
++import android.app.ActivityOptions;
++import android.app.PendingIntent;
++import android.content.Context;
++import android.content.Intent;
++import android.graphics.Rect;
++import android.os.Bundle;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.RemoteException;
++import android.util.Log;
++import android.view.RemoteAnimationTarget;
++import android.view.SurfaceControl;
++import android.window.TaskSnapshot;
++import android.window.TransitionInfo;
++
++import com.android.wm.shell.recents.IRecentsAnimationController;
++import com.android.wm.shell.recents.IRecentsAnimationRunner;
++import com.android.wm.shell.recents.RecentTasks;
++
++import ca.itsraiden.bramble.Grab;
++import ca.itsraiden.bramble.Held;
++import ca.itsraiden.bramble.Home;
++import ca.itsraiden.bramble.Powers;
++
++/**
++ * Holds the app in front for a swipe, by the same transition Android's own gestures use: the home
++ * screen comes up behind it, and the app's surface is ours to move until it's given back.
++ */
++class BrambleSwipe implements Grab {
++    private static final String TAG = "BrambleSwipe";
++
++    private final Context mContext;
++    private final RecentTasks mRecentTasks;
++    private final Handler mMain = new Handler(Looper.getMainLooper());
++
++    BrambleSwipe(Context context, RecentTasks recentTasks) {
++        mContext = context;
++        mRecentTasks = recentTasks;
++    }
++
++    @Override
++    public boolean grab(Grab.Ready ready) {
++        try {
++            Intent frames = new Intent(Home.FRAMES)
++                    .setClassName(Powers.ME, Powers.ME + ".LauncherActivity")
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++            PendingIntent home = PendingIntent.getActivity(mContext, 0, frames,
++                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
++            ActivityOptions options = ActivityOptions.makeBasic();
++            options.setPendingIntentBackgroundActivityStartMode(
++                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS);
++            options.setTransientLaunch();
++            return mRecentTasks.startSwipe(home, options.toBundle(),
++                    mContext.getIApplicationThread(), new Runner(ready));
++        } catch (RuntimeException e) {
++            Log.w(TAG, "Couldn't take hold of the app", e);
++            return false;
++        }
++    }
++
++    private class Runner extends IRecentsAnimationRunner.Stub {
++        private final Grab.Ready mReady;
++        private App mApp;
++
++        Runner(Grab.Ready ready) {
++            mReady = ready;
++        }
++
++        @Override
++        public void onAnimationStart(IRecentsAnimationController controller,
++                RemoteAnimationTarget[] apps, RemoteAnimationTarget[] wallpapers,
++                Rect homeContentInsets, Bundle extras, TransitionInfo info) {
++            mMain.post(() -> {
++                mApp = new App(controller, apps);
++                mReady.held(mApp);
++            });
++        }
++
++        @Override
++        public void onAnimationCanceled(int[] taskIds, TaskSnapshot[] taskSnapshots) {
++            mMain.post(() -> {
++                // With pictures, Android keeps going until it's told those aren't needed.
++                if (mApp != null) mApp.cancelled(taskSnapshots != null);
++                mReady.held(null);
++            });
++        }
++
++        @Override
++        public void onTasksAppeared(RemoteAnimationTarget[] app, TransitionInfo info) {}
++    }
++
++    private static class App implements Held {
++        private final IRecentsAnimationController mController;
++        private final RemoteAnimationTarget[] mTargets;
++        private final SurfaceControl.Transaction mMove = new SurfaceControl.Transaction();
++        private boolean mDone;
++
++        App(IRecentsAnimationController controller, RemoteAnimationTarget[] targets) {
++            mController = controller;
++            mTargets = targets;
++            // Android hides the home screen until whoever runs this is ready for it.
++            for (RemoteAnimationTarget t : targets) {
++                if (t.mode != MODE_CLOSING && t.leash.isValid()) mMove.setAlpha(t.leash, 1f);
++            }
++            mMove.apply();
++        }
++
++        @Override
++        public void place(float x, float y, float scale, float tall, float round, float alpha) {
++            if (mDone) return;
++            for (RemoteAnimationTarget t : mTargets) {
++                if (t.mode != MODE_CLOSING || !t.leash.isValid()) continue;
++                Rect at = t.screenSpaceBounds;
++                mMove.setMatrix(t.leash, scale, 0, 0, scale)
++                        .setPosition(t.leash, x + at.left * scale, y + at.top * scale)
++                        .setWindowCrop(t.leash, at.width(), Math.round(tall))
++                        .setCornerRadius(t.leash, round / scale)
++                        .setAlpha(t.leash, alpha);
++            }
++            mMove.apply();
++        }
++
++        @Override
++        public void finish(boolean home) {
++            if (mDone) return;
++            mDone = true;
++            try {
++                mController.finish(home, home /* sendUserLeaveHint */, null);
++            } catch (RemoteException e) {
++                Log.w(TAG, "finish", e);
++            }
++        }
++
++        void cancelled(boolean waiting) {
++            if (waiting) finish(true); else mDone = true;
++        }
++    }
++}
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleVolumeDialog.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleVolumeDialog.java
+new file mode 100644
 --- /dev/null
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleVolumeDialog.java
 @@ -0,0 +1,188 @@

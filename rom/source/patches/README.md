@@ -19,6 +19,11 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0135` is setup: BrambleOS's own welcome and finish pages, and the tour as the last step (`Tour.kt` in the launcher). The page asking to send usage numbers to LineageOS is gone, and they stay off. `0136` gives every setup page BB10's tall blue bar, the ones that belong to Settings too, and `0137` the two buttons along the bottom.
 - `0140` (1.2) builds Bramble's Hub, banners, volume popup, quick settings and app menus into SystemUI. The code is in `vendor/bramble/system`, which the launcher is built from too.
 - `0141` (1.2) is the root switch in Developer options. It's off until someone turns it on. `vendor/bramble/root` swaps the boot image, and `build.sh` makes the one with Magisk in it.
+- `0142` (1.2) is how an app leaves when it isn't being swiped: it shrinks onto its Active Frame rather than dropping off the screen. The swipe itself is in `0140` (`BrambleSwipe.java`) and `Lift.kt`: it runs Android's own gesture transition, so it's the real app that moves, and the launcher tells SystemUI where the frame is.
+- `0143` (1.2) makes the new message screen's text and icons dark, as its bar is light. `0144` draws the Clock app's face like the tour's, and opens on it. `0145` puts our icon in Files itself.
+- `0146` (1.2) is Settings > System > Buttons: a press and a hold each for the Square button (Recent apps before), Fn, the side key and the fingerprint button, and Alt with a letter. Any of them can open any app. The two Pocket apps aren't on the home screen any more: they're "Keyboard and touchpad" under System and "App rotation" under Display.
+
+`everywhere.py` runs after the patches and carries our wording into the languages and regions that have their own copy of it.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

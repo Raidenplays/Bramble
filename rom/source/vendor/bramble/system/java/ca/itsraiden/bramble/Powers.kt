@@ -56,8 +56,8 @@ object Powers {
     /** Presses the menu key for the app in front. Only Android can do that, so it's asked to: see PocketKeyHooks in the ROM. */
     fun menuKey(c: Context) { attempt("menu key") { c.sendBroadcast(android.content.Intent("ca.itsraiden.bramble.MENU_KEY").setPackage("android").addFlags(android.content.Intent.FLAG_RECEIVER_REGISTERED_ONLY or android.content.Intent.FLAG_RECEIVER_FOREGROUND)) } }
 
-    fun resume(id: Int): Boolean = attempt("open task") {
-        taskApi.getMethod("startActivityFromRecents", Int::class.java, Bundle::class.java).invoke(tasks, id, null) as Int >= 0
+    fun resume(id: Int, how: Bundle? = null): Boolean = attempt("open task") {
+        taskApi.getMethod("startActivityFromRecents", Int::class.java, Bundle::class.java).invoke(tasks, id, how) as Int >= 0
     } ?: false
 
     fun end(id: Int): Boolean = attempt("close task") { taskApi.getMethod("removeTask", Int::class.java).invoke(tasks, id) as Boolean } ?: false

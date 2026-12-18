@@ -30,7 +30,8 @@ open class LauncherActivity : Activity(), HubHost {
         super.onCreate(b); NotifStore.init(this); Ui.init(this); Unlock.other = UnlockActivity::ask
         window.setDecorFitsSystemWindows(false)
         apps = Apps(this, loadInBackground())
-        pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, { if (!apps.open(it)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        pager = Pager(this); hub = HubView(this, this); frames = FramesPage(this, apps, { f, v -> if (!apps.open(f, v)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }) { go(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        frames.onPlace = { NotifStore.told("frame", listOf(it.left, it.top, it.right, it.bottom).map(Float::toString)) }
         quick = QuickPanel(this); side = SideMenu(this); folder = FolderView(this, apps, this); search = SearchView(this, apps, this)
         bar = BottomBar(this, { pager.go(it) }, { go(Intent(Intent.ACTION_DIAL)) }, { go(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) })
         pager.addView(hub); pager.addView(frames)
@@ -51,12 +52,13 @@ open class LauncherActivity : Activity(), HubHost {
     }
     protected open fun loadInBackground() = true
 
-    /** Hides the system's bar while home is showing, since Bramble draws its own. */
-    private fun ownStatusBar() = window.insetsController?.run { systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; hide(WindowInsets.Type.statusBars()) }
+    /** Where Android's bar isn't Bramble's yet, hides it while home is showing and draws one here instead. */
+    private val ownBar by lazy { !Powers.inSystemUi(this, "top") }
+    private fun ownStatusBar() = if (!ownBar) { root.strip.blank = true } else window.insetsController?.run { systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; hide(WindowInsets.Type.statusBars()) } ?: Unit
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { ownStatusBar(); root.strip.invalidate() } }
 
     override fun onDestroy() { NotifStore.unlisten(store); apps.stop(); super.onDestroy() }
-    override fun onResume() { super.onResume(); inFront = true; apps.syncUsage(); frames.rebuild(); frames.refreshShots(); root.postDelayed({ frames.refreshShots() }, 600); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
+    override fun onResume() { super.onResume(); inFront = true; apps.syncUsage(); frames.rebuild(); frames.place(); frames.refreshShots(); root.postDelayed({ frames.refreshShots() }, 600); hub.rebuild(); quick.refresh(); if (pager.page == 0) NotifStore.markSeen(); askHome() }
 
     override fun onPause() { inFront = false; super.onPause() }
 
@@ -109,7 +111,7 @@ open class LauncherActivity : Activity(), HubHost {
         if (a == SEARCH) { pager.go(2, false); search.open() } else if (a == HUB) {
             // The Fn key: the Hub from anywhere, and pressed again there, back home.
             search.close(); pager.go(if (onHub) homePage() else 0, !wasAway)
-        } else { search.close(); pager.go(1, !wasAway) }
+        } else { search.close(); frames.scrollTo(0, 0); pager.go(1, !wasAway) }
         return true
     }
     private val wasAway get() = !hasWindowFocus()
@@ -165,7 +167,7 @@ open class LauncherActivity : Activity(), HubHost {
     }
 
     private fun cell(s: Slot, i: Int) = Cell(this, apps, s, i).apply {
-        setOnClickListener { if (s.folder != null) folder.open(s) else open(s.apps.first()) }
+        setOnClickListener { if (s.folder != null) folder.open(s) else open(s.apps.first(), it) }
         setOnLongClickListener { buzz(); root.lift(this); true }
     }
 
@@ -199,7 +201,7 @@ open class LauncherActivity : Activity(), HubHost {
                 MenuItem(R.drawable.i_search, "Find icon packs") { go(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=icon%20pack&c=apps"))) }))
     }
 
-    fun open(key: String) { if (!apps.launch(key)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }
+    fun open(key: String, v: View? = null) { if (!apps.launch(key, v)) Toast.makeText(this, "Couldn't open that app", Toast.LENGTH_SHORT).show() }
     /** The system's own picker if it's there, or whatever else can set one. */
     private fun wallpaper() { val i = Intent(Intent.ACTION_SET_WALLPAPER); val own = Intent(i).setPackage("com.android.wallpaper"); go(if (own.resolveActivity(packageManager) != null) own else i) }
     private fun go(i: Intent) { runCatching { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Toast.makeText(this, "No app can do that", Toast.LENGTH_SHORT).show() } }
@@ -226,7 +228,7 @@ open class LauncherActivity : Activity(), HubHost {
     /** Window root: insets, the pull-down gesture, and picking icons up. */
     inner class Root : FrameLayout(this) {
         var hubShade = 0f; set(v) { field = v; invalidate() }
-        private var sx = 0f; private var sy = 0f; private var pulling = false
+        private var sx = 0f; private var sy = 0f; private var pulling = false; private var asked = false
         private var vt: VelocityTracker? = null
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var held: Cell? = null; private var moved = false; private var fx = 0f; private var fy = 0f
@@ -304,9 +306,13 @@ open class LauncherActivity : Activity(), HubHost {
 
         private fun canPull() = pager.page > 0 && !folder.isOpen && !search.isOpen && !side.isOpen && !quick.isOpen && !(pager.page == 1 && frames.canScrollVertically(-1))
         override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; pulling = false; vt?.recycle(); vt = VelocityTracker.obtain() }
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) { sx = e.x; sy = e.y; pulling = false; asked = false; vt?.recycle(); vt = VelocityTracker.obtain() }
             vt?.addMovement(e)
-            if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && e.y - sy > slop && e.y - sy > abs(e.x - sx) * 1.5f) { pulling = true; sy = e.y; return true }
+            if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && e.y - sy > slop && e.y - sy > abs(e.x - sx) * 1.5f) {
+                // There's one quick settings, and it's the system's. It takes the finger from here.
+                if (!ownBar) { if (!asked) { asked = true; NotifStore.told("pull", emptyList()) }; return false }
+                pulling = true; sy = e.y; return true
+            }
             // Up from an app page opens search.
             if (e.actionMasked == MotionEvent.ACTION_MOVE && canPull() && pager.page > 1 && sy - e.y > slop * 3 && sy - e.y > abs(e.x - sx) * 1.5f) { search.open(); return true }
             return false

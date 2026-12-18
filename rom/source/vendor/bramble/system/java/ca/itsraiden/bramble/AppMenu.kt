@@ -80,13 +80,23 @@ class EdgeTouch(private val d: Float, private val slop: Int, private val on: On)
         fun menu(); fun menuDrag(dy: Float); fun menuEnd(v: Float); fun menuDrop()
         fun peek(); fun peekDrag(x: Float); fun peekEnd(open: Boolean)
         fun frames()
+        /** Where the finger has got to on the way up from the bottom edge, and that it let go without choosing anything. */
+        fun lift(dx: Float, dy: Float) {}
+        fun drop() {}
     }
     private enum class Mode { NONE, TOP, BOTTOM, QUICK, MENU, PEEK, IGNORE }
     private var mode = Mode.NONE; private var two = false
     private var sx = 0f; private var sy = 0f; private var vt: VelocityTracker? = null
 
+    private var down = false; private var lastY = 0f
+    /** The home screen felt a pull on its way down, so quick settings follows that finger from here. False if it has already gone. */
+    fun adopt(): Boolean {
+        if (!down || mode != Mode.IGNORE || on.busy()) return false
+        on.steal(); on.quick(); sy = lastY; mode = Mode.QUICK; return true
+    }
     fun touch(e: MotionEvent) {
-        val b = on.size(); val x = e.rawX; val y = e.rawY
+        val b = on.size(); val x = e.rawX; val y = e.rawY; lastY = y
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) down = true else if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) down = false
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 sx = x; sy = y; two = false; vt?.recycle(); vt = VelocityTracker.obtain().also { it.addMovement(e) }
@@ -103,7 +113,7 @@ class EdgeTouch(private val d: Float, private val slop: Int, private val on: On)
                 vt?.addMovement(e); val dx = x - sx; val dy = y - sy
                 if (mode == Mode.TOP && dy > slop && dy > Math.abs(dx)) { on.steal(); if (two || !on.app()) { on.quick(); mode = Mode.QUICK } else { on.menu(); mode = Mode.MENU } }
                 if (mode == Mode.BOTTOM) { if (-dy > slop * 2) { on.steal(); on.peek(); mode = Mode.PEEK } else if (Math.abs(dx) > slop * 3) mode = Mode.IGNORE }
-                when (mode) { Mode.QUICK -> on.quickDrag(dy); Mode.MENU -> on.menuDrag(dy); Mode.PEEK -> on.peekDrag(dx - 24 * d); else -> {} }
+                when (mode) { Mode.QUICK -> on.quickDrag(dy); Mode.MENU -> on.menuDrag(dy); Mode.PEEK -> { on.peekDrag(dx - 24 * d); on.lift(dx, dy) }; else -> {} }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 vt?.computeCurrentVelocity(1000); val vx = vt?.xVelocity ?: 0f; val vy = vt?.yVelocity ?: 0f
@@ -112,7 +122,9 @@ class EdgeTouch(private val d: Float, private val slop: Int, private val on: On)
                     Mode.PEEK -> {
                         val over = x - sx; val stopped = e.actionMasked == MotionEvent.ACTION_CANCEL
                         val open = !stopped && (over > b.x * .3f || over > 40 * d && vx > 500 * d)
-                        on.peekEnd(open); if (!stopped && !open && over < 40 * d && sy - y > b.y * .16f) on.frames()
+                        // A quick flick is enough, and one back down at the end changes its mind.
+                        val away = vy < 500 * d && (sy - y > b.y * .16f || sy - y > 24 * d && vy < -500 * d)
+                        on.peekEnd(open); if (!open) { if (!stopped && over < 40 * d && away) on.frames() else on.drop() }
                     }
                     else -> {}
                 }

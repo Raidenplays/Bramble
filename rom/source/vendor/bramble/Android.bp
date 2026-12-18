@@ -68,7 +68,17 @@ android_app_import {
     dex_preopt: {
         enabled: false,
     },
-    required: ["privapp-ca.itsraiden.bramble.world.xml"],
+    required: [
+        "privapp-ca.itsraiden.bramble.world.xml",
+        "sysconfig-ca.itsraiden.bramble.world.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "sysconfig-ca.itsraiden.bramble.world.xml",
+    src: "ca.itsraiden.bramble.world.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
 }
 
 prebuilt_etc {

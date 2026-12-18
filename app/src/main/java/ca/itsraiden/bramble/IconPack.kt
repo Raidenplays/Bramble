@@ -57,7 +57,7 @@ object IconPack {
     /** The pack's picture for an app, or null to leave the app's own alone. */
     fun icon(c: Context, who: ComponentName, app: ApplicationInfo, px: Int, own: () -> Drawable): Drawable? {
         if (plain(c, who.packageName)) return null
-        if (chosen(c) == TILES) return if (ours(c, app)) null else (if (symbol(c, who.packageName)) null else runCatching { Drawn.icon(c, who.packageName) }.getOrNull()) ?: runCatching { BitmapDrawable(c.resources, Tiles.make(own(), px)) }.getOrNull()
+        if (chosen(c) == TILES) return if (ours(c, app)) runCatching { Drawn.own(c, who.packageName) }.getOrNull() else (if (symbol(c, who.packageName)) null else runCatching { Drawn.icon(c, who.packageName) }.getOrNull()) ?: runCatching { BitmapDrawable(c.resources, Tiles.make(own(), px)) }.getOrNull()
         val p = current(c) ?: return null
         if (!everywhere(c) && app.flags and ApplicationInfo.FLAG_SYSTEM != 0) return null
         p.filter.icons[who.flattenToString()]?.let { n -> runCatching { p.find(n) }.getOrNull()?.let { return it } }

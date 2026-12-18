@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.ContentObserver
 import android.graphics.Bitmap
+import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -39,13 +40,17 @@ class HubLink : Calls() {
     override fun answer(what: String, arg: String?, with: Bundle?): Bundle? {
         if (what == "marks") return Bundle().apply { NotifStore.marks.forEach { (k, v) -> putStringArrayList(k, ArrayList(v)) } }
         val l = with?.getStringArrayList("what").orEmpty()
-        Handler(Looper.getMainLooper()).post { if (what == "front") front = l.firstOrNull() == "1" else { NotifStore.hear(what, l); context?.let(::changed) } }
+        Handler(Looper.getMainLooper()).post { if (what == "pull") pull() else if (what == "front") front = l.firstOrNull() == "1" else if (what == "frame") frame = l.mapNotNull(String::toFloatOrNull).takeIf { it.size == 4 }?.let { RectF(it[0], it[1], it[2], it[3]) }?.takeIf { it.width() > 1 && it.height() > 1 } else { NotifStore.hear(what, l); context?.let(::changed) } }
         return null
     }
     companion object {
         val HUB: Uri = Uri.parse("content://${Powers.ME}.hub")
         /** The home screen is showing its own page of the Hub. */
         var front = false; private set
+        /** The home screen is being pulled down on, away from the top edge. */
+        var pull: () -> Unit = {}
+        /** Where the home screen puts the app you've just left. */
+        var frame: RectF? = null; private set
         fun changed(c: Context) { runCatching { c.contentResolver.notifyChange(HUB, null) } }
         /** Unstable on purpose: with the ordinary kind, Android ends one side's app whenever the other's stops. */
         fun ask(c: Context, to: Uri, what: String, arg: String? = null, with: Bundle? = null): Bundle? = runCatching {

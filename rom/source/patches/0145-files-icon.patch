@@ -1,0 +1,61 @@
+Subject: Files: Bramble's icon, in the app itself
+
+Files only lets a few of its pictures be replaced from outside, and its icon isn't one. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/apps/DocumentsUI/res/drawable-anydpi/launcher_icon.xml b/packages/apps/DocumentsUI/res/drawable-anydpi/launcher_icon.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DocumentsUI/res/drawable-anydpi/launcher_icon.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@drawable/bramble_icon_back" />
++    <foreground android:drawable="@drawable/bramble_icon_front" />
++</adaptive-icon>
+diff --git a/packages/apps/DocumentsUI/res/drawable/bramble_icon_back.xml b/packages/apps/DocumentsUI/res/drawable/bramble_icon_back.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DocumentsUI/res/drawable/bramble_icon_back.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
++    <path android:pathData="M0,0H108V108H0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="18" android:endX="54" android:endY="90"><item android:offset="0" android:color="#3C5A86" /><item android:offset="1" android:color="#131F3B" /></gradient></aapt:attr></path>
++</vector>
+diff --git a/packages/apps/DocumentsUI/res/drawable/bramble_icon_front.xml b/packages/apps/DocumentsUI/res/drawable/bramble_icon_front.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DocumentsUI/res/drawable/bramble_icon_front.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
++    <path android:pathData="M30,33 L46,33 C47.4,33 48.4,33.5 49.2,34.6 L52.4,39 L78,39 C80.2,39 81.6,40.4 81.6,42.6 L81.6,78 C81.6,80.2 80.2,81.6 78,81.6 L30,81.6 C27.8,81.6 26.4,80.2 26.4,78 L26.4,36.6 C26.4,34.4 27.8,33 30,33Z" android:fillColor="#000000" android:fillAlpha=".3" />
++    <path android:pathData="M30,31 L46,31 C47.4,31 48.4,31.5 49.2,32.6 L52.4,37 L78,37 C80.2,37 81.6,38.4 81.6,40.6 L81.6,54 L26.4,54 L26.4,34.6 C26.4,32.4 27.8,31 30,31Z" android:fillColor="#B97517" />
++    <path android:pathData="M35.6,30.4 L70.4,27.4 L72.8,56 L38,59Z" android:fillColor="#CFDDF2" />
++    <path android:pathData="M32,34.6 L76,34.6 L76,62 L32,62Z" android:fillColor="#FFFFFF" />
++    <path android:pathData="M37,39.4 L61,39.4 L61,41.6 L37,41.6Z" android:fillColor="#9DB4D6" />
++    <path android:pathData="M28.4,46 L79.6,46 C82,46 83.2,47.4 82.9,49.8 L79.9,76 C79.6,78.4 78.2,79.6 75.8,79.6 L32.2,79.6 C29.8,79.6 28.4,78.4 28.1,76 L25.1,49.8 C24.8,47.4 26,46 28.4,46Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="54" android:startY="46" android:endX="54" android:endY="80"><item android:offset="0" android:color="#FFD98A" /><item android:offset="1" android:color="#E4A23B" /></gradient></aapt:attr></path>
++    <path android:pathData="M28.4,46 L79.6,46 C81,46 82,46.5 82.5,47.4 L25.5,47.4 C26,46.5 27,46 28.4,46Z" android:fillColor="#FFF0C8" />
++    <path android:pathData="M44,71 C50,70 57,65 63,56.6" android:strokeWidth="2" android:strokeLineCap="round" android:strokeColor="#2F7A53" />
++    <path android:pathData="M52.6,67.4 C47.6,64.6 46.2,59.6 48.6,54.6 C53.6,57.2 55.2,62.2 52.6,67.4Z" android:fillColor="#57B17E" />
++    <path android:pathData="M52.6,67.4 C52.2,63 50.8,58.6 48.6,54.6 C53.6,57.2 55.2,62.2 52.6,67.4Z" android:fillColor="#3F9467" />
++    <path android:pathData="M56,65 C60.4,69.2 65.8,69.4 70,65.8 C66,61.8 60.6,61.6 56,65Z" android:fillColor="#57B17E" />
++    <path android:pathData="M56,65 C60.6,65.8 65.4,66.2 70,65.8 C66,61.8 60.6,61.6 56,65Z" android:fillColor="#3F9467" />
++    <path android:pathData="M64.2,50.6 a4.2,4.2 0 1,0 .01,0Z" android:fillColor="#6246B2" />
++    <path android:pathData="M61.8,53.4 a1.3,1 0 1,0 2.6,-.8 a1.3,1 0 1,0 -2.6,.8Z" android:fillColor="#B9A7EC" />
++</vector>
+diff --git a/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_launcher.xml b/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_launcher.xml
+--- a/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_launcher.xml
++++ b/packages/apps/DocumentsUI/res/mipmap-anydpi/ic_launcher.xml
+@@ -1,10 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     SPDX-FileCopyrightText: 2022 The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/ic_launcher_background"/>
+-    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+-    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
++    <background android:drawable="@drawable/bramble_icon_back" />
++    <foreground android:drawable="@drawable/bramble_icon_front" />
+ </adaptive-icon>

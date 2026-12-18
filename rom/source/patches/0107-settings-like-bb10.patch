@@ -212,13 +212,14 @@ diff --git a/packages/apps/Settings/res/layout/settings_homepage_container.xml b
 index 1d9d6fa..00da6bf 100644
 --- a/packages/apps/Settings/res/layout/settings_homepage_container.xml
 +++ b/packages/apps/Settings/res/layout/settings_homepage_container.xml
-@@ -65,6 +65,19 @@
+@@ -65,6 +65,20 @@
          app:elevation="0dp"
          android:touchscreenBlocksFocus="false"
          android:keyboardNavigationCluster="false">
 +
 +        <!-- BrambleOS: a title like every other page has -->
 +        <TextView
++            android:id="@+id/bramble_title"
 +            android:layout_width="match_parent"
 +            android:layout_height="54dp"
 +            android:accessibilityHeading="true"
@@ -279,3 +280,24 @@ index 975a97a..901b41e 100644
          android:key="top_level_system_info_category"
          android:layout="@layout/settingslib_expressive_untitled_preference_category">
          <com.android.settings.widget.HomepagePreference
+diff --git a/packages/apps/Settings/src/com/android/settings/homepage/SettingsHomepageActivity.java b/packages/apps/Settings/src/com/android/settings/homepage/SettingsHomepageActivity.java
+--- a/packages/apps/Settings/src/com/android/settings/homepage/SettingsHomepageActivity.java
++++ b/packages/apps/Settings/src/com/android/settings/homepage/SettingsHomepageActivity.java
+@@ -397,8 +397,16 @@
+                     View container = findViewById(R.id.app_bar_container);
+                     final int top_padding = getResources().getDimensionPixelSize(
+                             R.dimen.search_bar_container_top_padding);
+-                    container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
++                    // BrambleOS: the title is above the search box, so it's the one the status bar
++                    // would cover.
++                    container.setPadding(container.getPaddingLeft(), top_padding,
+                             container.getPaddingRight(), container.getPaddingBottom());
++                    View title = findViewById(R.id.bramble_title);
++                    title.setPadding(title.getPaddingLeft(), insets.top,
++                            title.getPaddingRight(), 0);
++                    title.getLayoutParams().height = insets.top + Math.round(
++                            54 * getResources().getDisplayMetrics().density);
++                    title.requestLayout();
+ 
+                     // Return CONSUMED if you don't want the window insets to keep being
+                     // passed down to descendant views.

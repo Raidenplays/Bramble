@@ -99,7 +99,7 @@ rooted_boot() {
 patched=(frameworks/base frameworks/av frameworks/minikin external/unicode system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault packages/apps/SetupWizard external/setupdesign external/setupcompat vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
-    cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat | sha256sum)"
+    cd "$SRC"; local p f now; now="$(find "$SRC/device/unihertz/titan_pocket/pocket/patches/android" "$HERE/patches" -name '*.patch' -print0 | sort -z | xargs -0 cat "$HERE/everywhere.py" | sha256sum)"
     # Putting the same patches on again would only make the build redo work.
     if [ "$(cat "$WORK/patched" 2>/dev/null)" != "$now" ]; then
     rm -f "$WORK/patched"
@@ -111,6 +111,7 @@ patch() {
         command patch -p1 -s -N --no-backup-if-mismatch < "$f" || { echo "Does not apply: $f" >&2; return 1; }
         echo "  $(basename "$f")"
     done
+    python3 "$HERE/everywhere.py" "$SRC"
     echo '$(call inherit-product, vendor/bramble/bramble.mk)' >> device/unihertz/titan_pocket/lineage_titan_pocket.mk
     echo "$now" > "$WORK/patched"
     fi
@@ -128,9 +129,9 @@ patch() {
     if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
     cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/
     # Our system font, emoji and flags. Android's own files are replaced, so every app gets them and nothing has to be told
-    # a new name. Android keeps a few versions of each side by side and picks one, so all of them become ours.
+    # a new name. LineageOS has one more, which Settings and other new screens use. Android keeps a few versions of each side by side and picks one, so all of them become ours.
     local name ours f n
-    for name in roboto-fonts/font/:Roboto-Regular:BrambleSans noto-fonts/emoji-compat/font/:Noto-COLRv1-noflags:BrambleEmoji noto-fonts/emoji-compat/font/:NotoColorEmoji-flagsonly:BrambleFlags; do
+    for name in roboto-fonts/font/:Roboto-Regular:BrambleSans noto-fonts/emoji-compat/font/:Noto-COLRv1-noflags:BrambleEmoji noto-fonts/emoji-compat/font/:NotoColorEmoji-flagsonly:BrambleFlags google-fonts/google-sans-flex:GoogleSansFlex-Regular:BrambleSans; do
         ours="vendor/bramble/fonts/${name##*:}.ttf"; n=0; f="${name#*:}"; f="${f%:*}.ttf"
         for f in "$SRC/external/${name%%:*}"*/"$f"; do
             [ -f "$f" ] || continue; n=$((n + 1))

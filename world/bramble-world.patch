@@ -1,5 +1,5 @@
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 1308a10..fb59204 100644
+index 1308a10..a33a9e2 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -57,7 +57,7 @@ configure<ApplicationExtension> {
@@ -17,7 +17,7 @@ index 1308a10..fb59204 100644
  
 -        versionCode = 78
 -        versionName = "4.8.6"
-+        versionCode = 1
++        versionCode = 2
 +        versionName = "1.0-aurora4.8.6"
  
          testInstrumentationRunner = "com.aurora.store.HiltInstrumentationTestRunner"
@@ -3629,6 +3629,19 @@ z1fxzPl*wmf8{%60Rl^3j2hqd3BD^BKk}DNK9w&uxr4;COK}Mk*=#4>Ap(N;`#R%dG
 zV!t3aAbNCBF0SE<>~09JNU!9oh(#&PiXoIk0E86)fn7m9Mm|@RXC}HLyAod!nS?Ht
 n!wf-YSEM$>T&@HqS1A7vM&AX;)jr{{00000NkvXXu0mjfz-xn-
 
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 55b5fa1..028f701 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -106,7 +106,7 @@
+ 
+                 <data android:scheme="market" />
+             </intent-filter>
+-            <intent-filter>
++            <intent-filter android:autoVerify="true">
+                 <action android:name="android.intent.action.VIEW" />
+ 
+                 <category android:name="android.intent.category.DEFAULT" />
 diff --git a/app/src/main/ic_launcher-playstore.png b/app/src/main/ic_launcher-playstore.png
 index 92a70daffcf2c6406d69aece8fb92952f02a0a88..a0c4c5eef4f9592d3ed9c3b03f1adf927085bae5 100644
 GIT binary patch
@@ -5545,6 +5558,46 @@ index 214b05f..6bafd31 100644
                          UpdatesScreen(
                              viewModel = updatesViewModel,
                              onNavigateTo = ::handleNavigation,
+diff --git a/app/src/main/java/com/aurora/store/compose/ui/onboarding/OnboardingScreen.kt b/app/src/main/java/com/aurora/store/compose/ui/onboarding/OnboardingScreen.kt
+index 53cf10d..5f3e640 100644
+--- a/app/src/main/java/com/aurora/store/compose/ui/onboarding/OnboardingScreen.kt
++++ b/app/src/main/java/com/aurora/store/compose/ui/onboarding/OnboardingScreen.kt
+@@ -27,10 +27,12 @@ import androidx.compose.material3.TopAppBarDefaults
+ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
+ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
+ import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.dimensionResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.text.style.TextOverflow
+@@ -44,15 +46,21 @@ import com.aurora.store.compose.composable.Logo
+ import com.aurora.store.compose.composable.PageIndicator
+ import com.aurora.store.compose.preview.ThemePreviewProvider
+ import com.aurora.store.compose.ui.onboarding.navigation.OnboardingPage
++import com.aurora.store.data.providers.PermissionProvider
+ import com.aurora.store.viewmodel.onboarding.OnboardingUiState
+ import com.aurora.store.viewmodel.onboarding.OnboardingViewModel
+ import kotlinx.coroutines.launch
+ 
+ @Composable
+ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
++    val context = LocalContext.current
++    // Decided once, so the page doesn't vanish from under a finger as the last one is granted.
++    val asks = remember {
++        PermissionProvider.getAllKnownPermissions(context).any { !it.isGranted }
++    }
+     val pages = listOfNotNull(
+         OnboardingPage.WELCOME,
+-        OnboardingPage.PERMISSIONS,
++        if (asks) OnboardingPage.PERMISSIONS else null,
+         if (viewModel.isMicroGPromptRequired) OnboardingPage.MICRO_G else null
+     )
+ 
 diff --git a/app/src/main/java/com/aurora/store/compose/ui/preferences/UIPreferenceScreen.kt b/app/src/main/java/com/aurora/store/compose/ui/preferences/UIPreferenceScreen.kt
 index 62fdad6..4ad430e 100644
 --- a/app/src/main/java/com/aurora/store/compose/ui/preferences/UIPreferenceScreen.kt
@@ -5616,10 +5669,18 @@ index f149ed3..5c4e63e 100644
              .setPriority(NotificationCompat.PRIORITY_HIGH)
              .build()
 diff --git a/app/src/main/java/com/aurora/store/util/PackageUtil.kt b/app/src/main/java/com/aurora/store/util/PackageUtil.kt
-index b375ac5..a0f4d32 100644
+index b375ac5..be01393 100644
 --- a/app/src/main/java/com/aurora/store/util/PackageUtil.kt
 +++ b/app/src/main/java/com/aurora/store/util/PackageUtil.kt
-@@ -24,8 +24,6 @@ import androidx.core.content.getSystemService
+@@ -5,6 +5,7 @@
+ 
+ package com.aurora.store.util
+ 
++import android.Manifest
+ import android.content.Context
+ import android.content.Intent
+ import android.content.IntentFilter
+@@ -24,11 +25,10 @@ import androidx.core.content.getSystemService
  import androidx.core.content.pm.PackageInfoCompat
  import androidx.core.graphics.drawable.toBitmap
  import androidx.core.net.toUri
@@ -5628,7 +5689,11 @@ index b375ac5..a0f4d32 100644
  import com.aurora.Constants.PACKAGE_NAME_APP_GALLERY
  import com.aurora.Constants.PACKAGE_NAME_GMS
  import com.aurora.Constants.PACKAGE_NAME_PLAY_STORE
-@@ -39,7 +37,6 @@ import com.aurora.extensions.isVAndAbove
++import com.aurora.extensions.checkManifestPermission
+ import com.aurora.extensions.isHuawei
+ import com.aurora.extensions.isOAndAbove
+ import com.aurora.extensions.isPAndAbove
+@@ -39,7 +39,6 @@ import com.aurora.extensions.isVAndAbove
  import com.aurora.extensions.isValidApp
  import com.aurora.store.BuildConfig
  import com.aurora.store.R
@@ -5636,7 +5701,7 @@ index b375ac5..a0f4d32 100644
  import java.util.Locale
  
  object PackageUtil {
-@@ -190,13 +187,9 @@ object PackageUtil {
+@@ -190,13 +189,9 @@ object PackageUtil {
       * only, never debug, and never an F-Droid-signed build. Huawei is excluded by the
       * flavor check. The user-facing toggle gates this further at runtime.
       */
@@ -5653,6 +5718,15 @@ index b375ac5..a0f4d32 100644
  
      /**
       * Confirm if MicroG bundle is installed
+@@ -250,6 +245,8 @@ object PackageUtil {
+     }
+ 
+     fun canRequestPackageInstalls(context: Context): Boolean {
++        // Built into BrambleOS it may install outright, so there's nothing to ask for.
++        if (context.checkManifestPermission(Manifest.permission.INSTALL_PACKAGES)) return true
+         return if (isOAndAbove) {
+             context.packageManager.canRequestPackageInstalls()
+         } else {
 diff --git a/app/src/main/java/com/aurora/store/util/Preferences.kt b/app/src/main/java/com/aurora/store/util/Preferences.kt
 index 4c2fd67..5f52bf5 100644
 --- a/app/src/main/java/com/aurora/store/util/Preferences.kt

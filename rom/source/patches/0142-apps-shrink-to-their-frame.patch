@@ -1,0 +1,41 @@
+Subject: Window animations: an app being left shrinks onto its Active Frame instead of falling off the screen
+
+Part of BrambleOS 1.2. Applies to LineageOS 23.2, frameworks/base 9267ac4a.
+---
+diff --git a/frameworks/base/core/res/res/anim/wallpaper_open_enter.xml b/frameworks/base/core/res/res/anim/wallpaper_open_enter.xml
+--- a/frameworks/base/core/res/res/anim/wallpaper_open_enter.xml
++++ b/frameworks/base/core/res/res/anim/wallpaper_open_enter.xml
+@@ -21,5 +21,5 @@
+         android:detachWallpaper="true" android:shareInterpolator="false" android:zAdjustment="normal">
+     <alpha android:fromAlpha="1.0" android:toAlpha="1.0"
+             android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true"
+-            android:duration="225"/>
++            android:duration="275"/>
+ </set>
+\ No newline at end of file
+diff --git a/frameworks/base/core/res/res/anim/wallpaper_open_exit.xml b/frameworks/base/core/res/res/anim/wallpaper_open_exit.xml
+--- a/frameworks/base/core/res/res/anim/wallpaper_open_exit.xml
++++ b/frameworks/base/core/res/res/anim/wallpaper_open_exit.xml
+@@ -20,8 +20,17 @@
+ <set xmlns:android="http://schemas.android.com/apk/res/android"
+         android:shareInterpolator="false" android:zAdjustment="top">
+ 
+-    <translate android:fromYDelta="0" android:toYDelta="110%"
++    <!-- BrambleOS: an app being left shrinks onto the first Active Frame, as it does under a finger. -->
++    <scale android:fromXScale="100%" android:toXScale="44%"
++            android:fromYScale="100%" android:toYScale="44%"
++            android:pivotX="9%"
++            android:pivotY="13%"
+             android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true"
+-            android:interpolator="@interpolator/fast_out_linear_in"
+-            android:duration="225"/>
+-</set>
+\ No newline at end of file
++            android:interpolator="@interpolator/fast_out_slow_in"
++            android:duration="275"/>
++    <alpha android:fromAlpha="1.0" android:toAlpha="0"
++            android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true"
++            android:interpolator="@interpolator/linear"
++            android:startOffset="195"
++            android:duration="80"/>
++</set>

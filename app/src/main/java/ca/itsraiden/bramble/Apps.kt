@@ -119,11 +119,13 @@ class Apps(private val c: Context, private val background: Boolean = true) {
     }
     fun rename(s: Slot, n: String) { s.folder = n.trim().ifEmpty { "Folder" }; edited() }
 
-    fun launch(key: String): Boolean {
+    /** An app grows out of whatever was tapped to open it. */
+    private fun from(v: android.view.View?) = v?.takeIf { it.isAttachedToWindow && it.width > 0 }?.let { android.app.ActivityOptions.makeScaleUpAnimation(it, 0, 0, it.width, it.height).toBundle() }
+    fun launch(key: String, v: android.view.View? = null): Boolean {
         val a = all[key] ?: return false
         val ok = runCatching {
             c.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(a.component)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED), from(v))
         }.isSuccess
         if (ok) { used[key] = System.currentTimeMillis(); save(); ui.postDelayed({ onChange() }, if (background) 400 else 0) }
         return ok
@@ -138,7 +140,7 @@ class Apps(private val c: Context, private val background: Boolean = true) {
         val have = live.mapTo(HashSet()) { it.app.pkg }
         return (live + lately.mapNotNull { all[it] }.filter { have.add(it.pkg) }.map { Frame(it, null) }).take(FRAMES)
     }
-    fun open(f: Frame) = f.task != null && Powers.resume(f.task) || launch(f.app.key)
+    fun open(f: Frame, v: android.view.View? = null) = f.task != null && Powers.resume(f.task, from(v)) || launch(f.app.key, v)
     fun close(f: Frame) { if (f.task != null) Powers.recent(c, 24).filter { it.pkg == f.app.pkg }.map { it.id }.plus(f.task).distinct().forEach { Powers.end(it) }; closeFrame(f.app.key) }
 
     fun closeFrame(key: String) { closed[key] = System.currentTimeMillis(); save(); onChange() }

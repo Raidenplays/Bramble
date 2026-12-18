@@ -35,7 +35,9 @@ class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int)
     override fun onDraw(c: Canvas) {
         val s = dp(if (context.square) 42 else 58).toFloat(); val cx = width / 2f
         val one = text.fontSpacing
-        val top = if (context.square) minOf(dp(13).toFloat(), (height - s - one * 2.4f).coerceAtLeast(0f)) else ((height - s - one * 1.6f) / 2f).coerceAtLeast(dp(4).toFloat())
+        val gap = dp(if (context.square) 6 else 4)
+        // Two whole lines have to fit under it, down to the tail of a g.
+        val top = if (context.square) minOf(dp(13).toFloat(), height - s - gap - one * 2 - dp(1)).coerceAtLeast(0f) else ((height - s - one * 1.6f) / 2f).coerceAtLeast(dp(4).toFloat())
         r.set(cx - s / 2, top, cx + s / 2, top + s)
         if (mark == 3) { paint.color = Ui.ACCENT; val g = dp(4).toFloat(); c.drawRect(r.left - g, r.top - g, r.right + g, r.bottom + g, paint); paint.color = -1 }
         if (slot.folder == null) apps.all[slot.apps.first()]?.let { c.drawBitmap(it.icon, null, r, paint) }
@@ -47,7 +49,7 @@ class Cell(ctx: Context, private val apps: Apps, val slot: Slot, val index: Int)
                 apps.all[k]?.let { c.drawBitmap(it.icon, null, RectF(x, y, x + m, y + m), paint) }
             }
         }
-        lines?.let { c.save(); c.translate((width - it.width) / 2f, r.bottom + dp(if (context.square) 8 else 4)); it.draw(c); c.restore() }
+        lines?.let { c.save(); c.translate((width - it.width) / 2f, r.bottom + gap); it.draw(c); c.restore() }
         if (slot.apps.any { k -> apps.all[k]?.let { NotifStore.spark(it.pkg) } == true }) Ui.spark(c, r.right - dp(1), r.top + dp(1), dp(if (context.square) 9 else 10).toFloat())
         if (mark == 1 || mark == 2) { paint.color = Ui.ACCENT; val x = if (mark == 1) dp(2).toFloat() else width - dp(2).toFloat(); c.drawRect(x - dp(1.5), r.top, x + dp(1.5), r.bottom, paint); paint.color = -1 }
     }
@@ -79,11 +81,24 @@ class IconPage(ctx: Context, private val cols: Int, private val rows: Int) : Vie
 }
 
 /** Active Frames: the last apps you used, as live tiles. */
-class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps.Frame) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
+class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps.Frame, View) -> Unit, private val allow: () -> Unit) : ScrollView(ctx) {
     private val box = col(ctx).apply { if (ctx.square) setPadding(dp(16), dp(0), dp(16), dp(Ui.bar(ctx))) else setPadding(dp(6), dp(4), dp(6), dp(Ui.BAR) + dp(4)) }
     init { addView(box, fl(MATCH, WRAP)); isFillViewport = true; isVerticalScrollBarEnabled = false }
 
     private val short get() = context.square
+    /** Where the first frame's picture is on the screen, whenever that changes, so an app being put away can land on it. */
+    var onPlace: (RectF) -> Unit = {}
+    private var told = RectF()
+    /** Says it again, for a SystemUI that has started over. */
+    fun place() { told = RectF(); requestLayout() }
+    private val at = IntArray(2)
+    override fun onLayout(ch: Boolean, l: Int, t: Int, r: Int, b: Int) { super.onLayout(ch, l, t, r, b); tell() }
+    /** Measured from this page, as it may be off to one side. Frames are the second page in, which fills the screen's width. */
+    private fun tell() {
+        val f = (box.getChildAt(0) as? ViewGroup)?.getChildAt(0)?.takeIf { it.width > 0 && it is FrameLayout } ?: return
+        getLocationOnScreen(at); val y = at[1].toFloat() + box.top + (f.parent as View).top + f.top; val x = box.left + (f.parent as View).left + f.left.toFloat()
+        val n = RectF(x, y, x + f.width, y + f.height - dp(if (short) 22 else 34)); if (n != told) { told = n; onPlace(n) }
+    }
 
     fun rebuild() {
         box.removeAllViews()
@@ -153,7 +168,7 @@ class FramesPage(ctx: Context, private val apps: Apps, private val launch: (Apps
                 if (NotifStore.spark(a.pkg)) addView(object : View(context) { override fun onDraw(c: Canvas) = Ui.spark(c, width / 2f, height / 2f, dp(7).toFloat()) }, lp(dp(16), dp(16)))
                 addView(context.icon(R.drawable.i_close, "Close ${a.label}", 0xFF555555.toInt(), if (short) 5 else 9) { apps.close(f) }, lp(if (short) dp(27) else bar, bar))
             }, fl(MATCH, bar, Gravity.BOTTOM))
-            foreground = Ui.pressable(); setOnClickListener { launch(f) }
+            foreground = Ui.pressable(); setOnClickListener { launch(f, this) }
         }
     }
 }

@@ -11,4 +11,7 @@
     <exception package="ca.itsraiden.bramble.messenger">
         <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
     </exception>
+    <exception package="ca.itsraiden.bramble.world">
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+    </exception>
 </exceptions>

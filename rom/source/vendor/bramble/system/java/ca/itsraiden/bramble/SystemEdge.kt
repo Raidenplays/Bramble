@@ -3,6 +3,7 @@ package ca.itsraiden.bramble
 import android.app.KeyguardManager
 import android.content.*
 import android.graphics.Point
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.hardware.display.DisplayManager
 import android.os.PowerManager
@@ -22,7 +23,7 @@ fun overContext(c: Context, type: Int = LAYER): Context = ContextThemeWrapper(
  * Everything Bramble does over other apps, run by SystemUI itself in place of Android's shade: quick settings and app menus
  * from the top edge, the Hub from the bottom one, and banners. SystemUI starts this once, and hands it notifications as they come.
  */
-class SystemEdge(private val sys: Context) {
+class SystemEdge(private val sys: Context, grab: Grab? = null) {
     private val ctx = overContext(sys)
     private val keys = sys.getSystemService(KeyguardManager::class.java)
     private val users = sys.getSystemService(UserManager::class.java)
@@ -37,10 +38,14 @@ class SystemEdge(private val sys: Context) {
     })
     private var peek: Peek? = null
     private var banner: Banner? = null
+    private val lift = grab?.let { Lift(it, { screen() }, ctx.resources.displayMetrics.density, ::landing) { Home.frames(sys) } }
+    private fun screen() = wm.maximumWindowMetrics.bounds.let { Point(it.width(), it.height()) }
+    /** Where the first Active Frame is. The home screen says once it has drawn one, and until then it's about here. */
+    private fun landing() = HubLink.frame ?: screen().let { val d = ctx.resources.displayMetrics.density; val w = it.x * .44f; val t = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top + 5 * d; RectF(it.x * .05f, t, it.x * .05f + w, t + w * .62f) }
 
     private val edge = EdgeTouch(ctx.resources.displayMetrics.density, ViewConfiguration.get(ctx).scaledTouchSlop, object : EdgeTouch.On {
-        override fun size() = wm.maximumWindowMetrics.bounds.let { Point(it.width(), it.height()) }
-        override fun busy() = pulls.up || peek != null
+        override fun size() = screen()
+        override fun busy() = pulls.up || peek != null || lift?.active == true
         override fun top() = allowed()
         // The home screen has gestures of its own down there.
         override fun bottom() = allowed() && !keys.isKeyguardLocked && users.isUserUnlocked && !Powers.homeInFront(sys)
@@ -53,14 +58,16 @@ class SystemEdge(private val sys: Context) {
         override fun menuDrag(dy: Float) = pulls.menuDrag(dy)
         override fun menuEnd(v: Float) = pulls.menuEnd(v)
         override fun menuDrop() = pulls.dropMenu()
-        override fun peek() = openPeek()
+        override fun peek() { openPeek(); lift?.begin() }
         override fun peekDrag(x: Float) { peek?.drag(x) }
-        override fun peekEnd(open: Boolean) { if (open) peek?.open() else peek?.close() }
-        override fun frames() = Home.frames(sys)
+        override fun peekEnd(open: Boolean) { if (open) { peek?.open(); lift?.toHub() } else peek?.close() }
+        override fun lift(dx: Float, dy: Float) { lift?.drag(dx, dy) }
+        override fun drop() { lift?.drop() }
+        override fun frames() { if (lift?.active == true) lift.toFrames() else Home.frames(sys) }
     })
     private var watch: Powers.Watch? = null
     private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) {
-        if (i.action == Intent.ACTION_SCREEN_OFF) { pulls.drop(); dropPeek(); dropBanner() } else { pulls.close(); peek?.close() }
+        if (i.action == Intent.ACTION_SCREEN_OFF) { pulls.drop(); dropPeek(); dropBanner(); lift?.drop() } else { pulls.close(); peek?.close() }
     } }
     /** Dismissed, or answered somewhere else: its banner goes too. */
     private val store = { banner?.let { b -> b.item?.let { if (NotifStore.find(it.key) == null) b.close() } }; Unit }
@@ -73,6 +80,7 @@ class SystemEdge(private val sys: Context) {
         NotifStore.told = { _, _ -> HubLink.changed(sys) }
         sys.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
         watch = Powers.watch(edge::touch)
+        HubLink.pull = { if (allowed() && !pulls.up && !edge.adopt()) openQuick() }
     }
 
     // ---- What SystemUI passes on. All on the main thread.

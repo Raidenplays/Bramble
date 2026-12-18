@@ -22,6 +22,8 @@ class StatusStrip(ctx: Context) : View(ctx) {
     var clock = true
     /** Whether anything new is waiting in the Hub. */
     var news: () -> Boolean = { NotifStore.spark() }
+    /** Only its background: Android's own bar is showing on top of it. */
+    var blank = false
     private val sq = ctx.square
     private var level = 100; private var charging = false
     /** Horizontal span of a camera cutout, so the clock can step aside. */
@@ -54,6 +56,7 @@ class StatusStrip(ctx: Context) : View(ctx) {
     /** Battery level, for the lock screen to spell out. */
     var onLevel: (Int) -> Unit = {}
     override fun onDraw(c: Canvas) {
+        if (blank) return
         val cy = height / 2f; val u = dp(1).toFloat(); val pad = dp(if (sq) 5.5f else 12f).toFloat(); val s = dp(if (sq) 13 else 14).toFloat(); val wide = if (sq) 22 else 20
         // battery
         val b = RectF(pad, cy - 5 * u, pad + wide * u, cy + 5 * u)
