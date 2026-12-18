@@ -38,6 +38,7 @@ class HubLink : Calls() {
     /** Android makes this before anything else in SystemUI, so what was saved is back before the home screen can ask. */
     override fun onCreate(): Boolean { NotifStore.init(context!!); return true }
     override fun answer(what: String, arg: String?, with: Bundle?): Bundle? {
+        if (what == "picture" || what == "keep picture") return Picture.answer(context!!, what, with)
         if (what == "marks") return Bundle().apply { NotifStore.marks.forEach { (k, v) -> putStringArrayList(k, ArrayList(v)) } }
         val l = with?.getStringArrayList("what").orEmpty()
         Handler(Looper.getMainLooper()).post { if (what == "pull") pull() else if (what == "front") front = l.firstOrNull() == "1" else if (what == "frame") frame = l.mapNotNull(String::toFloatOrNull).takeIf { it.size == 4 }?.let { RectF(it[0], it[1], it[2], it[3]) }?.takeIf { it.width() > 1 && it.height() > 1 } else { NotifStore.hear(what, l); context?.let(::changed) } }

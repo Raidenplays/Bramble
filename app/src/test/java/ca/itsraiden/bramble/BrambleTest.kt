@@ -391,6 +391,42 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         Codes.hold(at(KeyEvent.KEYCODE_3), true); assertEquals(3, got.size); Codes.hold(at(KeyEvent.KEYCODE_4), false); assertEquals(3, got.size); Codes.forget(Any()); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size)
         Codes.hold(at(KeyEvent.KEYCODE_5), false); Codes.forget(me); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size); Codes.hold(at(KeyEvent.KEYCODE_6), false); idle(4000); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size); Codes.forget(me)
     }
+    /** The same spots give the same code from any hand that's close, on any size of screen, and never from one that isn't. */
+    @Test fun pictureCode() {
+        val r = java.util.Random(5); val cell = 1f / 9; var other = 0
+        repeat(4000) { val x = r.nextFloat(); val y = r.nextFloat() / 1.2f; val n = r.nextInt(10); val sx = Picture.start(x); val sy = Picture.start(y); assertTrue(sx in 0f..cell && sy in 0f..cell); val want = Picture.part(n, x, y, sx, sy); assertEquals(3, want.length); assertTrue(want.all(Char::isDigit))
+            fun near() = (r.nextFloat() - .5f) * cell * .98f
+            assertEquals(want, Picture.part(n, (x + near()).coerceIn(0f, 1f), (y + near()).coerceIn(0f, 1 / 1.2f), sx, sy))
+            if (x + cell * .6f <= 1) assertNotEquals(want, Picture.part(n, x + cell * .6f, y, sx, sy)); if (y - cell * .6f >= 0) assertNotEquals(want, Picture.part(n, x, y - cell * .6f, sx, sy)); if (Picture.part((n + 1) % 10, x, y, sx, sy) != want) other++ }
+        assertEquals(4000, other)
+        val f = floatArrayOf(.01f, .1f, 0f, .05f); assertArrayEquals(f, Picture.starts(Picture.text(f)), 0f); assertNull(Picture.starts("")); assertNull(Picture.starts(null)); assertNull(Picture.starts("1,2,3")); assertNull(Picture.starts("5,0,0,0"))
+    }
+    private fun padField(p: PicturePad, n: String) = PicturePad::class.java.getDeclaredField(n).apply { isAccessible = true }.get(p)
+    /** Finds a number on the pad and drags it so that it ends at x, y. */
+    private fun dragNumber(p: PicturePad, value: Int, x: Float, y: Float) {
+        val w = p.width.toFloat(); val n = (padField(p, "grid") as List<*>).map { g -> fun get(f: String) = g!!.javaClass.getDeclaredField(f).apply { isAccessible = true }.get(g)
+            Triple(get("value") as Int, get("x") as Float, get("y") as Float) }.filter { it.first == value && it.second in .02f..0.98f && it.third in .02f..0.8f }.maxByOrNull { Math.hypot((it.second - x).toDouble(), (it.third - y).toDouble()) }!!
+        val t = SystemClock.uptimeMillis(); val off = .012f
+        for ((i, e) in listOf(0, 2, 2, 1).withIndex()) { val k = minOf(i, 2) / 2f; val m = MotionEvent.obtain(t, t + i * 20, e, (n.second + off + (x - n.second) * k) * w, (n.third + (y - n.third) * k) * w, 0); p.dispatchTouchEvent(m); m.recycle() }
+    }
+    private fun pads(v: View): PicturePad? { if (v is PicturePad) return v; if (v is ViewGroup) for (i in 0 until v.childCount) pads(v.getChildAt(i))?.let { return it }; return null }
+    /** Choosing one, getting it wrong, then opening with it on a pad of another size. */
+    @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun picturePassword() {
+        val c = Codes.room(app, R.style.Launcher); var code = ""; var starts = ""; var jpg = ByteArray(0); var others = 0
+        val page = PicturePage(c, false); page.on = object : PicturePage.On { override fun cancel() {}; override fun done(c: String, s: String, j: ByteArray) { code = c; starts = s; jpg = j }; override fun other() { others++ } }
+        a.setContentView(page); idle(); shot("pic_choose"); page.findViewsWithText(ArrayList<View>().also { l -> page.findViewsWithText(l, "My photos", View.FIND_VIEWS_WITH_TEXT); l[0].performClick() }, "x", View.FIND_VIEWS_WITH_TEXT); assertEquals(1, others)
+        fun says(t: String) { val l = ArrayList<View>(); page.findViewsWithText(l, t, View.FIND_VIEWS_WITH_TEXT); assertTrue(t, l.isNotEmpty()) }
+        var p = pads(page)!!; dragNumber(p, 4, .72f, .41f); idle(); says("second number"); assertEquals(1, p.done); dragNumber(p, 4, .73f, .4f); says("different number"); assertEquals(1, p.done); dragNumber(p, 7, .2f, .6f); idle(); says("Do both again"); shot("pic_again")
+        dragNumber(p, 4, .72f, .41f); dragNumber(p, 7, .5f, .6f); says("wasn't the same"); assertEquals("", code)
+        dragNumber(p, 4, .75f, .38f); dragNumber(p, 7, .22f, .63f); idle(); says("backup code"); shot("pic_backup"); val l = ArrayList<View>(); page.findViewsWithText(l, "written it down", View.FIND_VIEWS_WITH_TEXT); l[0].performClick()
+        assertEquals(6, code.length); assertTrue(code[0] == '4' && code[3] == '7'); assertTrue(jpg.size in 10_000..350_000); val back = BitmapFactory.decodeByteArray(jpg, 0, jpg.size); assertEquals(720, back.width); assertEquals(600, back.height)
+        val got = ArrayList<String>(); p = PicturePad(c); p.picture = back; p.starts = Picture.starts(starts); p.on = object : PicturePad.On { override fun code(code: String) { got += code }; override fun step(done: Int) {} }
+        a.setContentView(android.widget.FrameLayout(a).apply { addView(p, fl(300, 400)) }); idle(); assertEquals(300, p.width); assertEquals(250, p.height)
+        repeat(25) { dragNumber(p, 4, .72f + .04f * (it % 3 - 1), .41f + .04f * (it % 2)); dragNumber(p, 7, .2f - .03f * (it % 2), .6f + .03f * (it % 3 - 1)) }; assertEquals(List(25) { code }, got); got.clear()
+        dragNumber(p, 7, .2f, .6f); dragNumber(p, 4, .72f, .41f); dragNumber(p, 4, .72f, .41f); dragNumber(p, 8, .2f, .6f); dragNumber(p, 4, .72f, .41f); dragNumber(p, 7, .34f, .6f); assertEquals(3, got.size); assertFalse(code in got)
+        val t = SystemClock.uptimeMillis(); for (e in 0..1) p.dispatchTouchEvent(MotionEvent.obtain(t, t + e, e, 100f, 100f, 0)); assertEquals(0, p.done)
+        val ask = PicturePage(c, true); ask.ask(back, Picture.starts(starts)!!); a.setContentView(ask); shot("pic_ask")
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }

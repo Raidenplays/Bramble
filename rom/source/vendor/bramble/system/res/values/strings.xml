@@ -19,4 +19,26 @@
     <string name="bramble_power_hold">Keep holding Power to turn off your phone</string>
     <string name="bramble_power_restart">Restart into</string>
     <string name="bramble_power_back">Back</string>
+    <!-- Picture Password: a number of yours dragged onto a spot of yours, twice. -->
+    <string name="bramble_picture_title">Picture Password</string>
+    <string name="bramble_picture_unlock">Drag your numbers to their spots</string>
+    <string name="bramble_picture_confirm">Show your picture password</string>
+    <string name="bramble_picture_wrong">That\'s not it. Try again.</string>
+    <string name="bramble_picture_first">Drag any number onto a spot you\'ll remember</string>
+    <string name="bramble_picture_second">Now a second number, onto a second spot</string>
+    <string name="bramble_picture_again">Do both again, in the same order</string>
+    <string name="bramble_picture_next">Now the second one</string>
+    <string name="bramble_picture_differs">That wasn\'t the same. Do both again.</string>
+    <string name="bramble_picture_same">Pick a different number or spot this time</string>
+    <string name="bramble_picture_refused">That one isn\'t allowed here. Pick other spots.</string>
+    <string name="bramble_picture_pick">Use this picture</string>
+    <string name="bramble_picture_photo">My photos</string>
+    <string name="bramble_picture_restart">Start again</string>
+    <string name="bramble_picture_type">Type the code</string>
+    <string name="bramble_picture_backup">Your backup code</string>
+    <string name="bramble_picture_backup_why">Write it down somewhere safe. Typed on the keyboard, it does the same as your picture, if you ever forget a spot or can\'t use the screen.</string>
+    <string name="bramble_picture_written">I\'ve written it down</string>
+    <string name="bramble_picture_many">Too many wrong tries</string>
+    <string name="bramble_picture_typed">Type your backup code</string>
+    <string name="bramble_picture_failed">Couldn\'t keep the picture. Nothing was changed.</string>
 </resources>
