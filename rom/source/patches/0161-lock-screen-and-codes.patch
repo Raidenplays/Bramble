@@ -1,0 +1,2447 @@
+Subject: SystemUI: BrambleOS's lock screen, and PIN, pattern and password screens to match
+
+The lock screen is a view in Android's own lock screen window, under its PIN screen, so Android's never shows through. A PIN goes in with the numbers printed on the phone's keys, straight from the lock screen. Android still does all the checking.
+---
+diff --git a/frameworks/base/core/java/com/android/internal/widget/LockPatternView.java b/frameworks/base/core/java/com/android/internal/widget/LockPatternView.java
+--- a/frameworks/base/core/java/com/android/internal/widget/LockPatternView.java
++++ b/frameworks/base/core/java/com/android/internal/widget/LockPatternView.java
+@@ -159,6 +159,8 @@
+     @UnsupportedAppUsage
+     private boolean mPatternInProgress = false;
+     private boolean mFadePattern = true;
++    private float mRingRadius;
++    private final Paint mRingPaint = new Paint();
+     private boolean mVisibleDots = true;
+     private boolean mShowErrorPath = true;
+ 
+@@ -1556,6 +1558,25 @@
+     public void setDotSizes(int dotSizeDp, int dotSizeActivatedDp) {
+         mDotSize = dotSizeDp;
+         mDotSizeActivated = dotSizeActivatedDp;
++        for (CellState[] row : mCellStates) {
++            for (CellState cell : row) {
++                cell.radius = mDotSize / 2f;
++            }
++        }
++        invalidate();
++    }
++
++    /**
++     * Draws a ring round each dot that's part of the pattern, with the line running from ring to ring. It stays until
++     * the pattern is cleared. A radius of 0 goes back to plain dots.
++     */
++    public void setRings(float radius, float width) {
++        mRingRadius = radius;
++        mRingPaint.setAntiAlias(true);
++        mRingPaint.setStyle(Paint.Style.STROKE);
++        mRingPaint.setStrokeWidth(width);
++        mFadePattern = radius <= 0;
++        invalidate();
+     }
+ 
+     /**
+@@ -1684,8 +1705,13 @@
+             if ((mPatternInProgress || mPatternDisplayMode == DisplayMode.Animate)
+                     && anyCircles) {
+                 currentPath.rewind();
+-                currentPath.moveTo(lastX, lastY);
+-                currentPath.lineTo(mInProgressX, mInProgressY);
++                final float reach = (float) Math.hypot(mInProgressX - lastX, mInProgressY - lastY);
++                if (reach > mRingRadius) {
++                    final float from = mRingRadius / Math.max(reach, 1f);
++                    currentPath.moveTo(lastX + (mInProgressX - lastX) * from,
++                            lastY + (mInProgressY - lastY) * from);
++                    currentPath.lineTo(mInProgressX, mInProgressY);
++                }
+ 
+                 mPathPaint.setAlpha((int) (calculateLastSegmentAlpha(
+                         mInProgressX, mInProgressY, lastX, lastY) * 255f));
+@@ -1742,6 +1768,16 @@
+             drawFadingAwayLineSegment(canvas, startX, startY, endX, endY, fadeAwayProgress);
+         } else {
+             mPathPaint.setAlpha(255);
++            if (mRingRadius > 0) {
++                final float length = (float) Math.hypot(endX - startX, endY - startY);
++                if (length <= 2 * mRingRadius) return;
++                final float dx = (endX - startX) * mRingRadius / length;
++                final float dy = (endY - startY) * mRingRadius / length;
++                startX += dx;
++                startY += dy;
++                endX -= dx;
++                endY -= dy;
++            }
+             canvas.drawLine(startX, startY, endX, endY, mPathPaint);
+         }
+     }
+@@ -1833,8 +1869,16 @@
+         } else {
+             mPaint.setColor(getDotColor());
+         }
++        if (mRingRadius > 0) mPaint.setColor(mDotColor);
+         mPaint.setAlpha((int) (alpha * 255));
+         canvas.drawCircle(centerX, centerY, radius, mPaint);
++        if (mRingRadius > 0 && partOfPattern && !mFadeClear
++                && (mPatternDisplayMode == DisplayMode.Wrong ? mShowErrorPath : !mInStealthMode)) {
++            mRingPaint.setColor(mPatternDisplayMode == DisplayMode.Wrong
++                    ? mErrorColor : mRegularColor);
++            mRingPaint.setAlpha((int) (alpha * 255));
++            canvas.drawCircle(centerX, centerY, mRingRadius, mRingPaint);
++        }
+     }
+ 
+     /**
+diff --git a/frameworks/base/packages/SystemUI/Android.bp b/frameworks/base/packages/SystemUI/Android.bp
+--- a/frameworks/base/packages/SystemUI/Android.bp
++++ b/frameworks/base/packages/SystemUI/Android.bp
+@@ -420,6 +420,8 @@
+         "res",
+     ],
+     static_libs: [
++        // BrambleOS: its fonts, colours and drawings, for the PIN screens.
++        "BrambleSystem",
+         "SystemUISharedLib",
+         "SystemUICustomizationLib",
+         "SettingsLib",
+diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+--- a/frameworks/base/packages/SystemUI/AndroidManifest.xml
++++ b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+@@ -427,7 +427,7 @@
+         android:appComponentFactory=".PhoneSystemUIAppComponentFactory"
+         android:enableOnBackInvokedCallback="true">
+         <!-- BrambleOS: what is built in here, so the launcher knows to leave it alone. -->
+-        <meta-data android:name="ca.itsraiden.bramble.parts" android:value="top volume hub" />
++        <meta-data android:name="ca.itsraiden.bramble.parts" android:value="top volume hub lock" />
+         <!-- BrambleOS: the home screen's page of the Hub asks here what has been read. -->
+         <provider android:name="ca.itsraiden.bramble.HubLink"
+             android:authorities="ca.itsraiden.bramble.hub"
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_code_field.xml b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_code_field.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_code_field.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:state_focused="true"><shape><solid android:color="#80000000" /><corners android:radius="2dp" /><stroke android:width="2dp" android:color="#FF0092CC" /></shape></item>
++    <item><shape><solid android:color="#80000000" /><corners android:radius="2dp" /><stroke android:width="1dp" android:color="#99FFFFFF" /></shape></item>
++</selector>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_emergency.xml b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_emergency.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_emergency.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:width="18dp" android:height="18dp" android:drawable="@drawable/i_phone" />
++</layer-list>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_foot_button.xml b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_foot_button.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_foot_button.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="160">
++    <item android:state_pressed="true"><color android:color="#FF087099" /></item>
++    <item android:state_focused="true"><color android:color="#80087099" /></item>
++    <item><color android:color="@android:color/transparent" /></item>
++</selector>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_keypad.xml b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_keypad.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/res-keyguard/drawable/bramble_keypad.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:width="18dp" android:height="18dp" android:drawable="@drawable/i_keypad" />
++</layer-list>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/bouncer_message_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/bouncer_message_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/bouncer_message_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/bouncer_message_view.xml
+@@ -20,16 +20,19 @@
+         style="@style/Keyguard.Bouncer.PrimaryMessage"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_marginTop="@dimen/keyguard_lock_padding"
+-        android:focusable="false"
+-         />
++        android:layout_marginTop="4dp"
++        android:gravity="center_horizontal"
++        android:focusable="false" />
+ 
+     <com.android.keyguard.BouncerKeyguardMessageArea
+         android:id="@+id/bouncer_secondary_message_area"
+         style="@style/Keyguard.Bouncer.SecondaryMessage"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_marginTop="@dimen/secondary_message_padding"
++        android:layout_marginTop="4dp"
++        android:gravity="center_horizontal"
++        android:paddingStart="16dp"
++        android:paddingEnd="16dp"
+         android:focusable="false" />
+ 
+ </merge>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_bouncer_message_area.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_bouncer_message_area.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_bouncer_message_area.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_bouncer_message_area.xml
+@@ -20,10 +20,14 @@
+         style="@style/Keyguard.TextView"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_marginTop="@dimen/keyguard_lock_padding"
++        android:layout_marginTop="4dp"
++        android:paddingStart="16dp"
++        android:paddingEnd="16dp"
++        android:textColor="@android:color/white"
++        android:textSize="16sp"
+         android:accessibilityLiveRegion="polite"
+-        android:ellipsize="marquee"
++        android:ellipsize="end"
+         android:focusable="false"
+         android:gravity="center"
+-        android:singleLine="true" />
++        android:maxLines="3" />
+ </merge>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_emergency_carrier_area.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_emergency_carrier_area.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_emergency_carrier_area.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_emergency_carrier_area.xml
+@@ -21,32 +21,27 @@
+ <com.android.keyguard.EmergencyCarrierArea
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/res-auto"
+-    android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:orientation="vertical"
+-    android:gravity="center"
+-    android:layout_gravity="center_horizontal"
+-    android:layout_marginBottom="12dp"
+-    android:layout_alignParentBottom="true">
++    android:layout_width="wrap_content"
++    android:layout_height="match_parent"
++    android:gravity="center_vertical"
++    android:orientation="horizontal">
++
++    <com.android.keyguard.EmergencyButton
++        android:id="@+id/emergency_call_button"
++        style="@style/Keyguard.TextView.EmergencyButton"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:drawableStart="@drawable/bramble_emergency"
++        android:text="@*android:string/lockscreen_emergency_call" />
+ 
+     <com.android.keyguard.CarrierText
+         android:id="@+id/carrier_text"
++        style="@style/Keyguard.TextView"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        style="@style/Keyguard.TextView"
+-        android:layout_marginBottom="8dp"
+-        android:singleLine="true"
+         android:ellipsize="marquee"
++        android:singleLine="true"
+         android:visibility="gone"
+-        android:gravity="center"
+         androidprv:allCaps="@bool/kg_use_all_caps"
+         androidprv:debugLocation="Emergency" />
+-
+-    <com.android.keyguard.EmergencyButton
+-        android:id="@+id/emergency_call_button"
+-        android:layout_width="wrap_content"
+-        android:layout_height="48dp"
+-        android:text="@*android:string/lockscreen_emergency_call"
+-        style="@style/Keyguard.TextView.EmergencyButton" />
+-
+ </com.android.keyguard.EmergencyCarrierArea>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_password_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_password_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_password_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_password_view.xml
+@@ -16,86 +16,73 @@
+ ** limitations under the License.
+ */
+ -->
+-<com.android.keyguard.KeyguardPasswordView
+-    xmlns:android="http://schemas.android.com/apk/res/android"
++<com.android.keyguard.KeyguardPasswordView xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/keyguard_password_view"
+-    android:orientation="vertical"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    androidprv:layout_maxWidth="@dimen/keyguard_security_width"
+     android:layout_gravity="center_horizontal|bottom"
+-    android:gravity="bottom"
+-    >
++    android:orientation="vertical"
++    androidprv:layout_maxWidth="@dimen/keyguard_security_width">
++    <Space
++        android:id="@+id/bramble_above"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="2" />
+     <include layout="@layout/keyguard_bouncer_message_area"/>
+-
+     <com.android.systemui.bouncer.ui.BouncerMessageView
+         android:id="@+id/bouncer_message_view"
+         android:screenReaderFocusable="true"
+         android:accessibilityLiveRegion="polite"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:orientation="vertical"
+-    />
+-
++        android:orientation="vertical" />
++    <FrameLayout
++        android:layout_width="280dp"
++        android:layout_height="wrap_content"
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="14dp"
++        android:theme="?attr/passwordStyle">
++        <EditText
++            android:id="@+id/passwordEntry"
++            android:layout_width="match_parent"
++            android:layout_height="44dp"
++            android:background="@drawable/bramble_code_field"
++            android:contentDescription="@string/keyguard_accessibility_password"
++            android:gravity="center"
++            android:imeOptions="flagForceAscii|actionDone"
++            android:inputType="textPassword"
++            android:maxLength="500"
++            android:paddingStart="12dp"
++            android:paddingEnd="12dp"
++            android:singleLine="true"
++            android:textColor="@android:color/white"
++            android:textCursorDrawable="@null"
++            android:textSize="18sp" />
++        <ImageView
++            android:id="@+id/switch_ime_button"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_gravity="end|center_vertical"
++            android:clickable="true"
++            android:contentDescription="@string/accessibility_ime_switch_button"
++            android:padding="12dp"
++            android:src="@drawable/ic_lockscreen_ime"
++            android:tint="@android:color/white"
++            android:visibility="gone" />
++    </FrameLayout>
+     <Space
++        android:id="@+id/bramble_below"
+         android:layout_width="match_parent"
+         android:layout_height="0dp"
+-        android:layout_weight="7"
+-        />
+-
+-      <!-- Password entry field -->
+-      <FrameLayout
+-         android:layout_height="wrap_content"
+-         android:layout_width="280dp"
+-         android:layout_gravity="center_horizontal"
+-         android:theme="?attr/passwordStyle"
+-         >
+-
+-         <EditText android:id="@+id/passwordEntry"
+-             android:layout_width="match_parent"
+-             android:layout_height="wrap_content"
+-             android:contentDescription="@string/keyguard_accessibility_password"
+-             android:gravity="center"
+-             android:layout_gravity="center"
+-             android:singleLine="true"
+-             android:textStyle="normal"
+-             android:inputType="textPassword"
+-             android:textSize="16sp"
+-             android:textAppearance="?android:attr/textAppearanceMedium"
+-             android:imeOptions="flagForceAscii|actionDone"
+-             android:textCursorDrawable="@null"
+-             android:maxLength="500"
+-             />
+-
+-         <ImageView android:id="@+id/switch_ime_button"
+-             android:layout_width="wrap_content"
+-             android:layout_height="wrap_content"
+-             android:src="@drawable/ic_lockscreen_ime"
+-             android:contentDescription="@string/accessibility_ime_switch_button"
+-             android:clickable="true"
+-             android:layout_marginRight="8dp"
+-             android:padding="12dip"
+-             android:tint="?android:attr/textColorPrimary"
+-             android:layout_gravity="end|center_vertical"
+-             android:background="@drawable/bouncer_input_method_background"
+-             android:visibility="gone"
+-             />
+-       </FrameLayout>
+-
+-    <Space
++        android:layout_weight="3" />
++    <FrameLayout
+         android:layout_width="match_parent"
+-        android:layout_height="0dp"
+-        android:layout_weight="2"
+-        />
+-
+-    <include layout="@layout/keyguard_eca"
+-             android:id="@+id/keyguard_selector_fade_container"
+-             android:layout_width="match_parent"
+-             android:layout_height="wrap_content"
+-             android:layout_marginBottom="12dp"
+-             android:orientation="vertical"
+-             android:layout_gravity="bottom|center_horizontal"
+-             android:gravity="center_horizontal" />
+-
++        android:layout_height="44dp">
++        <include layout="@layout/keyguard_eca"
++            android:id="@+id/keyguard_selector_fade_container"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="start" />
++    </FrameLayout>
+ </com.android.keyguard.KeyguardPasswordView>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pattern_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pattern_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pattern_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pattern_view.xml
+@@ -20,19 +20,15 @@
+ <!-- This is the screen that shows the 9 circle unlock widget and instructs
+      the user how to unlock their device, or make an emergency call.  This
+      is the portrait layout.  -->
+-<com.android.keyguard.KeyguardPatternView
+-    xmlns:android="http://schemas.android.com/apk/res/android"
++<com.android.keyguard.KeyguardPatternView xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/keyguard_pattern_view"
+-    android:orientation="vertical"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    androidprv:layout_maxWidth="@dimen/biometric_auth_pattern_view_max_size"
+     android:layout_gravity="center_horizontal|bottom"
+-    android:clipChildren="false"
+-    android:clipToPadding="false">
++    android:orientation="vertical"
++    androidprv:layout_maxWidth="@dimen/keyguard_security_width">
+     <include layout="@layout/keyguard_bouncer_message_area"/>
+-
+     <com.android.systemui.bouncer.ui.BouncerMessageView
+         android:id="@+id/bouncer_message_view"
+         android:screenReaderFocusable="true"
+@@ -40,12 +36,10 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:orientation="vertical" />
+-
+     <androidx.constraintlayout.widget.ConstraintLayout
+         android:id="@+id/pattern_container"
+         android:layout_width="match_parent"
+         android:layout_height="0dp"
+-        android:layout_marginBottom="8dp"
+         android:layout_weight="1"
+         android:layoutDirection="ltr">
+         <androidx.constraintlayout.widget.Guideline
+@@ -54,7 +48,6 @@
+             android:layout_height="wrap_content"
+             androidprv:layout_constraintGuide_percent="0"
+             android:orientation="horizontal" />
+-
+         <com.android.internal.widget.LockPatternView
+             android:id="@+id/lockPatternView"
+             android:layout_width="0dp"
+@@ -64,19 +57,15 @@
+             androidprv:layout_constraintBottom_toBottomOf="parent"
+             androidprv:layout_constraintLeft_toLeftOf="parent"
+             androidprv:layout_constraintRight_toRightOf="parent"
+-            androidprv:layout_constraintDimensionRatio="1.0"
+-            androidprv:layout_constraintVertical_bias="1.0"
+-            />
++            androidprv:layout_constraintDimensionRatio="1.0" />
+     </androidx.constraintlayout.widget.ConstraintLayout>
+-
+-    <include layout="@layout/keyguard_eca"
+-        android:id="@+id/keyguard_selector_fade_container"
++    <FrameLayout
+         android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="vertical"
+-        android:layout_gravity="bottom|center_horizontal"
+-        android:layout_marginTop="@dimen/keyguard_eca_top_margin"
+-        android:layout_marginBottom="@dimen/keyguard_eca_bottom_margin"
+-        android:gravity="center_horizontal" />
+-
++        android:layout_height="44dp">
++        <include layout="@layout/keyguard_eca"
++            android:id="@+id/keyguard_selector_fade_container"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="start" />
++    </FrameLayout>
+ </com.android.keyguard.KeyguardPatternView>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
+@@ -23,13 +23,14 @@
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+     android:layout_gravity="center_horizontal|bottom"
+-    android:clipChildren="false"
+-    android:clipToPadding="false"
+     android:orientation="vertical"
+     androidprv:layout_maxWidth="@dimen/keyguard_security_width">
+-
++    <Space
++        android:id="@+id/bramble_above"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="2" />
+     <include layout="@layout/keyguard_bouncer_message_area"/>
+-
+     <com.android.systemui.bouncer.ui.BouncerMessageView
+         android:id="@+id/bouncer_message_view"
+         android:screenReaderFocusable="true"
+@@ -37,195 +38,166 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:orientation="vertical" />
+-
+-    <androidx.constraintlayout.widget.ConstraintLayout
+-        android:id="@+id/pin_container"
++    <FrameLayout
++        android:id="@+id/row0"
+         android:layout_width="match_parent"
++        android:layout_height="wrap_content">
++    <com.android.keyguard.PasswordTextView
++        android:id="@+id/pinEntry"
++        android:layout_width="220dp"
++        android:layout_height="44dp"
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="14dp"
++        android:contentDescription="@string/keyguard_accessibility_pin_area"
++        androidprv:scaledTextSize="@integer/scaled_password_text_size" />
++    </FrameLayout>
++    <LinearLayout
++        android:id="@+id/pin_container"
++        android:layout_width="264dp"
+         android:layout_height="0dp"
+-        android:layout_marginBottom="8dp"
+-        android:clipChildren="false"
+-        android:clipToPadding="false"
+         android:layout_weight="1"
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="6dp"
+         android:layoutDirection="ltr"
+-        android:orientation="vertical">
+-
+-        <!-- Set this to be just above key1. It would be better to introduce a barrier above
+-             key1/key2/key3, then place this View above that. Sadly, that doesn't work (the Barrier
+-             drops to the bottom of the page, and key1/2/3 all shoot up to the top-left). In any
+-             case, the Flow should ensure that key1/2/3 all have the same top, so this should be
+-             fine. -->
+-        <com.android.keyguard.AlphaOptimizedRelativeLayout
+-            android:id="@+id/row0"
++        android:orientation="vertical"
++        android:visibility="gone">
++        <LinearLayout
+             android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:paddingBottom="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:layout_constraintTop_toTopOf="parent"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintBottom_toTopOf="@id/key1"
+-            androidprv:layout_constraintVertical_bias="0.5">
+-
+-            <com.android.keyguard.PasswordTextView
+-                android:id="@+id/pinEntry"
+-                style="@style/Widget.TextView.Password"
+-                android:layout_width="@dimen/keyguard_security_width"
+-                android:layout_height="@dimen/keyguard_password_height"
+-                android:layout_centerHorizontal="true"
+-                android:layout_marginRight="72dp"
+-                android:contentDescription="@string/keyguard_accessibility_pin_area"
+-                androidprv:scaledTextSize="@integer/scaled_password_text_size" />
+-        </com.android.keyguard.AlphaOptimizedRelativeLayout>
+-
+-        <!-- Guideline used to place the top row of keys relative to the screen height. This will be
+-             updated in KeyguardPINView to reduce the height of the PIN pad. -->
+-        <androidx.constraintlayout.widget.Guideline
+-            android:id="@+id/pin_pad_top_guideline"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            androidprv:layout_constraintGuide_percent="0"
+-            android:orientation="horizontal" />
+-
+-        <com.android.keyguard.KeyguardPinFlowView
+-            android:id="@+id/flow1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:orientation="horizontal"
+-            android:clipChildren="false"
+-            android:clipToPadding="false"
+-
+-            androidprv:constraint_referenced_ids="key1,key2,key3,key4,key5,key6,key7,key8,key9,delete_button,key0,key_enter"
+-
+-            androidprv:flow_horizontalGap="@dimen/num_pad_key_margin_end"
+-
+-            androidprv:flow_horizontalStyle="packed"
+-            androidprv:flow_maxElementsWrap="3"
+-
+-            androidprv:flow_verticalBias="1.0"
+-            androidprv:flow_verticalGap="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:flow_verticalStyle="packed"
+-
+-            androidprv:flow_wrapMode="aligned"
+-            androidprv:layout_constraintBottom_toBottomOf="parent"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintTop_toBottomOf="@id/pin_pad_top_guideline" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key2"
+-            android:nextFocusForward="@+id/key2"
+-            androidprv:digit="1"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key2"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key3"
+-            android:nextFocusForward="@+id/key3"
+-            androidprv:digit="2"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key3"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key4"
+-            android:nextFocusForward="@+id/key4"
+-            androidprv:digit="3"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key4"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key5"
+-            android:nextFocusForward="@+id/key5"
+-            androidprv:digit="4"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key5"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key6"
+-            android:nextFocusForward="@+id/key6"
+-            androidprv:digit="5"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key6"
+-            android:layout_width="0dp"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key7"
+-            android:nextFocusForward="@+id/key7"
+-            androidprv:digit="6"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key7"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key8"
+-            android:nextFocusForward="@+id/key8"
+-            androidprv:digit="7"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key8"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key9"
+-            android:nextFocusForward="@+id/key9"
+-            androidprv:digit="8"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key9"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/delete_button"
+-            android:nextFocusForward="@+id/delete_button"
+-            androidprv:digit="9"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/delete_button"
+-            style="@style/NumPadKey.Delete"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key1"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="1"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key2"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="2"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key3"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="3"
++                androidprv:textView="@+id/pinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key0"
+-            android:nextFocusForward="@+id/key0"
+-            android:contentDescription="@string/keyboardview_keycode_delete" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key0"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key4"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="4"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key5"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="5"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key6"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="6"
++                androidprv:textView="@+id/pinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key_enter"
+-            android:nextFocusForward="@+id/key_enter"
+-            androidprv:digit="0"
+-            androidprv:textView="@+id/pinEntry" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/key_enter"
+-            style="@style/NumPadKey.Enter"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key7"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="7"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key8"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="8"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key9"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="9"
++                androidprv:textView="@+id/pinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:contentDescription="@string/keyboardview_keycode_enter" />
+-    </androidx.constraintlayout.widget.ConstraintLayout>
+-
+-    <include layout="@layout/keyguard_eca"
+-        android:id="@+id/keyguard_selector_fade_container"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/delete_button"
++                style="@style/NumPadKey.Delete"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_delete" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key0"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="0"
++                androidprv:textView="@+id/pinEntry" />
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/key_enter"
++                style="@style/NumPadKey.Enter"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_enter" />
++        </LinearLayout>
++    </LinearLayout>
++    <Space
++        android:id="@+id/bramble_below"
+         android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="vertical"
+-        android:layout_gravity="bottom|center_horizontal"
+-        android:layout_marginTop="@dimen/keyguard_eca_top_margin"
+-        android:layout_marginBottom="@dimen/keyguard_eca_bottom_margin"
+-        android:gravity="center_horizontal"/>
+-
++        android:layout_height="0dp"
++        android:layout_weight="3" />
++    <FrameLayout
++        android:layout_width="match_parent"
++        android:layout_height="44dp">
++        <include layout="@layout/keyguard_eca"
++            android:id="@+id/keyguard_selector_fade_container"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="start" />
++        <Button
++            android:id="@+id/bramble_pad"
++            style="@style/Keyguard.TextView.EmergencyButton"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="end"
++            android:drawableStart="@drawable/bramble_keypad"
++            android:text="@string/bramble_number_pad" />
++    </FrameLayout>
+ </com.android.keyguard.KeyguardPINView>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_pin_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_pin_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_pin_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_pin_view.xml
+@@ -18,183 +18,186 @@
+ <!-- This is the SIM PIN view that allows the user to enter a SIM PIN to unlock the device. -->
+ <com.android.keyguard.KeyguardSimPinView xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:androidprv="http://schemas.android.com/apk/res-auto"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/keyguard_sim_pin_view"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
++    android:layout_gravity="center_horizontal|bottom"
+     android:orientation="vertical"
+-    androidprv:layout_maxWidth="@dimen/keyguard_security_width"
+-    android:layout_gravity="center_horizontal|bottom">
+-    <include layout="@layout/keyguard_bouncer_message_area"/>
+-
+-    <androidx.constraintlayout.widget.ConstraintLayout
++    androidprv:layout_maxWidth="@dimen/keyguard_security_width">
++    <Space
++        android:id="@+id/bramble_above"
+         android:layout_width="match_parent"
+         android:layout_height="0dp"
++        android:layout_weight="1" />
++    <ImageView
++        android:id="@+id/keyguard_sim"
++        android:layout_width="28dp"
++        android:layout_height="28dp"
++        android:layout_gravity="center_horizontal"
++        android:src="@drawable/ic_lockscreen_sim"
++        androidprv:tint="@android:color/white" />
++    <include layout="@layout/keyguard_bouncer_message_area"/>
++    <com.android.keyguard.PasswordTextView
++        android:id="@+id/simPinEntry"
++        android:layout_width="220dp"
++        android:layout_height="44dp"
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="14dp"
++        android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
++        androidprv:scaledTextSize="@integer/scaled_password_text_size" />
++    <include
++        android:id="@+id/keyguard_esim_area"
++        layout="@layout/keyguard_esim_area"
++        android:layout_gravity="center_horizontal"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content" />
++    <LinearLayout
++        android:id="@+id/pin_container"
++        android:layout_width="264dp"
++        android:layout_height="0dp"
+         android:layout_weight="1"
+-        android:layoutDirection="ltr">
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="6dp"
++        android:layoutDirection="ltr"
++        android:orientation="vertical"
++        android:visibility="gone">
+         <LinearLayout
+-            android:id="@+id/pin_area"
+             android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:orientation="vertical"
+-            android:gravity="center_horizontal"
+-            android:paddingTop="@dimen/num_pad_entry_row_margin_bottom"
+-            android:paddingBottom="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:layout_constraintBottom_toTopOf="@+id/flow1"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintTop_toTopOf="parent">
+-
+-            <ImageView
+-                android:id="@+id/keyguard_sim"
+-                android:layout_width="40dp"
+-                android:layout_height="40dp"
+-                android:layout_gravity="center_horizontal"
+-                android:src="@drawable/ic_lockscreen_sim"
+-                app:tint="@color/background_protected" />
+-
+-            <include
+-                android:id="@+id/keyguard_esim_area"
+-                layout="@layout/keyguard_esim_area"
+-                android:layout_gravity="center_horizontal"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content" />
+-
+-            <com.android.keyguard.PasswordTextView
+-                android:id="@+id/simPinEntry"
+-                style="@style/Widget.TextView.Password"
+-                android:layout_width="@dimen/keyguard_security_width"
+-                android:layout_height="@dimen/keyguard_password_height"
+-                android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
+-                android:layout_gravity="center_horizontal"
+-                androidprv:scaledTextSize="@integer/scaled_password_text_size" />
+-        </LinearLayout>
+-
+-        <androidx.constraintlayout.helper.widget.Flow
+-            android:id="@+id/flow1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:clipChildren="false"
+-            android:clipToPadding="false"
+-            android:orientation="horizontal"
+-            androidprv:constraint_referenced_ids="key1,key2,key3,key4,key5,key6,key7,key8,key9,delete_button,key0,key_enter"
+-            androidprv:flow_horizontalGap="@dimen/num_pad_key_margin_end"
+-            androidprv:flow_horizontalStyle="packed"
+-            androidprv:flow_maxElementsWrap="3"
+-            androidprv:flow_verticalBias="1.0"
+-            androidprv:flow_verticalGap="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:flow_verticalStyle="packed"
+-            androidprv:flow_wrapMode="aligned"
+-            androidprv:layout_constraintBottom_toBottomOf="parent"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintTop_toBottomOf="@id/pin_area" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/delete_button"
+-            style="@style/NumPadKey.Delete"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key0"
+-            android:contentDescription="@string/keyboardview_keycode_delete" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/key_enter"
+-            style="@style/NumPadKey.Enter"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:contentDescription="@string/keyboardview_keycode_enter" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key2"
+-            androidprv:digit="1"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key2"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key3"
+-            androidprv:digit="2"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key3"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key4"
+-            androidprv:digit="3"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key4"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key5"
+-            androidprv:digit="4"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key5"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key6"
+-            androidprv:digit="5"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key6"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key7"
+-            androidprv:digit="6"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key7"
+-            android:layout_width="0dp"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key8"
+-            androidprv:digit="7"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key8"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key1"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="1"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key2"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="2"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key3"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="3"
++                androidprv:textView="@+id/simPinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key9"
+-            androidprv:digit="8"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key9"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key4"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="4"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key5"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="5"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key6"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="6"
++                androidprv:textView="@+id/simPinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/delete_button"
+-            androidprv:digit="9"
+-            androidprv:textView="@+id/simPinEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key0"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key7"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="7"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key8"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="8"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key9"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="9"
++                androidprv:textView="@+id/simPinEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key_enter"
+-            androidprv:digit="0"
+-            androidprv:textView="@+id/simPinEntry" />
+-    </androidx.constraintlayout.widget.ConstraintLayout>
+-
+-    <include
+-        android:id="@+id/keyguard_selector_fade_container"
+-        layout="@layout/keyguard_eca"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/delete_button"
++                style="@style/NumPadKey.Delete"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_delete" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key0"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="0"
++                androidprv:textView="@+id/simPinEntry" />
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/key_enter"
++                style="@style/NumPadKey.Enter"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_enter" />
++        </LinearLayout>
++    </LinearLayout>
++    <Space
++        android:id="@+id/bramble_below"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="2" />
++    <FrameLayout
+         android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_gravity="bottom|center_horizontal"
+-        android:layout_marginBottom="2dp"
+-        android:layout_marginTop="@dimen/keyguard_eca_top_margin"
+-        android:gravity="center_horizontal"
+-        android:orientation="vertical" />
++        android:layout_height="44dp">
++        <include layout="@layout/keyguard_eca"
++            android:id="@+id/keyguard_selector_fade_container"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="start" />
++        <Button
++            android:id="@+id/bramble_pad"
++            style="@style/Keyguard.TextView.EmergencyButton"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="end"
++            android:drawableStart="@drawable/bramble_keypad"
++            android:text="@string/bramble_number_pad" />
++    </FrameLayout>
+ </com.android.keyguard.KeyguardSimPinView>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_puk_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_puk_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_puk_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_sim_puk_view.xml
+@@ -18,185 +18,188 @@
+ -->
+ <!-- This is the SIM PUK view that allows the user to recover their device by entering the
+     carrier-provided PUK code and entering a new SIM PIN for it. -->
+-<com.android.keyguard.KeyguardSimPukView
+-        xmlns:android="http://schemas.android.com/apk/res/android"
+-        xmlns:androidprv="http://schemas.android.com/apk/res-auto"
+-        xmlns:app="http://schemas.android.com/apk/res-auto"
+-        android:id="@+id/keyguard_sim_puk_view"
+-        android:orientation="vertical"
++<com.android.keyguard.KeyguardSimPukView xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:androidprv="http://schemas.android.com/apk/res-auto"
++    android:id="@+id/keyguard_sim_puk_view"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:layout_gravity="center_horizontal|bottom"
++    android:orientation="vertical"
++    androidprv:layout_maxWidth="@dimen/keyguard_security_width">
++    <Space
++        android:id="@+id/bramble_above"
+         android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        androidprv:layout_maxWidth="@dimen/keyguard_security_width"
+-        android:layout_gravity="center_horizontal|bottom">
++        android:layout_height="0dp"
++        android:layout_weight="1" />
++    <ImageView
++        android:id="@+id/keyguard_sim"
++        android:layout_width="28dp"
++        android:layout_height="28dp"
++        android:layout_gravity="center_horizontal"
++        android:src="@drawable/ic_lockscreen_sim"
++        androidprv:tint="@android:color/white" />
+     <include layout="@layout/keyguard_bouncer_message_area"/>
+-
+-    <androidx.constraintlayout.widget.ConstraintLayout
+-        android:layout_width="match_parent"
++    <com.android.keyguard.PasswordTextView
++        android:id="@+id/pukEntry"
++        android:layout_width="220dp"
++        android:layout_height="44dp"
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="14dp"
++        android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
++        androidprv:scaledTextSize="@integer/scaled_password_text_size" />
++    <include
++        android:id="@+id/keyguard_esim_area"
++        layout="@layout/keyguard_esim_area"
++        android:layout_gravity="center_horizontal"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content" />
++    <LinearLayout
++        android:id="@+id/pin_container"
++        android:layout_width="264dp"
+         android:layout_height="0dp"
+         android:layout_weight="1"
+-        android:layoutDirection="ltr">
++        android:layout_gravity="center_horizontal"
++        android:layout_marginTop="6dp"
++        android:layoutDirection="ltr"
++        android:orientation="vertical"
++        android:visibility="gone">
+         <LinearLayout
+-            android:id="@+id/pin_area"
+             android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:orientation="vertical"
+-            android:gravity="center_horizontal"
+-            android:paddingTop="@dimen/num_pad_entry_row_margin_bottom"
+-            android:paddingBottom="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:layout_constraintBottom_toTopOf="@+id/flow1"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintTop_toTopOf="parent">
+-
+-            <ImageView
+-                android:id="@+id/keyguard_sim"
+-                android:layout_width="40dp"
+-                android:layout_height="40dp"
+-                android:layout_gravity="center_horizontal"
+-                android:src="@drawable/ic_lockscreen_sim"
+-                app:tint="@color/background_protected" />
+-
+-            <include
+-                android:id="@+id/keyguard_esim_area"
+-                layout="@layout/keyguard_esim_area"
+-                android:layout_gravity="center_horizontal"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content" />
+-
+-            <com.android.keyguard.PasswordTextView
+-                android:id="@+id/pukEntry"
+-                style="@style/Widget.TextView.Password"
+-                android:layout_width="@dimen/keyguard_security_width"
+-                android:layout_height="@dimen/keyguard_password_height"
+-                android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
+-                android:layout_gravity="center_horizontal"
+-                androidprv:scaledTextSize="@integer/scaled_password_text_size" />
+-        </LinearLayout>
+-
+-        <androidx.constraintlayout.helper.widget.Flow
+-            android:id="@+id/flow1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:clipChildren="false"
+-            android:clipToPadding="false"
+-            android:orientation="horizontal"
+-            androidprv:constraint_referenced_ids="key1,key2,key3,key4,key5,key6,key7,key8,key9,delete_button,key0,key_enter"
+-            androidprv:flow_horizontalGap="@dimen/num_pad_key_margin_end"
+-            androidprv:flow_horizontalStyle="packed"
+-            androidprv:flow_maxElementsWrap="3"
+-            androidprv:flow_verticalBias="1.0"
+-            androidprv:flow_verticalGap="@dimen/num_pad_entry_row_margin_bottom"
+-            androidprv:flow_verticalStyle="packed"
+-            androidprv:flow_wrapMode="aligned"
+-            androidprv:layout_constraintBottom_toBottomOf="parent"
+-            androidprv:layout_constraintEnd_toEndOf="parent"
+-            androidprv:layout_constraintStart_toStartOf="parent"
+-            androidprv:layout_constraintTop_toBottomOf="@id/pin_area" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/delete_button"
+-            style="@style/NumPadKey.Delete"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key0"
+-            android:contentDescription="@string/keyboardview_keycode_delete" />
+-
+-        <com.android.keyguard.NumPadButton
+-            android:id="@+id/key_enter"
+-            style="@style/NumPadKey.Enter"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:contentDescription="@string/keyboardview_keycode_enter" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key1"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key2"
+-            androidprv:digit="1"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key2"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key3"
+-            androidprv:digit="2"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key3"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key4"
+-            androidprv:digit="3"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key4"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key5"
+-            androidprv:digit="4"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key5"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key6"
+-            androidprv:digit="5"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key6"
+-            android:layout_width="0dp"
+-            android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key7"
+-            androidprv:digit="6"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key7"
+-            android:layout_width="0dp"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key8"
+-            androidprv:digit="7"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key8"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key1"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="1"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key2"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="2"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key3"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="3"
++                androidprv:textView="@+id/pukEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key9"
+-            androidprv:digit="8"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key9"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key4"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="4"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key5"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="5"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key6"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="6"
++                androidprv:textView="@+id/pukEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/delete_button"
+-            androidprv:digit="9"
+-            androidprv:textView="@+id/pukEntry" />
+-
+-        <com.android.keyguard.NumPadKey
+-            android:id="@+id/key0"
+-            android:layout_width="0dp"
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key7"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="7"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key8"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="8"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key9"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="9"
++                androidprv:textView="@+id/pukEntry" />
++        </LinearLayout>
++        <LinearLayout
++            android:layout_width="match_parent"
+             android:layout_height="0dp"
+-            android:accessibilityTraversalBefore="@id/key_enter"
+-            androidprv:digit="0"
+-            androidprv:textView="@+id/pukEntry" />
+-    </androidx.constraintlayout.widget.ConstraintLayout>
+-
+-    <include layout="@layout/keyguard_eca"
+-             android:id="@+id/keyguard_selector_fade_container"
+-             android:layout_width="match_parent"
+-             android:layout_height="wrap_content"
+-             android:orientation="vertical"
+-             android:layout_gravity="bottom|center_horizontal"
+-             android:layout_marginTop="@dimen/keyguard_eca_top_margin"
+-             android:layout_marginBottom="2dp"
+-             android:gravity="center_horizontal"/>
++            android:layout_weight="1">
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/delete_button"
++                style="@style/NumPadKey.Delete"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_delete" />
++            <com.android.keyguard.NumPadKey
++                android:id="@+id/key0"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                androidprv:digit="0"
++                androidprv:textView="@+id/pukEntry" />
++            <com.android.keyguard.NumPadButton
++                android:id="@+id/key_enter"
++                style="@style/NumPadKey.Enter"
++                android:layout_width="0dp"
++                android:layout_height="match_parent"
++                android:layout_weight="1"
++                android:layout_margin="2dp"
++                android:contentDescription="@string/keyboardview_keycode_enter" />
++        </LinearLayout>
++    </LinearLayout>
++    <Space
++        android:id="@+id/bramble_below"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="2" />
++    <FrameLayout
++        android:layout_width="match_parent"
++        android:layout_height="44dp">
++        <include layout="@layout/keyguard_eca"
++            android:id="@+id/keyguard_selector_fade_container"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="start" />
++        <Button
++            android:id="@+id/bramble_pad"
++            style="@style/Keyguard.TextView.EmergencyButton"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="end"
++            android:drawableStart="@drawable/bramble_keypad"
++            android:text="@string/bramble_number_pad" />
++    </FrameLayout>
+ </com.android.keyguard.KeyguardSimPukView>
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/values/dimens.xml b/frameworks/base/packages/SystemUI/res-keyguard/values/dimens.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/values/dimens.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/values/dimens.xml
+@@ -26,20 +26,20 @@
+     <dimen name="keyguard_security_width">420dp</dimen>
+ 
+     <!-- Width for the keyguard pin input field -->
+-    <dimen name="keyguard_pin_field_width">292dp</dimen>
++    <dimen name="keyguard_pin_field_width">220dp</dimen>
+ 
+     <!-- height for the keyguard pin input field -->
+-    <dimen name="keyguard_pin_field_height">56dp</dimen>
++    <dimen name="keyguard_pin_field_height">44dp</dimen>
+ 
+     <dimen name="keyguard_pattern_dot_size">16dp</dimen>
+     <dimen name="keyguard_pattern_activated_dot_size">24dp</dimen>
+     <dimen name="keyguard_pattern_stroke_width">32dp</dimen>
+ 
+     <!-- height for the keyguard password input field -->
+-    <dimen name="keyguard_password_field_height">56dp</dimen>
++    <dimen name="keyguard_password_field_height">44dp</dimen>
+ 
+     <!-- width for the keyguard password input field -->
+-    <dimen name="keyguard_password_field_width">276dp</dimen>
++    <dimen name="keyguard_password_field_width">280dp</dimen>
+ 
+     <!-- Height of the sliding KeyguardSecurityContainer
+          (includes 2x keyguard_security_view_top_margin) -->
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/values/styles.xml b/frameworks/base/packages/SystemUI/res-keyguard/values/styles.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/values/styles.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/values/styles.xml
+@@ -26,10 +26,9 @@
+         <item name="android:textColor">@androidprv:color/materialColorOnSurface</item>
+     </style>
+     <style name="Keyguard.Bouncer.PrimaryMessage" parent="Theme.SystemUI">
+-        <item name="android:textSize">18sp</item>
+-        <item name="android:lineHeight">24dp</item>
+-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+-        <item name="android:textColor">@androidprv:color/materialColorOnSurface</item>
++        <item name="android:textSize">23sp</item>
++        <item name="android:fontFamily">@font/open_sans_light</item>
++        <item name="android:textColor">@android:color/white</item>
+         <item name="android:singleLine">true</item>
+         <item name="android:textAlignment">center</item>
+         <item name="android:ellipsize">marquee</item>
+@@ -37,19 +36,21 @@
+     <style name="Keyguard.Bouncer.SecondaryMessage" parent="Theme.SystemUI">
+         <item name="android:textSize">14sp</item>
+         <item name="android:maxLines">@integer/bouncer_secondary_message_lines</item>
+-        <item name="android:lines">@integer/bouncer_secondary_message_lines</item>
+         <item name="android:textAlignment">center</item>
+-        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
++        <item name="android:fontFamily">@font/open_sans_regular</item>
+         <item name="android:ellipsize">end</item>
+-        <item name="android:textColor">@androidprv:color/materialColorOnSurface</item>
++        <item name="android:textColor">#D0D0D0</item>
+     </style>
+     <style name="Keyguard.TextView.EmergencyButton" parent="Theme.SystemUI">
+-        <item name="android:textColor">@androidprv:color/materialColorOnTertiaryFixed</item>
+-        <item name="android:textSize">16sp</item>
+-        <item name="android:background">@drawable/kg_emergency_button_background</item>
+-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+-        <item name="android:paddingLeft">26dp</item>
+-        <item name="android:paddingRight">26dp</item>
++        <item name="android:textColor">@android:color/white</item>
++        <item name="android:textSize">14sp</item>
++        <item name="android:textAllCaps">false</item>
++        <item name="android:gravity">center_vertical</item>
++        <item name="android:background">@drawable/bramble_foot_button</item>
++        <item name="android:fontFamily">@font/open_sans_regular</item>
++        <item name="android:drawablePadding">8dp</item>
++        <item name="android:paddingLeft">14dp</item>
++        <item name="android:paddingRight">14dp</item>
+         <item name="android:stateListAnimator">@null</item>
+     </style>
+     <style name="NumPadKey" parent="Theme.SystemUI">
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java
+@@ -0,0 +1,47 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.keyguard;
++
++import android.content.Context;
++import android.view.View;
++
++import ca.itsraiden.bramble.CodeField;
++
++/** The box a PIN goes in, drawn the way the rest of BrambleOS is. It's only told how many numbers there are. */
++class BramblePinDots extends CodeField implements PinShapeInput {
++    BramblePinDots(Context context) {
++        super(context);
++    }
++
++    @Override
++    public void append() {
++        setCount(getCount() + 1);
++    }
++
++    @Override
++    public void delete() {
++        setCount(getCount() - 1);
++    }
++
++    @Override
++    public void setDrawColor(int color) {}
++
++    @Override
++    public void reset() {
++        setCount(0);
++    }
++
++    @Override
++    public void resetWithError() {
++        setCount(0);
++        setWrong(true);
++    }
++
++    @Override
++    public View getView() {
++        return this;
++    }
++}
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+@@ -36,8 +36,6 @@
+ import android.view.animation.Interpolator;
+ 
+ import androidx.constraintlayout.motion.widget.MotionLayout;
+-import androidx.constraintlayout.widget.ConstraintLayout;
+-import androidx.constraintlayout.widget.ConstraintSet;
+ 
+ import com.android.app.animation.Interpolators;
+ import com.android.settingslib.animation.DisappearAnimationUtils;
+@@ -58,9 +56,6 @@
+     private final DisappearAnimationUtils mDisappearAnimationUtils;
+     private final DisappearAnimationUtils mDisappearAnimationUtilsLocked;
+     @Nullable private MotionLayout mContainerMotionLayout;
+-    // TODO (b/293252410) - usage of mContainerConstraintLayout should be removed
+-    //  when the flag is enabled/removed
+-    @Nullable private ConstraintLayout mContainerConstraintLayout;
+     private int mDisappearYTranslation;
+     private View[][] mViews;
+     private int mYTrans;
+@@ -99,19 +94,9 @@
+     /** Use motion layout (new bouncer implementation) if LOCKSCREEN_ENABLE_LANDSCAPE flag is
+      *  enabled, instead of constraint layout (old bouncer implementation) */
+     public void setIsLockScreenLandscapeEnabled(boolean isLockScreenLandscapeEnabled) {
+-        mIsSmallLockScreenLandscapeEnabled = isLockScreenLandscapeEnabled;
+-        findContainerLayout();
++        // BrambleOS has one layout, made for a square screen.
+     }
+ 
+-    private void findContainerLayout() {
+-        if (mIsSmallLockScreenLandscapeEnabled) {
+-            mContainerMotionLayout = findViewById(R.id.pin_container);
+-        } else {
+-            mContainerConstraintLayout = findViewById(R.id.pin_container);
+-        }
+-    }
+-
+-
+     @Override
+     protected void onConfigurationChanged(Configuration newConfig) {
+         updateMargins();
+@@ -145,44 +130,7 @@
+     }
+ 
+     private void updateMargins() {
+-        // Re-apply everything to the keys...
+-        int bottomMargin = mContext.getResources().getDimensionPixelSize(
+-                R.dimen.num_pad_entry_row_margin_bottom);
+-        int rightMargin = mContext.getResources().getDimensionPixelSize(
+-                R.dimen.num_pad_key_margin_end);
+-        String ratio = mContext.getResources().getString(R.string.num_pad_key_ratio);
+-
+-        // mView contains all Views that make up the PIN pad; row0 = the entry test field, then
+-        // rows 1-4 contain the buttons. Iterate over all views that make up the buttons in the pad,
+-        // and re-set all the margins.
+-        for (int row = 1; row < 5; row++) {
+-            for (int column = 0; column < 3; column++) {
+-                View key = mViews[row][column];
+-
+-                ConstraintLayout.LayoutParams lp =
+-                        (ConstraintLayout.LayoutParams) key.getLayoutParams();
+-
+-                lp.dimensionRatio = ratio;
+-
+-                // Don't set any margins on the last row of buttons.
+-                if (row != 4) {
+-                    lp.bottomMargin = bottomMargin;
+-                }
+-
+-                // Don't set margins on the rightmost buttons.
+-                if (column != 2) {
+-                    lp.rightMargin = rightMargin;
+-                }
+-
+-                key.setLayoutParams(lp);
+-            }
+-        }
+-
+-        if (mIsSmallLockScreenLandscapeEnabled) {
+-            updateHalfFoldedConstraints();
+-        } else {
+-            updateHalfFoldedGuideline();
+-        }
++        // The keys share out whatever room there is.
+     }
+ 
+     private void updateHalfFoldedConstraints() {
+@@ -201,19 +149,6 @@
+         transitionToMotionLayoutState(expectedMotionLayoutState);
+     }
+ 
+-    // TODO (b/293252410) - this method can be removed when the flag is enabled/removed
+-    private void updateHalfFoldedGuideline() {
+-        // Update the guideline based on the device posture...
+-        float halfOpenPercentage =
+-                mContext.getResources().getFloat(R.dimen.half_opened_bouncer_height_ratio);
+-
+-        ConstraintSet cs = new ConstraintSet();
+-        cs.clone(mContainerConstraintLayout);
+-        cs.setGuidelinePercent(R.id.pin_pad_top_guideline,
+-                mLastDevicePosture == DEVICE_POSTURE_HALF_OPENED ? halfOpenPercentage : 0.0f);
+-        cs.applyTo(mContainerConstraintLayout);
+-    }
+-
+     private void transitionToMotionLayoutState(int state) {
+         if (mContainerMotionLayout.getCurrentState() != state) {
+             mContainerMotionLayout.transitionToState(state);
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordView.java
+@@ -88,8 +88,7 @@
+      * enabled
+      */
+     public void setIsLockScreenLandscapeEnabled() {
+-        mIsLockScreenLandscapeEnabled = true;
+-        findContainerLayout();
++        // BrambleOS has one layout, made for a square screen.
+     }
+ 
+     private void findContainerLayout() {
+@@ -154,6 +153,7 @@
+ 
+     @Override
+     protected void updateConstraints(boolean useSplitBouncer) {
++        if (mContainerMotionLayout == null) return;
+         mAlreadyUsingSplitBouncer = useSplitBouncer;
+         if (useSplitBouncer) {
+             mContainerMotionLayout.jumpToState(R.id.split_constraints);
+@@ -198,7 +198,6 @@
+     protected void setPasswordEntryEnabled(boolean enabled) {
+         int color = mPasswordEntry.getTextColors().getColorForState(
+                 enabled ? ENABLE_STATE_SET : DISABLE_STATE_SET, 0);
+-        mPasswordEntry.setBackgroundTintList(ColorStateList.valueOf(color));
+         mPasswordEntry.setCursorVisible(enabled);
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordViewController.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordViewController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordViewController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPasswordViewController.java
+@@ -59,6 +59,8 @@
+ 
+ import java.util.List;
+ 
++import ca.itsraiden.bramble.Codes;
++
+ public class KeyguardPasswordViewController
+         extends KeyguardAbsKeyInputViewController<KeyguardPasswordView> {
+ 
+@@ -250,6 +252,7 @@
+     @Override
+     protected void onViewDetached() {
+         super.onViewDetached();
++        Codes.forget(this);
+         mPasswordEntry.setOnEditorActionListener(null);
+         mPostureController.removeCallback(mPostureCallback);
+     }
+@@ -280,6 +283,13 @@
+     public void onResume(int reason) {
+         super.onResume(reason);
+         mPaused = false;
++        Codes.listen(this, event -> {
++            int c = event.getUnicodeChar();
++            if (c > 0 && (c & android.view.KeyCharacterMap.COMBINING_ACCENT) == 0) {
++                mPasswordEntry.append(new String(Character.toChars(c)));
++            }
++            return true;
++        });
+         if (reason != KeyguardSecurityView.SCREEN_ON || mShowImeAtScreenOn) {
+             showInput();
+         }
+@@ -301,6 +311,7 @@
+             return;
+         }
+         mPaused = true;
++        Codes.forget(this);
+ 
+         if (!mPasswordEntry.isVisibleToUser()) {
+             // Reset all states directly and then hide IME when the screen turned off.
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternView.java
+@@ -116,7 +116,7 @@
+      * enabled, instead of constraint layout (old bouncer implementation)
+      */
+     public void setIsLockScreenLandscapeEnabled(boolean isLockScreenLandscapeEnabled) {
+-        mIsSmallLockScreenLandscapeEnabled = isLockScreenLandscapeEnabled;
++        // BrambleOS has one layout, made for a square screen.
+         findContainerLayout();
+     }
+ 
+@@ -241,6 +241,13 @@
+                     getResources().getDimensionPixelSize(R.dimen.keyguard_pattern_stroke_width));
+         }
+ 
++        float dp = getResources().getDisplayMetrics().density;
++        mLockPatternView.setRings(15 * dp, 3 * dp);
++        mLockPatternView.setDotColors(0xFFFFFFFF, 0xFFFFFFFF);
++        mLockPatternView.setColors(0xFF0092CC, 0xFF0092CC, 0xFFD9261C);
++        mLockPatternView.setDotSizes(Math.round(10 * dp), Math.round(10 * dp));
++        mLockPatternView.setPathWidth(Math.round(4 * dp));
++
+         mEcaView = findViewById(R.id.keyguard_selector_fade_container);
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternViewController.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternViewController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternViewController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPatternViewController.java
+@@ -203,6 +203,7 @@
+                 }
+                 if (timeoutMs == 0) {
+                     mMessageAreaController.setMessage(R.string.kg_wrong_pattern);
++                ca.itsraiden.bramble.Codes.shake(mLockPatternView);
+                     mLockPatternView.postDelayed(mCancelPatternRunnable, PATTERN_CLEAR_TIMEOUT_MS);
+                 }
+             }
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+@@ -28,9 +28,6 @@
+ import static com.android.keyguard.KeyguardSecurityView.PROMPT_REASON_USER_REQUEST;
+ import static com.android.systemui.Flags.pinInputFieldStyledFocusState;
+ 
+-import android.animation.Animator;
+-import android.animation.AnimatorSet;
+-import android.animation.ValueAnimator;
+ import android.content.Context;
+ import android.graphics.Rect;
+ import android.util.AttributeSet;
+@@ -39,13 +36,12 @@
+ 
+ import androidx.annotation.CallSuper;
+ 
+-import com.android.app.animation.Interpolators;
+ import com.android.internal.widget.LockscreenCredential;
+ import com.android.systemui.Flags;
+ import com.android.systemui.res.R;
+ 
+-import java.util.ArrayList;
+-import java.util.List;
++import ca.itsraiden.bramble.Codes;
++
+ 
+ /**
+  * A Pin based Keyguard input view
+@@ -99,14 +95,10 @@
+             mDeleteButton.performClick();
+             return true;
+         }
+-        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+-            int number = keyCode - KeyEvent.KEYCODE_0;
+-            performNumberClick(number);
+-            return true;
+-        }
+-        if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
+-            int number = keyCode - KeyEvent.KEYCODE_NUMPAD_0;
+-            performNumberClick(number);
++        // On the phone's own keys the numbers are on letters, so W is 1. Nobody should need Alt for a PIN.
++        int number = Codes.digit(event);
++        if (number >= 0) {
++            if (event.getRepeatCount() == 0) performNumberClick(number);
+             return true;
+         }
+         // The keyboard has no number row, its digits come from the key map's number: column.
+@@ -214,6 +206,24 @@
+         mPasswordEntry.requestFocus();
+         super.onFinishInflate();
+         reloadColors();
++
++        View pad = findViewById(R.id.bramble_pad);
++        if (pad != null) pad.setOnClickListener(v -> showPad(!mPadShown));
++        showPad(false);
++    }
++
++    private boolean mPadShown;
++
++    /** The number pad is there for anyone who wants it, and for when the keys can't be used. */
++    private void showPad(boolean show) {
++        mPadShown = show;
++        View keys = findViewById(R.id.pin_container);
++        if (keys != null) keys.setVisibility(show ? View.VISIBLE : View.GONE);
++        for (int id : new int[] {R.id.bramble_above, R.id.bramble_below}) {
++            View space = findViewById(id);
++            if (space != null) space.setVisibility(show ? View.GONE : View.INVISIBLE);
++        }
++        mPasswordEntry.requestFocus();
+     }
+ 
+     NumPadKey[] getButtons() {
+@@ -242,43 +252,7 @@
+      * Begins an error animation for this view.
+      **/
+     public void startErrorAnimation() {
+-        AnimatorSet animatorSet = new AnimatorSet();
+-        List<Animator> animators = new ArrayList();
+-        List<View> buttons = new ArrayList<>();
+-        for (int i = 1; i <= 9; i++) {
+-            buttons.add(mButtons[i]);
+-        }
+-        buttons.add(mDeleteButton);
+-        buttons.add(mButtons[0]);
+-        buttons.add(mOkButton);
+-
+-        int delay = 0;
+-        for (int i = 0; i < buttons.size(); i++) {
+-            final View button = buttons.get(i);
+-            AnimatorSet animateWrapper = new AnimatorSet();
+-            animateWrapper.setStartDelay(delay);
+-
+-            ValueAnimator scaleDownAnimator =  ValueAnimator.ofFloat(1f, 0.8f);
+-            scaleDownAnimator.setInterpolator(Interpolators.STANDARD);
+-            scaleDownAnimator.addUpdateListener(valueAnimator -> {
+-                button.setScaleX((float) valueAnimator.getAnimatedValue());
+-                button.setScaleY((float) valueAnimator.getAnimatedValue());
+-            });
+-            scaleDownAnimator.setDuration(50);
+-
+-            ValueAnimator scaleUpAnimator =  ValueAnimator.ofFloat(0.8f, 1f);
+-            scaleUpAnimator.setInterpolator(Interpolators.STANDARD);
+-            scaleUpAnimator.addUpdateListener(valueAnimator -> {
+-                button.setScaleX((float) valueAnimator.getAnimatedValue());
+-                button.setScaleY((float) valueAnimator.getAnimatedValue());
+-            });
+-            scaleUpAnimator.setDuration(617);
+-
+-            animateWrapper.playSequentially(scaleDownAnimator, scaleUpAnimator);
+-            animators.add(animateWrapper);
+-            delay += 33;
+-        }
+-        animatorSet.playTogether(animators);
+-        animatorSet.start();
++        mPasswordEntry.showWrong();
++        Codes.shake(mPasswordEntry);
+     }
+ }
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputViewController.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputViewController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputViewController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputViewController.java
+@@ -43,6 +43,9 @@
+ import com.android.systemui.classifier.FalsingCollector;
+ import com.android.systemui.flags.FeatureFlags;
+ import com.android.systemui.res.R;
++
++import ca.itsraiden.bramble.Codes;
++
+ import com.android.systemui.user.domain.interactor.SelectedUserInteractor;
+ import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
+ 
+@@ -170,6 +173,8 @@
+             }
+             button.setBouncerHapticHelper(mBouncerHapticPlayer);
+         }
++        mPasswordEntry.setUsePinShapes(true);
++        mPasswordEntry.setIsPinHinting(false);
+         mPasswordEntry.setOnKeyListener(mOnKeyListener);
+         mPasswordEntry.setUserActivityListener(this::onUserInput);
+ 
+@@ -255,6 +260,7 @@
+     @Override
+     protected void onViewDetached() {
+         super.onViewDetached();
++        Codes.forget(this);
+ 
+         if (hideLastCharWithPhysicalInput()) {
+             mInputManager.unregisterInputDeviceListener(this);
+@@ -275,6 +281,14 @@
+         // it's guaranteed that the view has focus.
+         mPasswordEntry.clearFocus();
+         mPasswordEntry.requestFocus();
++        // Whatever was typed on the lock screen, while this one was on its way.
++        Codes.listen(this, event -> mView.onKeyDown(event.getKeyCode(), event));
++    }
++
++    @Override
++    public void onPause() {
++        Codes.forget(this);
++        super.onPause();
+     }
+ 
+     @Override
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java
+@@ -858,17 +858,8 @@
+     }
+ 
+     private void reloadBackgroundColor() {
+-        if (mTransparentModeEnabled) {
+-            setBackgroundColor(Color.TRANSPARENT);
+-        } else {
+-            if (Flags.bouncerUiRevamp2()) {
+-                setBackgroundColor(BouncerColors.surfaceColor(mContext, false));
+-            } else {
+-                setBackgroundColor(
+-                        getContext().getColor(
+-                                com.android.internal.R.color.materialColorSurfaceDim));
+-            }
+-        }
++        // The lock screen's picture is behind this, so it only has to be darker.
++        setBackgroundColor(0xA6000000);
+         invalidate();
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityViewFlipperController.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityViewFlipperController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityViewFlipperController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityViewFlipperController.java
+@@ -71,7 +71,9 @@
+         mKeyguardSecurityViewControllerFactory = keyguardSecurityViewControllerFactory;
+         mLayoutInflater = layoutInflater;
+         mEmergencyButtonControllerFactory = emergencyButtonControllerFactory;
+-        mAsyncLayoutInflater = asyncLayoutInflater;
++        // Laid out at the same size as the rest of BrambleOS, and always light on dark: there's a picture behind it.
++        mAsyncLayoutInflater = new AsyncLayoutInflater(
++                ca.itsraiden.bramble.Codes.room(view.getContext(), R.style.Theme_SystemUI));
+         mFeatureFlags = featureFlags;
+     }
+ 
+@@ -130,8 +132,7 @@
+      */
+     private void asynchronouslyInflateView(SecurityMode securityMode,
+             KeyguardSecurityCallback keyguardSecurityCallback) {
+-        int layoutId = mFeatureFlags.isEnabled(LOCKSCREEN_ENABLE_LANDSCAPE)
+-                ? getLayoutIdFor(securityMode) : getLegacyLayoutIdFor(securityMode);
++        int layoutId = getLegacyLayoutIdFor(securityMode);
+         if (layoutId != 0) {
+             if (DEBUG) {
+                 Log.v(TAG, "inflating on bg thread id = " + layoutId + " .");
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadButton.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadButton.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadButton.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadButton.java
+@@ -75,6 +75,11 @@
+                 || mOrientation == Configuration.ORIENTATION_LANDSCAPE;
+         int height = shortenHeight ? (int) (width * .66f) : width;
+ 
++        // Where the layout says how tall it is, that's how tall it is.
++        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
++            height = MeasureSpec.getSize(heightMeasureSpec);
++        }
++
+         setMeasuredDimension(getMeasuredWidth(), height);
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/NumPadKey.java
+@@ -209,6 +209,11 @@
+                 || mOrientation == Configuration.ORIENTATION_LANDSCAPE;
+         int height = shortenHeight ? (int) (width * .66f) : width;
+ 
++        // Where the layout says how tall it is, that's how tall it is.
++        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
++            height = MeasureSpec.getSize(heightMeasureSpec);
++        }
++
+         setMeasuredDimension(getMeasuredWidth(), height);
+     }
+ 
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
+@@ -32,7 +32,6 @@
+ import android.os.SystemClock;
+ import android.util.AttributeSet;
+ import android.view.Gravity;
+-import android.view.LayoutInflater;
+ import android.view.animation.AnimationUtils;
+ import android.view.animation.Interpolator;
+ 
+@@ -148,13 +147,12 @@
+ 
+     @Override
+     protected PinShapeInput inflatePinShapeInput(boolean isPinHinting) {
+-        if (isPinHinting) {
+-            return (PinShapeInput) LayoutInflater.from(mContext).inflate(
+-                    R.layout.keyguard_pin_shape_hinting_view, null);
+-        } else {
+-            return (PinShapeInput) LayoutInflater.from(mContext).inflate(
+-                    R.layout.keyguard_pin_shape_non_hinting_view, null);
+-        }
++        return new BramblePinDots(mContext);
++    }
++
++    /** Turns the box red until something is typed. */
++    void showWrong() {
++        if (mPinShapeInput != null) mPinShapeInput.resetWithError();
+     }
+ 
+     @Override
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bramble/BrambleLock.java
+@@ -0,0 +1,138 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.bramble;
++
++import android.content.Context;
++import android.util.Log;
++import android.view.View;
++import android.view.ViewGroup.LayoutParams;
++
++import com.android.systemui.CoreStartable;
++import com.android.systemui.dagger.SysUISingleton;
++import com.android.systemui.keyguard.WakefulnessLifecycle;
++import com.android.systemui.plugins.statusbar.StatusBarStateController;
++import com.android.systemui.res.R;
++import com.android.systemui.scene.shared.flag.SceneContainerFlag;
++import com.android.systemui.shade.NotificationShadeWindowView;
++import com.android.systemui.statusbar.NotificationShadeWindowController;
++import com.android.systemui.statusbar.StatusBarState;
++import com.android.systemui.statusbar.policy.KeyguardStateController;
++
++import ca.itsraiden.bramble.LockHost;
++
++import javax.inject.Inject;
++
++/**
++ * BrambleOS's lock screen, as a part of Android's own. It's a view in the same window, over the clock and notifications
++ * that come with Android and under the PIN screen. Android still decides when the phone is locked, and what unlocks it.
++ */
++@SysUISingleton
++public class BrambleLock implements CoreStartable, StatusBarStateController.StateListener,
++        KeyguardStateController.Callback, WakefulnessLifecycle.Observer {
++    private static final String TAG = "BrambleLock";
++    private static LockHost sHost;
++
++    private final Context mContext;
++    private final NotificationShadeWindowView mWindow;
++    private final NotificationShadeWindowController mWindowController;
++    private final StatusBarStateController mState;
++    private final KeyguardStateController mKeyguard;
++    private final WakefulnessLifecycle mWakefulness;
++
++    @Inject
++    public BrambleLock(Context context, NotificationShadeWindowView window,
++            NotificationShadeWindowController windowController, StatusBarStateController state,
++            KeyguardStateController keyguard, WakefulnessLifecycle wakefulness) {
++        mContext = context;
++        mWindow = window;
++        mWindowController = windowController;
++        mState = state;
++        mKeyguard = keyguard;
++        mWakefulness = wakefulness;
++    }
++
++    /** Whether a touch is for this lock screen, and not for Android's shade to take. */
++    public static boolean isTaking() {
++        return sHost != null && sHost.getTaking();
++    }
++
++    @Override
++    public void start() {
++        if (SceneContainerFlag.isEnabled()) {
++            return;
++        }
++        try {
++            LockHost host = new LockHost(mContext, value -> {
++                mWindowController.setBrambleBrightness(value);
++                return kotlin.Unit.INSTANCE;
++            });
++            View pin = mWindow.findViewById(R.id.keyguard_bouncer_container);
++            mWindow.addView(host.getView(), mWindow.indexOfChild(pin),
++                    new android.widget.FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
++                            LayoutParams.MATCH_PARENT));
++            sHost = host;
++        } catch (RuntimeException e) {
++            // Android's own is underneath, so the phone can still be unlocked.
++            Log.e(TAG, "Couldn't start", e);
++            return;
++        }
++        mState.addCallback(this);
++        mKeyguard.addCallback(this);
++        mWakefulness.addObserver(this);
++        follow();
++    }
++
++    private void follow() {
++        boolean locked = mState.getState() != StatusBarState.SHADE && mKeyguard.isShowing();
++        boolean leaving = mKeyguard.isKeyguardGoingAway() || mKeyguard.isKeyguardFadingAway();
++        sHost.follow(locked, leaving, mKeyguard.isPrimaryBouncerShowing(), mState.isPulsing());
++        // So a screen reader doesn't read out what's covered.
++        int read = locked ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
++                : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
++        for (int id : new int[] {R.id.keyguard_root_view, R.id.shared_notification_container,
++                R.id.notification_panel}) {
++            View v = mWindow.findViewById(id);
++            if (v != null && v.getImportantForAccessibility() != read) {
++                v.setImportantForAccessibility(read);
++            }
++        }
++    }
++
++    @Override
++    public void onStateChanged(int newState) {
++        follow();
++    }
++
++    @Override
++    public void onPulsingChanged(boolean pulsing) {
++        follow();
++    }
++
++    @Override
++    public void onKeyguardShowingChanged() {
++        follow();
++    }
++
++    @Override
++    public void onKeyguardGoingAwayChanged() {
++        follow();
++    }
++
++    @Override
++    public void onKeyguardFadingAwayChanged() {
++        follow();
++    }
++
++    @Override
++    public void onPrimaryBouncerShowingChanged() {
++        follow();
++    }
++
++    @Override
++    public void onFinishedGoingToSleep() {
++        sHost.screenOff();
++    }
++}
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt
+@@ -25,6 +25,7 @@
+ import com.android.systemui.biometrics.BiometricNotificationService
+ import com.android.systemui.bouncer.domain.startable.BouncerStartable
+ import com.android.systemui.bramble.BrambleEdge
++import com.android.systemui.bramble.BrambleLock
+ import com.android.systemui.clipboardoverlay.ClipboardListener
+ import com.android.systemui.complication.ComplicationTypesUpdater
+ import com.android.systemui.complication.DreamClockTimeComplication
+@@ -82,6 +83,12 @@
+     @ClassKey(BrambleEdge::class)
+     abstract fun bindBrambleEdge(edge: BrambleEdge): CoreStartable
+ 
++    /** BrambleOS's lock screen. */
++    @Binds
++    @IntoMap
++    @ClassKey(BrambleLock::class)
++    abstract fun bindBrambleLock(lock: BrambleLock): CoreStartable
++
+     /** Inject into BiometricNotificationService */
+     @Binds
+     @IntoMap
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardKeyEventInteractor.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardKeyEventInteractor.kt
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardKeyEventInteractor.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardKeyEventInteractor.kt
+@@ -32,6 +32,7 @@
+ import com.android.systemui.shade.ShadeDisplayAware
+ import com.android.systemui.statusbar.StatusBarState
+ import com.android.systemui.statusbar.phone.StatusBarKeyguardViewManager
++import ca.itsraiden.bramble.Codes
+ import javax.inject.Inject
+ 
+ /** Handles key events arriving when the keyguard is showing or device is dozing. */
+@@ -50,7 +51,33 @@
+     private val keyguardMediaKeyInteractor: KeyguardMediaKeyInteractor,
+ ) {
+ 
++    /**
++     * BrambleOS: starting to type brings up the PIN screen, and what was typed before it was ready goes in as soon as
++     * it is.
++     */
++    private fun typed(event: KeyEvent): Boolean {
++        if (
++            SceneContainerFlag.isEnabled ||
++                !Codes.wants(event) ||
++                statusBarStateController.state != StatusBarState.KEYGUARD ||
++                !isDeviceAwake() ||
++                !statusBarKeyguardViewManager.isSecure
++        ) {
++            return false
++        }
++        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
++            val showing = statusBarKeyguardViewManager.isBouncerShowing
++            Codes.hold(event, showing)
++            if (!showing) {
++                statusBarKeyguardViewManager.showPrimaryBouncer(true, "BrambleOS typing")
++            }
++        }
++        return true
++    }
++
+     fun dispatchKeyEvent(event: KeyEvent): Boolean {
++        if (typed(event)) return true
++
+         if (statusBarStateController.isDozing) {
+             when (event.keyCode) {
+                 KeyEvent.KEYCODE_VOLUME_DOWN,
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowControllerImpl.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowControllerImpl.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowControllerImpl.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowControllerImpl.java
+@@ -132,6 +132,7 @@
+     private LayoutParams mLp;
+     private boolean mHasTopUi;
+     private float mScreenBrightnessDoze;
++    private float mBrambleBrightness = LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+     private final NotificationShadeWindowState mCurrentState = new NotificationShadeWindowState();
+     private OtherwisedCollapsedListener mListener;
+     private ForcePluginOpenListener mForcePluginOpenListener;
+@@ -728,10 +729,17 @@
+         if (state.forceDozeBrightness) {
+             mLpChanged.screenBrightness = mScreenBrightnessDoze;
+         } else {
+-            mLpChanged.screenBrightness = LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
++            mLpChanged.screenBrightness = mBrambleBrightness;
+         }
+     }
+ 
++    @Override
++    public void setBrambleBrightness(float value) {
++        if (mBrambleBrightness == value) return;
++        mBrambleBrightness = value;
++        apply(mCurrentState);
++    }
++
+     private void applyHasTopUi(NotificationShadeWindowState state) {
+         boolean shouldHaveTopUi = isExpanded(state) || state.isSwitchingUsers;
+         if (mHasTopUi != shouldHaveTopUi) {
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
+@@ -608,6 +608,11 @@
+                     }
+                 }
+ 
++                // BrambleOS's lock screen has gestures of its own, and no shade to pull down.
++                if (com.android.systemui.bramble.BrambleLock.isTaking()) {
++                    return false;
++                }
++
+                 boolean bouncerShowing = mPrimaryBouncerInteractor.isBouncerShowing()
+                             || mAlternateBouncerInteractor.isVisibleState();
+                 if (mPanelExpansionInteractor.isFullyExpanded()
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeWindowController.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeWindowController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeWindowController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShadeWindowController.java
+@@ -150,6 +150,9 @@
+      */
+     default void setForceDozeBrightness(boolean forceDozeBrightness) {}
+ 
++    /** BrambleOS's bedside clock dims the screen while it's up. Below 0 leaves it as it is. */
++    default void setBrambleBrightness(float value) {}
++
+     /** Sets the state of whether sysui is dozing or not. */
+     default void setDozing(boolean dozing) {}
+ 

@@ -139,7 +139,7 @@ class QuickPanel(ctx: Context, ownBar: Boolean = false) : FrameLayout(ctx) {
         Tile({ R.drawable.i_pin }, "Location", { loc.isLocationEnabled }, { onOff(loc.isLocationEnabled) }, page(Settings.ACTION_LOCATION_SOURCE_SETTINGS), guarded(Settings.ACTION_LOCATION_SOURCE_SETTINGS) { Powers.location(loc, !loc.isLocationEnabled) }),
         Tile({ R.drawable.i_hotspot }, "Mobile hotspot", { Powers.hotspot(wm) }, { onOff(Powers.hotspot(wm)) }, { start(tether) }, guarded(tether) { Powers.flipHotspot(context, !Powers.hotspot(wm)) }),
         // It opens over the lock screen too, so it needs no unlock.
-        Tile({ R.drawable.i_snooze }, "Bedside clock", { false }, { "" }) { close(); runCatching { context.startActivity(Intent("ca.itsraiden.bramble.BEDSIDE").setPackage(Powers.ME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+        Tile({ R.drawable.i_snooze }, "Bedside clock", { false }, { "" }) { close(); LockView.showing?.takeIf { it.isShown }?.bedtime() ?: runCatching { context.startActivity(Intent("ca.itsraiden.bramble.BEDSIDE").setPackage(Powers.ME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
     )
 
     init {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On the PIN screen: shows the numbers, for anyone who would rather tap them. -->
+    <string name="bramble_number_pad">Number pad</string>
+</resources>

@@ -127,7 +127,7 @@ class BrambleTest {
 a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (a.search.findFocus() as android.widget.EditText).setText("s"); shot("r5_search"); a.search.close(); idle()
         a.quick.open(); shot("r2_quick"); a.quick.close(); idle(); a.pager.go(0); shot("r3_hub")
         val c = ContextThemeWrapper(app, R.style.Launcher).apply { applyOverrideConfiguration(app.roomier()) }
-        val v = LockView(c); v.paper(picture()); a.setContentView(v); shot("r4_lock")
+        val v = LockView(c, Look(c)); v.paper(picture()); a.setContentView(v); shot("r4_lock")
     }
 
     /** Typing a reply carries on when a message is sent or a new one lands. */
@@ -220,7 +220,7 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
     }
     /** Down over the lock screen, as on a Classic. Up puts it away, and the top edge is left to quick settings. */
     @Test @Config(sdk = [34], qualifiers = "w358dp-h360dp-xhdpi") fun bedsideClock() {
-        val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); v.paper(picture()); a.setContentView(v); idle(50); var t = SystemClock.uptimeMillis()
+        val v = ContextThemeWrapper(app, R.style.Launcher).let { LockView(it, Look(it)) }; v.paper(picture()); a.setContentView(v); idle(50); var t = SystemClock.uptimeMillis()
         fun drag(y0: Float, y1: Float) { for (i in 0..11) { val y = y0 + (y1 - y0) * minOf(i, 10) / 10; val e = MotionEvent.obtain(t, t + i * 20, if (i == 0) 0 else if (i == 11) 1 else 2, 300f, y, 0); v.dispatchTouchEvent(e); e.recycle() }; t += 1000; shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400)) }
         val b = find(v, "Bedside")!! as Bedside; drag(10f, 500f); assertFalse(b.isOpen); drag(200f, 260f); assertFalse(b.isOpen)
         drag(150f, 600f); assertTrue(b.isOpen); assertEquals(0f, b.translationY); snap(v, "n1_bedside"); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(8)); snap(v, "n2_calm")
@@ -235,7 +235,7 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         assertTrue(Night.due(app, night)); assertTrue(Night.due(app, night + 5 * 3600_000L)); assertFalse(Night.due(app, at(14))); assertFalse(Night.due(app, night - 24 * 3600_000L)); plug(0); assertFalse(Night.due(app, night)); plug(1)
         Night.quiet(app, true); assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.currentInterruptionFilter); Night.quiet(app, false); assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, nm.currentInterruptionFilter)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE); Night.quiet(app, true); Night.quiet(app, false); assertEquals(NotificationManager.INTERRUPTION_FILTER_NONE, nm.currentInterruptionFilter); nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); a.setContentView(v); idle(50); assertSame(v, LockView.showing); val b = find(v, "Bedside")!! as Bedside
+        val v = ContextThemeWrapper(app, R.style.Launcher).let { LockView(it, Look(it)) }; a.setContentView(v); idle(50); assertSame(v, LockView.showing); val b = find(v, "Bedside")!! as Bedside
         Robolectric.buildActivity(BedsideActivity::class.java).create(); idle(50); assertTrue(b.isOpen); assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.currentInterruptionFilter)
         b.shut(true); assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, nm.currentInterruptionFilter)
         // Whatever the time is where this runs, it comes exactly when it should.
@@ -360,10 +360,22 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
             } }, fl(MATCH, MATCH)); a.setContentView(f); shot(if (moved) "code_pp1" else "code_pp0") }
         page("code_pat0", "Draw your pattern", "", false, false, dots(emptyList(), false)); page("code_pat1", "Draw your pattern", "", false, false, dots(listOf(0, 1, 4, 7, 8), false)); page("code_pat2", "Draw your pattern", "Wrong pattern. Try again.", true, false, dots(listOf(0, 1, 4, 5), true))
     }
+    /** Inside SystemUI: there when the phone is locked, only a picture behind the PIN, and gone without a trace once it's open. */
+    @Test @Config(sdk = [34], qualifiers = "w524dp-h524dp-220dpi") fun lockSheet() {
+        var glow = 0f; val h = LockHost(app) { glow = it }; val f = android.widget.FrameLayout(a); val under = View(a); f.addView(under, fl(MATCH, MATCH)); f.addView(h.view, fl(MATCH, MATCH)); a.setContentView(f); fill(); idle()
+        assertEquals(View.GONE, h.view.visibility); assertFalse(h.taking)
+        h.follow(true, false, false, false); idle(); assertTrue(h.taking); assertNotNull(find(h.view, "Messages")); h.view.paper(picture()); shot("sheet_lock")
+        h.follow(true, false, true, false); idle(); assertFalse(h.taking); assertTrue(h.view.isShown); shot("sheet_pin")
+        h.follow(true, false, false, false); idle(); assertTrue(h.taking)
+        h.view.bedtime(); idle(); assertEquals(.01f, glow); h.follow(true, false, true, false); idle(); assertEquals(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE, glow)
+        h.follow(true, false, false, true); assertFalse(h.taking); h.follow(true, false, false, false); assertTrue(h.taking)
+        h.follow(true, true, false, false); assertFalse(h.taking); idle(); assertEquals(View.GONE, h.view.visibility)
+        h.follow(true, false, false, false); assertTrue(h.taking); assertEquals(1f, h.view.alpha); h.follow(false, false, false, false); assertEquals(View.GONE, h.view.visibility); h.screenOff()
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }
-        val v = LockView(ContextThemeWrapper(app, R.style.Launcher)); v.paper(picture()); a.setContentView(v); shot("${n}_lock")
+        val v = ContextThemeWrapper(app, R.style.Launcher).let { LockView(it, Look(it)) }; v.paper(picture()); a.setContentView(v); shot("${n}_lock")
         assertNull(find(v, "Steam")); find(v, "Messages")!!.performClick(); idle(); shot("${n}_preview")
         post("Music", 13, 0, true) { setContentTitle("Night Drive"); setContentText("The Band"); setStyle(Notification.MediaStyle().setMediaSession(ms.sessionToken)) }; find(v, "Messages")!!.performClick(); shot("${n}_music")
         shadowOf(app.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true); android.provider.Settings.Secure.putInt(app.contentResolver, "lock_screen_allow_private_notifications", 0)

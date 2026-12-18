@@ -33,7 +33,7 @@ class SwitcherService : Service() {
             when (code) {
                 TOGGLE -> ui.post { if (!locked()) LauncherActivity.toggleFrames(this@SwitcherService) }
                 SHOWN -> ui.post { if (!locked()) LauncherActivity.showFrames(this@SwitcherService) }
-                STATE -> { val f = data.readLong(); if (data.readInt() == Display.DEFAULT_DISPLAY) ui.post { screen = f; edges?.lock?.state(f) } }
+                STATE -> { val f = data.readLong(); if (data.readInt() == Display.DEFAULT_DISPLAY) ui.post { screen = f; edges?.state(f) } }
                 UNBIND -> {
                     // It waits for an answer before it will connect again.
                     val done = data.readStrongBinder()
@@ -55,7 +55,7 @@ class SwitcherService : Service() {
     override fun onUnbind(i: Intent): Boolean { stopEdges(); return true }
     override fun onDestroy() { stopEdges(); super.onDestroy() }
 
-    private fun startEdges() { if (edges == null && Powers.switcher(this)) edges = Edges(this).also { it.start(); it.lock.state(screen) } }
+    private fun startEdges() { if (edges == null && Powers.switcher(this)) edges = Edges(this).also { it.start(); it.state(screen) } }
     private fun stopEdges() { edges?.stop(); edges = null }
 
     companion object {
@@ -79,6 +79,7 @@ class Edges(private val svc: Service) {
     /** SystemUI has its own of these from BrambleOS 1.2 on. Anywhere else, Bramble brings them. */
     private val topBuiltIn by lazy { Powers.inSystemUi(svc, "top") }
     private val hubBuiltIn by lazy { Powers.inSystemUi(svc, "hub") }
+    private val lockBuiltIn by lazy { Powers.inSystemUi(svc, "lock") }
     private val volumeBuiltIn by lazy { Powers.inSystemUi(svc, "volume") }
     private val pulls by lazy { Pulls(ctx, object : Pulls.On {
         override fun name(pkg: String) = look.name(pkg)
@@ -90,12 +91,14 @@ class Edges(private val svc: Service) {
 
     private val unlockedOnce get() = svc.getSystemService(UserManager::class.java).isUserUnlocked
     private val store = { shade() }
-    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { pulls.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { if (!volumeBuiltIn) volume.view?.close(); lock.screenOff() } } }
+    private val closer = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { pulls.close(); peek?.close(); if (i.action == Intent.ACTION_SCREEN_OFF) { if (!volumeBuiltIn) volume.view?.close(); if (!lockBuiltIn) lock.screenOff() } } }
     /** Follows the phone being locked. Sits below quick settings, which open on top of it. */
     val lock: Lock by lazy { Lock(ctx, { wm.addView(it, params(false).apply { title = "BrambleLock"; format = PixelFormat.OPAQUE; Powers.lockTimeout(this) }) }, { wm.removeViewImmediate(it) }, { v, a ->
         val p = v.layoutParams as WindowManager.LayoutParams; val through = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         p.alpha = a; p.flags = if (a < 1f) p.flags or through else p.flags and through.inv(); wm.updateViewLayout(v, p)
     }) }
+
+    fun state(f: Long) { if (!lockBuiltIn) lock.state(f) }
 
     private val volume: Volume by lazy { Volume(ctx, { v ->
         wm.addView(v, params(false).apply {
@@ -110,7 +113,7 @@ class Edges(private val svc: Service) {
     fun start() {
         Ui.init(ctx); Unlock.other = UnlockActivity::ask; shade()
         svc.registerReceiver(closer, IntentFilter().apply { addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); addAction(Intent.ACTION_SCREEN_OFF) }, Context.RECEIVER_EXPORTED)
-        if (!topBuiltIn || !hubBuiltIn) watch = Powers.watch { edge.touch(it) }; lock.start(); if (!volumeBuiltIn) volume.start()
+        if (!topBuiltIn || !hubBuiltIn) watch = Powers.watch { edge.touch(it) }; if (!lockBuiltIn) lock.start(); if (!volumeBuiltIn) volume.start()
         if (svc.getSystemService(UserManager::class.java).isUserUnlocked) ready() else svc.registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED)
     }
     private fun ready() {
@@ -120,7 +123,7 @@ class Edges(private val svc: Service) {
         ui.postDelayed({ isReady = true; shade(); if (!volumeBuiltIn) volume.start() }, 4000)
     }
     fun stop() {
-        if (!volumeBuiltIn) volume.stop(); Powers.volumeHeld(svc, null); lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
+        if (!volumeBuiltIn) volume.stop(); Powers.volumeHeld(svc, null); if (!lockBuiltIn) lock.stop(); watch?.stop(); watch = null; NotifStore.unlisten(store); NotifStore.arrived = {}; ui.removeCallbacksAndMessages(null); SystemFeed.stop()
         runCatching { svc.unregisterReceiver(closer) }; runCatching { svc.unregisterReceiver(unlocked) }; runCatching { svc.contentResolver.unregisterContentObserver(music) }; if (!hubBuiltIn) Powers.blockShade(svc, false); blocked = false
         pulls.drop(); dropBanner(); peek?.let { runCatching { wm.removeViewImmediate(it) } }; peek = null
     }

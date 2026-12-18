@@ -28,3 +28,7 @@ Rules that hold everywhere:
 - Every screen has a light and a dark version. `Ui.follow` in our own screens, `values-night` in the apps.
 - Open Sans, and nothing lighter than regular below 18.
 - A press is solid blue, not a ripple.
+
+## Lock screen and codes
+
+The lock screen's picture stays behind the PIN, pattern and password screens, 65% black over it. The title is Open Sans Light 23, the line under it 14 in `#D0D0D0`. The box is 220 by 44 with corners of 2: a thin white edge when empty, 2dp blue once there's something in it, red when it was wrong, and it shakes. Pattern dots are 10 across, white, with a ring of 15 and a 4dp line in blue, or red when wrong. Emergency call is bottom left and Number pad bottom right, 44 tall, with 18dp symbols.
