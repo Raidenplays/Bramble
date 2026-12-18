@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every privileged permission the RCS client asks for. Android won't start if one is missing here. -->
+<permissions>
+    <privapp-permissions package="io.github.raidenplays.openrcs">
+        <!-- Read the SIM's IMSI/IMEI for the config request. -->
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <!-- Run the UMTS-AKA challenge on the SIM (getIccAuthentication) for GBA. -->
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
+    </privapp-permissions>
+</permissions>

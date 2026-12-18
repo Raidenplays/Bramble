@@ -98,6 +98,28 @@ prebuilt_etc {
     product_specific: true,
 }
 
+// Open-source RCS client (github.com/Raidenplays/open-rcs). Platform-signed and privileged
+// so it can read the SIM identifiers and run SIM authentication (GBA) via getIccAuthentication.
+android_app_import {
+    name: "BrambleRcs",
+    apk: "Rcs.apk",
+    certificate: "platform",
+    privileged: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["privapp-io.github.raidenplays.openrcs.xml"],
+}
+
+prebuilt_etc {
+    name: "privapp-io.github.raidenplays.openrcs.xml",
+    src: "privapp-io.github.raidenplays.openrcs.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
 // BrambleOS's wallpapers, in place of LineageOS's set.
 android_app {
     name: "BrambleWallpapers",

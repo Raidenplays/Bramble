@@ -3,6 +3,7 @@ PRODUCT_PACKAGES += BrambleWallpapers
 PRODUCT_PACKAGES += BrambleLook BrambleLookSystemUI
 PRODUCT_PACKAGES += BrambleWorld
 PRODUCT_PACKAGES += BrambleMessenger
+PRODUCT_PACKAGES += BrambleRcs
 PRODUCT_PACKAGES += BrambleMicroG BrambleMicroGCompanion
 PRODUCT_PACKAGES += bramble-keep-recovery
 $(call inherit-product, vendor/bramble/icons/icons.mk)
