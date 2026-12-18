@@ -81,6 +81,21 @@ inputs() {
     cp "$HERE/vendor/unihertz/Android.bp" "$HERE/vendor/unihertz/titan_pocket-vendor.mk" "$PROP/../"
 }
 
+# Puts Magisk into a copy of the phone's boot image, with Magisk's own script. Nothing but the start-up files in it may change.
+rooted_boot() {
+    local z="$1" plain="$2" to="$3" w; w="$(mktemp -d)"; mkdir "$w/a" "$w/b" "$w/m"
+    unzip -q -j "$z" assets/boot_patch.sh assets/util_functions.sh assets/stub.apk lib/arm64-v8a/libmagisk.so lib/arm64-v8a/libmagiskinit.so lib/arm64-v8a/libinit-ld.so -d "$w/m"
+    unzip -p "$z" lib/x86_64/libmagiskboot.so > "$w/magiskboot"; chmod +x "$w/magiskboot"; cp "$w/magiskboot" "$w/m/"
+    (cd "$w/m"; mv libmagisk.so magisk; mv libmagiskinit.so magiskinit; mv libinit-ld.so init-ld; cp "$plain" in.img
+     KEEPVERITY=true KEEPFORCEENCRYPT=true bash ./boot_patch.sh in.img) > "$w/log" 2>&1 || { cat "$w/log" >&2; return 1; }
+    (cd "$w/a"; "$w/magiskboot" unpack "$plain" >/dev/null 2>&1); (cd "$w/b"; "$w/magiskboot" unpack "$w/m/new-boot.img" >/dev/null 2>&1)
+    local r=0 n; (cd "$w/b"; "$w/magiskboot" cpio ramdisk.cpio test >/dev/null 2>&1) || r=$?
+    [ "$r" = 1 ] || { echo 'Magisk did not end up in the boot image' >&2; return 1; }
+    for n in kernel dtb; do cmp "$w/a/$n" "$w/b/$n" || return 1; done
+    [ "$(stat -c %s "$plain")" = "$(stat -c %s "$w/m/new-boot.img")" ] || { echo 'The boot image with Magisk is a different size' >&2; return 1; }
+    cp "$w/m/new-boot.img" "$to"; rm -r "$w"
+}
+
 patched=(frameworks/base frameworks/av frameworks/minikin external/unicode system/sepolicy packages/inputmethods/LatinIME packages/apps/FMRadio packages/modules/Bluetooth lineage-sdk packages/apps/Aperture packages/apps/Settings packages/apps/Dialer packages/apps/Contacts packages/apps/Messaging packages/apps/Etar packages/apps/DeskClock packages/apps/ExactCalculator packages/apps/DocumentsUI packages/apps/Glimpse packages/apps/Recorder packages/apps/Twelve packages/apps/Jelly packages/apps/AudioFX packages/apps/Camelot packages/apps/Updater packages/apps/Seedvault packages/apps/SetupWizard external/setupdesign external/setupcompat vendor/lineage device/unihertz/titan_pocket)
 patch() {
     say 'Patches'
@@ -107,6 +122,8 @@ patch() {
     fetch "$ENGINE_URL" "$ENGINE_SHA" "$IN/engine-$ENGINE_VERSION.aar"; bash "$HERE/messenger.sh" "$IN/engine-$ENGINE_VERSION.aar" vendor/bramble/Messenger.apk
     fetch "$MICROG_REPO/com.google.android.gms-$MICROG_VERSION.apk" "$MICROG_SHA" "$IN/microg-$MICROG_VERSION.apk"; cp "$IN/microg-$MICROG_VERSION.apk" vendor/bramble/microg/MicroG.apk
     fetch "$MICROG_REPO/com.android.vending-$COMPANION_VERSION.apk" "$COMPANION_SHA" "$IN/companion-$COMPANION_VERSION.apk"; cp "$IN/companion-$COMPANION_VERSION.apk" vendor/bramble/microg/MicroGCompanion.apk
+    fetch "$MAGISK_URL" "$MAGISK_SHA" "$IN/magisk-$MAGISK_VERSION.apk"; cp "$IN/magisk-$MAGISK_VERSION.apk" vendor/bramble/root/Magisk.apk
+    cp "$IN/boot.img" vendor/bramble/root/boot.img; rooted_boot "$IN/magisk-$MAGISK_VERSION.apk" "$IN/boot.img" vendor/bramble/root/boot-root.img
     cp -p "$HERE/../files/etc/permissions/privapp-ca.itsraiden.bramble.xml" "$HERE/../files/etc/sysconfig/ca.itsraiden.bramble.xml" vendor/bramble/
     if [ ! -f "$WORK/boot/bootanimation.zip" ] || [ "$HERE/bootanimation/make.py" -nt "$WORK/boot/bootanimation.zip" ]; then python3 "$HERE/bootanimation/make.py" "$WORK/boot"; rm -f "$WORK"/boot/f*.png; fi
     cp -p "$WORK/boot/bootanimation.zip" vendor/bramble/
@@ -177,8 +194,8 @@ pack() {
     policy_knows_our_keys system/etc/selinux/plat_mac_permissions.xml || return 1
     # What the phone puts back has to be exactly what the update writes.
     local r=vendor/bramble/recovery/recovery.img; cmp "$SRC/$r" system/system_ext/etc/bramble-recovery.img
-    rm -f "$DEST/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$DEST/recovery.img"; (sha256sum system.img product.img; cd "$DEST"; sha256sum recovery.img) > "$DEST/SHA256SUMS"
-    zip -q -j "$DEST/BrambleOS-$v-titan_pocket.zip" system.img product.img "$DEST/recovery.img" "$DEST/SHA256SUMS" "$WORK/manifest.xml"
+    rm -f "$DEST/BrambleOS-$v-titan_pocket.zip"; cp "$SRC/$r" "$DEST/recovery.img"; cp "$IN/boot.img" "$DEST/boot.img"; (sha256sum system.img product.img; cd "$DEST"; sha256sum recovery.img boot.img) > "$DEST/SHA256SUMS"
+    zip -q -j "$DEST/BrambleOS-$v-titan_pocket.zip" system.img product.img "$DEST/recovery.img" "$DEST/boot.img" "$DEST/SHA256SUMS" "$WORK/manifest.xml"
     say 'Making the update'
     prop() { sed -n "s/^$1=//p" system/build.prop | head -n 1; }
     python3 "$HERE/ota.py" --system system.img --product product.img --recovery "$DEST/recovery.img" --updater "$WORK/updater" --key "$KEYS/releasekey" --version "$v" \

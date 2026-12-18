@@ -1,0 +1,4 @@
+persist.bramble.root u:object_r:bramble_root_prop:s0 exact bool
+sys.bramble.root u:object_r:bramble_root_prop:s0 exact string
+sys.bramble.root.want u:object_r:bramble_root_prop:s0 exact string
+sys.bramble.root.bad u:object_r:bramble_root_prop:s0 exact bool

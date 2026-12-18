@@ -1,0 +1,330 @@
+Subject: Settings: root access, on or off, in Developer options
+
+Part of BrambleOS 1.2. The work is done by vendor/bramble/root.
+---
+diff --git a/packages/apps/Settings/res/values/bramble_root.xml b/packages/apps/Settings/res/values/bramble_root.xml
+--- /dev/null
++++ b/packages/apps/Settings/res/values/bramble_root.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: 2026 ItsRaiden
++     SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <string name="bramble_root" translatable="false">Root access</string>
++    <string name="bramble_root_summary" translatable="false">Let apps you approve control the whole phone, with Magisk</string>
++    <string name="bramble_root_other" translatable="false">Not available, because the boot image on this phone isn\u2019t the one BrambleOS came with</string>
++    <string name="bramble_root_wait" translatable="false">Checking\u2026</string>
++    <string name="bramble_root_on_title" translatable="false">Turn on root access?</string>
++    <string name="bramble_root_on_text" translatable="false">This adds Magisk to the phone and restarts it.\n\nAn app you give root to can read and change anything, so only approve ones you trust. Some banking and work apps won\u2019t open while it\u2019s on.\n\nYour apps and files stay as they are. You can turn this off here again.</string>
++    <string name="bramble_root_off_title" translatable="false">Turn off root access?</string>
++    <string name="bramble_root_off_text" translatable="false">This takes Magisk off the phone and restarts it. Apps that need root will stop working properly.</string>
++    <string name="bramble_root_restart" translatable="false">Yes, restart</string>
++    <string name="bramble_root_on_busy" translatable="false">Adding Magisk. Don\u2019t turn the phone off\u2026</string>
++    <string name="bramble_root_off_busy" translatable="false">Taking Magisk off. Don\u2019t turn the phone off\u2026</string>
++    <string name="bramble_root_failed_title" translatable="false">That didn\u2019t work</string>
++    <string name="bramble_root_failed_text" translatable="false">Root access couldn\u2019t be changed. The phone is the same as it was.</string>
++    <string name="bramble_root_broken_text" translatable="false">The phone\u2019s boot image didn\u2019t write properly.\n\nDon\u2019t restart or turn off the phone, or it won\u2019t start again until boot.img from the BrambleOS download is put on it from a PC. While it\u2019s still on, flip this switch again to have another try.</string>
++    <string name="bramble_root_app_failed_text" translatable="false">The Magisk app couldn\u2019t be installed, so nothing was changed.</string>
++</resources>
+diff --git a/packages/apps/Settings/res/xml/development_settings.xml b/packages/apps/Settings/res/xml/development_settings.xml
+--- a/packages/apps/Settings/res/xml/development_settings.xml
++++ b/packages/apps/Settings/res/xml/development_settings.xml
+@@ -191,6 +191,13 @@
+             android:summary="@string/enable_adb_wireless_summary"
+             settings:keywords="@string/keywords_adb_wireless" />
+ 
++        <!-- BrambleOS: see RootAccessPreferenceController. -->
++        <SwitchPreferenceCompat
++            android:key="bramble_root"
++            android:title="@string/bramble_root"
++            android:summary="@string/bramble_root_summary"
++            android:persistent="false" />
++
+         <SwitchPreferenceCompat
+             android:key="enable_adb_root"
+             android:title="@string/adb_enable_root"
+diff --git a/packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java b/packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+--- a/packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
++++ b/packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+@@ -734,6 +734,7 @@
+         controllers.add(new AdbPreferenceController(context, fragment));
+         controllers.add(new ClearAdbKeysPreferenceController(context, fragment));
+         controllers.add(new AdbWirelessDebuggingPreferenceController(context, lifecycle));
++        controllers.add(new RootAccessPreferenceController(context, activity, fragment));
+         controllers.add(new AdbRootPreferenceController(context, fragment));
+         controllers.add(new AdbAuthorizationTimeoutPreferenceController(context));
+         controllers.add(new LocalTerminalPreferenceController(context));
+diff --git a/packages/apps/Settings/src/com/android/settings/development/RootAccessPreferenceController.java b/packages/apps/Settings/src/com/android/settings/development/RootAccessPreferenceController.java
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/development/RootAccessPreferenceController.java
+@@ -0,0 +1,270 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.settings.development;
++
++import android.app.Activity;
++import android.app.PendingIntent;
++import android.app.ProgressDialog;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageInstaller;
++import android.content.pm.PackageManager;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.PowerManager;
++import android.os.SystemClock;
++import android.os.SystemProperties;
++import android.os.UserManager;
++import android.util.Log;
++
++import androidx.annotation.Nullable;
++import androidx.appcompat.app.AlertDialog;
++import androidx.preference.Preference;
++import androidx.preference.SwitchPreferenceCompat;
++
++import com.android.settings.R;
++import com.android.settings.core.PreferenceControllerMixin;
++import com.android.settings.password.ChooseLockSettingsHelper;
++import com.android.settingslib.development.DeveloperOptionsPreferenceController;
++
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++
++/**
++ * BrambleOS's root switch. Turning it either way asks first, swaps the boot image, then restarts the phone.
++ * The swap itself is done by the bramble-root service, the only thing that can reach that partition.
++ */
++public class RootAccessPreferenceController extends DeveloperOptionsPreferenceController implements
++        Preference.OnPreferenceChangeListener, PreferenceControllerMixin,
++        OnActivityResultListener {
++
++    private static final String TAG = "BrambleRoot";
++    private static final String PREF_KEY = "bramble_root";
++    private static final String WANT = "sys.bramble.root.want";
++    private static final String STATE = "sys.bramble.root";
++    private static final String APP = "com.topjohnwu.magisk";
++    private static final File APK =
++            new File("/system_ext/etc/bramble-root/bramble-magisk.apk");
++    private static final int REQUEST_CONFIRM = 1610;
++    private static final long TIMEOUT_MS = 90_000;
++
++    private final Activity mActivity;
++    @Nullable
++    private final DevelopmentSettingsDashboardFragment mFragment;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++
++    public RootAccessPreferenceController(Context context, Activity activity,
++            @Nullable DevelopmentSettingsDashboardFragment fragment) {
++        super(context);
++        mActivity = activity;
++        mFragment = fragment;
++    }
++
++    @Override
++    public String getPreferenceKey() {
++        return PREF_KEY;
++    }
++
++    @Override
++    public boolean isAvailable() {
++        return APK.exists() && mContext.getSystemService(UserManager.class).isAdminUser();
++    }
++
++    @Override
++    public void updateState(Preference preference) {
++        final String state = SystemProperties.get(STATE);
++        final boolean known = state.equals("on") || state.equals("off")
++                || state.equals("failed") || state.equals("broken");
++        ((SwitchPreferenceCompat) preference).setChecked(isOn(state));
++        preference.setEnabled(known);
++        preference.setSummary(known ? R.string.bramble_root_summary
++                : state.isEmpty() ? R.string.bramble_root_wait : R.string.bramble_root_other);
++    }
++
++    /** After a failed try the service's answer no longer says which way it was, so go by what was last in place. */
++    private static boolean isOn(String state) {
++        return state.equals("on") || !state.equals("off")
++                && SystemProperties.getBoolean("persist.bramble.root", false);
++    }
++
++    @Override
++    public boolean onPreferenceChange(Preference preference, Object newValue) {
++        if (!(Boolean) newValue) {
++            ask(false);
++        } else if (!new ChooseLockSettingsHelper.Builder(mActivity, mFragment)
++                .setRequestCode(REQUEST_CONFIRM)
++                .setTitle(mContext.getString(R.string.bramble_root))
++                .show()) {
++            // No PIN on this phone to ask for.
++            ask(true);
++        }
++        // The switch only moves once the phone has restarted with the change in place.
++        return false;
++    }
++
++    @Override
++    public boolean onActivityResult(int requestCode, int resultCode, Intent data) {
++        if (requestCode != REQUEST_CONFIRM) {
++            return false;
++        }
++        if (resultCode == Activity.RESULT_OK) {
++            ask(true);
++        }
++        return true;
++    }
++
++    private void ask(boolean on) {
++        new AlertDialog.Builder(mActivity)
++                .setTitle(on ? R.string.bramble_root_on_title : R.string.bramble_root_off_title)
++                .setMessage(on ? R.string.bramble_root_on_text : R.string.bramble_root_off_text)
++                .setPositiveButton(R.string.bramble_root_restart, (d, w) -> change(on))
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    private void change(boolean on) {
++        final ProgressDialog busy = new ProgressDialog(mActivity);
++        busy.setMessage(mContext.getString(
++                on ? R.string.bramble_root_on_busy : R.string.bramble_root_off_busy));
++        busy.setCancelable(false);
++        busy.show();
++        new Thread(() -> {
++            int problem = 0;
++            if (on && !installed() && !install()) {
++                problem = R.string.bramble_root_app_failed_text;
++            } else if (!swap(on)) {
++                problem = SystemProperties.get(STATE).equals("broken")
++                        ? R.string.bramble_root_broken_text : R.string.bramble_root_failed_text;
++            }
++            if (problem == 0) {
++                if (!on && installed()) {
++                    uninstall();
++                }
++                mContext.getSystemService(PowerManager.class).reboot(null);
++                return;
++            }
++            final int text = problem;
++            mHandler.post(() -> {
++                if (mActivity.isDestroyed()) {
++                    return;
++                }
++                busy.dismiss();
++                new AlertDialog.Builder(mActivity)
++                        .setTitle(R.string.bramble_root_failed_title)
++                        .setMessage(text)
++                        .setPositiveButton(android.R.string.ok, null)
++                        .show();
++            });
++        }, TAG).start();
++    }
++
++    /** Asks the service for it and waits until it has written the image and read it back. */
++    private static boolean swap(boolean on) {
++        SystemProperties.set(STATE, "working");
++        // Cleared first, or asking for the same thing twice wouldn't count as a change.
++        SystemProperties.set(WANT, "");
++        SystemProperties.set(WANT, on ? "on" : "off");
++        final long end = SystemClock.elapsedRealtime() + TIMEOUT_MS;
++        while (SystemClock.elapsedRealtime() < end) {
++            final String state = SystemProperties.get(STATE);
++            if (state.equals("done")) {
++                return true;
++            }
++            if (state.equals("failed") || state.equals("broken")
++                    || state.equals("other")) {
++                return false;
++            }
++            SystemClock.sleep(200);
++        }
++        Log.e(TAG, "No answer from the service");
++        return false;
++    }
++
++    private boolean installed() {
++        try {
++            mContext.getPackageManager().getPackageInfo(APP, 0);
++            return true;
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
++    /** Installs Magisk from the system as an ordinary app, which is the only way it works. */
++    private boolean install() {
++        final PackageInstaller installer = mContext.getPackageManager().getPackageInstaller();
++        final CountDownLatch finished = new CountDownLatch(1);
++        final boolean[] good = new boolean[1];
++        final int[] ours = {-1};
++        final PackageInstaller.SessionCallback callback = new PackageInstaller.SessionCallback() {
++            @Override
++            public void onFinished(int id, boolean success) {
++                if (id == ours[0]) {
++                    good[0] = success;
++                    finished.countDown();
++                }
++            }
++
++            @Override
++            public void onCreated(int id) {}
++
++            @Override
++            public void onBadgingChanged(int id) {}
++
++            @Override
++            public void onActiveChanged(int id, boolean active) {}
++
++            @Override
++            public void onProgressChanged(int id, float progress) {}
++        };
++        installer.registerSessionCallback(callback, mHandler);
++        try {
++            final PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
++                    PackageInstaller.SessionParams.MODE_FULL_INSTALL);
++            params.setAppPackageName(APP);
++            ours[0] = installer.createSession(params);
++            try (PackageInstaller.Session session = installer.openSession(ours[0])) {
++                try (InputStream in = new FileInputStream(APK);
++                        OutputStream out = session.openWrite("base", 0, APK.length())) {
++                    in.transferTo(out);
++                    session.fsync(out);
++                }
++                session.commit(answer());
++            }
++            return finished.await(60, TimeUnit.SECONDS) && good[0];
++        } catch (IOException | RuntimeException e) {
++            Log.e(TAG, "Couldn't install Magisk", e);
++            return false;
++        } catch (InterruptedException e) {
++            return false;
++        } finally {
++            installer.unregisterSessionCallback(callback);
++        }
++    }
++
++    private void uninstall() {
++        try {
++            mContext.getPackageManager().getPackageInstaller().uninstall(APP, answer());
++            for (int i = 0; i < 50 && installed(); i++) {
++                SystemClock.sleep(200);
++            }
++        } catch (RuntimeException e) {
++            // It's harmless without its part of the boot image, and can be removed like any app.
++            Log.w(TAG, "Couldn't remove the Magisk app", e);
++        }
++    }
++
++    /** Android insists on somewhere to send its answer. Nothing listens there. */
++    private android.content.IntentSender answer() {
++        return PendingIntent.getBroadcast(mContext, 0,
++                new Intent("ca.itsraiden.bramble.ROOT_APP").setPackage(mContext.getPackageName()),
++                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender();
++    }
++}

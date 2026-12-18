@@ -17,6 +17,8 @@ Our own changes to Android go here as numbered .patch files, made from the top o
 - `0133` adds skin tones to the keyboard's emoji picker: hold an emoji to choose. `EmojiTones.java` is made from Unicode 18's list.
 - `0134` switches the phone's recovery to Bramble's menu (`vendor/bramble/recovery`), stops it restarting by itself after 4 minutes, and lets the guard in `vendor/bramble/recovery/keep` put it back if something replaces it.
 - `0135` is setup: BrambleOS's own welcome and finish pages, and the tour as the last step (`Tour.kt` in the launcher). The page asking to send usage numbers to LineageOS is gone, and they stay off. `0136` gives every setup page BB10's tall blue bar, the ones that belong to Settings too, and `0137` the two buttons along the bottom.
+- `0140` (1.2) builds Bramble's volume popup, quick settings and app menus into SystemUI. The code is in `vendor/bramble/system`, which the launcher is built from too.
+- `0141` (1.2) is the root switch in Developer options. It's off until someone turns it on. `vendor/bramble/root` swaps the boot image, and `build.sh` makes the one with Magisk in it.
 
 The colours, corners and font aren't patches: see `vendor/bramble/look` and `vendor/bramble/fonts`.
 

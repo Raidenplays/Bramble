@@ -1,0 +1,17 @@
+# Swaps the boot image when root is turned on or off in Developer options. It can reach the boot partition and nothing else.
+type bramble_root, domain, coredomain;
+type bramble_root_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(bramble_root)
+
+allow bramble_root shell_exec:file rx_file_perms;
+allow bramble_root toolbox_exec:file rx_file_perms;
+allow bramble_root system_file:file r_file_perms;
+allow bramble_root block_device:dir search;
+allow bramble_root boot_block_device:blk_file rw_file_perms;
+# blockdev --flushbufs
+allow bramble_root self:global_capability_class_set sys_admin;
+
+# Settings asks, and hears back. adb shell and apps can do neither, so nothing turns root on behind the owner's back.
+system_internal_prop(bramble_root_prop)
+set_prop(system_app, bramble_root_prop)
+set_prop(bramble_root, bramble_root_prop)

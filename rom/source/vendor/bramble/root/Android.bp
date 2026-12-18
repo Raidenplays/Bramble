@@ -1,0 +1,32 @@
+// Root access, off until it's turned on in Developer options. build.sh makes the two images and fetches Magisk.
+sh_binary {
+    name: "bramble-root",
+    src: "bramble-root.sh",
+    init_rc: ["bramble-root.rc"],
+    system_ext_specific: true,
+    required: ["bramble-boot.img", "bramble-boot-root.img", "bramble-magisk.apk"],
+}
+
+// The phone's own boot image.
+prebuilt_etc {
+    name: "bramble-boot.img",
+    src: "boot.img",
+    sub_dir: "bramble-root",
+    system_ext_specific: true,
+}
+
+// The same one with Magisk in it.
+prebuilt_etc {
+    name: "bramble-boot-root.img",
+    src: "boot-root.img",
+    sub_dir: "bramble-root",
+    system_ext_specific: true,
+}
+
+// Magisk's own release, unchanged. It only works as an ordinary app, so Settings installs it from here.
+prebuilt_etc {
+    name: "bramble-magisk.apk",
+    src: "Magisk.apk",
+    sub_dir: "bramble-root",
+    system_ext_specific: true,
+}

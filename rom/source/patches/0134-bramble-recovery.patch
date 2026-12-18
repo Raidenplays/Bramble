@@ -8,7 +8,7 @@
 +TARGET_RECOVERY_UI_LIB := librecovery_ui_bramble
 +TARGET_RECOVERY_DENSITY := xhdpi
 +TARGET_PRIVATE_RES_DIRS := vendor/bramble/recovery/res
-+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/bramble/recovery/sepolicy
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/bramble/recovery/sepolicy vendor/bramble/root/sepolicy
  TARGET_COPY_OUT_VENDOR := vendor
  TARGET_COPY_OUT_PRODUCT := product
  TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext

@@ -23,6 +23,11 @@ MICROG_SHA=1094fa60ace2367ac52bd08d1bd4f33fa8144ba930e355121b28234b8ebbf382
 COMPANION_VERSION=84022636
 COMPANION_SHA=3f1bde2f72bca746fbb53b61a32c2a85fcb026f886ee96d6fe9a05de9a6c6d5b
 
+# Magisk, for the root switch in Developer options. Its own release from its own page.
+MAGISK_VERSION=30.7
+MAGISK_URL="https://github.com/topjohnwu/Magisk/releases/download/v$MAGISK_VERSION/Magisk-v$MAGISK_VERSION.apk"
+MAGISK_SHA=e0d32d2123532860f97123d927b1bb86c4e08e6fd8a48bfc6b5bee0afae9ebd5
+
 # What an update has to fit in: the phone's whole space for system, product and vendor, and the part vendor takes.
 SUPER_BYTES=4831838208
 VENDOR_BYTES=452345856

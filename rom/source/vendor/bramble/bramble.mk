@@ -7,3 +7,4 @@ PRODUCT_PACKAGES += BrambleMicroG BrambleMicroGCompanion
 PRODUCT_PACKAGES += bramble-keep-recovery
 $(call inherit-product, vendor/bramble/icons/icons.mk)
 $(call inherit-product, vendor/bramble/sounds/sounds.mk)
+PRODUCT_PACKAGES += bramble-root

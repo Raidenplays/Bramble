@@ -1,0 +1,29 @@
+# Says whether root is on, once the phone has started.
+on property:sys.boot_completed=1
+    start bramble_root_check
+
+# Set by the switch in Developer options, and by nothing else.
+on property:sys.bramble.root.want=on
+    start bramble_root_on
+
+on property:sys.bramble.root.want=off
+    start bramble_root_off
+
+service bramble_root_check /system_ext/bin/bramble-root check
+    user root
+    group root
+    disabled
+    oneshot
+    ioprio idle 7
+
+service bramble_root_on /system_ext/bin/bramble-root on
+    user root
+    group root
+    disabled
+    oneshot
+
+service bramble_root_off /system_ext/bin/bramble-root off
+    user root
+    group root
+    disabled
+    oneshot

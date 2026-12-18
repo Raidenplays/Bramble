@@ -1,0 +1,3 @@
+Magisk (github.com/topjohnwu/Magisk) is under the GNU General Public License, version 3 or later.
+BrambleOS carries its official release unchanged. The source for it is on the same page as that release.
+It is only put to use when root access is turned on in Developer options.
