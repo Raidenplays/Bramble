@@ -2,4 +2,17 @@
 <resources>
     <!-- On the PIN screen: shows the numbers, for anyone who would rather tap them. -->
     <string name="bramble_number_pad">Number pad</string>
+    <!-- Knock Code: four squares, tapped in an order only you know. -->
+    <string name="bramble_knock_title">Knock Code</string>
+    <string name="bramble_knock_unlock">Knock to unlock</string>
+    <string name="bramble_knock_or_finger">Knock or use fingerprint</string>
+    <string name="bramble_knock_wrong">Wrong knock. Try again.</string>
+    <string name="bramble_knock_restart">Your code is needed after a restart</string>
+    <string name="bramble_knock_many">Too many wrong knock codes</string>
+    <string name="bramble_knock_security">Your code is needed this time</string>
+    <string name="bramble_knock_choose">Choose a knock code</string>
+    <string name="bramble_knock_again">Knock it again</string>
+    <string name="bramble_knock_differs">That wasn\'t the same. Try again.</string>
+    <string name="bramble_knock_confirm">Knock to continue</string>
+    <string name="bramble_knock_least">6 taps or more. To type it instead, the top squares are 1 and 2, the bottom ones 3 and 4.</string>
 </resources>

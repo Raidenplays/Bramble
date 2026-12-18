@@ -372,6 +372,25 @@ a.pager.go(3, false); shot("r1_apps2"); a.pager.go(2, false); a.search.open(); (
         h.follow(true, true, false, false); assertFalse(h.taking); idle(); assertEquals(View.GONE, h.view.visibility)
         h.follow(true, false, false, false); assertTrue(h.taking); assertEquals(1f, h.view.alpha); h.follow(false, false, false, false); assertEquals(View.GONE, h.view.visibility); h.screenOff()
     }
+    /** Four squares, 1 to 4, read like a page. */
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h360dp-xhdpi") fun knockCode() {
+        val got = ArrayList<String>(); var ticks = false; val v = KnockPad(a); v.on = object : KnockPad.On { override fun knock(number: Int) { got += "$number"; v.count++ }; override fun delete() { got += "x"; v.count-- }; override fun done() { got += "ok" }; override fun needsDone() = ticks }
+        val f = android.widget.FrameLayout(a); f.background = BitmapDrawable(app.resources, picture()); f.addView(v, fl(MATCH, MATCH).apply { topMargin = 130 }); a.setContentView(f); idle()
+        fun tap(x: Float, y: Float) { val t = SystemClock.uptimeMillis(); for (e in 0..1) { val m = MotionEvent.obtain(t, t + e, e, x, y, 0); v.dispatchTouchEvent(m); m.recycle() } }
+        val w = v.width / 2f; val top = v.dp(36); val side = minOf(v.height - top, v.dp(210)); val m = top + side / 2f
+        tap(w - 60, m - 60); tap(w + 60, m - 60); tap(w - 60, m + 60); tap(w + 60, m + 60); assertEquals(listOf("1", "2", "3", "4"), got); val b = Bitmap.createBitmap(f.width, f.height, Bitmap.Config.ARGB_8888); f.draw(Canvas(b)); File("build/shots/knock_pad.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        tap(w - side / 2f + 20, 20f); assertEquals("x", got.last()); tap(w + side / 2f - 20, 20f); assertEquals("x", got.last()); ticks = true; tap(w + side / 2f - 20, 20f); assertEquals("ok", got.last()); shot("knock_tick")
+        v.isEnabled = false; tap(w - 60, m - 60); assertEquals("ok", got.last()); v.count = 0; v.wrong = true; assertTrue(v.wrong); v.count = 1; assertFalse(v.wrong)
+        assertEquals("Knock to unlock", app.getString(Knock.word("keyguard_enter_pin"))); assertEquals(0, Knock.word("kg_sim_pin_instructions"))
+    }
+    /** The letters with numbers on them. */
+    @Test fun typedBeforeThePin() {
+        val k = { c: Int -> KeyEvent(KeyEvent.ACTION_DOWN, c) }; assertEquals(7, Codes.digit(k(KeyEvent.KEYCODE_7))); assertEquals(3, Codes.digit(k(KeyEvent.KEYCODE_NUMPAD_3))); assertEquals(-1, Codes.digit(k(KeyEvent.KEYCODE_ENTER))); assertFalse(Codes.wants(k(KeyEvent.KEYCODE_VOLUME_UP))); assertTrue(Codes.wants(k(KeyEvent.KEYCODE_W)))
+        val got = ArrayList<Int>(); val me = Any(); val t = SystemClock.uptimeMillis(); val at = { c: Int -> KeyEvent(t, t, 0, c, 0) }
+        Codes.hold(at(KeyEvent.KEYCODE_1), false); Codes.hold(at(KeyEvent.KEYCODE_2), true); Codes.listen(me) { got += it.keyCode; true }; assertEquals(listOf(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_2), got)
+        Codes.hold(at(KeyEvent.KEYCODE_3), true); assertEquals(3, got.size); Codes.hold(at(KeyEvent.KEYCODE_4), false); assertEquals(3, got.size); Codes.forget(Any()); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size)
+        Codes.hold(at(KeyEvent.KEYCODE_5), false); Codes.forget(me); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size); Codes.hold(at(KeyEvent.KEYCODE_6), false); idle(4000); Codes.listen(me) { got += it.keyCode; true }; assertEquals(4, got.size); Codes.forget(me)
+    }
     private fun lockShots(n: String) {
         fill(); post("Signal", 8, 2) { setCategory(Notification.CATEGORY_MESSAGE); setSmallIcon(R.drawable.i_leaf); setContentTitle("Bank"); setContentText("Your code is 123456"); setVisibility(Notification.VISIBILITY_PRIVATE) }; post("Steam", 12, 2) { setContentTitle("Secret"); setVisibility(Notification.VISIBILITY_SECRET) }
         val ms = android.media.session.MediaSession(app, "m").apply { setMetadata(android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Night Drive").putString("android.media.metadata.ARTIST", "The Band").build()) }

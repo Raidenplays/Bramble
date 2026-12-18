@@ -1,0 +1,854 @@
+Subject: Knock Code, on the lock screen, in Settings and in setup
+
+Four squares, tapped in an order only you know. Underneath it's a PIN of 1 to 4, so Android checks, counts and protects it like any other, and it can be typed instead.
+---
+diff --git a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
+--- a/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
++++ b/frameworks/base/packages/SystemUI/res-keyguard/layout/keyguard_pin_view.xml
+@@ -51,6 +51,12 @@
+         android:contentDescription="@string/keyguard_accessibility_pin_area"
+         androidprv:scaledTextSize="@integer/scaled_password_text_size" />
+     </FrameLayout>
++    <ca.itsraiden.bramble.KnockPad
++        android:id="@+id/bramble_knock"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:visibility="gone" />
+     <LinearLayout
+         android:id="@+id/pin_container"
+         android:layout_width="264dp"
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/BramblePinDots.java
+@@ -9,6 +9,7 @@
+ import android.view.View;
+ 
+ import ca.itsraiden.bramble.CodeField;
++import ca.itsraiden.bramble.KnockPad;
+ 
+ /** The box a PIN goes in, drawn the way the rest of BrambleOS is. It's only told how many numbers there are. */
+ class BramblePinDots extends CodeField implements PinShapeInput {
+@@ -16,14 +17,25 @@
+         super(context);
+     }
+ 
++    /** Knock Code shows the same dots in its own way. */
++    KnockPad mPad;
++
++    private void tell() {
++        if (mPad == null) return;
++        mPad.setCount(getCount());
++        mPad.setWrong(getWrong());
++    }
++
+     @Override
+     public void append() {
+         setCount(getCount() + 1);
++        tell();
+     }
+ 
+     @Override
+     public void delete() {
+         setCount(getCount() - 1);
++        tell();
+     }
+ 
+     @Override
+@@ -32,12 +44,14 @@
+     @Override
+     public void reset() {
+         setCount(0);
++        tell();
+     }
+ 
+     @Override
+     public void resetWithError() {
+         setCount(0);
+         setWrong(true);
++        tell();
+     }
+ 
+     @Override
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinBasedInputView.java
+@@ -30,17 +30,22 @@
+ 
+ import android.content.Context;
+ import android.graphics.Rect;
++import android.provider.Settings;
+ import android.util.AttributeSet;
+ import android.view.KeyEvent;
+ import android.view.View;
++import android.view.ViewGroup;
+ 
+ import androidx.annotation.CallSuper;
+ 
++import com.android.internal.widget.LockPatternUtils;
+ import com.android.internal.widget.LockscreenCredential;
+ import com.android.systemui.Flags;
+ import com.android.systemui.res.R;
+ 
+ import ca.itsraiden.bramble.Codes;
++import ca.itsraiden.bramble.Knock;
++import ca.itsraiden.bramble.KnockPad;
+ 
+ 
+ /**
+@@ -213,6 +218,41 @@
+     }
+ 
+     private boolean mPadShown;
++    private KnockPad mKnock;
++
++    /** The PIN was chosen as a knock code, so it's asked for as one. It's the same PIN, and the number pad still works. */
++    protected void useKnocks(int userId) {
++        KnockPad pad = findViewById(R.id.bramble_knock);
++        if (pad == null || Settings.Secure.getIntForUser(mContext.getContentResolver(), Knock.KEY, 0,
++                userId) == 0) {
++            return;
++        }
++        mKnock = pad;
++        pad.setQuiet(new LockPatternUtils(mContext).isPinEnhancedPrivacyEnabled(userId));
++        pad.setOn(new KnockPad.On() {
++            @Override
++            public void knock(int number) {
++                performNumberClick(number);
++            }
++
++            @Override
++            public void delete() {
++                mDeleteButton.performClick();
++            }
++
++            @Override
++            public void done() {
++                mOkButton.performClick();
++            }
++
++            @Override
++            public boolean needsDone() {
++                return mOkButton.getVisibility() == View.VISIBLE;
++            }
++        });
++        mPasswordEntry.setKnockPad(pad);
++        showPad(false);
++    }
+ 
+     /** The number pad is there for anyone who wants it, and for when the keys can't be used. */
+     private void showPad(boolean show) {
+@@ -223,6 +263,18 @@
+             View space = findViewById(id);
+             if (space != null) space.setVisibility(show ? View.GONE : View.INVISIBLE);
+         }
++        if (mKnock != null) {
++            mKnock.setVisibility(show ? View.GONE : View.VISIBLE);
++            for (int id : new int[] {R.id.bramble_above, R.id.bramble_below}) {
++                findViewById(id).setVisibility(View.GONE);
++            }
++            // Still there for the keyboard to type in, but out of sight.
++            ViewGroup.LayoutParams p = mPasswordEntry.getLayoutParams();
++            p.height = show ? getResources().getDimensionPixelSize(R.dimen.keyguard_pin_field_height)
++                    : 1;
++            mPasswordEntry.setLayoutParams(p);
++            mPasswordEntry.setAlpha(show ? 1f : 0f);
++        }
+         mPasswordEntry.requestFocus();
+     }
+ 
+@@ -253,6 +305,6 @@
+      **/
+     public void startErrorAnimation() {
+         mPasswordEntry.showWrong();
+-        Codes.shake(mPasswordEntry);
++        Codes.shake(mKnock != null && !mPadShown ? mKnock : mPasswordEntry);
+     }
+ }
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+@@ -102,6 +102,7 @@
+         mView.onDevicePostureChanged(mPostureController.getDevicePosture());
+         mPostureController.addCallback(mPostureCallback);
+         mPasswordEntry.setUsePinShapes(true);
++        mView.useKnocks(mSelectedUserInteractor.getSelectedUserId());
+         updateAutoConfirmationState();
+         mView.updatePinScrambling(
+                 LineageSettings.System.getIntForUser(getContext().getContentResolver(),
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java b/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
+--- a/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/keyguard/PasswordTextView.java
+@@ -147,7 +147,17 @@
+ 
+     @Override
+     protected PinShapeInput inflatePinShapeInput(boolean isPinHinting) {
+-        return new BramblePinDots(mContext);
++        BramblePinDots dots = new BramblePinDots(mContext);
++        dots.mPad = mPad;
++        return dots;
++    }
++
++    private ca.itsraiden.bramble.KnockPad mPad;
++
++    /** Where the dots go when the PIN is a knock code. */
++    void setKnockPad(ca.itsraiden.bramble.KnockPad pad) {
++        mPad = pad;
++        if (mPinShapeInput instanceof BramblePinDots dots) dots.mPad = pad;
+     }
+ 
+     /** Turns the box red until something is typed. */
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/BouncerMessageViewBinder.kt b/frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/BouncerMessageViewBinder.kt
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/BouncerMessageViewBinder.kt
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/BouncerMessageViewBinder.kt
+@@ -16,6 +16,8 @@
+ 
+ package com.android.systemui.bouncer.ui.binder
+ 
++import android.app.ActivityManager
++import android.provider.Settings
+ import android.text.TextUtils
+ import android.util.PluralsMessageFormatter
+ import androidx.lifecycle.Lifecycle
+@@ -28,6 +30,7 @@
+ import com.android.systemui.bouncer.shared.model.Message
+ import com.android.systemui.bouncer.ui.BouncerMessageView
+ import com.android.systemui.lifecycle.repeatWhenAttached
++import ca.itsraiden.bramble.Knock
+ import com.android.systemui.log.BouncerLogger
+ import com.android.app.tracing.coroutines.launchTraced as launch
+ 
+@@ -72,6 +75,14 @@
+         }
+     }
+ 
++    /** Where the PIN is a knock code, what Android says about a PIN is said about that. */
++    private fun knocked(view: BouncerKeyguardMessageArea, id: Int): Int {
++        val resolver = view.context.contentResolver
++        val user = ActivityManager.getCurrentUser()
++        if (Settings.Secure.getIntForUser(resolver, Knock.KEY, 0, user) == 0) return id
++        return Knock.word(view.resources.getResourceEntryName(id)).takeIf { it != 0 } ?: id
++    }
++
+     private fun updateView(
+         controller: KeyguardMessageAreaController<KeyguardMessageArea>?,
+         view: BouncerKeyguardMessageArea?,
+@@ -83,7 +94,7 @@
+             controller.setIsVisible(true)
+             var newMessage = message.message ?: ""
+             if (message.messageResId != null && message.messageResId != 0) {
+-                newMessage = view.resources.getString(message.messageResId)
++                newMessage = view.resources.getString(knocked(view, message.messageResId))
+                 if (message.formatterArgs != null) {
+                     newMessage =
+                         PluralsMessageFormatter.format(
+diff --git a/packages/apps/Settings/Android.bp b/packages/apps/Settings/Android.bp
+--- a/packages/apps/Settings/Android.bp
++++ b/packages/apps/Settings/Android.bp
+@@ -97,6 +97,9 @@
+         "//frameworks/libs/systemui:msdl",
+         "WindowManager-Shell-shared-desktopMode",
+ 
++        // BrambleOS: Knock Code.
++        "BrambleSystem",
++
+         // Settings dependencies
+         "FingerprintManagerInteractor",
+         "MediaDrmSettingsFlagsLib",
+diff --git a/packages/apps/Settings/res/drawable/ic_lock_knock.xml b/packages/apps/Settings/res/drawable/ic_lock_knock.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Settings/res/drawable/ic_lock_knock.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: four squares, with one of them just tapped. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:tint="?android:attr/colorControlNormal"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:pathData="M4,4h16v16h-16zM12,4v16M4,12h16"
++        android:strokeColor="#FFFFFFFF"
++        android:strokeLineJoin="round"
++        android:strokeWidth="1.5" />
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M14,6.5h4v4h-4z" />
++</vector>
+diff --git a/packages/apps/Settings/res/xml/security_settings_picker.xml b/packages/apps/Settings/res/xml/security_settings_picker.xml
+--- a/packages/apps/Settings/res/xml/security_settings_picker.xml
++++ b/packages/apps/Settings/res/xml/security_settings_picker.xml
+@@ -43,6 +43,12 @@
+             android:persistent="false"/>
+ 
+     <com.android.settingslib.RestrictedPreference
++            android:key="unlock_set_knock"
++            android:title="@string/bramble_knock_title"
++            android:icon="@drawable/ic_lock_knock"
++            android:persistent="false"/>
++
++    <com.android.settingslib.RestrictedPreference
+             android:key="unlock_set_password"
+             android:title="@string/unlock_set_unlock_password_title"
+             android:icon="@drawable/ic_password"
+diff --git a/packages/apps/Settings/res/xml/setup_security_settings_picker.xml b/packages/apps/Settings/res/xml/setup_security_settings_picker.xml
+--- a/packages/apps/Settings/res/xml/setup_security_settings_picker.xml
++++ b/packages/apps/Settings/res/xml/setup_security_settings_picker.xml
+@@ -43,6 +43,12 @@
+             android:persistent="false"/>
+ 
+     <com.android.settingslib.RestrictedPreference
++            android:key="unlock_set_knock"
++            android:title="@string/bramble_knock_title"
++            android:icon="@drawable/ic_lock_knock"
++            android:persistent="false"/>
++
++    <com.android.settingslib.RestrictedPreference
+             android:key="unlock_set_password"
+             android:title="@string/unlock_set_unlock_password_title"
+             android:icon="@drawable/ic_password"
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java b/packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java
+@@ -185,6 +185,8 @@
+         private DevicePolicyManager mDpm;
+         private boolean mRequestGatekeeperPasswordHandle = false;
+         private boolean mPasswordConfirmed = false;
++        /** The PIN that's about to be chosen is a knock code. */
++        private boolean mKnock;
+         private boolean mBiometricsAuthSuccessful = false;
+         private boolean mWaitingForConfirmation = false;
+         private boolean mWaitingForActivityResult = false;
+@@ -646,6 +648,7 @@
+                 updateCurrentPreference();
+             } else if (!isRecreatingActivity) {
+                 // Don't start the activity again if we are recreated for configuration change
++                mKnock = intent.getBooleanExtra(KnockEntry.EXTRA, false);
+                 updateUnlockMethodAndFinish(quality, false, true /* chooseLockSkipped */);
+             }
+         }
+@@ -788,6 +791,8 @@
+                         getBiometricsPreferenceTitle(ScreenLockType.PATTERN));
+                 setPreferenceTitle(ScreenLockType.PIN,
+                         getBiometricsPreferenceTitle(ScreenLockType.PIN));
++                setPreferenceTitle(ScreenLockType.KNOCK,
++                        getBiometricsPreferenceTitle(ScreenLockType.KNOCK));
+                 setPreferenceTitle(ScreenLockType.PASSWORD,
+                         getBiometricsPreferenceTitle(ScreenLockType.PASSWORD));
+             }
+@@ -859,6 +864,9 @@
+             ScreenLockType lock =
+                     ScreenLockType.fromQuality(
+                             mLockPatternUtils.getKeyguardStoredPasswordQuality(credentialOwner));
++            if (lock == ScreenLockType.PIN && KnockEntry.isOn(getContext(), credentialOwner)) {
++                lock = ScreenLockType.KNOCK;
++            }
+             return lock != null ? lock.preferenceKey : null;
+         }
+ 
+@@ -950,6 +958,7 @@
+             quality = mController.upgradeQuality(quality);
+             Intent intent = getIntentForUnlockMethod(quality);
+             if (intent != null) {
++                intent.putExtra(KnockEntry.EXTRA, mKnock);
+                 if (getIntent().getBooleanExtra(EXTRA_SHOW_OPTIONS_BUTTON, false)) {
+                     intent.putExtra(EXTRA_SHOW_OPTIONS_BUTTON, chooseLockSkipped);
+                 }
+@@ -1158,8 +1167,10 @@
+                     case SWIPE:
+                     case PATTERN:
+                     case PIN:
++                    case KNOCK:
+                     case PASSWORD:
+                     case MANAGED:
++                        mKnock = lock == ScreenLockType.KNOCK;
+                         updateUnlockMethodAndFinish(
+                                 lock.defaultQuality,
+                                 lock == ScreenLockType.NONE,
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ChooseLockGenericController.java b/packages/apps/Settings/src/com/android/settings/password/ChooseLockGenericController.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ChooseLockGenericController.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ChooseLockGenericController.java
+@@ -176,6 +176,7 @@
+             case MANAGED:
+                 return mManagedPasswordProvider.isManagedPasswordChoosable();
+             case PIN:
++            case KNOCK:
+             case PATTERN:
+             case PASSWORD:
+                 // Hide the secure lock screen options if the device doesn't support the secure lock
+@@ -223,6 +224,9 @@
+                 return mContext.getText(R.string.unlock_set_unlock_pattern_title);
+             case PIN:
+                 return mContext.getText(R.string.unlock_set_unlock_pin_title);
++            case KNOCK:
++                return mContext.getText(
++                        ca.itsraiden.bramble.system.R.string.bramble_knock_title);
+             case PASSWORD:
+                 return mContext.getText(R.string.unlock_set_unlock_password_title);
+             case MANAGED:
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ChooseLockPassword.java b/packages/apps/Settings/src/com/android/settings/password/ChooseLockPassword.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ChooseLockPassword.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ChooseLockPassword.java
+@@ -104,6 +104,10 @@
+ import com.android.settings.widget.ImeAwareTextInputEditText;
+ import com.android.settingslib.utils.StringUtil;
+ 
++import ca.itsraiden.bramble.Codes;
++import ca.itsraiden.bramble.Knock;
++import ca.itsraiden.bramble.KnockPad;
++
+ import com.google.android.material.textfield.TextInputLayout;
+ import com.google.android.setupcompat.template.FooterBarMixin;
+ import com.google.android.setupcompat.template.FooterButton;
+@@ -247,6 +251,9 @@
+ 
+         private static final int MIN_AUTO_PIN_REQUIREMENT_LENGTH = 6;
+ 
++        /** BrambleOS: this PIN is a knock code. */
++        protected boolean mKnock;
++        private KnockPad mKnockPad;
+         private LockscreenCredential mCurrentCredential;
+         private LockscreenCredential mChosenPassword;
+         private boolean mRequestGatekeeperPassword;
+@@ -617,6 +624,11 @@
+             mPasswordEntry.setOnEditorActionListener(this);
+             mPasswordEntry.addTextChangedListener(this);
+             mPasswordEntry.requestFocus();
++            mKnock = !mIsAlphaMode && getActivity().getIntent().getBooleanExtra(
++                    KnockEntry.EXTRA, false);
++            if (mKnock) {
++                mKnockPad = KnockEntry.attach(mPasswordEntry, () -> false, () -> {});
++            }
+             mPasswordEntryInputDisabler = new TextViewInputDisabler(mPasswordEntry);
+ 
+             // Fetch the AutoPinConfirmOption
+@@ -690,7 +702,7 @@
+ 
+             if (activity instanceof SettingsActivity) {
+                 final SettingsActivity sa = (SettingsActivity) activity;
+-                String title = Stage.Introduction.getHint(
++                String title = mKnock ? getKnockHeader() : Stage.Introduction.getHint(
+                         getContext(), mIsAlphaMode, getStageType(), mProfileType);
+                 sa.setTitle(title);
+                 mLayout.setHeaderText(title);
+@@ -770,7 +782,9 @@
+                 mSaveAndFinishWorker.setListener(this);
+             } else {
+                 mPasswordEntry.requestFocus();
+-                if (mPasswordEntry instanceof ImeAwareEditText) {
++                if (mKnock) {
++                    // Nothing to bring up: the squares are on the page.
++                } else if (mPasswordEntry instanceof ImeAwareEditText) {
+                     ((ImeAwareEditText) mPasswordEntry).scheduleShowSoftInput();
+                 } else if (mPasswordEntry instanceof ImeAwareTextInputEditText) {
+                     ((ImeAwareTextInputEditText) mPasswordEntry).scheduleShowSoftInput();
+@@ -857,9 +871,21 @@
+                 mValidationErrors =
+                         Collections.singletonList(new PasswordValidationError(RECENTLY_USED));
+             }
++            if (mKnock && mValidationErrors.isEmpty() && credential.size() < Knock.LEAST) {
++                mValidationErrors = Collections.singletonList(
++                        new PasswordValidationError(TOO_SHORT, Knock.LEAST));
++            }
+             return mValidationErrors.isEmpty();
+         }
+ 
++        private String getKnockHeader() {
++            return getString(switch (mUiStage) {
++                case Introduction -> ca.itsraiden.bramble.system.R.string.bramble_knock_choose;
++                case NeedToConfirm -> ca.itsraiden.bramble.system.R.string.bramble_knock_again;
++                case ConfirmWrong -> ca.itsraiden.bramble.system.R.string.bramble_knock_differs;
++            });
++        }
++
+         /**
+          * Lazily compute and return the history hash factor of the current user (mUserId), used for
+          * password history check.
+@@ -899,6 +925,10 @@
+                         Selection.setSelection((Spannable) tmp, 0, tmp.length());
+                     }
+                     updateStage(Stage.ConfirmWrong);
++                    if (mKnock) {
++                        mKnockPad.setWrong(true);
++                        Codes.shake(mKnockPad);
++                    }
+                     mChosenPassword.zeroize();
+                 }
+             }
+@@ -981,6 +1011,11 @@
+                                         : isSupervisingProfile
+                                                 ? R.string.supervision_pin_length_message
+                                                 : R.string.lockpassword_pin_too_short);
++                        if (mKnock) {
++                            messages.add(getString(
++                                    ca.itsraiden.bramble.system.R.string.bramble_knock_least));
++                            break;
++                        }
+                         if (!mIsAlphaMode
+                                 && error.requirement < MIN_AUTO_PIN_REQUIREMENT_LENGTH
+                                 && !isSupervisingProfile) {
+@@ -1054,8 +1089,9 @@
+             } else {
+                 // Hide password requirement view when we are just asking user to confirm the pw.
+                 mPasswordRestrictionView.setVisibility(View.GONE);
+-                setHeaderText(mUiStage.getHint(getContext(), mIsAlphaMode, getStageType(),
+-                        mProfileType));
++                setHeaderText(mKnock ? getKnockHeader()
++                        : mUiStage.getHint(getContext(), mIsAlphaMode, getStageType(),
++                                mProfileType));
+                 setNextEnabled(canInput && length >= LockPatternUtils.MIN_LOCK_PASSWORD_SIZE);
+                 mSkipOrClearButton.setVisibility(toVisibility(canInput && length > 0));
+ 
+@@ -1087,7 +1123,8 @@
+         }
+ 
+         private void setAutoPinConfirmOption(boolean enabled, int length) {
+-            if (mAutoPinConfirmOption == null) {
++            // A knock code always opens on its last tap.
++            if (mAutoPinConfirmOption == null || mKnock) {
+                 return;
+             }
+             if (enabled
+@@ -1187,7 +1224,7 @@
+             // update the setting before triggering the password save workflow,
+             // so that pinLength information is stored accordingly when setting is turned on.
+             mLockPatternUtils.setAutoPinConfirm(
+-                    (mAutoPinConfirmOption != null && mAutoPinConfirmOption.isChecked()),
++                    mKnock || (mAutoPinConfirmOption != null && mAutoPinConfirmOption.isChecked()),
+                     mUserId);
+ 
+             mSaveAndFinishWorker.start(mLockPatternUtils,
+@@ -1198,6 +1235,7 @@
+         @Override
+         public void onChosenLockSaveFinished(boolean wasSecureBefore, Intent resultData) {
+             getActivity().setResult(RESULT_FINISHED, resultData);
++            KnockEntry.save(getActivity(), mUserId, mKnock);
+ 
+             if (mChosenPassword != null) {
+                 mChosenPassword.zeroize();
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ChooseLockTypeDialogFragment.java b/packages/apps/Settings/src/com/android/settings/password/ChooseLockTypeDialogFragment.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ChooseLockTypeDialogFragment.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ChooseLockTypeDialogFragment.java
+@@ -82,6 +82,7 @@
+                         ChooseLockGenericFragment.EXTRA_CHOOSE_LOCK_GENERIC_EXTRAS));
+             }
+             intent.putExtra(LockPatternUtils.PASSWORD_TYPE_KEY, selectedLockType.defaultQuality);
++            intent.putExtra(KnockEntry.EXTRA, selectedLockType == ScreenLockType.KNOCK);
+             WizardManagerHelper.copyWizardManagerExtras(activityIntent, intent);
+             activity.startActivity(intent);
+             activity.finish();
+@@ -171,6 +172,8 @@
+                     return context.getDrawable(R.drawable.ic_pattern);
+                 case PIN:
+                     return context.getDrawable(R.drawable.ic_pin);
++                case KNOCK:
++                    return context.getDrawable(R.drawable.ic_lock_knock);
+                 case PASSWORD:
+                     return context.getDrawable(R.drawable.ic_password);
+                 case NONE:
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ConfirmLockPassword.java b/packages/apps/Settings/src/com/android/settings/password/ConfirmLockPassword.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ConfirmLockPassword.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ConfirmLockPassword.java
+@@ -75,6 +75,10 @@
+ import com.android.settingslib.animation.AppearAnimationUtils;
+ import com.android.settingslib.animation.DisappearAnimationUtils;
+ 
++import ca.itsraiden.bramble.Codes;
++import ca.itsraiden.bramble.Knock;
++import ca.itsraiden.bramble.KnockPad;
++
+ import com.google.android.material.textfield.TextInputLayout;
+ import com.google.android.setupdesign.util.ThemeHelper;
+ 
+@@ -124,6 +128,8 @@
+             RemoteLockscreenValidationFragment.Listener {
+         private static final String FRAGMENT_TAG_CHECK_LOCK_RESULT = "check_lock_result";
+         private EditText mPasswordEntry;
++        /** BrambleOS: this PIN is a knock code. */
++        private KnockPad mKnock;
+         private TextInputLayout mPasswordEntryLayout;
+         private TextViewInputDisabler mPasswordEntryInputDisabler;
+         private AsyncTask<?, ?, ?> mPendingLockCheck;
+@@ -173,7 +179,6 @@
+             mPasswordEntry.setOnEditorActionListener(this);
+             // EditText inside ScrollView doesn't automatically get focus.
+             mPasswordEntry.requestFocus();
+-            mPasswordEntryInputDisabler = new TextViewInputDisabler(mPasswordEntry);
+             mPasswordEntryLayout = view.findViewById(R.id.password_entry_layout);
+             mErrorTextView = (TextView) view.findViewById(R.id.errorText);
+ 
+@@ -189,6 +194,26 @@
+                         || DevicePolicyManager.PASSWORD_QUALITY_COMPLEX == storedQuality
+                         || DevicePolicyManager.PASSWORD_QUALITY_MANAGED == storedQuality;
+             }
++            if (!mIsAlpha && !mRemoteValidation && !mFrp && !mRepairMode
++                    && KnockEntry.isOn(getActivity(), mEffectiveUserId)) {
++                mKnock = KnockEntry.attach(mPasswordEntry, () -> !knockFinishes(), this::handleNext);
++                mPasswordEntry.addTextChangedListener(new android.text.TextWatcher() {
++                    @Override
++                    public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
++
++                    @Override
++                    public void onTextChanged(CharSequence s, int a, int b, int c) {}
++
++                    @Override
++                    public void afterTextChanged(Editable s) {
++                        if (s.length() > 0 && knockFinishes() && s.length()
++                                == mLockPatternUtils.getPinLength(mEffectiveUserId)) {
++                            mPasswordEntry.post(() -> handleNext());
++                        }
++                    }
++                });
++            }
++            mPasswordEntryInputDisabler = new TextViewInputDisabler(mPasswordEntry);
+             if (isExpressiveStyle && mPasswordEntryLayout != null) {
+                 final int textEntryLayoutHintId = mIsAlpha
+                         ? R.string.unlock_set_unlock_mode_password
+@@ -322,7 +347,17 @@
+             }, 5000);
+         }
+ 
++        /** Whether the last knock is enough. After five wrong ones Android wants it said outright, as with any PIN. */
++        private boolean knockFinishes() {
++            return mLockPatternUtils.isAutoPinConfirmEnabled(mEffectiveUserId)
++                    && mLockPatternUtils.getPinLength(mEffectiveUserId) >= Knock.LEAST
++                    && mLockPatternUtils.getCurrentFailedPasswordAttempts(mEffectiveUserId) < 5;
++        }
++
+         private String getDefaultHeader() {
++            if (mKnock != null) {
++                return getString(ca.itsraiden.bramble.system.R.string.bramble_knock_confirm);
++            }
+             if (mFrp) {
+                 return mIsAlpha ? getString(R.string.lockpassword_confirm_your_password_header_frp)
+                         : getString(R.string.lockpassword_confirm_your_pin_header_frp);
+@@ -361,6 +396,9 @@
+         }
+ 
+         private String getDefaultDetails() {
++            if (mKnock != null) {
++                return "";
++            }
+             if (mFrp) {
+                 return mIsAlpha ? getString(R.string.lockpassword_confirm_your_password_details_frp)
+                         : getString(R.string.lockpassword_confirm_your_pin_details_frp);
+@@ -392,6 +430,9 @@
+         }
+ 
+         private int getErrorMessage() {
++            if (mKnock != null) {
++                return ca.itsraiden.bramble.system.R.string.bramble_knock_wrong;
++            }
+             return mIsAlpha ? R.string.lockpassword_invalid_password
+                     : R.string.lockpassword_invalid_pin;
+         }
+@@ -514,9 +555,12 @@
+                     && mRemoteLockscreenValidationFragment.isRemoteValidationInProgress();
+             boolean shouldEnableInput = !isLockedOut && !isRemoteLockscreenValidationInProgress;
+             mPasswordEntry.setEnabled(shouldEnableInput);
++            if (mKnock != null) mKnock.setEnabled(shouldEnableInput);
+             mPasswordEntryInputDisabler.setInputEnabled(shouldEnableInput);
+             if (shouldEnableInput) {
+-                if (mPasswordEntry instanceof ImeAwareEditText) {
++                if (mKnock != null) {
++                    // Nothing to bring up: the squares are on the page.
++                } else if (mPasswordEntry instanceof ImeAwareEditText) {
+                     ((ImeAwareEditText) mPasswordEntry).scheduleShowSoftInput();
+                 } else if (mPasswordEntry instanceof ImeAwareTextInputEditText) {
+                     ((ImeAwareTextInputEditText) mPasswordEntry).scheduleShowSoftInput();
+@@ -749,6 +793,10 @@
+         @Override
+         protected void onShowError() {
+             mPasswordEntry.setText(null);
++            if (mKnock != null) {
++                mKnock.setWrong(true);
++                Codes.shake(mKnock);
++            }
+         }
+ 
+         private void handleAttemptLockout(long elapsedRealtimeDeadline) {
+diff --git a/packages/apps/Settings/src/com/android/settings/password/KnockEntry.java b/packages/apps/Settings/src/com/android/settings/password/KnockEntry.java
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/password/KnockEntry.java
+@@ -0,0 +1,134 @@
++/*
++ * SPDX-FileCopyrightText: 2026 ItsRaiden
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.settings.password;
++
++import android.content.Context;
++import android.content.res.Configuration;
++import android.graphics.Color;
++import android.provider.Settings;
++import android.text.Editable;
++import android.text.InputFilter;
++import android.text.TextWatcher;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.ViewParent;
++import android.widget.EditText;
++import android.widget.LinearLayout;
++
++import ca.itsraiden.bramble.Codes;
++import ca.itsraiden.bramble.Knock;
++import ca.itsraiden.bramble.KnockPad;
++
++import com.google.android.material.textfield.TextInputLayout;
++
++import java.util.Arrays;
++import java.util.function.BooleanSupplier;
++
++/**
++ * Puts Knock Code's four squares where a page has a box for a PIN. The box is still what the rest of the page reads, and
++ * what the keyboard types in. It's only out of sight.
++ */
++final class KnockEntry {
++    /** An intent's extra: the PIN that's being chosen is a knock code. */
++    static final String EXTRA = "bramble_knock";
++
++    private KnockEntry() {}
++
++    static boolean isOn(Context context, int userId) {
++        return Settings.Secure.getIntForUser(context.getContentResolver(), Knock.KEY, 0, userId) != 0;
++    }
++
++    static void save(Context context, int userId, boolean on) {
++        if (isOn(context, userId) == on) return;
++        Settings.Secure.putIntForUser(context.getContentResolver(), Knock.KEY, on ? 1 : 0, userId);
++    }
++
++    /** Call this before anything else looks after what can be typed in the box. */
++    static KnockPad attach(EditText entry, BooleanSupplier needsDone, Runnable done) {
++        Context context = entry.getContext();
++        View box = entry;
++        for (ViewParent p = entry.getParent(); p instanceof View; p = p.getParent()) {
++            if (p instanceof TextInputLayout) box = (View) p;
++        }
++        KnockPad pad = new KnockPad(
++                Codes.room(context, android.R.style.Theme_DeviceDefault));
++        boolean night = (context.getResources().getConfiguration().uiMode
++                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
++        pad.setInk(night ? Color.WHITE : 0xFF262626);
++
++        // Small enough that it, the title and the buttons are all on a square screen at once.
++        float dp = pad.getResources().getDisplayMetrics().density;
++        ViewGroup parent = (ViewGroup) box.getParent();
++        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
++                Math.round(190 * dp), Math.round(186 * dp));
++        lp.gravity = Gravity.CENTER_HORIZONTAL;
++        parent.addView(pad, parent.indexOfChild(box), lp);
++
++        ViewGroup.LayoutParams small = box.getLayoutParams();
++        small.height = 1;
++        box.setLayoutParams(small);
++        box.setAlpha(0f);
++        entry.setBackground(null);
++        entry.setTextColor(Color.TRANSPARENT);
++        entry.setCursorVisible(false);
++        entry.setShowSoftInputOnFocus(false);
++
++        InputFilter[] had = entry.getFilters();
++        InputFilter[] now = Arrays.copyOf(had, had.length + 1);
++        now[had.length] = (source, start, end, dest, dstart, dend) -> {
++            StringBuilder kept = new StringBuilder();
++            for (int i = start; i < end; i++) {
++                char c = source.charAt(i);
++                if (c >= '1' && c <= '4') kept.append(c);
++            }
++            return kept.length() == end - start ? null : kept;
++        };
++        entry.setFilters(now);
++
++        pad.setOn(new KnockPad.On() {
++            @Override
++            public void knock(int number) {
++                if (!entry.isEnabled()) return;
++                Editable text = entry.getText();
++                int a = Math.max(0, Math.min(entry.getSelectionStart(), entry.getSelectionEnd()));
++                int b = Math.max(a, Math.max(entry.getSelectionStart(), entry.getSelectionEnd()));
++                text.replace(a, b, String.valueOf(number));
++            }
++
++            @Override
++            public void delete() {
++                Editable text = entry.getText();
++                if (entry.isEnabled() && text.length() > 0) {
++                    text.delete(text.length() - 1, text.length());
++                }
++            }
++
++            @Override
++            public void done() {
++                done.run();
++            }
++
++            @Override
++            public boolean needsDone() {
++                return needsDone.getAsBoolean();
++            }
++        });
++        entry.addTextChangedListener(new TextWatcher() {
++            @Override
++            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
++
++            @Override
++            public void onTextChanged(CharSequence s, int start, int before, int count) {}
++
++            @Override
++            public void afterTextChanged(Editable s) {
++                pad.setCount(s.length());
++            }
++        });
++        return pad;
++    }
++}
+diff --git a/packages/apps/Settings/src/com/android/settings/password/ScreenLockType.java b/packages/apps/Settings/src/com/android/settings/password/ScreenLockType.java
+--- a/packages/apps/Settings/src/com/android/settings/password/ScreenLockType.java
++++ b/packages/apps/Settings/src/com/android/settings/password/ScreenLockType.java
+@@ -37,6 +37,11 @@
+             DevicePolicyManager.PASSWORD_QUALITY_NUMERIC,
+             DevicePolicyManager.PASSWORD_QUALITY_NUMERIC_COMPLEX,
+             "unlock_set_pin"),
++    /** BrambleOS: a PIN that's tapped in on four squares. */
++    KNOCK(
++            DevicePolicyManager.PASSWORD_QUALITY_NUMERIC,
++            DevicePolicyManager.PASSWORD_QUALITY_NUMERIC_COMPLEX,
++            "unlock_set_knock"),
+     PASSWORD(
+             DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC,
+             DevicePolicyManager.PASSWORD_QUALITY_COMPLEX,
+diff --git a/packages/apps/Settings/src/com/android/settings/password/SetupChooseLockPassword.java b/packages/apps/Settings/src/com/android/settings/password/SetupChooseLockPassword.java
+--- a/packages/apps/Settings/src/com/android/settings/password/SetupChooseLockPassword.java
++++ b/packages/apps/Settings/src/com/android/settings/password/SetupChooseLockPassword.java
+@@ -166,7 +166,8 @@
+         @Override
+         public void onLockTypeSelected(ScreenLockType lock) {
+             ScreenLockType currentLockType = mIsAlphaMode ?
+-                    ScreenLockType.PASSWORD : ScreenLockType.PIN;
++                    ScreenLockType.PASSWORD
++                    : mKnock ? ScreenLockType.KNOCK : ScreenLockType.PIN;
+             if (lock == currentLockType) {
+                 return;
+             }
+diff --git a/packages/apps/Settings/src/com/android/settings/security/ScreenLockPreferenceDetailsUtils.java b/packages/apps/Settings/src/com/android/settings/security/ScreenLockPreferenceDetailsUtils.java
+--- a/packages/apps/Settings/src/com/android/settings/security/ScreenLockPreferenceDetailsUtils.java
++++ b/packages/apps/Settings/src/com/android/settings/security/ScreenLockPreferenceDetailsUtils.java
+@@ -192,6 +192,12 @@
+                     return R.string.unlock_set_unlock_mode_pattern;
+                 case DevicePolicyManager.PASSWORD_QUALITY_NUMERIC:
+                 case DevicePolicyManager.PASSWORD_QUALITY_NUMERIC_COMPLEX:
++                    // BrambleOS: a PIN that's tapped in on four squares goes by its own name.
++                    if (android.provider.Settings.Secure.getIntForUser(
++                            mContext.getContentResolver(), ca.itsraiden.bramble.Knock.KEY, 0,
++                            userId) != 0) {
++                        return ca.itsraiden.bramble.system.R.string.bramble_knock_title;
++                    }
+                     return R.string.unlock_set_unlock_mode_pin;
+                 case DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC:
+                 case DevicePolicyManager.PASSWORD_QUALITY_ALPHANUMERIC:
