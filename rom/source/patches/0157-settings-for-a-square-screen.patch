@@ -1,0 +1,875 @@
+Subject: Settings: every page at BB10's size, and one Security and Privacy
+
+Made for this screen: rows 48 tall with a line under each, words 16 and 13, one-line headings, no pictures at the top of pages, footers without the icon, an app's icon beside its name, and a flat on/off row. Safety Center is off, so Settings uses its own pages: Security and Privacy is one list in BB10's order, and Privacy folds into it. The rest of SettingsLib's users get the same rows. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/layout-v33/settingslib_action_buttons.xml b/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/layout-v33/settingslib_action_buttons.xml
+--- a/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/layout-v33/settingslib_action_buttons.xml
++++ b/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/layout-v33/settingslib_action_buttons.xml
+@@ -19,8 +19,8 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:layout_margin="8dp"
+-    android:paddingHorizontal="8dp"
++    android:layout_marginHorizontal="12dp"
++    android:layout_marginVertical="4dp"
+     android:orientation="horizontal">
+ 
+     <Button
+diff --git a/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/values/styles.xml b/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/values/styles.xml
+--- a/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/values/styles.xml
++++ b/frameworks/base/packages/SettingsLib/ActionButtonsPreference/res/values/styles.xml
+@@ -21,7 +21,7 @@
+     <style name="SettingsLibActionButton" parent="android:Widget.DeviceDefault.Button.Borderless.Colored">
+         <item name="android:drawablePadding">4dp</item>
+         <item name="android:drawableTint">@*android:color/btn_colored_borderless_text_material</item>
+-        <item name="android:paddingTop">20dp</item>
+-        <item name="android:paddingBottom">20dp</item>
++        <item name="android:paddingTop">8dp</item>
++        <item name="android:paddingBottom">8dp</item>
+     </style>
+ </resources>
+diff --git a/frameworks/base/packages/SettingsLib/AppPreference/res/layout-v33/preference_app.xml b/frameworks/base/packages/SettingsLib/AppPreference/res/layout-v33/preference_app.xml
+--- a/frameworks/base/packages/SettingsLib/AppPreference/res/layout-v33/preference_app.xml
++++ b/frameworks/base/packages/SettingsLib/AppPreference/res/layout-v33/preference_app.xml
+@@ -18,9 +18,9 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:background="?android:attr/selectableItemBackground"
++    android:background="@drawable/settingslib_bramble_row"
+     android:gravity="center_vertical"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:minHeight="48dp"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd">
+ 
+@@ -31,7 +31,7 @@
+         android:gravity="start|center_vertical"
+         android:minWidth="@dimen/secondary_app_icon_size"
+         android:orientation="horizontal"
+-        android:paddingEnd="16dp"
++        android:paddingEnd="12dp"
+         android:paddingTop="4dp"
+         android:paddingBottom="4dp">
+         <ImageView
+@@ -45,8 +45,8 @@
+         android:layout_height="wrap_content"
+         android:layout_weight="1"
+         android:orientation="vertical"
+-        android:paddingTop="16dp"
+-        android:paddingBottom="16dp">
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
+ 
+         <TextView
+             android:id="@android:id/title"
+diff --git a/frameworks/base/packages/SettingsLib/FooterPreference/res/values-v33/styles_preference_expressive.xml b/frameworks/base/packages/SettingsLib/FooterPreference/res/values-v33/styles_preference_expressive.xml
+--- a/frameworks/base/packages/SettingsLib/FooterPreference/res/values-v33/styles_preference_expressive.xml
++++ b/frameworks/base/packages/SettingsLib/FooterPreference/res/values-v33/styles_preference_expressive.xml
+@@ -29,7 +29,7 @@
+     </style>
+ 
+     <style name="ExpressiveFooterPreferenceRootLayoutStyle">
+-        <item name="android:minHeight">?android:attr/listPreferredItemHeight</item>
++        <item name="android:minHeight">0dp</item>
+         <item name="android:paddingStart">?android:attr/listPreferredItemPaddingStart</item>
+         <item name="android:paddingEnd">?android:attr/listPreferredItemPaddingEnd</item>
+         <item name="android:background">?android:attr/selectableItemBackground</item>
+@@ -42,7 +42,7 @@
+     <style name="ExpressiveFooterPreferenceIconFrameStyle">
+         <item name="android:layout_width">wrap_content</item>
+         <item name="android:layout_height">wrap_content</item>
+-        <item name="android:minWidth">56dp</item>
++        <item name="android:visibility">gone</item>
+         <item name="android:gravity">start|top</item>
+         <item name="android:orientation">horizontal</item>
+         <item name="android:paddingEnd">12dp</item>
+@@ -66,8 +66,9 @@
+         <item name="android:layout_height">wrap_content</item>
+         <item name="android:layout_gravity">start</item>
+         <item name="android:textAlignment">viewStart</item>
+-        <item name="android:paddingTop">16dp</item>
++        <item name="android:paddingTop">8dp</item>
+         <item name="android:paddingBottom">8dp</item>
++        <item name="android:textSize">12.5sp</item>
+         <item name="android:textColor">?android:attr/textColorSecondary</item>
+         <item name="android:hyphenationFrequency">normalFast</item>
+         <item name="android:lineBreakWordStyle">phrase</item>
+diff --git a/frameworks/base/packages/SettingsLib/IllustrationPreference/src/com/android/settingslib/widget/IllustrationPreference.java b/frameworks/base/packages/SettingsLib/IllustrationPreference/src/com/android/settingslib/widget/IllustrationPreference.java
+--- a/frameworks/base/packages/SettingsLib/IllustrationPreference/src/com/android/settingslib/widget/IllustrationPreference.java
++++ b/frameworks/base/packages/SettingsLib/IllustrationPreference/src/com/android/settingslib/widget/IllustrationPreference.java
+@@ -127,10 +127,25 @@
+         init(context, attrs);
+     }
+ 
++    private static boolean hideIllustrations() {
++        return true;
++    }
++
+     @Override
+     public void onBindViewHolder(PreferenceViewHolder holder) {
+         super.onBindViewHolder(holder);
+ 
++        // BrambleOS: they fill a square screen before the first setting. The words under them stay.
++        holder.itemView.setVisibility(View.GONE);
++        final android.view.ViewGroup.LayoutParams row = holder.itemView.getLayoutParams();
++        if (row != null) {
++            row.height = 0;
++            holder.itemView.setLayoutParams(row);
++        }
++        if (hideIllustrations()) {
++            return;
++        }
++
+         final FrameLayout illustrationFrame = (FrameLayout) holder.findViewById(
+                 R.id.illustration_frame);
+         ImageView backgroundView =
+diff --git a/frameworks/base/packages/SettingsLib/LayoutPreference/res/layout/settings_entity_header.xml b/frameworks/base/packages/SettingsLib/LayoutPreference/res/layout/settings_entity_header.xml
+--- a/frameworks/base/packages/SettingsLib/LayoutPreference/res/layout/settings_entity_header.xml
++++ b/frameworks/base/packages/SettingsLib/LayoutPreference/res/layout/settings_entity_header.xml
+@@ -15,51 +15,81 @@
+   limitations under the License.
+   -->
+ 
++<!-- BrambleOS: the icon at the side and the name beside it, so the settings start near the top. -->
+ <RelativeLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/entity_header"
+-    style="@style/SettingsLibEntityHeader">
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp"
++    android:paddingTop="8dp"
++    android:paddingBottom="8dp">
+ 
+     <LinearLayout
+         android:id="@+id/entity_header_content"
+-        style="@style/SettingsLibEntityHeaderContent">
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_toStartOf="@+id/entity_header_actions"
++        android:gravity="center_vertical"
++        android:orientation="horizontal">
+ 
+         <ImageView
+             android:id="@+id/entity_header_icon"
+-            style="@style/SettingsLibEntityHeaderIcon"/>
+-
+-        <TextView
+-            android:id="@+id/entity_header_title"
+-            style="@style/SettingsLibEntityHeaderTitle"/>
+-
+-        <TextView
+-            android:id="@+id/install_type"
+-            style="@style/TextAppearance.EntityHeaderSummary"
+-            android:visibility="gone"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:layout_marginTop="2dp"/>
++            android:layout_width="44dp"
++            android:layout_height="44dp"
++            android:layout_marginEnd="12dp"
++            android:antialias="true"
++            android:scaleType="fitCenter" />
+ 
+-        <TextView
+-            android:id="@+id/entity_header_summary"
+-            style="@style/TextAppearance.EntityHeaderSummary"
+-            android:layout_width="wrap_content"
++        <LinearLayout
++            android:layout_width="0dp"
+             android:layout_height="wrap_content"
+-            android:layout_marginTop="2dp"
+-            android:singleLine="false"
+-            android:textAlignment="center"/>
+-
+-        <TextView
+-            android:id="@+id/entity_header_second_summary"
+-            style="@style/TextAppearance.EntityHeaderSummary"
+-            android:singleLine="false"
+-            android:maxLines="4"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"/>
++            android:layout_weight="1"
++            android:orientation="vertical">
+ 
++            <TextView
++                android:id="@+id/entity_header_title"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:ellipsize="end"
++                android:maxLines="2"
++                android:textAlignment="viewStart"
++                android:textAppearance="@style/TextAppearance.EntityHeaderTitle"
++                android:textSize="18sp" />
++
++            <TextView
++                android:id="@+id/install_type"
++                style="@style/TextAppearance.EntityHeaderSummary"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:textAlignment="viewStart"
++                android:textSize="13sp"
++                android:visibility="gone" />
++
++            <TextView
++                android:id="@+id/entity_header_summary"
++                style="@style/TextAppearance.EntityHeaderSummary"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:singleLine="false"
++                android:textAlignment="viewStart"
++                android:textSize="13sp" />
++
++            <TextView
++                android:id="@+id/entity_header_second_summary"
++                style="@style/TextAppearance.EntityHeaderSummary"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:maxLines="4"
++                android:singleLine="false"
++                android:textAlignment="viewStart"
++                android:textSize="13sp" />
++        </LinearLayout>
+     </LinearLayout>
+ 
+     <LinearLayout
++        android:id="@id/entity_header_actions"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_centerVertical="true"
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/layout-v33/settingslib_main_switch_bar.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/layout-v33/settingslib_main_switch_bar.xml
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/layout-v33/settingslib_main_switch_bar.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/layout-v33/settingslib_main_switch_bar.xml
+@@ -19,9 +19,8 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_height="wrap_content"
+     android:layout_width="match_parent"
+-    android:minHeight="?android:attr/listPreferredItemHeight"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++    android:minHeight="48dp"
++    android:background="@drawable/settingslib_bramble_row"
+     android:paddingTop="@dimen/settingslib_switchbar_margin"
+     android:paddingBottom="@dimen/settingslib_switchbar_margin"
+     android:orientation="vertical">
+@@ -33,7 +32,7 @@
+         android:layout_width="match_parent"
+         android:paddingStart="@dimen/settingslib_switchbar_padding_left"
+         android:paddingEnd="@dimen/settingslib_switchbar_padding_right"
+-        android:background="@drawable/settingslib_switch_bar_bg">
++        android:background="@android:color/transparent">
+ 
+         <TextView
+             android:id="@+id/switch_text"
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/dimens.xml
+@@ -21,16 +21,16 @@
+     <dimen name="settingslib_switchbar_margin">0dp</dimen>
+ 
+     <!-- Size of layout margin left -->
+-    <dimen name="settingslib_switchbar_padding_left">20dp</dimen>
++    <dimen name="settingslib_switchbar_padding_left">12dp</dimen>
+ 
+     <!-- Size of layout margin right -->
+-    <dimen name="settingslib_switchbar_padding_right">20dp</dimen>
++    <dimen name="settingslib_switchbar_padding_right">12dp</dimen>
+ 
+     <!-- Minimum width of switch -->
+     <dimen name="settingslib_min_switch_width">52dp</dimen>
+ 
+     <!-- Minimum width of switch bar -->
+-    <dimen name="settingslib_min_switch_bar_height">72dp</dimen>
++    <dimen name="settingslib_min_switch_bar_height">48dp</dimen>
+ 
+     <!-- Radius of switch bar -->
+     <dimen name="settingslib_switch_bar_radius">0dp</dimen>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values-v31/styles.xml
+@@ -18,7 +18,7 @@
+ <resources>
+ 
+     <style name="MainSwitchText.Settingslib" parent="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title.Inverse">
+-        <item name="android:textSize">20sp</item>
++        <item name="android:textSize">16sp</item>
+         <item name="android:fontFamily">@string/settingslib_config_headlineFontFamily</item>
+         <item name="android:textColor">@color/settingslib_main_switch_text_color</item>
+     </style>
+diff --git a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values/dimens.xml b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values/dimens.xml
+--- a/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values/dimens.xml
++++ b/frameworks/base/packages/SettingsLib/MainSwitchPreference/res/values/dimens.xml
+@@ -18,7 +18,7 @@
+ <resources>
+ 
+     <!-- Size of title margin -->
+-    <dimen name="settingslib_switch_title_margin">24dp</dimen>
++    <dimen name="settingslib_switch_title_margin">8dp</dimen>
+ 
+     <!-- SwitchBar sub settings margin start -->
+     <dimen name="settingslib_switchbar_subsettings_margin_start">56dp</dimen>
+diff --git a/frameworks/base/packages/SettingsLib/SelectorWithWidgetPreference/res/layout-v33/settingslib_preference_selector_with_widget.xml b/frameworks/base/packages/SettingsLib/SelectorWithWidgetPreference/res/layout-v33/settingslib_preference_selector_with_widget.xml
+--- a/frameworks/base/packages/SettingsLib/SelectorWithWidgetPreference/res/layout-v33/settingslib_preference_selector_with_widget.xml
++++ b/frameworks/base/packages/SettingsLib/SelectorWithWidgetPreference/res/layout-v33/settingslib_preference_selector_with_widget.xml
+@@ -20,18 +20,18 @@
+     xmlns:settings="http://schemas.android.com/apk/res-auto"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:background="?android:attr/selectableItemBackground"
++    android:background="@drawable/settingslib_bramble_row"
+     android:gravity="center_vertical"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:minHeight="48dp"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd">
+ 
+     <LinearLayout
+         android:id="@android:id/widget_frame"
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+-        android:paddingHorizontal="20dp"
++        android:paddingHorizontal="12dp"
+         android:gravity="center"
+-        android:minWidth="56dp"
++        android:minWidth="48dp"
+         android:orientation="vertical"/>
+ 
+     <LinearLayout
+@@ -57,8 +57,8 @@
+         android:layout_height="wrap_content"
+         android:layout_weight="1"
+         android:orientation="vertical"
+-        android:paddingTop="16dp"
+-        android:paddingBottom="16dp"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp"
+         android:paddingEnd="?android:attr/listPreferredItemPaddingEnd">
+ 
+         <TextView
+@@ -110,8 +110,8 @@
+         <View
+             android:layout_width=".75dp"
+             android:layout_height="32dp"
+-            android:layout_marginTop="16dp"
+-            android:layout_marginBottom="16dp"
++            android:layout_marginTop="8dp"
++            android:layout_marginBottom="8dp"
+             android:background="?android:attr/dividerVertical" />
+         <ImageView
+             android:id="@+id/selector_extra_widget"
+@@ -123,6 +123,6 @@
+             android:paddingStart="24dp"
+             android:paddingEnd="24dp"
+             android:layout_gravity="center"
+-            android:background="?android:attr/selectableItemBackground" />
++            android:background="@drawable/settingslib_bramble_row" />
+     </LinearLayout>
+ </LinearLayout>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_row.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/drawable/settingslib_bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: every row has a thin line under it, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/settingslib_bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_icon_frame.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_icon_frame.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_icon_frame.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_icon_frame.xml
+@@ -20,7 +20,7 @@
+     android:id="@+id/icon_frame"
+     android:layout_width="wrap_content"
+     android:layout_height="wrap_content"
+-    android:minWidth="48dp"
++    android:minWidth="44dp"
+     android:gravity="start|center_vertical"
+     android:orientation="horizontal"
+     android:paddingLeft="0dp"
+@@ -34,7 +34,7 @@
+         android:id="@android:id/icon"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        app:maxWidth="48dp"
+-        app:maxHeight="48dp"/>
++        app:maxWidth="32dp"
++        app:maxHeight="32dp"/>
+ 
+ </LinearLayout>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference.xml
+@@ -19,13 +19,13 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:minHeight="48dp"
+     android:gravity="center_vertical"
+     android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingRight="?android:attr/listPreferredItemPaddingRight"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:background="?android:attr/selectableItemBackground"
++    android:background="@drawable/settingslib_bramble_row"
+     android:clipToPadding="false"
+     android:baselineAligned="false">
+ 
+@@ -39,8 +39,8 @@
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+         android:gravity="end|center_vertical"
+-        android:paddingLeft="16dp"
+-        android:paddingStart="16dp"
++        android:paddingLeft="10dp"
++        android:paddingStart="10dp"
+         android:paddingRight="0dp"
+         android:paddingEnd="0dp"
+         android:orientation="vertical"/>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference_frame.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference_frame.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference_frame.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v31/settingslib_preference_frame.xml
+@@ -20,8 +20,8 @@
+     android:layout_width="0dp"
+     android:layout_height="wrap_content"
+     android:layout_weight="1"
+-    android:paddingTop="16dp"
+-    android:paddingBottom="16dp">
++    android:paddingTop="8dp"
++    android:paddingBottom="8dp">
+ 
+     <TextView
+         android:id="@android:id/title"
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference.xml
+@@ -19,13 +19,13 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:minHeight="48dp"
+     android:gravity="center_vertical"
+     android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingRight="?android:attr/listPreferredItemPaddingRight"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:background="?android:attr/selectableItemBackground"
++    android:background="@drawable/settingslib_bramble_row"
+     android:clipToPadding="false"
+     android:baselineAligned="false">
+ 
+@@ -39,8 +39,8 @@
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+         android:gravity="end|center_vertical"
+-        android:paddingLeft="16dp"
+-        android:paddingStart="16dp"
++        android:paddingLeft="10dp"
++        android:paddingStart="10dp"
+         android:paddingRight="0dp"
+         android:paddingEnd="0dp"
+         android:orientation="vertical"/>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference_frame.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference_frame.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference_frame.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout-v33/settingslib_preference_frame.xml
+@@ -20,8 +20,8 @@
+     android:layout_width="0dp"
+     android:layout_height="wrap_content"
+     android:layout_weight="1"
+-    android:paddingTop="16dp"
+-    android:paddingBottom="16dp">
++    android:paddingTop="8dp"
++    android:paddingBottom="8dp">
+ 
+     <TextView
+         android:id="@android:id/title"
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout/settingslib_bramble_category.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout/settingslib_bramble_category.xml
+new file mode 100644
+--- /dev/null
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/layout/settingslib_bramble_category.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line, and takes no room where it has no words. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:orientation="vertical">
++
++    <TextView
++        android:id="@android:id/title"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingTop="10dp"
++        android:paddingBottom="4dp"
++        android:background="@drawable/settingslib_bramble_row"
++        android:textAlignment="viewStart"
++        android:textAppearance="@style/TextAppearance.CategoryTitle.SettingsLib"
++        android:maxLines="2"
++        android:ellipsize="end" />
++
++    <TextView
++        android:id="@android:id/summary"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingBottom="4dp"
++        android:textAlignment="viewStart"
++        android:textAppearance="@style/TextAppearance.PreferenceSummary.SettingsLib" />
++</LinearLayout>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-night/bramble.xml
+@@ -4,4 +4,6 @@
+   <!-- The look of BB10 10.3 -->
+   <color name="settingslib_bramble_bar">#262626</color>
+   <color name="settingslib_bramble_text">#F2F2F2</color>
++    <!-- Under each row -->
++    <color name="settingslib_bramble_line">#383838</color>
+ </resources>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/dimens.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/dimens.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/dimens.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/dimens.xml
+@@ -16,13 +16,13 @@
+   -->
+ 
+ <resources>
+-    <dimen name="app_preference_padding_start">20dp</dimen>
++    <dimen name="app_preference_padding_start">12dp</dimen>
+     <dimen name="app_icon_min_width">52dp</dimen>
+     <dimen name="settingslib_preferred_minimum_touch_target">48dp</dimen>
+-    <dimen name="settingslib_dialogCornerRadius">28dp</dimen>
++    <dimen name="settingslib_dialogCornerRadius">4dp</dimen>
+ 
+     <!-- Left padding of the preference -->
+-    <dimen name="settingslib_listPreferredItemPaddingStart">24dp</dimen>
++    <dimen name="settingslib_listPreferredItemPaddingStart">12dp</dimen>
+     <!-- Right padding of the preference -->
+-    <dimen name="settingslib_listPreferredItemPaddingEnd">24dp</dimen>
++    <dimen name="settingslib_listPreferredItemPaddingEnd">12dp</dimen>
+ </resources>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/style_preference.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/style_preference.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/style_preference.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/style_preference.xml
+@@ -37,6 +37,7 @@
+     </style>
+ 
+     <style name="SettingsCategoryPreference.SettingsLib" parent="@style/Preference.Category.Material">
++        <item name="layout">@layout/settingslib_bramble_category</item>
+         <item name="iconSpaceReserved">@bool/settingslib_config_icon_space_reserved</item>
+         <item name="allowDividerAbove">@bool/settingslib_config_allow_divider</item>
+         <item name="allowDividerBelow">@bool/settingslib_config_allow_divider</item>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/styles.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/styles.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/styles.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/styles.xml
+@@ -19,18 +19,20 @@
+            parent="@android:style/TextAppearance.Material.Subhead">
+         <item name="android:textColor">@color/settingslib_text_color_primary</item>
+         <item name="android:fontFamily">@string/settingslib_config_headlineFontFamily</item>
+-        <item name="android:textSize">20sp</item>
++        <item name="android:textSize">16sp</item>
+     </style>
+ 
+     <style name="TextAppearance.PreferenceSummary.SettingsLib"
+            parent="@android:style/TextAppearance.DeviceDefault.Small">
++        <item name="android:textSize">13sp</item>
+         <item name="android:textColor">@color/settingslib_text_color_secondary</item>
+     </style>
+ 
+     <style name="TextAppearance.CategoryTitle.SettingsLib"
+            parent="@android:style/TextAppearance.DeviceDefault.Medium">
+         <item name="android:textColor">@color/settingslib_text_color_preference_category_title</item>
+-        <item name="android:textSize">14sp</item>
++        <item name="android:textSize">12sp</item>
++        <item name="android:textStyle">bold</item>
+     </style>
+ 
+     <style name="Switch.SettingsLib" parent="@android:style/Widget.Material.CompoundButton.Switch">
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/themes.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/themes.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/themes.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values-v31/themes.xml
+@@ -21,8 +21,8 @@
+         <item name="android:textAppearanceListItem">@style/TextAppearance.PreferenceTitle.SettingsLib</item>
+         <item name="android:listPreferredItemPaddingStart">@dimen/settingslib_listPreferredItemPaddingStart</item>
+         <item name="android:listPreferredItemPaddingLeft">@dimen/settingslib_listPreferredItemPaddingStart</item>
+-        <item name="android:listPreferredItemPaddingEnd">16dp</item>
+-        <item name="android:listPreferredItemPaddingRight">16dp</item>
++        <item name="android:listPreferredItemPaddingEnd">12dp</item>
++        <item name="android:listPreferredItemPaddingRight">12dp</item>
+         <item name="preferenceTheme">@style/PreferenceTheme.SettingsLib</item>
+         <item name="android:switchStyle">@style/Switch.SettingsLib</item>
+         <item name="switchStyle">@style/SwitchCompat.SettingsLib</item>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/bramble.xml
+@@ -9,4 +9,6 @@
+     <item name="android:textColor">@color/settingslib_bramble_text</item>
+     <item name="android:textSize">22sp</item>
+   </style>
++    <!-- Under each row -->
++    <color name="settingslib_bramble_line">#DCDCDC</color>
+ </resources>
+diff --git a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/styles.xml b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/styles.xml
+--- a/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/styles.xml
++++ b/frameworks/base/packages/SettingsLib/SettingsTheme/res/values/styles.xml
+@@ -21,6 +21,7 @@
+ 
+     <style name="TextAppearance.PreferenceSummary.SettingsLib"
+            parent="@style/PreferenceSummaryTextStyle">
++        <item name="android:textSize">13sp</item>
+     </style>
+ 
+     <style name="TextAppearance.CategoryTitle.SettingsLib"
+@@ -29,14 +30,15 @@
+ 
+     <style name="TextAppearance.TopIntroText"
+            parent="@android:style/TextAppearance.DeviceDefault">
+-        <item name="android:textSize">14sp</item>
++        <item name="android:textSize">12sp</item>
++        <item name="android:textStyle">bold</item>
+         <item name="android:textColor">?android:attr/textColorSecondary</item>
+     </style>
+ 
+     <style name="TextAppearance.EntityHeaderTitle"
+            parent="@android:style/TextAppearance.DeviceDefault.WindowTitle">
+         <item name="android:textColor">?android:attr/textColorPrimary</item>
+-        <item name="android:textSize">20sp</item>
++        <item name="android:textSize">16sp</item>
+     </style>
+ 
+     <style name="TextAppearance.EntityHeaderSummary"
+diff --git a/frameworks/base/packages/SettingsLib/TopIntroPreference/res/layout/settingslib_expressive_top_intro.xml b/frameworks/base/packages/SettingsLib/TopIntroPreference/res/layout/settingslib_expressive_top_intro.xml
+--- a/frameworks/base/packages/SettingsLib/TopIntroPreference/res/layout/settingslib_expressive_top_intro.xml
++++ b/frameworks/base/packages/SettingsLib/TopIntroPreference/res/layout/settingslib_expressive_top_intro.xml
+@@ -20,12 +20,13 @@
+     android:layout_height="wrap_content"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++    android:paddingTop="6dp"
++    android:paddingBottom="6dp"
+     android:filterTouchesWhenObscured="true">
+ 
+     <com.android.settingslib.widget.CollapsableTextView
+         android:id="@+id/collapsable_text_view"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:minLines="2"
+         app:isCollapsable="false"/>
+ </RelativeLayout>
+diff --git a/frameworks/base/packages/SettingsLib/TwoTargetPreference/res/layout-v33/preference_two_target.xml b/frameworks/base/packages/SettingsLib/TwoTargetPreference/res/layout-v33/preference_two_target.xml
+--- a/frameworks/base/packages/SettingsLib/TwoTargetPreference/res/layout-v33/preference_two_target.xml
++++ b/frameworks/base/packages/SettingsLib/TwoTargetPreference/res/layout-v33/preference_two_target.xml
+@@ -20,9 +20,9 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:minHeight="48dp"
+     android:gravity="center_vertical"
+-    android:background="?android:attr/selectableItemBackground"
++    android:background="@drawable/settingslib_bramble_row"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+     android:clipToPadding="false">
+@@ -33,8 +33,8 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_weight="1"
+-        android:paddingTop="16dp"
+-        android:paddingBottom="16dp">
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
+ 
+         <TextView
+             android:id="@android:id/title"
+diff --git a/packages/apps/Settings/res/values/bramble.xml b/packages/apps/Settings/res/values/bramble.xml
+--- a/packages/apps/Settings/res/values/bramble.xml
++++ b/packages/apps/Settings/res/values/bramble.xml
+@@ -3,4 +3,8 @@
+ <resources>
+   <!-- Over the list on the first page of Settings -->
+   <string name="bramble_system_settings">System Settings</string>
++  <string name="bramble_security_privacy">Security and Privacy</string>
++  <string name="bramble_app_permissions">Application Permissions</string>
++  <string name="bramble_lock_screen">Lock Screen</string>
++  <string name="bramble_more_privacy">More privacy settings</string>
+ </resources>
+diff --git a/packages/apps/Settings/res/values/dimens.xml b/packages/apps/Settings/res/values/dimens.xml
+--- a/packages/apps/Settings/res/values/dimens.xml
++++ b/packages/apps/Settings/res/values/dimens.xml
+@@ -128,11 +128,11 @@
+     <dimen name="fingerprint_pulse_radius">50dp</dimen>
+     <item name="fingerprint_sensor_location_fraction_x" type="fraction">50%</item>
+     <item name="fingerprint_sensor_location_fraction_y" type="fraction">30%</item>
+-    <dimen name="fingerprint_find_sensor_graphic_size">190dp</dimen>
++    <dimen name="fingerprint_find_sensor_graphic_size">110dp</dimen>
+     <dimen name="fingerprint_error_text_appear_distance">16dp</dimen>
+     <dimen name="fingerprint_error_text_disappear_distance">-8dp</dimen>
+     <dimen name="sfps_enrollment_finished_icon_max_size">295dp</dimen>
+-    <dimen name="fingerprint_progress_bar_max_size">240dp</dimen>
++    <dimen name="fingerprint_progress_bar_max_size">130dp</dimen>
+     <dimen name="fingerprint_progress_bar_min_size">120dp</dimen>
+     <dimen name="sfps_progress_bar_translate_x">2dp</dimen>
+     <dimen name="sfps_progress_bar_translate_y">2dp</dimen>
+@@ -481,7 +481,7 @@
+     <!-- Biometrics Face enroll education dimensions-->
+     <dimen name="face_enroll_icon_large_width">300dp</dimen>
+     <dimen name="face_enroll_icon_large_height">300dp</dimen>
+-    <dimen name="illustration_lottie_height">440dp</dimen>
++    <dimen name="illustration_lottie_height">120dp</dimen>
+     <dimen name="illustration_accessibility_margin_top">0dp</dimen>
+     <dimen name="face_enroll_education_lottie_frame_margin_top">-24dp</dimen>
+     <dimen name="lottie_animation_view_margin_top">-52dp</dimen>
+diff --git a/packages/apps/Settings/res/xml/security_advanced_settings.xml b/packages/apps/Settings/res/xml/security_advanced_settings.xml
+--- a/packages/apps/Settings/res/xml/security_advanced_settings.xml
++++ b/packages/apps/Settings/res/xml/security_advanced_settings.xml
+@@ -75,28 +75,6 @@
+     </com.android.settingslib.widget.UntitledPreferenceCategory>
+ 
+     <Preference
+-        android:order="250"
+-        android:key="sim_lock_settings"
+-        android:title="@string/sim_lock_settings_category"
+-        settings:isPreferenceVisible="@bool/config_show_sim_info"
+-        settings:controller="com.android.settings.security.SimLockPreferenceController">
+-
+-        <intent
+-            android:action="android.intent.action.MAIN"
+-            android:targetPackage="com.android.settings"
+-            android:targetClass="com.android.settings.Settings$IccLockSettingsActivity" />
+-
+-    </Preference>
+-
+-    <Preference
+-        android:order="260"
+-        android:key="encryption_and_credential"
+-        android:title="@string/encryption_and_credential_settings_title"
+-        android:summary="@string/encryption_and_credential_settings_summary"
+-        android:fragment="com.android.settings.security.EncryptionAndCredential"
+-        settings:controller="com.android.settings.security.EncryptionStatusPreferenceController" />
+-
+-    <Preference
+         android:order="270"
+         android:key="manage_trust_agents"
+         android:title="@string/manage_trust_agents"
+diff --git a/packages/apps/Settings/res/xml/security_dashboard_settings.xml b/packages/apps/Settings/res/xml/security_dashboard_settings.xml
+--- a/packages/apps/Settings/res/xml/security_dashboard_settings.xml
++++ b/packages/apps/Settings/res/xml/security_dashboard_settings.xml
+@@ -19,23 +19,12 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:settings="http://schemas.android.com/apk/res-auto"
+     android:key="security_dashboard_page"
+-    android:title="@string/security_settings_title">
+-
+-    <!-- security_settings_status.xml -->
+-    <PreferenceCategory
+-        android:order="-10"
+-        android:key="security_status"
+-        android:title="@string/security_status_title" />
+-
+-    <PreferenceCategory
+-        android:order="1"
+-        android:key="dashboard_tile_placeholder" />
++    android:title="@string/bramble_security_privacy">
+ 
+     <!-- security section -->
+     <PreferenceCategory
+         android:order="10"
+-        android:key="security_category"
+-        android:title="@string/lock_settings_title">
++        android:key="security_category">
+ 
+         <com.android.settings.widget.GearPreference
+             android:key="unlock_set_or_change"
+@@ -62,6 +51,45 @@
+             settings:keywords="@string/keywords_biometric_settings" />
+     </PreferenceCategory>
+ 
++    <!-- BrambleOS: one list, in the order BB10's Security and Privacy had. -->
++    <Preference
++        android:order="20"
++        android:key="privacy_manage_perms"
++        android:title="@string/bramble_app_permissions"
++        settings:controller="com.android.settings.privacy.ManagePermissionsPreferenceController" />
++
++    <Preference
++        android:order="30"
++        android:key="bramble_lock_screen"
++        android:title="@string/bramble_lock_screen"
++        android:fragment="com.android.settings.security.LockscreenDashboardFragment" />
++
++    <Preference
++        android:order="40"
++        android:key="sim_lock_settings"
++        android:title="@string/sim_lock_settings_category"
++        settings:isPreferenceVisible="@bool/config_show_sim_info"
++        settings:controller="com.android.settings.security.SimLockPreferenceController">
++
++        <intent
++            android:action="android.intent.action.MAIN"
++            android:targetPackage="com.android.settings"
++            android:targetClass="com.android.settings.Settings$IccLockSettingsActivity" />
++    </Preference>
++
++    <Preference
++        android:order="50"
++        android:key="encryption_and_credential"
++        android:title="@string/encryption_and_credential_settings_title"
++        android:fragment="com.android.settings.security.EncryptionAndCredential"
++        settings:controller="com.android.settings.security.EncryptionStatusPreferenceController" />
++
++    <Preference
++        android:order="90"
++        android:key="bramble_more_privacy"
++        android:title="@string/bramble_more_privacy"
++        android:fragment="com.android.settings.privacy.PrivacyDashboardFragment" />
++
+     <Preference
+         android:order="100"
+         android:key="security_advanced_settings"
+diff --git a/packages/apps/Settings/res/xml/top_level_settings.xml b/packages/apps/Settings/res/xml/top_level_settings.xml
+--- a/packages/apps/Settings/res/xml/top_level_settings.xml
++++ b/packages/apps/Settings/res/xml/top_level_settings.xml
+@@ -184,7 +184,7 @@
+             android:icon="@drawable/ic_settings_security_filled"
+             android:key="top_level_security"
+             android:order="-40"
+-            android:title="@string/security_settings_title"
++            android:title="@string/bramble_security_privacy"
+             android:summary="@string/security_dashboard_summary"
+             settings:highlightableMenuKey="@string/menu_key_security"
+             settings:controller="com.android.settings.security.TopLevelSecurityEntryPreferenceController"/>
+diff --git a/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java b/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java
+--- a/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java
++++ b/packages/apps/Settings/src/com/android/settings/core/BrambleFit.java
+@@ -52,6 +52,8 @@
+             // Bramble and its Hub look after one person.
+             "system_multiuser",
+             "top_level_communal",
++            // It's all on the one Security and Privacy page.
++            "top_level_privacy",
+             // Developer options that draw over the swipes or the theme, or turn the phone into a desktop.
+             "quick_settings_tiles",
+             "demo_mode",
+diff --git a/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml b/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
+--- a/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/vendor/lineage/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -120,6 +120,9 @@
+     <!-- Wallpaper cropper package. Used as the default cropper if the active launcher doesn't
+          handle wallpaper cropping.
+     -->
++    <!-- BrambleOS: Settings has its own Security and Privacy page. -->
++    <bool name="config_enableSafetyCenter" translatable="false">false</bool>
++
+     <string name="config_wallpaperCropperPackage" translatable="false">ca.itsraiden.bramble</string>
+ 
+     <!-- Control the behavior when the user long presses the power button.

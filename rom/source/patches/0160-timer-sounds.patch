@@ -1,0 +1,410 @@
+Subject: Clock: timer sounds of our own, and the sound list in our look
+
+Six sounds made for timers (vendor/bramble/sounds/timers) instead of Android's one, kept by name so an update can't mix them up. The phone's sounds come before your own files, the tick is square, and the round button is gone. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/apps/DeskClock/Android.bp b/packages/apps/DeskClock/Android.bp
+--- a/packages/apps/DeskClock/Android.bp
++++ b/packages/apps/DeskClock/Android.bp
+@@ -20,6 +20,7 @@
+     product_specific: true,
+     static_libs: [
+         "BrambleKit",
++        "BrambleTimers",
+         "androidx.annotation_annotation",
+         "androidx.collection_collection",
+         "androidx.arch.core_core-common",
+diff --git a/packages/apps/DeskClock/res/drawable/selector_checkbox_checked.xml b/packages/apps/DeskClock/res/drawable/selector_checkbox_checked.xml
+--- a/packages/apps/DeskClock/res/drawable/selector_checkbox_checked.xml
++++ b/packages/apps/DeskClock/res/drawable/selector_checkbox_checked.xml
+@@ -7,5 +7,6 @@
+     android:viewportHeight="24.0">
+     <path
+         android:fillColor="#ff000000"
+-        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM10,17l-4,-4 1.4,-1.4 2.6,2.6 6.6,-6.6L18,9l-8,8z" />
++        android:fillType="evenOdd"
++        android:pathData="M4,2H20C21.1,2 22,2.9 22,4V20C22,21.1 21.1,22 20,22H4C2.9,22 2,21.1 2,20V4C2,2.9 2.9,2 4,2zM10,17l-4,-4 1.4,-1.4 2.6,2.6 6.6,-6.6L18,9l-8,8z" />
+ </vector>
+diff --git a/packages/apps/DeskClock/res/layout/alarm_volume_preference.xml b/packages/apps/DeskClock/res/layout/alarm_volume_preference.xml
+--- a/packages/apps/DeskClock/res/layout/alarm_volume_preference.xml
++++ b/packages/apps/DeskClock/res/layout/alarm_volume_preference.xml
+@@ -17,10 +17,11 @@
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:minHeight="?android:attr/listPreferredItemHeightSmall"
++    android:background="@drawable/bramble_row"
++    android:minHeight="48dp"
+     android:gravity="center_vertical"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp"
+     android:clickable="false"
+     android:orientation="horizontal">
+ 
+@@ -44,8 +45,8 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:orientation="vertical"
+-        android:layout_marginTop="8dp"
+-        android:layout_marginBottom="8dp">
++        android:layout_marginTop="4dp"
++        android:layout_marginBottom="0dp">
+ 
+         <LinearLayout
+             android:layout_width="match_parent"
+@@ -56,6 +57,7 @@
+                 android:layout_height="wrap_content"
+                 android:layout_weight="1"
+                 android:paddingStart="12dp"
++                android:textSize="16sp"
+                 android:singleLine="true"
+                 android:textAppearance="?attr/textAppearanceListItem"
+                 android:textColor="?android:attr/textColorPrimary"
+@@ -73,7 +75,7 @@
+                 android:layout_gravity="center_vertical"
+                 android:paddingStart="12dp"
+                 android:layout_width="match_parent"
+-                android:layout_height="48dp"/>
++                android:layout_height="40dp"/>
+ 
+         </LinearLayout>
+ 
+diff --git a/packages/apps/DeskClock/res/layout/ringtone_item_header.xml b/packages/apps/DeskClock/res/layout/ringtone_item_header.xml
+--- a/packages/apps/DeskClock/res/layout/ringtone_item_header.xml
++++ b/packages/apps/DeskClock/res/layout/ringtone_item_header.xml
+@@ -21,10 +21,12 @@
+     android:layout_height="wrap_content"
+     android:layout_gravity="center"
+     android:gravity="start"
+-    android:paddingBottom="16dp"
+-    android:paddingEnd="15dp"
+-    android:paddingStart="15dp"
+-    android:paddingTop="16dp"
++    android:background="@drawable/bramble_row"
++    android:paddingBottom="4dp"
++    android:paddingEnd="12dp"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
+     android:textAlignment="viewStart"
+     android:textColor="?attr/colorAccent"
+-    android:textSize="15sp" />
++    android:textSize="12sp"
++    android:textStyle="bold" />
+diff --git a/packages/apps/DeskClock/res/layout/ringtone_item_sound.xml b/packages/apps/DeskClock/res/layout/ringtone_item_sound.xml
+--- a/packages/apps/DeskClock/res/layout/ringtone_item_sound.xml
++++ b/packages/apps/DeskClock/res/layout/ringtone_item_sound.xml
+@@ -21,16 +21,15 @@
+     xmlns:tools="http://schemas.android.com/tools"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:foreground="?attr/selectableItemBackground"
+-    android:paddingTop="12dp"
+-    android:paddingBottom="12dp">
++    android:background="@drawable/bramble_row"
++    android:minHeight="48dp">
+ 
+     <androidx.constraintlayout.widget.Guideline
+         android:id="@+id/start_guide"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:orientation="vertical"
+-        app:layout_constraintGuide_begin="@dimen/gutter_horizontal_padding" />
++        app:layout_constraintGuide_begin="12dp" />
+ 
+     <androidx.constraintlayout.widget.Guideline
+         android:id="@+id/end_guide_very_thin"
+@@ -41,7 +40,7 @@
+ 
+     <ImageView
+         android:id="@+id/ringtone_image"
+-        android:layout_width="48dp"
++        android:layout_width="24dp"
+         android:layout_height="48dp"
+         android:importantForAccessibility="no"
+         android:scaleType="centerInside"
+@@ -54,8 +53,8 @@
+         android:id="@+id/ringtone_name"
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+-        android:paddingStart="16dp"
+-        android:paddingEnd="16dp"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
+         android:singleLine="true"
+         android:textColor="?android:textColorPrimary"
+         android:textSize="16sp"
+diff --git a/packages/apps/DeskClock/res/values/dimens.xml b/packages/apps/DeskClock/res/values/dimens.xml
+--- a/packages/apps/DeskClock/res/values/dimens.xml
++++ b/packages/apps/DeskClock/res/values/dimens.xml
+@@ -121,7 +121,7 @@
+ 
+     <dimen name="alarm_clock_expanded_vertical_margin">8dp</dimen>
+ 
+-    <dimen name="settings_padding">4dp</dimen>
++    <dimen name="settings_padding">0dp</dimen>
+ 
+     <dimen name="analog_clock_width_percent">0.5</dimen>
+ 
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/data/BrambleTimers.java b/packages/apps/DeskClock/src/com/android/deskclock/data/BrambleTimers.java
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DeskClock/src/com/android/deskclock/data/BrambleTimers.java
+@@ -0,0 +1,51 @@
++package com.android.deskclock.data;
++
++import android.content.ContentResolver;
++import android.content.Context;
++import android.net.Uri;
++
++import com.android.deskclock.R;
++
++/** BrambleOS's own timer sounds. They belong to the Clock, so they don't turn up among the alarms. */
++public final class BrambleTimers {
++
++    private static final int[] SOUNDS = {R.raw.timer_ready, R.raw.timer_egg_timer, R.raw.timer_oven,
++            R.raw.timer_counter_bell, R.raw.timer_teacup, R.raw.timer_boiling_over};
++    private static final int[] NAMES = {R.string.timer_ready, R.string.timer_egg_timer,
++            R.string.timer_oven, R.string.timer_counter_bell, R.string.timer_teacup,
++            R.string.timer_boiling_over};
++
++    /** The one a timer uses until somebody picks another. */
++    public static final int DEFAULT_NAME = R.string.timer_ready;
++
++    private BrambleTimers() {}
++
++    public static int count() {
++        return SOUNDS.length;
++    }
++
++    /** By name and not by number, as the numbers change from one build to the next. */
++    public static Uri uri(Context context, int i) {
++        return new Uri.Builder()
++                .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
++                .authority(context.getPackageName())
++                .appendPath("raw")
++                .appendPath(context.getResources().getResourceEntryName(SOUNDS[i]))
++                .build();
++    }
++
++    /** What it's called, or null when it isn't one of these. */
++    public static String name(Context context, Uri uri) {
++        for (int i = 0; i < SOUNDS.length; i++) {
++            if (uri(context, i).equals(uri)) {
++                return context.getString(NAMES[i]);
++            }
++        }
++        return null;
++    }
++
++    /** Whether it's a sound inside this app, from now or from an older build. */
++    public static boolean isOurs(Uri uri) {
++        return uri != null && ContentResolver.SCHEME_ANDROID_RESOURCE.equals(uri.getScheme());
++    }
++}
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/data/RingtoneModel.java b/packages/apps/DeskClock/src/com/android/deskclock/data/RingtoneModel.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/data/RingtoneModel.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/data/RingtoneModel.java
+@@ -173,6 +173,11 @@
+             return customRingtone.getTitle();
+         }
+ 
++        final String timer = BrambleTimers.name(mContext, uri);
++        if (timer != null) {
++            return timer;
++        }
++
+         // Check the cache.
+         String title = mRingtoneTitles.get(uri);
+ 
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/data/SettingsModel.java b/packages/apps/DeskClock/src/com/android/deskclock/data/SettingsModel.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/data/SettingsModel.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/data/SettingsModel.java
+@@ -131,7 +131,7 @@
+ 
+     Uri getDefaultTimerRingtoneUri() {
+         if (mDefaultTimerRingtoneUri == null) {
+-            mDefaultTimerRingtoneUri = Utils.getResourceUri(mContext, R.raw.timer_expire);
++            mDefaultTimerRingtoneUri = BrambleTimers.uri(mContext, 0);
+         }
+ 
+         return mDefaultTimerRingtoneUri;
+@@ -142,7 +142,12 @@
+     }
+ 
+     Uri getTimerRingtoneUri() {
+-        return SettingsDAO.getTimerRingtoneUri(mPrefs, getDefaultTimerRingtoneUri());
++        final Uri picked = SettingsDAO.getTimerRingtoneUri(mPrefs, getDefaultTimerRingtoneUri());
++        // An older build's own sound, kept as a number that means something else by now.
++        if (BrambleTimers.isOurs(picked) && BrambleTimers.name(mContext, picked) == null) {
++            return getDefaultTimerRingtoneUri();
++        }
++        return picked;
+     }
+ 
+     AlarmVolumeButtonBehavior getAlarmVolumeButtonBehavior() {
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/data/TimerModel.java b/packages/apps/DeskClock/src/com/android/deskclock/data/TimerModel.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/data/TimerModel.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/data/TimerModel.java
+@@ -438,8 +438,8 @@
+                 final Uri uri = getTimerRingtoneUri();
+ 
+                 if (defaultUri.equals(uri)) {
+-                    // Special case: default ringtone has a title of "Timer Expired".
+-                    mTimerRingtoneTitle = mContext.getString(R.string.default_timer_ringtone_title);
++                    // Special case: default ringtone has a title of "Ready".
++                    mTimerRingtoneTitle = mContext.getString(BrambleTimers.DEFAULT_NAME);
+                 } else {
+                     mTimerRingtoneTitle = mRingtoneModel.getRingtoneTitle(uri);
+                 }
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/AddCustomRingtoneViewHolder.java b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/AddCustomRingtoneViewHolder.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/AddCustomRingtoneViewHolder.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/AddCustomRingtoneViewHolder.java
+@@ -26,7 +26,6 @@
+ import com.android.deskclock.ItemAdapter.ItemViewHolder;
+ import com.android.deskclock.R;
+ import com.android.deskclock.ThemeUtils;
+-import com.google.android.material.color.MaterialColors;
+ 
+ final class AddCustomRingtoneViewHolder extends ItemViewHolder<AddCustomRingtoneHolder>
+         implements View.OnClickListener {
+@@ -43,19 +42,12 @@
+ 
+         final TextView nameView = itemView.findViewById(R.id.ringtone_name);
+         nameView.setText(itemView.getContext().getString(R.string.add_new_sound));
+-        nameView.setAlpha(0.63f);
++        nameView.setAlpha(1f);
+ 
+         final ImageView imageView = itemView.findViewById(R.id.ringtone_image);
+         imageView.setImageResource(R.drawable.ic_add_24dp);
+-        imageView.setBackgroundResource(R.drawable.bg_circle_white);
+-        imageView.setBackgroundTintList(
+-                ColorStateList.valueOf(
+-                        ThemeUtils.resolveColor(
+-                                imageView.getContext(),
+-                                R.attr.colorPrimary
+-                        )
+-                )
+-        );
++        imageView.setImageTintList(ColorStateList.valueOf(ThemeUtils.resolveColor(
++                imageView.getContext(), R.attr.colorPrimary)));
+     }
+ 
+     @Override
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneLoader.java b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneLoader.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneLoader.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneLoader.java
+@@ -30,6 +30,7 @@
+ import com.android.deskclock.ItemAdapter;
+ import com.android.deskclock.LogUtils;
+ import com.android.deskclock.R;
++import com.android.deskclock.data.BrambleTimers;
+ import com.android.deskclock.data.CustomRingtone;
+ import com.android.deskclock.data.DataModel;
+ 
+@@ -77,37 +78,32 @@
+             systemRingtoneCursor = new MatrixCursor(new String[] {});
+         }
+         final int systemRingtoneCount = systemRingtoneCursor.getCount();
+-        // item count = # system ringtones + # custom ringtones + 2 headers + Add new music item
+-        final int itemCount = systemRingtoneCount + mCustomRingtones.size() + 3;
++        final boolean timer = BrambleTimers.isOurs(mDefaultRingtoneUri);
++        final List<ItemAdapter.ItemHolder<Uri>> itemHolders = new ArrayList<>(
++                systemRingtoneCount + mCustomRingtones.size() + BrambleTimers.count() + 6);
+ 
+-        final List<ItemAdapter.ItemHolder<Uri>> itemHolders = new ArrayList<>(itemCount);
+-
+-        // Add the item holder for the Music heading.
+-        itemHolders.add(new HeaderHolder(R.string.your_sounds));
+-
+-        // Add an item holder for each custom ringtone and also cache a pretty name.
+-        for (CustomRingtone ringtone : mCustomRingtones) {
+-            itemHolders.add(new CustomRingtoneHolder(ringtone));
+-        }
+-
+-        // Add an item holder for the "Add new" music ringtone.
+-        itemHolders.add(new AddCustomRingtoneHolder());
+-
+-        // Add an item holder for the Ringtones heading.
+-        itemHolders.add(new HeaderHolder(R.string.device_sounds));
+-
+-        // Add an item holder for the silent ringtone.
++        // BrambleOS: the phone's own sounds come first, and a timer's are its own.
++        itemHolders.add(new HeaderHolder(timer ? R.string.timer_sound : R.string.device_sounds));
+         itemHolders.add(new SystemRingtoneHolder(RINGTONE_SILENT, null));
+-
+-        // Add an item holder for the system default alarm sound.
+         itemHolders.add(new SystemRingtoneHolder(mDefaultRingtoneUri, mDefaultRingtoneTitle));
+-
+-        // Add an item holder for each system ringtone.
++        if (timer) {
++            for (int i = 1; i < BrambleTimers.count(); i++) {
++                itemHolders.add(new SystemRingtoneHolder(
++                        BrambleTimers.uri(getContext(), i), null));
++            }
++            itemHolders.add(new HeaderHolder(R.string.alarm_sound));
++        }
+         for (int i = 0; i < systemRingtoneCount; i++) {
+             final Uri ringtoneUri = ringtoneManager.getRingtoneUri(i);
+             itemHolders.add(new SystemRingtoneHolder(ringtoneUri, null));
+         }
+ 
++        itemHolders.add(new HeaderHolder(R.string.your_sounds));
++        for (CustomRingtone ringtone : mCustomRingtones) {
++            itemHolders.add(new CustomRingtoneHolder(ringtone));
++        }
++        itemHolders.add(new AddCustomRingtoneHolder());
++
+         return itemHolders;
+     }
+ 
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtonePickerActivity.java b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtonePickerActivity.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtonePickerActivity.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtonePickerActivity.java
+@@ -56,6 +56,7 @@
+ import com.android.deskclock.R;
+ import com.android.deskclock.RingtonePreviewKlaxon;
+ import com.android.deskclock.alarms.AlarmUpdateHandler;
++import com.android.deskclock.data.BrambleTimers;
+ import com.android.deskclock.data.DataModel;
+ import com.android.deskclock.provider.Alarm;
+ import com.android.deskclock.widget.ToolbarBaseActivity;
+@@ -134,7 +135,7 @@
+                 .putExtra(EXTRA_TITLE, R.string.timer_sound)
+                 .putExtra(EXTRA_RINGTONE_URI, dataModel.getTimerRingtoneUri())
+                 .putExtra(EXTRA_DEFAULT_RINGTONE_URI, dataModel.getDefaultTimerRingtoneUri())
+-                .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_timer_ringtone_title);
++                .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, BrambleTimers.DEFAULT_NAME);
+     }
+ 
+     @Override
+diff --git a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneViewHolder.java b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneViewHolder.java
+--- a/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneViewHolder.java
++++ b/packages/apps/DeskClock/src/com/android/deskclock/ringtone/RingtoneViewHolder.java
+@@ -28,7 +28,6 @@
+ import android.widget.PopupMenu;
+ import android.widget.TextView;
+ 
+-import androidx.core.content.ContextCompat;
+ 
+ import com.android.deskclock.AnimatorUtils;
+ import com.android.deskclock.ItemAdapter;
+@@ -63,7 +62,7 @@
+     @Override
+     protected void onBindItemView(RingtoneHolder itemHolder) {
+         mNameView.setText(itemHolder.getName());
+-        final boolean opaque = itemHolder.isSelected() || !itemHolder.hasPermissions();
++        final boolean opaque = itemHolder.hasPermissions();
+         mNameView.setAlpha(opaque ? 1f : .63f);
+         mImageView.setAlpha(opaque ? 1f : .63f);
+         mImageView.clearColorFilter();
+@@ -84,9 +83,6 @@
+ 
+         mSelectedView.setVisibility(itemHolder.isSelected() ? VISIBLE : GONE);
+ 
+-        final int bgColorId = itemHolder.isSelected() ? R.color.white_08p : R.color.transparent;
+-        itemView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), bgColorId));
+-
+         if (itemViewType == VIEW_TYPE_CUSTOM_SOUND) {
+             mMenuView.setVisibility(VISIBLE);
+             mMenuView.setOnClickListener(v -> {

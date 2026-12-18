@@ -8,7 +8,9 @@ Look here before drawing anything. The picture is made by `rom/source/vendor/bra
 | --- | --- | --- |
 | **Switch** | Square. Track 52 x 28, corners 4, `#0092CC` on, `#9A9A9A` off. Knob 20 x 20, corners 2, white, 4 in from the edge, nothing on it. 40% when it can't be used. | Apps: `kit/make.py`. Settings: patch `0155`. Settings' newer pages and Updates: patch `0148` (`Switch.kt`). Android's plain one, and Phone: patch `0156`. Bramble World: `compose/bramble/Controls.kt`, with its buttons. |
 | **Title bar** | 40 to 52 tall, flat, `bar_top`, name in semibold 17 or 18, then a 2 line that runs from `#087099` to `#0092CC`. It never grows or shrinks. | `Ui.titleBar`, `kit`, patches `0106` and `0148` |
-| **Row** | 54 tall, icon 12 in and 24 to 30 wide, a 1 pixel line under it from edge to edge. No cards, no gaps between groups. | patches `0107` and `0147` |
+| **Row** | 54 tall in lists, 48 in settings, icon 12 in and 24 to 30 wide, a 1 pixel line under it from edge to edge. Name 16, second line 13. No cards, no gaps between groups. | patches `0107`, `0147`, `0157` and `0159` |
+| **Heading** | One line, bold, 12, in the accent blue, with a line under it. Takes no room where it has no words. | patches `0157` and `0159` |
+| **Tick** | A blue square, corners 2, with the tick in it. Never a circle. | patches `0158` and `0160` |
 | **Button** | Corners 4. Main is blue with white writing, plain is `panel_high`, held is `#087099`. No shadow and no ripple. | `kit`, `HubView.button` |
 | **Action bar** | 48 tall along the bottom. What you do most is in a 48 circle that stands 16 above it, with one action either side, and more at the end. | `ActionBar` in `Ui.kt` |
 | **Dialog** | `panel`, corners 4, text buttons at the bottom right. | `kit` |

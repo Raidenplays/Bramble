@@ -1,0 +1,972 @@
+Subject: Apps: the same settings rows in every app
+
+Clock, Messages, Seedvault, Calendar, Browser, Pictures, Music and Camera use AndroidX's own settings rows. These files have the same names, so the app's win. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/apps/Aperture/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Aperture/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Aperture/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Aperture/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Aperture/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Aperture/app/src/main/res/layout/preference_material.xml b/packages/apps/Aperture/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Aperture/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/DeskClock/res/drawable/bramble_row.xml b/packages/apps/DeskClock/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DeskClock/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_dark_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/DeskClock/res/layout/preference_category_material.xml b/packages/apps/DeskClock/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DeskClock/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/DeskClock/res/layout/preference_material.xml b/packages/apps/DeskClock/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/DeskClock/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Etar/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Etar/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Etar/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Etar/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Etar/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Etar/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Etar/app/src/main/res/layout/preference_material.xml b/packages/apps/Etar/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Etar/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Glimpse/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Glimpse/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Glimpse/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Glimpse/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Glimpse/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Glimpse/app/src/main/res/layout/preference_material.xml b/packages/apps/Glimpse/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Glimpse/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Jelly/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Jelly/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Jelly/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Jelly/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Jelly/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Jelly/app/src/main/res/layout/preference_material.xml b/packages/apps/Jelly/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Jelly/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Messaging/res/drawable/bramble_row.xml b/packages/apps/Messaging/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Messaging/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Messaging/res/layout/preference_category_material.xml b/packages/apps/Messaging/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Messaging/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Messaging/res/layout/preference_material.xml b/packages/apps/Messaging/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Messaging/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Seedvault/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Seedvault/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Seedvault/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Seedvault/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Seedvault/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Seedvault/app/src/main/res/layout/preference_material.xml b/packages/apps/Seedvault/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Seedvault/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>
+diff --git a/packages/apps/Twelve/app/src/main/res/drawable/bramble_row.xml b/packages/apps/Twelve/app/src/main/res/drawable/bramble_row.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Twelve/app/src/main/res/drawable/bramble_row.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a thin line under each row, from edge to edge. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:gravity="bottom" android:height="1px">
++        <color android:color="@color/bramble_line" />
++    </item>
++    <item android:drawable="?android:attr/selectableItemBackground" />
++</layer-list>
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/preference_category_material.xml b/packages/apps/Twelve/app/src/main/res/layout/preference_category_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Twelve/app/src/main/res/layout/preference_category_material.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a heading is one short line. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:orientation="vertical"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="4dp">
++
++    <TextView
++        android:id="@android:id/title"
++        style="@style/PreferenceCategoryTitleTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textSize="12sp"
++        android:textStyle="bold" />
++
++    <TextView
++        android:id="@android:id/summary"
++        style="@style/PreferenceSummaryTextStyle"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAlignment="viewStart"
++        android:textColor="?android:attr/textColorSecondary"
++        android:textSize="13sp" />
++</LinearLayout>
+diff --git a/packages/apps/Twelve/app/src/main/res/layout/preference_material.xml b/packages/apps/Twelve/app/src/main/res/layout/preference_material.xml
+new file mode 100644
+--- /dev/null
++++ b/packages/apps/Twelve/app/src/main/res/layout/preference_material.xml
+@@ -0,0 +1,68 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: Android's own settings row, at the height and text size of the rest of the phone. -->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:background="@drawable/bramble_row"
++    android:baselineAligned="false"
++    android:gravity="center_vertical"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
++    android:paddingEnd="12dp">
++
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:gravity="start|center_vertical"
++        android:minWidth="36dp"
++        android:orientation="horizontal"
++        android:paddingEnd="12dp">
++
++        <androidx.preference.internal.PreferenceImageView
++            android:id="@android:id/icon"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            app:maxHeight="32dp"
++            app:maxWidth="32dp" />
++    </LinearLayout>
++
++    <RelativeLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp">
++
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textAppearance="?android:attr/textAppearanceListItem"
++            android:textSize="16sp" />
++
++        <TextView
++            android:id="@android:id/summary"
++            style="@style/PreferenceSummaryTextStyle"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_below="@android:id/title"
++            android:layout_alignStart="@android:id/title"
++            android:maxLines="10"
++            android:textAlignment="viewStart"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="13sp" />
++    </RelativeLayout>
++
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:gravity="end|center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="0dp" />
++</LinearLayout>

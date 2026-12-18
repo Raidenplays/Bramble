@@ -1,6 +1,6 @@
 """Every sound in BrambleOS, written out by hand. Run it to make them all."""
 from instruments import *
-RINGTONES, NOTIFICATIONS, ALARMS, UI = {}, {}, {}, {}
+RINGTONES, NOTIFICATIONS, ALARMS, TIMERS, UI = {}, {}, {}, {}, {}
 def add(shelf, name):
     def w(f): shelf[name] = f; return f
     return w
@@ -125,6 +125,35 @@ def _():
         for i, f in enumerate(('A5', 'E6')): T.put(a + i * .12, reed(hz(f), .11), .8)
     T.put(1.5, reed(hz('B5'), .5), .7); return T.done(-11.5, loop=True)
 
+# ---- Timers. Short, and round again quickly: you're in the next room and something is boiling. ----
+@add(TIMERS, 'Ready')
+def _():  # the first three of Bramble's five notes, twice, then room to breathe
+    T = Tune(2.4, .12, .8)
+    for a in (0, .62): T.play(marimba, "D5' A5 F#6", .11, a, .85, -.1); T.play(kalimba, "D6 A6 F#6", .11, a, .34, .25)
+    T.play(bell, "D6", .1, 1.24, .4, .1, d=1.0); return T.done(-13, loop=True)
+@add(TIMERS, 'Egg Timer')
+def _():  # clockwork: a few ticks, then the little hammer on the little bell
+    T = Tune(3.0, .06, .4); r = 1 / 19
+    for i in range(6): T.put(i * .125, wood(2100 if i % 2 else 1750, .04), .5, -.1)
+    for i in range(int(1.7 / r)): T.put(.78 + i * r, bell(2210, d=.5), .34 * (1 + .12 * rng.uniform(-1, 1)), .1); T.put(.78 + i * r, wood(3100, .02), .12)
+    return T.done(-13, loop=True)
+@add(TIMERS, 'Oven')
+def _():  # four beeps and a wait, like every cooker ever made
+    T = Tune(1.9, .03, .3)
+    for i in range(4): T.put(i * .24, reed(hz('B5'), .12), .8)
+    return T.done(-13, loop=True)
+@add(TIMERS, 'Counter Bell')
+def _():  # somebody waiting at the pass
+    T = Tune(2.6, .14, .9)
+    for a, v in ((0, .9), (.34, .75)): T.put(a, bell(hz('E6'), d=1.7), v); T.put(a, wood(2800, .03), .25)
+    return T.done(-14, loop=True)
+@add(TIMERS, 'Teacup')
+def _():  # the gentle one
+    s = .15; T = Tune(24 * s, .24, 1.3); T.play(glass, "A5' . D6 . F#6 . E6 . | B5' . D6 . A5 . . . | . . . . . . . .", s, 0, .75, -.1); T.play(vibes, "D5 . . . . . . . | G4+B4 . . . . . . . | . . . . . . . .", s, 0, .3, .2); return T.done(-14.5, loop=True)
+@add(TIMERS, 'Boiling Over')
+def _():  # the one you can hear over a fan
+    s = .1; T = Tune(16 * s, .05, .4); T.play(marimba, "B5' E6 B5' E6 B5' E6 B5' E6 | F#6' . F#6' . F#6' . . .", s, 0, .9, -.15); T.play(reed, "B5 . B5 . B5 . B5 . | F#6 . F#6 . F#6 . . .", s, 0, .34, .2, d=.07); T.beat(wood(1300), 'X.X.X.X.X.X.X...', s, 0, .3); return T.done(-12, loop=True)
+
 # ---- The system's own little noises. Levels follow the ones they replace, so nothing jumps out. ----
 def ui(name, sec, peak, **k):
     k.setdefault('room', .05); k.setdefault('size', .25)
@@ -185,10 +214,13 @@ def _(T): T.play(glass, "A5 . E5", .075, 0, .9, d=.3)
 if __name__ == '__main__':
     import pathlib, subprocess, sys
     out = pathlib.Path(sys.argv[1]); mk = []
-    for shelf, d in ((RINGTONES, 'ringtones'), (NOTIFICATIONS, 'notifications'), (ALARMS, 'alarms'), (UI, 'ui')):
+    (out / 'timers/res/raw').mkdir(parents=True, exist_ok=True); (out / 'timers/res/values').mkdir(exist_ok=True); [p.unlink() for p in (out / 'timers/res/raw').glob('*.ogg')]
+    for shelf, d in ((RINGTONES, 'ringtones'), (NOTIFICATIONS, 'notifications'), (ALARMS, 'alarms'), (UI, 'ui'), (TIMERS, 'timers/res/raw')):
         (out / d).mkdir(parents=True, exist_ok=True); [p.unlink() for p in (out / d).glob('*.ogg')]
         for name, f in shelf.items():
-            y = f(); file = name.replace(' ', '_') + '.ogg'; loop = ['-metadata', 'ANDROID_LOOP=true'] if d in ('ringtones', 'alarms') else []
+            y = f(); timer = shelf is TIMERS; file = ('timer_' + name.lower() if timer else name).replace(' ', '_') + '.ogg'; loop = ['-metadata', 'ANDROID_LOOP=true'] if timer or d in ('ringtones', 'alarms') else []
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', '-metadata', f'TITLE={name}', '-metadata', 'ARTIST=BrambleOS', *loop, str(out / d / file)], input=np.clip(y, -1, 1).astype('<f4').tobytes(), check=True)
-            mk.append(f'    vendor/bramble/sounds/{d}/{file}:$(TARGET_COPY_OUT_PRODUCT)/media/audio/{d}/{file}')
+            if not timer: mk.append(f'    vendor/bramble/sounds/{d}/{file}:$(TARGET_COPY_OUT_PRODUCT)/media/audio/{d}/{file}')
+    # The timers go inside the Clock app, so they're in its list and not among the alarms everywhere else.
+    (out / 'timers/res/values/names.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<!-- Made by art/sounds/tunes.py. -->\n<resources>\n' + ''.join(f'    <string name="timer_{n.lower().replace(" ", "_")}" translatable="false">{n}</string>\n' for n in TIMERS) + '</resources>\n')
     (out / 'sounds.mk').write_text('# Made by art/sounds/tunes.py.\nPRODUCT_COPY_FILES += \\\n' + ' \\\n'.join(mk) + '\n'); print(len(mk), 'sounds')

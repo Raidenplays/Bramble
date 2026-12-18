@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by art/sounds/tunes.py. -->
+<resources>
+    <string name="timer_ready" translatable="false">Ready</string>
+    <string name="timer_egg_timer" translatable="false">Egg Timer</string>
+    <string name="timer_oven" translatable="false">Oven</string>
+    <string name="timer_counter_bell" translatable="false">Counter Bell</string>
+    <string name="timer_teacup" translatable="false">Teacup</string>
+    <string name="timer_boiling_over" translatable="false">Boiling Over</string>
+</resources>

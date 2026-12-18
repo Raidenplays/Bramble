@@ -1,0 +1,406 @@
+Subject: Files: in our own look again
+
+LineageOS switches Files to a second set of screens, so the restyle in 0116 was never shown. This switches back to the set we restyled, and finishes it: colours from the kit, a list first with rows 54 tall and lines edge to edge, square ticks, smaller margins, and dark words on the light title bar. Part of BrambleOS 1.2. Applies to LineageOS 23.2.
+---
+diff --git a/packages/apps/DocumentsUI/res/color/search_chip_background_color.xml b/packages/apps/DocumentsUI/res/color/search_chip_background_color.xml
+--- a/packages/apps/DocumentsUI/res/color/search_chip_background_color.xml
++++ b/packages/apps/DocumentsUI/res/color/search_chip_background_color.xml
+@@ -16,7 +16,7 @@
+   -->
+ 
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_selected="true" android:color="?android:attr/colorSecondary"/>
++    <item android:state_selected="true" android:color="@color/bramble_accent"/>
+     <item android:state_enabled="true" android:color="?android:attr/colorBackground"/>
+     <item android:state_enabled="false" android:color="@color/chip_background_disable_color"/>
+ </selector>
+\ No newline at end of file
+diff --git a/packages/apps/DocumentsUI/res/drawable/ic_check_circle.xml b/packages/apps/DocumentsUI/res/drawable/ic_check_circle.xml
+--- a/packages/apps/DocumentsUI/res/drawable/ic_check_circle.xml
++++ b/packages/apps/DocumentsUI/res/drawable/ic_check_circle.xml
+@@ -1,24 +1,15 @@
+-<!--
+-Copyright (C) 2016 The Android Open Source Project
+-
+-   Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BrambleOS: a square tick, as in the rest of the phone. -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="?android:attr/colorAccent"
+-        android:pathData="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10,-4.48 10,-10S17.52 2 12 2zm-2 15l-5,-5 1.41,-1.41L10 14.17l7.59,-7.59L19 8l-9 9z"/>
++        android:fillColor="@color/bramble_accent"
++        android:pathData="M4,2H20C21.1,2 22,2.9 22,4V20C22,21.1 21.1,22 20,22H4C2.9,22 2,21.1 2,20V4C2,2.9 2.9,2 4,2Z" />
++    <path
++        android:strokeColor="#FFFFFF"
++        android:strokeWidth="2.4"
++        android:pathData="M6.2,12.4 L10.2,16.4 L17.8,8" />
+ </vector>
+diff --git a/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml b/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
+--- a/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
++++ b/packages/apps/DocumentsUI/res/drawable/search_bar_background.xml
+@@ -23,7 +23,7 @@
+         android:start="@dimen/search_bar_background_margin_start"
+         android:end="@dimen/search_bar_background_margin_end">
+         <shape android:shape="rectangle">
+-            <solid android:color="#33FFFFFF" />
++            <solid android:color="@color/bramble_page" />
+             <corners android:radius="@dimen/search_bar_radius"/>
+         </shape>
+     </item>
+diff --git a/packages/apps/DocumentsUI/res/layout/drawer_layout.xml b/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
+--- a/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
++++ b/packages/apps/DocumentsUI/res/layout/drawer_layout.xml
+@@ -88,7 +88,7 @@
+                 android:layout_height="?android:attr/actionBarSize"
+                 android:elevation="0dp"
+                 app:titleTextAppearance="@style/DrawerMenuTitle"
+-                app:titleTextColor="@android:color/white"/>
++                app:titleTextColor="@color/bramble_bar_text"/>
+ 
+             <FrameLayout
+                 android:id="@+id/container_roots"
+diff --git a/packages/apps/DocumentsUI/res/layout/item_doc_list.xml b/packages/apps/DocumentsUI/res/layout/item_doc_list.xml
+--- a/packages/apps/DocumentsUI/res/layout/item_doc_list.xml
++++ b/packages/apps/DocumentsUI/res/layout/item_doc_list.xml
+@@ -40,7 +40,7 @@
+           android:layout_height="@dimen/list_item_height"
+           android:paddingBottom="@dimen/list_item_icon_padding"
+           android:paddingTop="@dimen/list_item_icon_padding"
+-          android:paddingEnd="16dp"
++          android:paddingEnd="12dp"
+           android:paddingStart="@dimen/list_item_padding">
+ 
+         <com.google.android.material.card.MaterialCardView
+@@ -117,7 +117,7 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:baselineAligned="false"
+-            android:layout_marginTop="4dp"
++            android:layout_marginTop="1dp"
+             android:gravity="center_vertical"
+             android:orientation="horizontal">
+ 
+@@ -156,8 +156,6 @@
+   <View
+       android:layout_width="match_parent"
+       android:layout_height="1dp"
+-      android:layout_marginStart="72dp"
+-      android:layout_marginEnd="8dp"
+       android:background="?android:strokeColor" />
+ 
+ </LinearLayout>
+\ No newline at end of file
+diff --git a/packages/apps/DocumentsUI/res/layout/item_root.xml b/packages/apps/DocumentsUI/res/layout/item_root.xml
+--- a/packages/apps/DocumentsUI/res/layout/item_root.xml
++++ b/packages/apps/DocumentsUI/res/layout/item_root.xml
+@@ -18,8 +18,8 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:minHeight="52dp"
+-    android:paddingStart="24dp"
++    android:minHeight="48dp"
++    android:paddingStart="12dp"
+     android:gravity="center_vertical"
+     android:orientation="horizontal"
+     android:baselineAligned="false"
+@@ -43,9 +43,9 @@
+     <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:paddingStart="16dp"
+-        android:paddingTop="8dp"
+-        android:paddingBottom="8dp"
++        android:paddingStart="12dp"
++        android:paddingTop="4dp"
++        android:paddingBottom="4dp"
+         android:orientation="vertical"
+         android:layout_weight="1">
+ 
+diff --git a/packages/apps/DocumentsUI/res/values-night/colors.xml b/packages/apps/DocumentsUI/res/values-night/colors.xml
+--- a/packages/apps/DocumentsUI/res/values-night/colors.xml
++++ b/packages/apps/DocumentsUI/res/values-night/colors.xml
+@@ -14,27 +14,27 @@
+      limitations under the License.
+ -->
+ <resources>
+-    <color name="app_background_color">#202124</color>
+-    <color name="background_floating">#3C4043</color>
++    <color name="app_background_color">@color/bramble_page</color>
++    <color name="background_floating">@color/bramble_page</color>
+     <color name="nav_bar_translucent">#52000000</color>
+ 
+-    <color name="primary">#8AB4F8</color>
+-    <color name="secondary">#3D8AB4F8</color>
+-    <color name="hairline">#5F6368</color>
++    <color name="primary">@color/bramble_accent</color>
++    <color name="secondary">@color/bramble_tint</color>
++    <color name="hairline">@color/bramble_line</color>
+ 
+-    <color name="empty_state_text_color">@android:color/white</color>
+-    <color name="error_image_color">@android:color/white</color>
++    <color name="empty_state_text_color">@color/bramble_text</color>
++    <color name="error_image_color">@color/bramble_text_dim</color>
+ 
+-    <color name="edge_effect">@android:color/white</color>
++    <color name="edge_effect">@color/bramble_accent</color>
+ 
+     <!-- AppCompat.textColorSecondary -->
+-    <color name="doc_list_item_subtitle_enabled">#b3ffffff</color>
++    <color name="doc_list_item_subtitle_enabled">@color/bramble_text_dim</color>
+     <color name="doc_list_item_subtitle_disabled">#36ffffff</color>
+ 
+-    <color name="list_divider_color">#9aa0a6</color>
+-    <color name="list_item_selected_background_color">?android:colorSecondary</color>
++    <color name="list_divider_color">@color/bramble_line</color>
++    <color name="list_item_selected_background_color">@color/bramble_tint</color>
+ 
+-    <color name="fragment_pick_active_text_color">#202124</color> <!-- Grey 900 -->
++    <color name="fragment_pick_active_text_color">@color/bramble_accent_text</color> <!-- Grey 900 -->
+ 
+-    <color name="search_chip_text_selected_color">@android:color/black</color>
++    <color name="search_chip_text_selected_color">@color/bramble_accent_text</color>
+ </resources>
+diff --git a/packages/apps/DocumentsUI/res/values/colors.xml b/packages/apps/DocumentsUI/res/values/colors.xml
+--- a/packages/apps/DocumentsUI/res/values/colors.xml
++++ b/packages/apps/DocumentsUI/res/values/colors.xml
+@@ -18,15 +18,15 @@
+        else that needs to manually declare a background matching the "default"
+        app background (e.g. the drawer overlay). -->
+ 
+-  <color name="app_background_color">@android:color/white</color>
+-  <color name="background_floating">@android:color/white</color>
++  <color name="app_background_color">@color/bramble_page</color>
++  <color name="background_floating">@color/bramble_page</color>
+   <color name="nav_bar_translucent">#99FFFFFF</color>
+ 
+-  <color name="primary">#1E88E5</color> <!-- Blue 600 -->
+-  <color name="secondary">#E3F2FD</color> <!-- Blue 50 -->
+-  <color name="hairline">#E0E0E0</color> <!-- Gray 300 -->
++  <color name="primary">@color/bramble_accent</color> <!-- Blue 600 -->
++  <color name="secondary">@color/bramble_tint</color> <!-- Blue 50 -->
++  <color name="hairline">@color/bramble_line</color> <!-- Gray 300 -->
+ 
+-  <color name="chip_background_disable_color">#fff1f3f4</color>
++  <color name="chip_background_disable_color">@color/bramble_panel</color>
+   <color name="menu_search_background">@android:color/transparent</color>
+   <color name="item_breadcrumb_background_hovered">#1affffff</color>
+   <color name="item_drag_shadow_background">@android:color/white</color>
+@@ -43,30 +43,29 @@
+   <color name="shortcut_foreground">#ff3367d6</color>
+   <color name="shortcut_background">#fff5f5f5</color>
+ 
+-  <color name="empty_state_text_color">#202124</color>
+-  <color name="error_image_color">#757575</color>
++  <color name="empty_state_text_color">@color/bramble_text</color>
++  <color name="error_image_color">@color/bramble_text_dim</color>
+ 
+-  <color name="edge_effect">@android:color/black</color>
++  <color name="edge_effect">@color/bramble_accent</color>
+ 
+-  <color name="doc_list_item_subtitle_enabled">#5F6368</color> <!-- Gray 700 -->
++  <color name="doc_list_item_subtitle_enabled">@color/bramble_text_dim</color> <!-- Gray 700 -->
+   <color name="doc_list_item_subtitle_disabled">#613c4043
+   </color> <!-- 38% Grey800 -->
+ 
+-  <color name="list_divider_color">#1f000000</color>
+-  <color name="list_item_selected_background_color">?android:colorSecondary
+-  </color>
++  <color name="list_divider_color">@color/bramble_line</color>
++  <color name="list_item_selected_background_color">@color/bramble_tint</color>
+   <color name="color_surface_header">@color/app_background_color</color>
+ 
+   <color name="tab_selected_text_color">@color/primary</color>
+   <color name="work_profile_button_stroke_color">@color/primary</color>
+   <color name="profile_tab_selected_color">?android:attr/colorAccent</color>
+   <color name="profile_tab_default_color">#E0E0E0</color>
+-  <color name="tab_unselected_text_color">#5F6368</color> <!-- Gray 700 -->
++  <color name="tab_unselected_text_color">@color/bramble_text_dim</color> <!-- Gray 700 -->
+ 
+-  <color name="fragment_pick_inactive_button_color">#E0E0E0</color>
+-  <color name="fragment_pick_inactive_text_color">#5F6368</color>
++  <color name="fragment_pick_inactive_button_color">@color/bramble_panel_high</color>
++  <color name="fragment_pick_inactive_text_color">@color/bramble_text_dim</color>
+   <color name="fragment_pick_active_button_color">@color/primary</color>
+-  <color name="fragment_pick_active_text_color">@android:color/white</color>
++  <color name="fragment_pick_active_text_color">@color/bramble_accent_text</color>
+ 
+-  <color name="search_chip_text_selected_color">@android:color/white</color>
++  <color name="search_chip_text_selected_color">@color/bramble_accent_text</color>
+ </resources>
+diff --git a/packages/apps/DocumentsUI/res/values/dimens.xml b/packages/apps/DocumentsUI/res/values/dimens.xml
+--- a/packages/apps/DocumentsUI/res/values/dimens.xml
++++ b/packages/apps/DocumentsUI/res/values/dimens.xml
+@@ -20,7 +20,7 @@
+ 
+     <dimen name="tab_selector_indicator_height">2dp</dimen>
+     <dimen name="profile_tab_padding">0dp</dimen>
+-    <dimen name="grid_container_padding">20dp</dimen>
++    <dimen name="grid_container_padding">4dp</dimen>
+     <dimen name="list_container_padding">0dp</dimen>
+     <dimen name="icon_size">40dp</dimen>
+     <dimen name="button_touch_size">48dp</dimen>
+@@ -29,30 +29,30 @@
+     <dimen name="root_spacer_padding">0dp</dimen>
+     <dimen name="root_action_icon_size">18dp</dimen>
+     <dimen name="root_icon_disabled_alpha">?android:attr/disabledAlpha</dimen>
+-    <dimen name="check_icon_size">30dp</dimen>
++    <dimen name="check_icon_size">24dp</dimen>
+     <dimen name="zoom_icon_size">24dp</dimen>
+     <dimen name="list_item_thumbnail_size">40dp</dimen>
+     <dimen name="grid_item_icon_size">30dp</dimen>
+     <dimen name="progress_bar_height">4dp</dimen>
+     <fraction name="grid_scale_min">85%</fraction>
+     <fraction name="grid_scale_max">200%</fraction>
+-    <dimen name="grid_width">152dp</dimen>
++    <dimen name="grid_width">108dp</dimen>
+     <dimen name="grid_section_separator_height">0dp</dimen>
+     <dimen name="grid_item_margin">6dp</dimen>
+     <dimen name="grid_padding_horiz">4dp</dimen>
+     <dimen name="grid_padding_vert">4dp</dimen>
+-    <dimen name="list_item_width">72dp</dimen>
+-    <dimen name="list_item_height">72dp</dimen>
+-    <dimen name="list_item_padding">16dp</dimen>
+-    <dimen name="list_item_icon_padding">16dp</dimen>
++    <dimen name="list_item_width">56dp</dimen>
++    <dimen name="list_item_height">54dp</dimen>
++    <dimen name="list_item_padding">12dp</dimen>
++    <dimen name="list_item_icon_padding">11dp</dimen>
+     <dimen name="breadcrumb_item_padding">8dp</dimen>
+     <dimen name="breadcrumb_item_height">36dp</dimen>
+-    <dimen name="list_divider_inset">72dp</dimen>
++    <dimen name="list_divider_inset">0dp</dimen>
+     <dimen name="dir_elevation">8dp</dimen>
+     <dimen name="drag_shadow_size">120dp</dimen>
+-    <dimen name="grid_item_elevation">2dp</dimen>
++    <dimen name="grid_item_elevation">0dp</dimen>
+     <dimen name="grid_item_radius">2dp</dimen>
+-    <dimen name="max_drawer_width">280dp</dimen>
++    <dimen name="max_drawer_width">260dp</dimen>
+     <dimen name="briefcase_icon_margin">8dp</dimen>
+     <dimen name="briefcase_icon_size">14dp</dimen>
+     <dimen name="briefcase_icon_size_photo">24dp</dimen>
+@@ -62,7 +62,7 @@
+ 
+     <dimen name="drag_shadow_width">176dp</dimen>
+     <dimen name="drag_shadow_height">64dp</dimen>
+-    <dimen name="drag_shadow_radius">4dp</dimen>
++    <dimen name="drag_shadow_radius">2dp</dimen>
+     <dimen name="drag_shadow_padding">8dp</dimen>
+ 
+     <dimen name="doc_header_sort_icon_size">16dp</dimen>
+@@ -81,18 +81,18 @@
+     <dimen name="fastscroll_minimum_range">50dp</dimen>
+     <dimen name="fastscroll_margin">0dp</dimen>
+ 
+-    <dimen name="bottom_bar_height">56dp</dimen>
+-    <dimen name="bottom_bar_padding">10dp</dimen>
++    <dimen name="bottom_bar_height">48dp</dimen>
++    <dimen name="bottom_bar_padding">6dp</dimen>
+     <dimen name="bottom_bar_button_height">36dip</dimen>
+     <dimen name="bottom_bar_button_horizontal_padding">24dp</dimen>
+-    <dimen name="bottom_bar_button_corner_radius">4dp</dimen>
++    <dimen name="bottom_bar_button_corner_radius">2dp</dimen>
+ 
+-    <dimen name="inspector_header_height">280dp</dimen>
++    <dimen name="inspector_header_height">140dp</dimen>
+ 
+     <dimen name="root_info_header_height">60dp</dimen>
+-    <dimen name="root_info_header_horizontal_padding">24dp</dimen>
++    <dimen name="root_info_header_horizontal_padding">12dp</dimen>
+ 
+-    <dimen name="search_chip_group_margin">20dp</dimen>
++    <dimen name="search_chip_group_margin">8dp</dimen>
+     <dimen name="search_chip_spacing">8dp</dimen>
+     <dimen name="search_chip_half_spacing">4dp</dimen>
+     <dimen name="search_chip_icon_padding">4dp</dimen>
+@@ -118,7 +118,7 @@
+     <dimen name="search_bar_radius">2dp</dimen>
+     <dimen name="search_bar_background_margin_start">0dp</dimen>
+     <dimen name="search_bar_background_margin_end">0dp</dimen>
+-    <dimen name="search_bar_margin">8dp</dimen>
++    <dimen name="search_bar_margin">0dp</dimen>
+     <dimen name="search_bar_text_size">16dp</dimen>
+ 
+     <dimen name="action_bar_elevation">3dp</dimen>
+diff --git a/packages/apps/DocumentsUI/res/values/styles.xml b/packages/apps/DocumentsUI/res/values/styles.xml
+--- a/packages/apps/DocumentsUI/res/values/styles.xml
++++ b/packages/apps/DocumentsUI/res/values/styles.xml
+@@ -26,8 +26,8 @@
+         <item name="android:colorControlNormal">@color/bramble_bar_text</item>
+         <item name="android:actionMenuTextColor">@color/bramble_bar_text</item>
+         <item name="android:textColorPrimary">@color/bramble_bar_text</item>
+-        <item name="android:textColorSecondary">#D9FFFFFF</item>
+-        <item name="android:textColorHint">#B3FFFFFF</item>
++        <item name="android:textColorSecondary">@color/bramble_bar_dim</item>
++        <item name="android:textColorHint">@color/bramble_bar_dim</item>
+     </style>
+ 
+     <!-- This gets overridden for specific platform versions and/or configs -->
+diff --git a/packages/apps/DocumentsUI/res/values/styles_text.xml b/packages/apps/DocumentsUI/res/values/styles_text.xml
+--- a/packages/apps/DocumentsUI/res/values/styles_text.xml
++++ b/packages/apps/DocumentsUI/res/values/styles_text.xml
+@@ -74,7 +74,7 @@
+     </style>
+ 
+     <style name="DrawerMenuTitle" parent="@android:style/TextAppearance.Material.Title">
+-        <item name="android:textSize">24sp</item>
++        <item name="android:textSize">19sp</item>
+         <item name="fontFamily">@string/config_fontFamilyMedium</item>
+     </style>
+ 
+diff --git a/packages/apps/DocumentsUI/res/values/themes.xml b/packages/apps/DocumentsUI/res/values/themes.xml
+--- a/packages/apps/DocumentsUI/res/values/themes.xml
++++ b/packages/apps/DocumentsUI/res/values/themes.xml
+@@ -26,7 +26,7 @@
+ 
+         <!-- Color section -->
+         <item name="android:colorAccent">@color/primary</item>
+-        <item name="android:colorBackground">@android:color/white</item>
++        <item name="android:colorBackground">@color/bramble_page</item>
+         <item name="android:colorBackgroundFloating">@color/background_floating</item>
+         <item name="android:colorControlHighlight">@color/ripple_material_light</item>
+         <item name="android:colorControlActivated">@color/primary</item>
+diff --git a/packages/apps/DocumentsUI/src/com/android/documentsui/BaseActivity.java b/packages/apps/DocumentsUI/src/com/android/documentsui/BaseActivity.java
+--- a/packages/apps/DocumentsUI/src/com/android/documentsui/BaseActivity.java
++++ b/packages/apps/DocumentsUI/src/com/android/documentsui/BaseActivity.java
+@@ -788,7 +788,7 @@
+             mSearchManager.setCurrentSearch(mSearchManager.getQueryContentFromIntent());
+         }
+ 
+-        mState.derivedMode = LocalPreferences.getViewMode(this, mState.stack.getRoot(), MODE_GRID);
++        mState.derivedMode = LocalPreferences.getViewMode(this, mState.stack.getRoot(), State.MODE_LIST);
+ 
+         mNavigator.update();
+ 
+diff --git a/vendor/lineage/overlay/rro_packages/DocumentsUIOverlay/res/values/config.xml b/vendor/lineage/overlay/rro_packages/DocumentsUIOverlay/res/values/config.xml
+--- a/vendor/lineage/overlay/rro_packages/DocumentsUIOverlay/res/values/config.xml
++++ b/vendor/lineage/overlay/rro_packages/DocumentsUIOverlay/res/values/config.xml
+@@ -13,5 +13,6 @@
+     <bool name="config_button_all_caps">false</bool>
+ 
+     <!-- The Material3 theme is only enabled IFF this config is true AND the flag `use_material3` is enabled. -->
+-    <bool name="force_material3">true</bool>
++    <!-- BrambleOS: our look is in the other set of screens. -->
++    <bool name="force_material3">false</bool>
+ </resources>

@@ -1,5 +1,5 @@
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 1308a10..a33ebc2 100644
+index 1308a10..35bd0cc 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -57,7 +57,7 @@ configure<ApplicationExtension> {
@@ -17,12 +17,31 @@ index 1308a10..a33ebc2 100644
  
 -        versionCode = 78
 -        versionName = "4.8.6"
-+        versionCode = 3
-+        versionName = "1.1-aurora4.8.6"
++        versionCode = 4
++        versionName = "1.2-aurora4.8.6"
  
          testInstrumentationRunner = "com.aurora.store.HiltInstrumentationTestRunner"
          testInstrumentationRunnerArguments["disableAnalytics"] = "true"
-@@ -147,6 +147,10 @@ configure<ApplicationExtension> {
+@@ -127,10 +127,12 @@ configure<ApplicationExtension> {
+     flavorDimensions += "device"
+ 
+     productFlavors {
++        // Anonymous login is off in all of them. Aurora's servers only take Aurora Store, and Bramble
++        // World won't pass itself off as it. Turn it back on here once there's an honest way.
+         create("vanilla") {
+             isDefault = true
+             dimension = "device"
+-            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
++            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "false")
+         }
+ 
+         create("huawei") {
+@@ -143,10 +145,14 @@ configure<ApplicationExtension> {
+         create("preload") {
+             dimension = "device"
+             versionNameSuffix = "-preload"
+-            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "true")
++            buildConfigField("Boolean", "SHOW_ANONYMOUS_LOGIN", "false")
          }
      }
  
@@ -33,7 +52,7 @@ index 1308a10..a33ebc2 100644
      buildFeatures {
          buildConfig = true
          aidl = true
-@@ -250,6 +254,9 @@ dependencies {
+@@ -250,6 +256,9 @@ dependencies {
      testImplementation(libs.junit)
      testImplementation(libs.androidx.junit)
      testImplementation(libs.google.truth)
@@ -6695,7 +6714,7 @@ index 566d3d9..5db9374 100644
  import com.aurora.store.compose.navigation.Destination
  import com.aurora.store.compose.preview.ThemePreviewProvider
 diff --git a/app/src/main/java/com/aurora/store/compose/ui/preferences/network/NetworkPreferenceScreen.kt b/app/src/main/java/com/aurora/store/compose/ui/preferences/network/NetworkPreferenceScreen.kt
-index 930b7c1..4966d46 100644
+index 930b7c1..195fa76 100644
 --- a/app/src/main/java/com/aurora/store/compose/ui/preferences/network/NetworkPreferenceScreen.kt
 +++ b/app/src/main/java/com/aurora/store/compose/ui/preferences/network/NetworkPreferenceScreen.kt
 @@ -23,9 +23,7 @@ import androidx.compose.material3.ListItem
@@ -6708,15 +6727,38 @@ index 930b7c1..4966d46 100644
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.getValue
  import androidx.compose.runtime.mutableIntStateOf
-@@ -44,6 +42,8 @@ import androidx.compose.ui.tooling.preview.Preview
+@@ -43,7 +41,10 @@ import androidx.compose.ui.text.input.KeyboardType
+ import androidx.compose.ui.tooling.preview.Preview
  import androidx.compose.ui.tooling.preview.PreviewWrapper
  import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
++import com.aurora.store.BuildConfig
  import com.aurora.store.R
 +import com.aurora.store.compose.bramble.Switch
 +import com.aurora.store.compose.bramble.TextButton
  import com.aurora.store.compose.composable.TopAppBar
  import com.aurora.store.compose.navigation.Destination
  import com.aurora.store.compose.preview.ThemePreviewProvider
+@@ -161,12 +162,14 @@ private fun ScreenContent(
+                 .padding(paddingValues)
+                 .fillMaxSize()
+         ) {
+-            item {
+-                ListItem(
+-                    modifier = Modifier.clickable { onNavigateTo(Destination.Dispenser) },
+-                    headlineContent = { Text(stringResource(R.string.pref_dispenser_title)) },
+-                    supportingContent = { Text(stringResource(R.string.pref_dispenser_summary)) }
+-                )
++            if (BuildConfig.SHOW_ANONYMOUS_LOGIN) {
++                item {
++                    ListItem(
++                        modifier = Modifier.clickable { onNavigateTo(Destination.Dispenser) },
++                        headlineContent = { Text(stringResource(R.string.pref_dispenser_title)) },
++                        supportingContent = { Text(stringResource(R.string.pref_dispenser_summary)) }
++                    )
++                }
+             }
+             item {
+                 ListItem(
 diff --git a/app/src/main/java/com/aurora/store/compose/ui/preferences/security/SecurityPreferenceScreen.kt b/app/src/main/java/com/aurora/store/compose/ui/preferences/security/SecurityPreferenceScreen.kt
 index 77fa2ac..e42ddb4 100644
 --- a/app/src/main/java/com/aurora/store/compose/ui/preferences/security/SecurityPreferenceScreen.kt
@@ -6968,6 +7010,19 @@ index 3c273a5..37fa4d7 100644
  
              404 -> throw Exception(context.getString(R.string.server_unreachable))
  
+diff --git a/app/src/main/java/com/aurora/store/data/receiver/MigrationReceiver.kt b/app/src/main/java/com/aurora/store/data/receiver/MigrationReceiver.kt
+index ff5ae0c..9f74065 100644
+--- a/app/src/main/java/com/aurora/store/data/receiver/MigrationReceiver.kt
++++ b/app/src/main/java/com/aurora/store/data/receiver/MigrationReceiver.kt
+@@ -57,7 +57,7 @@ class MigrationReceiver : BroadcastReceiver() {
+             // 58 -> 59
+             if (currentVersion == 0) {
+                 CacheWorker.scheduleAutomatedCacheCleanup(context) // !1089
+-                context.save(PREFERENCE_DISPENSER_URLS, setOf(Constants.URL_DISPENSER)) // !1117
++                context.save(PREFERENCE_DISPENSER_URLS, emptySet<String>())
+                 if (Preferences.getInteger(context, PREFERENCE_VENDING_VERSION) == -1) {
+                     context.save(PREFERENCE_VENDING_VERSION, 0) // !1049
+                 }
 diff --git a/app/src/main/java/com/aurora/store/util/NotificationUtil.kt b/app/src/main/java/com/aurora/store/util/NotificationUtil.kt
 index f149ed3..5c4e63e 100644
 --- a/app/src/main/java/com/aurora/store/util/NotificationUtil.kt
@@ -21791,12 +21846,29 @@ z2YO?WR4560Xfc8~gV-;~4Tv6Hl#6RPBfAU2OVUemi&&JxtQbN$1VC5;5ZD=v#~9BQ
 z<(Y{t$u7lL#7IJ?%3+2evolhgVJ_DIDOV}~568h|swE_4hX4Qo07*qoM6N<$f(iLa
 AH2?qr
 
+diff --git a/app/src/preload/java/com/aurora/store/util/FlavouredUtil.kt b/app/src/preload/java/com/aurora/store/util/FlavouredUtil.kt
+index 4abc78f..eb72632 100644
+--- a/app/src/preload/java/com/aurora/store/util/FlavouredUtil.kt
++++ b/app/src/preload/java/com/aurora/store/util/FlavouredUtil.kt
+@@ -6,11 +6,10 @@
+ package com.aurora.store.util
+ 
+ import android.content.Context
+-import com.aurora.Constants
+ 
+ object FlavouredUtil : IFlavouredUtil {
+ 
+-    override val defaultDispensers = setOf(Constants.URL_DISPENSER)
++    override val defaultDispensers: Set<String> = emptySet()
+ 
+     override fun promptMicroGInstall(context: Context): Boolean = false
+ }
 diff --git a/app/src/test/java/com/aurora/store/WorldScreensTest.kt b/app/src/test/java/com/aurora/store/WorldScreensTest.kt
 new file mode 100644
-index 0000000..e95d9fd
+index 0000000..ca58667
 --- /dev/null
 +++ b/app/src/test/java/com/aurora/store/WorldScreensTest.kt
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,203 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 ItsRaiden
 + * SPDX-License-Identifier: GPL-3.0-or-later
@@ -21977,6 +22049,16 @@ index 0000000..e95d9fd
 +        }
 +    }
 +
++    /** Nothing offers a login that would be refused, or a setting that's only for it. */
++    @Test
++    @Config(qualifiers = "w524dp-h524dp-notnight-220dpi")
++    fun noAnonymousLogin() {
++        assertThat(BuildConfig.SHOW_ANONYMOUS_LOGIN).isFalse()
++        assertThat(com.aurora.store.util.FlavouredUtil.defaultDispensers).isEmpty()
++        shot("network") { com.aurora.store.compose.ui.preferences.network.NetworkPreferenceScreen(onNavigateTo = {}) }
++        rule.onAllNodesWithText("Manage dispensers").assertCountEquals(0)
++    }
++
 +    @Test
 +    fun about() = shot("about") { AboutScreen() }
 +
@@ -21990,3 +22072,20 @@ index 0000000..e95d9fd
 +        assertThat(rule.activity.packageName).startsWith("ca.itsraiden.bramble.world")
 +    }
 +}
+diff --git a/app/src/vanilla/java/com/aurora/store/util/FlavouredUtil.kt b/app/src/vanilla/java/com/aurora/store/util/FlavouredUtil.kt
+index 4abc78f..eb72632 100644
+--- a/app/src/vanilla/java/com/aurora/store/util/FlavouredUtil.kt
++++ b/app/src/vanilla/java/com/aurora/store/util/FlavouredUtil.kt
+@@ -6,11 +6,10 @@
+ package com.aurora.store.util
+ 
+ import android.content.Context
+-import com.aurora.Constants
+ 
+ object FlavouredUtil : IFlavouredUtil {
+ 
+-    override val defaultDispensers = setOf(Constants.URL_DISPENSER)
++    override val defaultDispensers: Set<String> = emptySet()
+ 
+     override fun promptMicroGInstall(context: Context): Boolean = false
+ }
