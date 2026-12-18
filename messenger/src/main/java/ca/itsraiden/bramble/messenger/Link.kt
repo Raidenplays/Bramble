@@ -17,14 +17,13 @@ import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.GeckoSession.PermissionDelegate.ContentPermission
 import kotlin.concurrent.thread
 
-/** What's on screen, as look.js reports it. */
-data class Screen(val name: String = "other", val title: String = "", val canSend: Boolean = false) {
-    val linked get() = name in setOf("list", "chat", "new")
-}
+/** Which page is up, as look.js reports it. */
+data class Screen(val name: String = "wait", val why: String = "", val account: String = "") { val linked get() = name in setOf("list", "chat", "new") }
 
 /**
- * The one page behind Messenger. It outlives the screen: with the app closed it stays open in the background, which is how
- * messages keep arriving. Google links it to your phone itself, exactly as it would a browser on a computer.
+ * The connection. Google's own Messages page does it, out of sight: Google links it to your phone itself, exactly as it would a
+ * browser on a computer, and BRM's screens show what it says and do what you ask in it. It outlives the screens: with the app
+ * closed it stays open in the background, which is how messages keep arriving.
  */
 @SuppressLint("StaticFieldLeak") // the application context only
 object Link {
@@ -44,6 +43,7 @@ object Link {
 
     interface Host {
         fun changed(s: Screen)
+        fun said(what: String)
         fun loading(on: Boolean)
         fun failed(on: Boolean)
         /** The page was replaced, so the view has to take the new one. */
@@ -55,6 +55,7 @@ object Link {
     fun start(c: Context) {
         if (runtime != null) { if (session == null) open(); return }
         app = c.applicationContext
+        if (wasLinked(c)) chats = runCatching { Read.chats(org.json.JSONArray(kept.readText())) }.getOrNull()
         val r = GeckoRuntime.create(app, GeckoRuntimeSettings.Builder().consoleOutput(false).remoteDebuggingEnabled(false).aboutConfigEnabled(false)
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_LIGHT).build())
         runtime = r
@@ -67,26 +68,110 @@ object Link {
             { x -> Log.e(TAG, "The look did not load", x); main.post { open() } })
     }
 
+    // ---- what the page has said
+    var chats: List<Chat>? = null; private set
+    var people = People(); private set
+    var question: Question? = null; private set
+    private val talks = object : LinkedHashMap<String, Talk>(16, .75f, true) { override fun removeEldestEntry(e: Map.Entry<String, Talk>) = size > 12 }
+    fun talk(id: String) = talks[id]
+    /** The chat the page has open. */
+    var open = ""; private set
+    private val kept get() = java.io.File(app.noBackupFilesDir, "chats.json")
+
+    private fun heard(j: JSONObject) {
+        for (k in j.keys()) {
+            val o = j.optJSONObject(k)
+            when (k) {
+                "screen" -> if (o != null) set(Screen(o.optString("name", "other"), o.optString("why"), o.optString("account")))
+                "chats" -> { val l = Read.chats(j.optJSONArray(k)); if (chats?.let { Read.keep(it) } != Read.keep(l)) { val t = Read.keep(l); thread { runCatching { kept.writeText(t) } } }; chats = l }
+                "chat" -> if (o != null) Read.talk(o).let { if (it.id.isNotEmpty()) { open = it.id; talks[it.id] = it } }
+                "people" -> if (o != null) people = Read.people(o)
+                "question" -> question = o?.let(Read::question)
+                "sent" -> if (o != null) done(o.optInt("n"), o.optBoolean("ok"))
+                "attached" -> if (o != null && !o.optBoolean("ok")) Toast.makeText(app, R.string.not_attached, Toast.LENGTH_SHORT).show()
+                "picture" -> if (o != null) Pictures.came(o.optString("pic"), o.optString("data"), o.optBoolean("whole"), o.optString("type"), o.optBoolean("last"))
+            }
+            if (k != "picture") host?.said(k)
+        }
+    }
+    fun job(what: String, fill: JSONObject.() -> Unit = {}) { port?.postMessage(JSONObject().put("do", what).apply(fill)) }
+
+    // ---- sending
+    private val out = ArrayList<Pair<String, Going>>(); private var count = 0
+    fun going(chat: String) = out.filter { it.first == chat }.map { it.second }
+    fun send(chat: String, text: String, files: Int) {
+        val g = Going(++count, text, files); out += chat to g; host?.said("chat")
+        if (port == null) { done(g.n, false); return }
+        job("send") { put("id", chat); put("n", g.n); put("text", text); put("files", files > 0) }
+        main.postDelayed({ if (out.any { it.second.n == g.n && !it.second.failed }) done(g.n, false) }, if (files > 0) 150_000L else 45_000L)
+    }
+    fun forget(g: Going) { out.removeAll { it.second.n == g.n }; host?.said("chat") }
+    private fun done(n: Int, ok: Boolean) { val i = out.indexOfFirst { it.second.n == n }; if (i < 0) return; if (ok) out.removeAt(i) else out[i] = out[i].first to out[i].second.copy(failed = true); host?.said("chat") }
+    fun attach(chat: String, files: List<android.net.Uri>) = thread {
+        for (u in files) {
+            val n = ++count
+            val ok = runCatching {
+                val r = app.contentResolver; val type = r.getType(u) ?: "application/octet-stream"
+                val name = r.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "file"
+                val all = r.openInputStream(u)!!.use { i -> val b = java.io.ByteArrayOutputStream(); val k = ByteArray(65536); while (true) { val c = i.read(k); if (c < 0) break; b.write(k, 0, c); require(b.size() <= MOST) }; b.toByteArray() }
+                for (at in 0..maxOf(0, all.size - 1) step STEP) {
+                    val d = android.util.Base64.encodeToString(all, at, minOf(STEP, all.size - at), android.util.Base64.NO_WRAP)
+                    main.post { job("file") { put("id", chat); put("n", n); put("data", d); put("last", at + STEP >= all.size); put("name", name); put("type", type) } }
+                }
+            }.isSuccess
+            if (!ok) main.post { Toast.makeText(app, R.string.not_attached, Toast.LENGTH_SHORT).show() }
+        }
+    }.let { }
+    private const val STEP = 393216; private const val MOST = 30 shl 20
+
     private val talk = object : WebExtension.MessageDelegate {
         override fun onConnect(p: WebExtension.Port) {
             port = p
             p.setDelegate(object : WebExtension.PortDelegate {
                 override fun onPortMessage(m: Any, from: WebExtension.Port) {
-                    val j = m as? JSONObject ?: return
-                    set(Screen(j.optString("screen", "other"), j.optString("title"), j.optBoolean("canSend")))
+                    (m as? JSONObject)?.let(::heard)
                 }
                 override fun onDisconnect(from: WebExtension.Port) { if (port === from) port = null }
             })
         }
     }
 
+    private var since = 0L; private var lost = false; private var retried = false
+    /** Shows Google's page itself, for the few things BRM has no screen for. */
+    var peek = false; set(v) { field = v; host?.changed(screen) }
+    /** Set once you've pressed Sign in. */
+    var signing = false; set(v) { field = v; host?.changed(screen) }
+    enum class Show { OURS, PAGE, STEPS }
+    /**
+     * On its way in, the page can pass through Google's sign-in and its own front page before it remembers it's linked. That isn't
+     * being signed out, so once a phone has been linked BRM keeps its own screens up, and gives the page time before asking for anything.
+     */
+    fun show(c: Context): Show = when {
+        peek -> Show.PAGE
+        screen.linked -> Show.OURS
+        wasLinked(c) -> if (screen.name in setOf("google", "pairing", "trouble") && android.os.SystemClock.uptimeMillis() - since >= PASSING) Show.PAGE else Show.OURS
+        signing || screen.name == "google" || screen.name == "pairing" || screen.name == "trouble" -> Show.PAGE
+        else -> Show.STEPS
+    }
     private fun set(s: Screen) {
         if (s == screen) return
-        val was = screen; screen = s
-        app.getSharedPreferences("link", 0).edit().putBoolean("linked", if (s.linked) true else if (s.name == "signin" || s.name == "pairing") false else wasLinked(app)).apply()
-        if (s.linked != was.linked) LinkService.update(app)
+        val was = screen; screen = s; if (s.name != was.name) since = android.os.SystemClock.uptimeMillis()
+        if (s.linked) { lost = false; signing = false; retried = false; linked(true) }
+        else if (s.name != was.name) {
+            if (s.name in setOf("google", "pairing", "trouble")) main.postDelayed({ if (screen.name == s.name) host?.changed(screen) }, PASSING + 50)
+            if (s.name == "signin" && wasLinked(app)) {
+                // Google still knows who you are more often than not, and then its own button is all it takes.
+                if (!peek && !retried) main.postDelayed({ if (screen.name == "signin" && !retried) { retried = true; job("signin") } }, 4000)
+                main.postDelayed({ if (screen.name == "signin" && android.os.SystemClock.uptimeMillis() - since >= GONE) signedOut() }, GONE + 50)
+            }
+        }
         host?.changed(s)
     }
+    private fun signedOut() { lost = true; peek = false; linked(false); chats = null; talks.clear(); open = ""; out.clear(); Pictures.clear(); thread { kept.delete() }; host?.changed(screen) }
+    /** Whether this is being asked of someone who was linked a moment ago, and the number Google's page gives for why. */
+    val lostWhy: String? get() = if (lost) screen.why else null
+    private fun linked(on: Boolean) { if (on == wasLinked(app)) return; app.getSharedPreferences("link", 0).edit().putBoolean("linked", on).apply(); LinkService.update(app) }
+    private const val PASSING = 6000L; private const val GONE = 15000L
     fun wasLinked(c: Context) = c.getSharedPreferences("link", 0).getBoolean("linked", false)
 
     private fun open() {
@@ -130,18 +215,17 @@ object Link {
     }
 
     /** Android or a crash took the page away. Put it back. */
-    private fun renew() = main.post { runCatching { session?.close() }; session = null; port = null; screen = Screen(); open() }.let { }
+    private fun renew() = main.post { runCatching { session?.close() }; session = null; port = null; screen = Screen(); since = android.os.SystemClock.uptimeMillis(); Pictures.clear(); open() }.let { }
     private var tries = 0
     private fun retryLater() { main.postDelayed({ if (!showing) session?.reload() }, minOf(15 * 60_000L, 20_000L shl minOf(tries++, 6))) }
 
     /** Hidden, the page knows it: that's what makes it send notifications instead of assuming you're reading. */
     fun visible(on: Boolean) { showing = on; session?.run { setActive(on); setFocused(on) }; if (on) { shown.keys.forEach { notes().cancel(it, 1) } } }
-    fun press(what: String) { port?.postMessage(JSONObject().put("press", what)) }
     fun signIn() { session?.loadUri(Places.SIGN_IN) }
     fun reload() { session?.let { if (here == null || !Places.isMessages(here!!)) it.loadUri(Places.HOME) else it.reload() } }
     /** Answers whether there was anywhere to go back to inside the page. */
     fun back(): Boolean {
-        if (screen.name == "list" || screen.name == "signin" || !canBack) return false
+        if (screen.name == "signin" || !canBack) return false
         session?.goBack(); return true
     }
 
@@ -168,6 +252,13 @@ object Link {
     } }
     /** Opens the chat a notification was about, by letting the page handle the tap itself. */
     fun opened(tag: String) { shown.remove(tag)?.click() }
+    fun keep(b: ByteArray, type: String) = thread {
+        val ok = runCatching {
+            val v = ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "BRM ${System.currentTimeMillis()}"); put(MediaStore.Images.Media.MIME_TYPE, type.ifEmpty { "image/jpeg" }); put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/BRM") }
+            app.contentResolver.openOutputStream(app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!)!!.use { it.write(b) }
+        }.isSuccess
+        main.post { Toast.makeText(app, if (ok) R.string.saved_picture else R.string.not_saved, Toast.LENGTH_SHORT).show() }
+    }.let { }
 
     private fun save(r: WebResponse) {
         val body = r.body ?: return

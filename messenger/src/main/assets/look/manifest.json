@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Messenger look",
-  "version": "1.0",
-  "description": "Dresses Google Messages for web after BlackBerry, and tells the app what's on screen.",
+  "version": "2.0",
+  "description": "Connects BRM's own screens to Google Messages for web.",
   "browser_specific_settings": { "gecko": { "id": "look@messenger.bramble" } },
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
   "content_scripts": [{

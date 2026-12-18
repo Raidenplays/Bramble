@@ -14,4 +14,7 @@
     <exception package="ca.itsraiden.bramble.world">
         <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
     </exception>
+    <exception package="io.github.raidenplays.openrcs">
+        <permission name="android.permission.READ_PHONE_STATE" fixed="false" />
+    </exception>
 </exceptions>

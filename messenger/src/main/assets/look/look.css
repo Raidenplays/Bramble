@@ -79,3 +79,6 @@ mws-message-compose .input-box, mws-message-compose mws-autosize-textarea { back
 
 /* Little things */
 mws-dialog, .mat-mdc-dialog-container, .mat-mdc-menu-panel, .mdc-button, .mat-mdc-unelevated-button { border-radius: 3px !important; --mws-dialog-border-radius: 3px !important; }
+
+/* Google's page throws away links made by QR code every time it starts, so BRM doesn't offer one. */
+[data-e2e-pair-without-account] { display: none !important; }

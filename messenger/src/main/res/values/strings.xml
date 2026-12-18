@@ -6,7 +6,7 @@
     <string name="link_2">Sign in here with the same Google account.</string>
     <string name="link_3">Tap the matching emoji on that phone.</string>
     <string name="link_go">Sign in</string>
-    <string name="link_note">You sign in on Google\'s own page. BRM never sees your password. That phone has to stay on and online.</string>
+    <string name="link_note">You sign in on Google\'s own page. BRM never sees your password. What you write and read stays between this phone, that one and Google. That phone has to stay on and online.</string>
     <string name="no_network">No connection</string>
     <string name="retry">Try again</string>
     <string name="status_on">Linked to your phone</string>
@@ -16,4 +16,35 @@
     <string name="channel_link">Phone link</string>
     <string name="saved">Saved to Downloads</string>
     <string name="not_saved">That file could not be saved</string>
+    <string name="chats">Chats</string>
+    <string name="no_chats">No chats yet</string>
+    <string name="no_match">No chats match that</string>
+    <string name="getting">Getting your messages</string>
+    <string name="muted">Muted</string>
+    <string name="me">Me</string>
+    <string name="edited">Edited %1$s</string>
+    <string name="typing">%1$s is writing a message</string>
+    <string name="write">Enter a message</string>
+    <string name="not_attached">That file could not be attached</string>
+    <string name="failed">Not sent. Tap to try again.</string>
+    <string name="a_picture">Picture</string>
+    <string name="a_video">Video</string>
+    <string name="a_voice">Voice message</string>
+    <string name="a_contact">Contact</string>
+    <string name="a_file">File</string>
+    <string name="a_card">Open</string>
+    <string name="new_chat">New chat</string>
+    <string name="who">Name or number</string>
+    <string name="group">Start a group chat</string>
+    <string name="group_name">Group name</string>
+    <string name="next">Next</string>
+    <string name="nobody">Nobody by that name</string>
+    <string name="page">Show Google\'s page</string>
+    <string name="options">Chat options</string>
+    <string name="refresh">Refresh</string>
+    <string name="copy">Copy</string>
+    <string name="save_picture">Save picture</string>
+    <string name="saved_picture">Saved to Pictures</string>
+    <string name="lost">Google signed this phone out, so it needs linking again.</string>
+    <plurals name="files"><item quantity="one">%d file</item><item quantity="other">%d files</item></plurals>
 </resources>

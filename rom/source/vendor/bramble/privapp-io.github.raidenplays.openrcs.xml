@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What open-rcs needs to sign in with the SIM. Android won't start if one is missing here. -->
+<permissions>
+    <privapp-permissions package="io.github.raidenplays.openrcs">
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
+    </privapp-permissions>
+</permissions>

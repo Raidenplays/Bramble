@@ -88,7 +88,28 @@ prebuilt_etc {
     product_specific: true,
 }
 
-// Messenger. An ordinary app with no special rights, as it shows a web page.
+// open-rcs (github.com/Raidenplays/open-rcs), for testing. Only a privileged app may ask the SIM to sign in.
+android_app_import {
+    name: "BrambleOpenRcs",
+    apk: "OpenRcs.apk",
+    default_dev_cert: true,
+    privileged: true,
+    product_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["privapp-io.github.raidenplays.openrcs.xml"],
+}
+
+prebuilt_etc {
+    name: "privapp-io.github.raidenplays.openrcs.xml",
+    src: "privapp-io.github.raidenplays.openrcs.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+// BRM. An ordinary app with no special rights, as it runs a web page to connect.
 android_app_import {
     name: "BrambleMessenger",
     apk: "Messenger.apk",

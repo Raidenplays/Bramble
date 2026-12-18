@@ -6,7 +6,7 @@ plugins { id("com.android.application") version "9.5.3" }
 android {
     namespace = "ca.itsraiden.bramble.messenger"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
-    defaultConfig { applicationId = "ca.itsraiden.bramble.messenger"; minSdk = 30; targetSdk = 36; versionCode = 1; versionName = "1.0" }
+    defaultConfig { applicationId = "ca.itsraiden.bramble.messenger"; minSdk = 30; targetSdk = 36; versionCode = 2; versionName = "2.0" }
     val ks = rootProject.file("../keys/bramble.jks")
     if (ks.exists()) signingConfigs.create("bramble") { storeFile = ks; storePassword = "bramble"; keyAlias = "bramble"; keyPassword = "bramble" }
     buildTypes { release { isMinifyEnabled = false; signingConfig = signingConfigs.findByName("bramble") ?: signingConfigs.getByName("debug") } }

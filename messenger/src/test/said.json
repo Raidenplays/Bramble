@@ -1,0 +1,219 @@
+{
+ "chats": [
+  {
+   "id": "1",
+   "name": "Sam",
+   "last": "See maps.example.com",
+   "time": "12:05 PM",
+   "unread": true,
+   "muted": false,
+   "face": ""
+  },
+  {
+   "id": "2",
+   "name": "Priya",
+   "last": "You: Sounds good, see you at 6",
+   "time": "11:48 AM",
+   "unread": false,
+   "muted": false,
+   "face": ""
+  },
+  {
+   "id": "3",
+   "name": "Kitchen crew",
+   "last": "Theo: who has the Friday close?",
+   "time": "9:20 AM",
+   "unread": true,
+   "muted": true,
+   "face": ""
+  },
+  {
+   "id": "4",
+   "name": "Mum",
+   "last": "Photo",
+   "time": "Wed",
+   "unread": false,
+   "muted": false,
+   "face": ""
+  },
+  {
+   "id": "5",
+   "name": "(902) 555-0142",
+   "last": "Your table is ready",
+   "time": "Dec 12",
+   "unread": false,
+   "muted": false,
+   "face": ""
+  }
+ ],
+ "chat": {
+  "id": "1",
+  "title": "Sam",
+  "typing": false,
+  "closed": "",
+  "hint": "RCS message",
+  "files": 0,
+  "ready": true,
+  "messages": [
+   {
+    "id": "t1",
+    "kind": "line",
+    "text": "Thursday, December 17"
+   },
+   {
+    "id": "1",
+    "kind": "message",
+    "mine": false,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "Are we still on for tonight?",
+      "note": ""
+     }
+    ],
+    "quote": "",
+    "time": "12:01 PM",
+    "face": "",
+    "state": "",
+    "edited": false,
+    "likes": ""
+   },
+   {
+    "id": "2",
+    "kind": "message",
+    "mine": true,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "Yes! Doors are at 7",
+      "note": ""
+     }
+    ],
+    "quote": "",
+    "time": "12:02 PM",
+    "face": "",
+    "state": "read",
+    "edited": false,
+    "likes": ""
+   },
+   {
+    "id": "3",
+    "kind": "message",
+    "mine": false,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "Great. Want a ride home after?",
+      "note": ""
+     }
+    ],
+    "quote": "Yes! Doors are at 7",
+    "time": "12:03 PM",
+    "face": "",
+    "state": "",
+    "edited": false,
+    "likes": ""
+   },
+   {
+    "id": "4",
+    "kind": "message",
+    "mine": true,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "Nice. I can drive, so don't worry about getting a ride home after",
+      "note": ""
+     }
+    ],
+    "quote": "",
+    "time": "12:04 PM",
+    "face": "",
+    "state": "delivered",
+    "edited": false,
+    "likes": "\ud83d\udc4d"
+   },
+   {
+    "id": "5",
+    "kind": "message",
+    "mine": false,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "See maps.example.com",
+      "note": "Example Maps\nmaps.example.com"
+     }
+    ],
+    "quote": "",
+    "time": "12:05 PM",
+    "face": "",
+    "state": "",
+    "edited": false,
+    "likes": ""
+   },
+   {
+    "id": "6",
+    "kind": "message",
+    "mine": false,
+    "who": "",
+    "parts": [
+     {
+      "kind": "video",
+      "text": "0:14"
+     }
+    ],
+    "quote": "",
+    "time": "12:05 PM",
+    "face": "",
+    "state": "",
+    "edited": false,
+    "likes": ""
+   },
+   {
+    "id": "7",
+    "kind": "message",
+    "mine": true,
+    "who": "",
+    "parts": [
+     {
+      "kind": "text",
+      "text": "\ud83d\ude02",
+      "note": ""
+     }
+    ],
+    "quote": "",
+    "time": "12:06 PM",
+    "face": "",
+    "state": "failed",
+    "edited": false,
+    "likes": ""
+   }
+  ]
+ },
+ "people": {
+  "rows": [
+   {
+    "name": "Priya",
+    "number": "(902) 555-0110",
+    "on": false,
+    "face": ""
+   },
+   {
+    "name": "Sam",
+    "number": "(902) 555-0199",
+    "on": true,
+    "face": ""
+   }
+  ],
+  "to": "Send to 902555",
+  "group": true,
+  "next": false,
+  "naming": false,
+  "picked": [],
+  "none": false
+ }
+}
