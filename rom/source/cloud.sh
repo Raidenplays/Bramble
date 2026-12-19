@@ -61,7 +61,8 @@ get)
     gcloud storage ls "$B/"; gcloud storage cp "$B/keys.tar" .
     # Cloud Shell only has 5 GB, so just the newest one for a PC, with older ones cleared out of here first. They're all still in the bucket.
     if [ "${2:-}" = sysui ]; then gcloud storage cp "$B/Bramble-SystemUI.apk" .; exit; fi
-    new="$(gcloud storage ls -l "$B/BrambleOS-*titan_pocket.zip" | grep 'gs://' | sort -k2 | tail -n 1 | awk '{print $NF}')"; [ -n "$new" ] || { echo 'No finished ROM in the bucket yet.'; exit 1; }
+    new="$(gcloud storage ls "$B/BrambleOS-*titan_pocket.zip" | grep 'gs://' | sort -V | tail -n 1)"; [ -n "$new" ] || { echo 'No finished ROM in the bucket yet.'; exit 1; }
+    # By version, not by date: each build hands in the older zips again, so an old one can have the newest date.
     for f in Bramble*.zip; do [ ! -f "$f" ] || [ "$f" = "$(basename "$new")" ] || rm -f "$f"; done
     gcloud storage cp "$new" .; echo "Got $(basename "$new")"
     echo 'Now use Download in the Cloud Shell menu. keys.tar is private: keep a copy and never share it.' ;;
